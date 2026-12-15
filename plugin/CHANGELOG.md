@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.17.3] - 2026-12-15
+
+### Fixed
+- **TAR and Consiglio di Stato searches answer again after the portal upgrade of December 2026
+  (#211).** `cerca_giurisprudenza_amministrativa`, `giurisprudenza_amm_su_norma` and
+  `ultimi_provvedimenti_amm` said «nessun provvedimento» to every query: the search moved to
+  `/it/web/guest/decisione-e-pareri`, its form action switched to `jakarta.portlet.action` and lost
+  `p_auth`, `searchModeRadio` became `searchMode`, the portal now wants the search button's own
+  field (`findBtn`) or serves the empty form again, and the results are cards with a new count. The
+  reader follows the new shape and stays strict: a page with neither the count nor the «0 risultati
+  trovati!» banner, results announced but none readable, or a card without number or document URL is
+  a source error («la pagina dei risultati è cambiata»), never «no results». An HTML document's URL
+  is read from the card's copy button, since its «Visualizza» link is `#`.
+- **`leggi_provvedimento_amm` reads a provvedimento filed as PDF again (#211).** mdp now serves it
+  as an HTML page of its own layout (`registry`, `court`, `pronouncement`, `body` paragraphs), which
+  was taken for the error page; the heading, type, number and date of publication are read from it.
+
+Thanks to Felix85397 for the report and the diagnosis.
+
 ## [2.17.2] - 2026-11-18
 
 ### Security
