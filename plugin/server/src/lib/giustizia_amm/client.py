@@ -1,6 +1,6 @@
 """Client for Giustizia Amministrativa (giustizia-amministrativa.it).
 
-Search:    https://www.giustizia-amministrativa.it/web/guest/dcsnprr
+Search:    https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri
 Full text: https://mdp.giustizia-amministrativa.it/visualizza/ (an HTML page since 2026-10; the
            <GA> XML before, still read when served)
 
@@ -26,6 +26,14 @@ NOTA (2026-10-29) — `/visualizza/` non serve più l'XML `<GA>` ma una pagina H
 data «Pubblicato il …» in testa, le firme in una tabella). Il lettore riconosce la
 pagina del provvedimento prima della pagina di errore, che resta HTML anch'essa;
 l'XML è ancora letto quando arriva.
+
+NOTA (#211, aggiornamento del portale di dicembre 2026) — la ricerca sta su
+`/it/web/guest/decisione-e-pareri` (il vecchio `/web/guest/dcsnprr` vi rimanda); l'azione del
+modulo usa `jakarta.portlet.action` e non ha più `p_auth`; il campo `searchModeRadio` è diventato
+`searchMode` e senza `findBtn=true` il portale ripresenta il modulo vuoto. I risultati sono
+`div.service-card` e il totale sta in `.results__heading` («N risultati trovati» o «0 risultati
+trovati!»). Una pagina senza né l'uno né l'altro è una fonte cambiata (PaginaNonRiconosciuta),
+mai «nessun risultato».
 """
 
 import re
@@ -41,8 +49,10 @@ from bs4 import BeautifulSoup, Comment, NavigableString
 
 _BASE_SEARCH = "https://www.giustizia-amministrativa.it"
 _BASE_MDP = "https://mdp.giustizia-amministrativa.it"
-_SEARCH_PATH = "/web/guest/dcsnprr"
+# Since the portal upgrade of December 2026 (#211); /web/guest/dcsnprr redirects here.
+_SEARCH_PATH = "/it/web/guest/decisione-e-pareri"
 _DOCUMENT_PATH = "/visualizza/"
+_MDP_HOST = urlparse(_BASE_MDP).hostname
 
 # Fallback only: the live page is the authoritative source for this id.
 _PORTLET = "decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_XKc17mrB8J10"
@@ -309,12 +319,21 @@ def _extract_portlet_id(html: str) -> str:
     return _PORTLET
 
 
+_RE_PORTLET_ACTION = re.compile(r"(?:jakarta|javax)\.portlet\.action")
+
+
+class PaginaNonRiconosciuta(Exception):
+    """The portal answered with a page the reader does not know: a changed source, never
+    «no results» (#211). The message is meant for the user."""
+
+
 def _extract_form_action(html: str) -> str:
     """Return the search form's action URL verbatim (carries p_auth + lifecycle)."""
     soup = BeautifulSoup(html, "lxml")
     for form in soup.find_all("form"):
         action = form.get("action", "") or ""
-        if "javax.portlet.action" in action and "decisioni_pareri_web" in action:
+        # jakarta since the upgrade of December 2026 (#211), javax before it
+        if _RE_PORTLET_ACTION.search(action) and "decisioni_pareri_web" in action:
             return action
     return ""
 
@@ -343,7 +362,7 @@ def _build_action_url(portlet: str, p_auth: str = "") -> str:
         "p_p_lifecycle": "1",
         "p_p_state": "normal",
         "p_p_mode": "view",
-        f"_{portlet}_javax.portlet.action": "search",
+        f"_{portlet}_jakarta.portlet.action": "search",
     }
     if p_auth:
         params["p_auth"] = p_auth
@@ -369,13 +388,15 @@ def _build_search_params(
         f"{prefix}pageSize": str(page_size),
         f"{prefix}TipoProvvedimentoItem": tipo,
         f"{prefix}sedeProvvedimenti": sede,
-        f"{prefix}searchModeRadio": "provv",
+        f"{prefix}searchMode": "provv",
         f"{prefix}DataYearItem": "",
         f"{prefix}numeroProvvedimenti": numero,
         f"{prefix}DataNrgItem": "",
         f"{prefix}numeroNrg": "",
         f"{prefix}isAdvancedSearch": "false",
         f"{prefix}asSearchMode": "provv",
+        # without the button's own field the portal serves the empty form again (#211)
+        f"{prefix}findBtn": "true",
     }
 
 
@@ -397,14 +418,26 @@ _RE_TIPO = re.compile(r"([A-ZÀ-Ù][A-ZÀ-Ù' ]+?)\s+sede di", re.UNICODE)
 # heading repeats the value uppercase ("(ROMA, SEZIONE 3Q)") earlier in the item.
 _RE_SEZIONE = re.compile(r",\s*sezione\s+([^,]+?)\s*,\s*numero\s+provv")
 _RE_ECLI = re.compile(r"ECLI:[A-Z]{2}:[A-Z]+:\d{4}:\w+")
-# Footer of the results page: "Risultati da 1 a 20 di 4399 totali".
-_RE_TOTALE = re.compile(r"Risultati\s+da\s+\d+\s+a\s+\d+\s+di\s+(\d+)\s+totali", re.IGNORECASE)
+# The results' heading since December 2026 (#211): «37367 risultati trovati», or the banner
+# «0 risultati trovati!» (the form has an empty banner of the same class, for its own messages).
+_RE_NESSUN_RISULTATO = re.compile(r"0 risultati trovati!?")
+
+
+def _linea(node) -> str:
+    return " ".join(node.get_text(" ").split()) if node is not None else ""
 
 
 def _parse_total(html: str) -> int | None:
-    """Total hits the portal reports for the query (None when the footer is absent)."""
-    m = _RE_TOTALE.search(html or "")
-    return int(m.group(1)) if m else None
+    """Total hits the portal reports for the query; None when the page has no count at all."""
+    soup = BeautifulSoup(html or "", "lxml")
+    count = _linea(soup.select_one(".results__heading .summary__count"))
+    if re.fullmatch(r"[1-9][0-9]{0,8}", count):
+        return int(count)
+    if not count and _RE_NESSUN_RISULTATO.fullmatch(
+        _linea(soup.select_one(".results__heading .banner__noresult"))
+    ):
+        return 0
+    return None
 
 
 def citation_number(numero: str) -> str:
@@ -430,54 +463,47 @@ def _estremi(doc: "ProvvedimentoResult") -> str:
 def _parse_results(html: str) -> list[ProvvedimentoResult]:
     """Parse search results HTML into ProvvedimentoResult list.
 
-    Each hit is an <article class="ricerca--item"> whose identifying data lives
-    on an inner <a data-sede data-nrg href=...>. The pagination footer shares
-    that class but has no such link, so requiring it also skips the footer.
+    Since December 2026 (#211) each hit is a <div class="service-card"> with the estremi in
+    span.mdp-provvedimento-card__reference («SENTENZA sede di ROMA, sezione SEZIONE 4Q, numero
+    provv.: 202619663»), the document URL (schema, nrg, nomeFile) on the copy button's
+    data-copy (and on a.visited-provvedimenti for PDFs) and NGR and ECLI in .service-card__meta. A card whose reference or link cannot be read
+    raises PaginaNonRiconosciuta: a row dropped in silence could be the one asked for.
     """
     soup = BeautifulSoup(html, "lxml")
     results = []
 
-    for article in soup.find_all("article", class_="ricerca--item"):
-        link = article.find("a", attrs={"data-sede": True})
-        if link is None:
-            continue
-
-        schema = (link.get("data-sede") or "").strip()
-        nrg = (link.get("data-nrg") or "").strip()
-        if not schema:
-            continue
-
-        href = link.get("href", "") or ""
-        qs = parse_qs(urlparse(href).query)
-        nome_file = (qs.get("nomeFile") or [""])[0]
+    for reference in soup.select(".service-card .mdp-provvedimento-card__reference"):
+        card = reference.find_parent(class_="service-card")
+        # The copy button carries the document URL on every card; the «Visualizza» link only
+        # on PDFs (an HTML document opens in-page, href="#").
+        candidates = [b.get("data-copy", "") for b in card.select("[data-copy]")]
+        candidates += [a.get("href", "") for a in card.select("a.visited-provvedimenti[href]")]
+        link = next((u for u in candidates if urlparse(u).hostname == _MDP_HOST), "")
+        qs = parse_qs(urlparse(link).query)
+        schema = (qs.get("schema") or [""])[0].strip()
+        nome_file = (qs.get("nomeFile") or [""])[0].strip()
+        nrg = (qs.get("nrg") or [""])[0].strip()
+        metas = [_linea(meta) for meta in card.select(".service-card__meta")]
         if not nrg:
-            nrg = (qs.get("nrg") or [""])[0]
+            # the portal writes «NGR» for the general register number (NRG)
+            nrg = next((t[4:].strip() for t in metas if t.startswith(("NGR:", "NRG:"))), "")
 
-        text = " ".join(article.stripped_strings)
-
-        numero = ""
+        text = " ".join(reference.stripped_strings)
         m = _RE_NUMERO.search(text)
-        if m:
-            numero = m.group(1)
+        numero = m.group(1) if m else ""
+        if not schema or not nome_file or not numero:
+            raise PaginaNonRiconosciuta(
+                "il portale della Giustizia amministrativa ha restituito un risultato che non si "
+                "riesce a leggere: la pagina dei risultati è cambiata."
+            )
 
-        tipo = ""
         m = _RE_TIPO.search(text)
-        if m:
-            tipo = m.group(1).strip()
-
-        sezione = ""
+        tipo = m.group(1).strip() if m else ""
         m = _RE_SEZIONE.search(text)
-        if m:
-            sezione = m.group(1).strip()
-
-        ecli = ""
-        m = _RE_ECLI.search(text)
-        if m:
-            ecli = m.group(0)
-
-        snippet_el = article.find(class_="snippet")
-        oggetto = " ".join(snippet_el.stripped_strings) if snippet_el else ""
-
+        sezione = m.group(1).strip() if m else ""
+        ecli = next((t for t in metas if _RE_ECLI.fullmatch(t)), "")
+        snippet_el = card.select_one(".mdp-provvedimento-card__snippet")
+        oggetto = _linea(snippet_el)
         anno = numero[:4] if len(numero) >= 8 and numero[:4].isdigit() else ""
 
         results.append(ProvvedimentoResult(
@@ -499,7 +525,9 @@ def _parse_results(html: str) -> list[ProvvedimentoResult]:
 
 # The provvedimento as mdp serves it since 2026-10: an HTML page whose body is
 # classed "corpo" and opens with the "registri" paragraphs (N. 00017/2021REG.PROV.COLL.).
-_HTML_DOCUMENT_MARKERS = (b'<body class="corpo"', b'<p class="registri"')
+# Since December 2026 a provvedimento filed as PDF is served as a second HTML layout
+# (<p class="registry">, "court", "pronouncement", "body" paragraphs) (#211).
+_HTML_DOCUMENT_MARKERS = (b'<body class="corpo"', b'<p class="registri"', b'<p class="registry"')
 _RE_PUBBLICATO = re.compile(r"Pubblicato il\s+(\d{2}/\d{2}/\d{4})")
 _RE_REG_PROV = re.compile(r"N\.\s*0*(\d{1,6})\s*/\s*(\d{4})\s*REG\.\s*PROV", re.IGNORECASE)
 # A parere's register line: "Numero 01918/2026 e data 27/10/2026 Spedizione" (the date is the
@@ -691,16 +719,26 @@ def _parse_html_document(content: bytes) -> tuple[str, str, dict[str, str]]:
     # The heading is the "sezione" lines before the text begins (the first "popolo" paragraph):
     # the court, its section and sitting ("Consiglio di Stato", "Sezione Prima", "Adunanza di
     # Sezione del 23 luglio 2026"), and the type in capitals ("SENTENZA").
+    # The layout of a provvedimento filed as PDF (#211): the court's lines ("court", and the
+    # lines after it, which the converter may class "body": "in sede giurisdizionale (Sezione
+    # Terza)") up to "ha pronunciato la presente" ("pronouncement"), then the type in a block
+    # of its own, then the text.
     heading: list[str] = []
     tipologia = ""
+    corte = pronunciato = False
     for testo, classi in blocchi:
-        if "popolo" in classi:
+        if "popolo" in classi or (pronunciato and "body" in classi):
             break
-        if "sezione" in classi or "sezioneGrande" in classi:
-            if _RE_TIPO_HTML.fullmatch(testo):
-                tipologia = testo.capitalize()
-            elif not tipologia:
-                heading.append(testo)
+        if "pronouncement" in classi:
+            pronunciato = True
+            continue
+        vecchia = "sezione" in classi or "sezioneGrande" in classi
+        if (vecchia or (pronunciato and not classi)) and _RE_TIPO_HTML.fullmatch(testo):
+            tipologia = testo.capitalize()
+        elif not tipologia and (vecchia or "court" in classi
+                                or (corte and not pronunciato and "body" in classi)):
+            heading.append(testo)
+        corte = corte or "court" in classi
     meta: dict[str, str] = {}
     for block in blocks[:4]:
         if m := _RE_REG_PROV.search(block):
@@ -957,7 +995,21 @@ async def search_provvedimenti_page(
         )
         html = await session.search(params)
 
-    return _parse_results(html)[:rows], _parse_total(html)
+    total = _parse_total(html)
+    if total is None:
+        # neither a count nor the «0 risultati trovati» banner: not the page the reader knows,
+        # and never «no results» (#211)
+        raise PaginaNonRiconosciuta(
+            "il portale della Giustizia amministrativa ha risposto con una pagina che non è "
+            "quella dei risultati: la ricerca è cambiata e va aggiornata."
+        )
+    results = _parse_results(html)
+    if total and not results:
+        raise PaginaNonRiconosciuta(
+            f"il portale della Giustizia amministrativa annuncia {total} risultati ma non se ne "
+            "legge nessuno: la pagina dei risultati è cambiata."
+        )
+    return results[:rows], total
 
 
 @dataclass
