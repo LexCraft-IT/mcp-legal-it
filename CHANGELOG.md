@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **FOI index through October 2026 (#210).** September 104,3 and October 105,4 (base 2025=100;
+  126,6 and 128,0 in the 2015 series), with their official annual and two-year changes, from the
+  ISTAT comunicati in GU n. 248 of 24-10-2026 (26A05582) and n. 274 of 24-11-2026 (26A06116).
+  August's changes now cite the table of the September comunicato. The table had expired on
+  1 December (92 days past 31 August): until this update the rivalutazione tools anchored to
+  today refused to compute.
+- **`scripts/refresh_data.py` reads the index's own month.** The ISTAT page states the period
+  twice, and its header metadata may lag a month (on 15 December it said «Settembre 2026» above
+  the «OTTOBRE 2026» table): the script now takes the period right above the index, so October's
+  value is never filed as September.
+
 ## [2.17.3] - 2026-12-15
 
 ### Fixed
