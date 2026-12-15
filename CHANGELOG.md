@@ -15,6 +15,20 @@ described in those sections, not repeated here. Upgrading from 2.x:
 [`docs/migration/2.x-to-3.0.md`](docs/migration/2.x-to-3.0.md).
 
 ### Added
+- **Daily new-version notice in the `.mcpb` (LI-096).** Who installs the Claude Desktop extension
+  by hand now learns when a newer stable release is out. With `LEGAL_UPDATE_CHECK=on` the server
+  asks GitHub (`api.github.com`, `releases/latest`) at most once a day, with a generic User-Agent
+  and nothing about the user or their queries, and when the running version is older (a
+  `3.0.0-beta.5` is older than `3.0.0`) it says so, in Italian with a link to the release page, in
+  the server instructions and on stderr, never in a tool answer (LI-045). Startup waits at most 2
+  seconds for the check; a check that does not answer in time finishes in the background for the
+  next start. A network failure, a timeout, a rate limit or a bad payload produce no notice and no
+  message. The day and the result live in `MCP_CACHE_DIR/update_check.json` (declared in
+  `docs/cache-inventory.md`); with `LEGAL_CACHE=off` nothing is written and the check runs once per
+  start. Off by default: only `dxt/manifest.json` turns it on, through the `user_config` boolean
+  «Avviso di nuova versione» (default true) that a Claude Desktop user switches off in the
+  extension settings. `api.github.com` joins the allowlist (`_egress.py`, `SECURITY.md`) and the
+  privacy notice describes the connection.
 - **Sigle and nicknames of testi unici and laws, second pass (G-440).** «TUED» / «T.U.E.D.» (testo
   unico edilizia, so «art. 36-bis TUED» reads), «TUEs» / «TUEspr» (espropri), «TUSG» and «T.U. spese
   di giustizia» (d.P.R. 115/2002), «TUDA» (d.P.R. 445/2000), «T.U. accise» (d.lgs. 504/1995), «TULD»
@@ -23,8 +37,8 @@ described in those sections, not repeated here. Upgrading from 2.x:
   ass.», «cod. priv.», «codice Urbani» / «CBCP», «legge Madia», «legge Balduzzi», «decreto
   whistleblowing», «decreto dignità», «decreto Salva Casa»; every identity checked on Normattiva.
   Names more than one act answers are refused on purpose with «nome ambiguo» and no near-miss
-  suggestion (`NOMI_AMBIGUI`): «TUS», «TUIVA» and «T.U. registro» (the old acts and the fiscal
-  reform's new testi unici, d.lgs. 10/2026 and 123/2025), «T.U. rinnovabili», «decreto FER» / «CER»,
+  suggestion (`NOMI_AMBIGUI`): «TUS» («TUIVA» and «T.U. registro» were refused here too, until
+  the date rule of LI-086 below), «T.U. rinnovabili», «decreto FER» / «CER»,
   «decreto trasparenza», «decreto Semplificazioni», «riforma Cartabia», «S.L.», «TUI»,
   «L.P.A.», «cod. app.» (three codes, 2006, 2016, 2023), the short «testo unico dei servizi di media
   audiovisivi» (2021 or 2005). «TUE» stays the Treaty on European Union.
@@ -475,6 +489,67 @@ described in those sections, not repeated here. Upgrading from 2.x:
   `docs/tool-tags.md`.
 
 ### Changed
+- **The sigle of the fiscal testi unici follow the date (decision LI-086).** «TUIR», «TUR» / «T.U.
+  registro», «TUIVA» / «TU IVA» / «testo unico iva» name the old act until the new testo unico
+  applies, with a one-line notice («dal 1° gennaio 2027 si applica il d.lgs. 19 giugno 2026, n. 117
+  (testo unico delle imposte sui redditi)»), and the new testo unico (the annex of its decree) from
+  that day: d.lgs. 117/2026 (TUIR), 123/2025 (registro), 10/2026 (IVA), all from 1 January 2027,
+  each date read on Normattiva. «TUIVA» and «T.U. registro» are no longer refused as ambiguous.
+  «TU successioni» keeps naming d.lgs. 346/1990, with the registro notice until 2027 (the new testo
+  unico repeals most of it, but the sigla is not its own). «TUGT» / «testo unico della giustizia
+  tributaria» keeps naming d.lgs. 175/2024 and says it applies from 1 January 2027 (art. 4 co. 3 d.l.
+  200/2025). The notice reaches `cite_law` (first line; first in `avvisi` in JSON),
+  `verifica_citazioni`, `fetch_full_act`, `fetch_act_index`, `download_law_pdf`,
+  `giurisprudenza_su_norma`, `orientamento_su_norma` and `api.testo_articolo`. The date is today
+  (`LEGAL_TODAY` pins it); the resolver also takes one (`resolve_atto(name, data=…)`), which no
+  MCP tool passes yet; a malformed one is refused with `ValueError` whatever the name. With a
+  date, «codice dei contratti pubblici», «codice degli appalti» and «cod. app.» name the code in
+  force that day (d.lgs. 163/2006, 50/2016, 36/2023); without one they resolve as before.
+  **Library** (additive): `EsitoRiferimento.avvisi` and `IndiceAtto.avvisi` carry the notice, so
+  `api.leggi_riferimento`, `api.indice_atto` and `api.testo_atto` say it as `api.testo_articolo`
+  does; `api.catalogo_alias()` gives each dated sigla with today's act, and a preset whose text
+  is an annex of its decree carries `allegato` («tugt» now, «tuir» from 2027).
+- **«TUA» is now refused as ambiguous (decision LI-086).** It names both the codice dell'ambiente
+  (d.lgs. 152/2006) and the testo unico accise (d.lgs. 504/1995) at the same date; the refusal
+  names both. «codice dell'ambiente», «testo unico ambientale», «TU ambiente» and «d.lgs.
+  152/2006» resolve as before.
+- **Regional laws are a source not covered (decision LI-086).** «l.r. Toscana 65/2014», «legge
+  regionale 12 marzo 2015, n. 3», «L.R. n. 3/2015» answer «fonte non coperta» and are never read as
+  a State law, in any spelling of «legge» the State patterns read: «legge 10 novembre 2014, n. 65
+  della Regione Toscana», «L. 65/2014 (Toscana)», «legge 65/2014 Reg. Toscana» no longer resolve
+  to the legge 65/2014. No Normattiva address is built or fetched for a regional act type. The citation
+  gate warns on every regional law an answer cites, with the advice to check it on the Region's
+  official bulletin or database («fuori copertura» on the line lets it through). README, server
+  instructions and the `fonti-diritto-italiano` reference state the limit. The laws of the Province
+  autonome di Trento e di Bolzano have the same guard: «l.p. 13/1997», «legge 13/1997 della
+  Provincia autonoma di Trento», «L. 13/1997 Prov. Trento», «… PAT», «… TN», «… (BZ)» answer «fonte
+  non coperta» (TN and BZ only right after the number or in brackets) and
+  no longer resolve to the State's legge 13/1997; the gate warns on them too. «l.p.a.» and «l.
+  proc. amm.» keep their meaning. Both guards read a dash, a slash or a bracket before the Region
+  or province and «dell'», «del», «di» («L. 65/2014 – Toscana», «legge 13/1997 dell'Alto Adige»).
+- **`opposizione_decreto_ingiuntivo`: the art. 645 co. 3 c.p.c. warning (decision LI-086).** The
+  provision is still quoted as written, and the warning adds that on Normattiva the art. 163-bis,
+  secondo comma, it refers to is shown as repealed by d.lgs. 149/2022, as amended by l. 197/2022.
+- **Brocardi.it is off by default (decision LI-079).** Brocardi.it is the server's only
+  private source (doctrinal notes and case-law abstracts, never the text of a norm), and it is
+  now off unless switched on; every other source stays on. With nothing set no request reaches
+  brocardi.it, `cerca_brocardi` and `fetch_law_annotations` are not listed (233 tools instead
+  of 235), and `cite_law(include_annotations=True)`, `giurisprudenza_articolo` and
+  `mappa_orientamento` say in one line, where the Brocardi part would have been, «Brocardi non
+  attivo in questa installazione». The server instructions, skills, agents and commands take
+  the Italgiure path by default (`giurisprudenza_su_norma`, `cerca_giurisprudenza` →
+  `leggi_sentenza`) and use Brocardi only if available. **To switch it on:**
+  `LEGAL_BROCARDI=on` (or `1`, `true`, `yes`) in the environment of the server or of Claude
+  Code (also the `env` block of `~/.claude/settings.json`), or in code
+  `crea_server(brocardi=True)`, `configurazione(brocardi=True)` or
+  `_brocardi_switch.set_default(True)`; `crea_server()` now follows the process
+  (`brocardi=None`). `LEGAL_BROCARDI=off` (or `0`, `false`, `no`) keeps it off and code cannot
+  switch it back on (`ValueError`); any other value counts as off, is reported on stderr at
+  start-up and named by `stato_server`, whose `brocardi.stato` says `spento_per_default`,
+  `acceso`, `spento_esplicito` or `valore_non_riconosciuto`. The stock server now hides the
+  `solo_brocardi` tools per request (a visibility transform), so a server built with
+  `crea_server(brocardi=True)` lists and calls them. `release.py` counts the default surface
+  (233) for the manifests.
 - **`analisi-sinistro`: patrimonial danno differenziale in workplace accidents (decision
   LI-072).** Section 2-bis now says that, against the employer, only the patrimonial
   differential is due, computed on homogeneous heads: the civil-law lucro cessante minus the
@@ -911,6 +986,16 @@ described in those sections, not repeated here. Upgrading from 2.x:
   Sunday 15/03/2026 instead of Monday 16/03/2026. The result carries a `nota`.
 
 ### Security
+- **Three dependencies of the plugin lock past advisories published on 16 November 2026.**
+  dnspython 2.9.0 → 2.9.2 (CVE-2026-128089), opentelemetry-api 1.45.1 → 1.45.2
+  (CVE-2026-126360), soupsieve 3.0.3 → 4.0.1 (CVE-2026-126190, fixed in 4.0). All three are
+  transitive (email-validator, fastmcp-slim, beautifulsoup4), so only `plugin/server/uv.lock`
+  moves, and only in those three entries: the lock was written with uv 0.11.24, which keeps its
+  format (revision 3) and markers. soupsieve 4 is a major: its breaking changes concern
+  `<template>` contents and `iframe` documents, which none of the scraped pages and none of our
+  selectors rely on; every scraping test passes with it. The README now states the minimum uv
+  the plugin needs, 0.4.16 (the first with `--project`, which the launcher passes to `uv run`
+  and `uv sync`).
 - **The citation hook and the local server no longer use the opened folder's Python
   environment.** The hook and the server's launchers (the `.mcpb`, the Codex
   configuration of the OpenAI bundle, the documented examples) started `uv` from the
@@ -979,6 +1064,225 @@ described in those sections, not repeated here. Upgrading from 2.x:
   art. 9, par. 2, lett. f), with the D.Lgs. 196/2003 as amended by the D.Lgs. 101/2018. The
   mediation and negoziazione assistita notices stay: art. 4, co. 3, D.Lgs. 28/2010 and art. 2, co. 7,
   D.L. 132/2014 bind every conferimento, and the procura also covers the opposizione.
+- **TAR and Consiglio di Stato searches answer again after the portal upgrade of December 2026
+  (#211).** `cerca_giurisprudenza_amministrativa`, `giurisprudenza_amm_su_norma` and
+  `ultimi_provvedimenti_amm` said «nessun provvedimento» to every query: the search moved to
+  `/it/web/guest/decisione-e-pareri`, its form action switched to `jakarta.portlet.action` and lost
+  `p_auth`, `searchModeRadio` became `searchMode`, the portal now wants the search button's own
+  field (`findBtn`) or serves the empty form again, and the results are cards with a new count. The
+  reader follows the new shape and stays strict: a page with neither the count nor the «0 risultati
+  trovati!» banner, results announced but none readable, or a card without number or document URL is
+  a source error (`source_down`, «la pagina dei risultati è cambiata»), never «no results». An HTML
+  document's URL is read from the card's copy button, since its «Visualizza» link is `#`.
+  `leggi_provvedimento_amm` reads a provvedimento filed as PDF again: mdp now serves it as an HTML
+  page of its own layout (`registry`, `court`, `pronouncement`, `body` paragraphs), which was taken
+  for the error page; the heading, type, number and date of publication are read from it too.
+  Thanks to Felix85397 for the report and the diagnosis.
+- **Interest periods start on the first day of interest (#201, LI-099).** `interessi_legali`,
+  `interessi_mora`, `interessi_acconti` and `interessi_corso_causa` count from the day after the date
+  passed in (dies a quo non computatur), but their first period showed that date as `dal`: «dal
+  2026-04-12 al 2026-06-30, giorni 79», where the 79 days run from 13 April. A draft that copied `dal`
+  stated a start one day early. Every period now begins on its first day of interest: the day after
+  `data_inizio`, after each part payment in `interessi_acconti`, after the claim and after the
+  judgment in `interessi_corso_causa`, so the periods follow one another without overlapping.
+  **No amount changed**; the golden reference moves only in `dal`.
+- **Act models and two calculators: seven findings of a drafting trial (#195).** Each norm was read on
+  the text in force on Normattiva on 2026-11-22.
+  - **Tier 3 routes named resources that do not exist.** 34 models pointed to
+    `legal://modelli-atti/{introduttivi,esecuzione,istanze,notifiche-varianti,pct,stragiudiziale}`,
+    which the server never registered («Unknown resource»). They now name
+    `legal://riferimenti/modelli-atti-catalogo`, and `genera_modello_atto` says that no per-type text
+    model exists: the act is composed from the fields, references and warnings it returns (the
+    `genera-atto` skill and the catalog say the same). `resource_modello` keeps its name. A new test
+    fails when a route names a resource, a tool or a `tool_calcolo` the server does not register.
+  - **`atto_di_precetto`.** Its first warning opened with the art. 644 c.p.c. term, which belongs to
+    the decreto ingiuntivo. The warnings now give art. 481 (inefficacy after ninety days from
+    notification, suspended by an opposition until art. 627) and the content of art. 480: the term of
+    at least ten days; under penalty of nullity, the parts and the date of notification of the title;
+    in a sentence of its own, the over-indebtedness warning, the court competent for enforcement and,
+    for a precetto the party signs personally, residence, PEC or domicilio digitale. `tool_calcolo` adds
+    `interessi_corso_causa` and `interessi_acconti`, and prices the fee with `modello_notula` on the
+    precetto's own D.M. 55/2014 table instead of the cognition phases of `parcella_avvocato_civile`.
+  - **`decreto_ingiuntivo_ordinario` and `decreto_ingiuntivo_professionale`** price the monitorio
+    with `modello_notula(tipo_procedimento='decreto_ingiuntivo')`, single phase; the
+    `decreto_ingiuntivo` and `interessi_mora` chaining hints and the `recupero-credito` skill say
+    the same, and that the fee is `totale_onorari`: `totale_notula` already holds the contributo
+    unificato and the anticipazione forfettaria.
+  - **`data_inizio` of the interest tools.** `interessi_mora` counts from the day after `data_inizio`,
+    as art. 4 co. 1 D.Lgs. 231/2002 wants («dal giorno successivo alla scadenza del termine per il
+    pagamento»), but described it as the «data di decorrenza»: models passed the first day of
+    interest and lost one day per period. The parameter is now the due date, and the models that feed
+    `interessi_mora`, the `recupero-credito` skill and the `/interessi` command say so.
+    `interessi_legali`, `interessi_acconti`, `interessi_tasso_fisso` and `interessi_corso_causa` follow
+    the same day count and now describe it the same way. **No computation changed.**
+  - **`sollecito_formale_mora`** keeps `rivalutazione_monetaria` only behind a warning: on a
+    commercial credit with D.Lgs. 231/2002 interest it is the greater damage of art. 1224 co. 2 c.c.,
+    to be claimed and proved, not due when the default-interest rate was agreed, and only for the part
+    above the default interest; the two are not added.
+  - **`verifica_mediazione_obbligatoria`.** «contratti d'opera» answered `obbligatoria: false`
+    although art. 5 co. 1 D.Lgs. 28/2010 lists «opera»: apostrophes, articles and prepositions («d'»,
+    «di», «del»…) no longer count, so «contratto d'opera» and «Contratti di opera» match
+    `contratti_opera`, and every item of art. 5 co. 1 written in the norm's own words matches,
+    including «contratti assicurativi, bancari e finanziari», which names three matters of the table
+    at once (`materia_trovata` lists them, comma-separated). **Behaviour change:** a matter the tool does not recognise answers
+    `obbligatoria: null` («non determinabile», with the list of art. 5 co. 1 to check), no longer
+    `false`, which exposed the claim to improcedibility (art. 5 co. 2). `false` stays only for
+    circolazione stradale, a known matter outside the list (negoziazione assistita instead). The 21
+    matters of the table match art. 5 co. 1 in force.
+- **`decreto_ingiuntivo`: interest by kind of credit, both grounds of art. 642 co. 2, the invoice model
+  (#203, #202, LI-098).** The draft always asked for «interessi legali dalla messa in mora al saldo».
+  Each norm was read through `cite_law` on 2026-11-26.
+  - **New `tipo_credito='commerciale'`**, for the price of a commercial transaction (D.Lgs. 231/2002,
+    art. 2 co. 1 lett. a): late-payment interest at the rate of art. 5, from the day after the due date
+    of each invoice, with no formal demand (art. 4 co. 1), and the 40 euro lump sum of art. 6 co. 2 for
+    each invoice not paid on time (CJEU C-78/22: one for each late payment). Warnings cover the greater
+    loss, a rate agreed between businesses (art. 5 co. 1, within art. 7; not with a public
+    administration) and transactions concluded before 2013 (LI-101). The draft points to the
+    `decreto_ingiuntivo_fatture` model. That model routed to `tipo_credito='fatture'`, a value the tool
+    refused; it now passes `commerciale`, and a test calls the tool with the fixed parameters of every
+    decreto ingiuntivo model.
+  - **Ordinary credit.** Interest at the legal rate from the day the credit became liquid and due, by
+    operation of law (art. 1282 co. 1 c.c.), and from the claim at the rate of art. 1284 co. 4 c.c. A
+    warning gives the limits of both norms: what the law or the title provides otherwise, rents only from
+    the formal demand (art. 1282 co. 2), co. 4 only if the parties did not fix the rate. The
+    `decreto_ingiuntivo_ordinario` model sends a commercial credit to `decreto_ingiuntivo_fatture`.
+  - **Provisional enforcement.** For an ordinary, commercial or labour credit the draft gives both
+    grounds of art. 642 co. 2 c.p.c., the danger of serious prejudice or documentation signed by the
+    debtor proving the right, one per line, and asks to keep the one that applies (before, only the
+    danger). Professional, condominium and bill-of-exchange credits keep their grounds.
+  - **The other kinds of credit, each from its own rules (LI-101).** No kind asks any more for
+    interest «dalla messa in mora». Norms read on 2026-11-26; the legge cambiaria, in the annex of
+    R.D. 1669/1933, through `fetch_law_article`, since `cite_law` does not reach it.
+    - Professional: the tool does not know the client, so the draft gives two alternatives. For a
+      business or public administration client, the commercial clause: a professional is an
+      «imprenditore» (D.Lgs. 231/2002, art. 2 co. 1 lett. a and c). For any other client, the
+      ordinary clause.
+    - Condominium: interest from each instalment of the contributions due under the approved
+      apportionment (art. 63 disp. att. c.c., art. 1282 c.c.), and from the claim at the co. 4 rate.
+    - Bill of exchange: interest at the legal rate from maturity until the claim, then at the co. 4
+      rate, plus protest and other costs (art. 55 R.D. 1669/1933, also in the direct action, artt. 33
+      and 103). A rate stated in the bill replaces both until payment (warning).
+    - Labour credit: legal interest and the greater loss from the fall in value, from the day each
+      credit accrued (art. 429 co. 3 c.p.c., art. 150 disp. att. c.p.c.). A warning says that for
+      public employees interest is deducted from the revaluation (art. 16 co. 6 L. 412/1991 and
+      art. 22 co. 36 L. 724/1994; Corte cost. 459/2000 for private employees).
+  - **#202, warning only.** `interessi_acconti` and the `atto_di_precetto` model say that it applies the
+    legal rate of art. 1284 co. 1 c.c. only, and name `interessi_corso_causa` for the co. 4 rate, which
+    takes no part payments. A rate choice on `interessi_acconti` is left to a later release.
+- **`cookie-audit`: the newsletter-form probe reads the form's real address (#175).** It read
+  the form's `action` property, which a field named «action» inside the form hides (WordPress
+  forms posting to `admin-ajax.php` have one): the probe threw on any page with such a form, and
+  reported none of the page's forms. It now reads the
+  `action` attribute, resolved against the page as the browser does.
+- **`cerca_ddl` and `ddl_su_norma`: a long search no longer reads as «Senato unreachable» (#185).**
+  The dati.senato.it WAF answers 403 to any GET whose path and query string exceed 2048 bytes,
+  whatever the query says (verified live: 2048 answers, 2049 does not), and POST is refused too.
+  With words of average length, a search of thirteen terms, or six with every filter on, crossed it
+  and came back as `source_down`. The SPARQL queries now travel with their whitespace collapsed,
+  which leaves room for one or two terms more with the same results (checked live against the
+  previous queries). A search that
+  still does not fit is refused before the request, with the reason and what to shorten, and so
+  is an `iter_ddl` atto with an absurd run of suffixes («S.1-B-B-B…»). A bare
+  string passed to `search_ddl` in place of a list of term groups, which turned «codice della
+  strada» into seventeen one-letter clauses, now raises `TypeError`. New live tests run the real
+  `search_ddl` and pin the 2048-byte limit.
+- `plugin/README.md` said 23 skills in its English summary: the plugin ships 30 (and 235 tools, 9 commands, 6 agents).
+- **Act models whose warnings cost the act or the right (G-493, from the 2.17.2 hotfix).** Each was
+  reread on the text in force on Normattiva. Only these models were reread; the others are unchanged
+  (the istanza di esecutorietà model, for one, still counts «40 giorni + 10»).
+  - `opposizione_decreto_ingiuntivo` and `relata_pec_opposizione_di` gave «40 giorni dalla notifica».
+    The term is the one the decree fixes (art. 641 co. 1-2 c.p.c.): 40 days, down to 10 or up to 60
+    for giusti motivi; 50 days, down to 20, for a debtor in another EU State; 60, between 30 and
+    120, elsewhere. A late opposition is admitted only under art. 650: no timely knowledge of the
+    decree (irregular notification, caso fortuito, forza maggiore) or, after C. Cost. 120/1976,
+    knowledge of it but no way to oppose in time for caso fortuito or forza maggiore; never past ten
+    days from the first act of execution. The opposition model is now the atto introduttivo
+    (before the giudice di pace, ricorso semplificato, art. 316 co. 1; before the tribunale,
+    citazione, or ricorso in the rito semplificato, art. 281-decies co. 3), with the art. 645 co. 3
+    hearing and a field for the term in the decree. The `decreto_ingiuntivo` tool's
+    `termini.opposizione` says the same, and so do the `legal://riferimenti/termini-processuali`
+    table and the `legal://riferimenti/checklist-decreto-ingiuntivo` checklist, whose istanza di
+    esecutorietà no longer waits «40 giorni» but the term fixed in the decree.
+  - `avviso_543_5_cpc` was addressed to the debtor. It is notified to the third party, with the
+    numero di ruolo, and, notified, deposited in the file, both by the hearing date; otherwise the
+    pignoramento is inefficace (towards the third parties whose notice is not notified or
+    deposited, art. 543 co. 5 c.p.c.). Fields for the numero di ruolo and the hearing date.
+  - `vendita_immobili` asked to attach an expert valuation (art. 568) and pointed to the catasto
+    calculator. The judge sets the market value on the parties' elements and the art. 569 expert's;
+    what the creditor deposits, within the art. 497 term, is the catasto extract and the
+    twenty-year certificates, or a notarial certificate, on pain of inefficacia, with the
+    transcription cancelled and, without other goods, the process extinguished (art. 567 co. 2-3).
+    The art. 501 ten-day wait is stated too.
+  - The live test that certified «40 giorni» as correct now checks the decree's term, with rows for
+    the other models; `cite_law` names an annex as «Testo tratto da: …» (it read «dall'CODICE
+    CIVILE» for a part without «Allegato» in its name).
+- **The legge Basevi cited as a «d.lgs.» was refused.** A D.Lgs.C.P.S. is a decreto legislativo of the
+  Capo provvisorio dello Stato, and «art. 26 d.lgs. 1577/1947» is how it is cited; since its heading
+  type was measured (G-440) the page counted as another act's, and only «D.Lgs.C.P.S. 1577/1947» or
+  «legge Basevi» read it. A «d.lgs.» now also takes the heading «DECRETO LEGISLATIVO DEL CAPO
+  PROVVISORIO DELLO STATO», dated by its title like any d.lgs.; cited as a legge, or another type, it
+  is still another act. No cache holds the refusal: a date not found is never kept.
+- **Amendments whose entry into force was deferred, served as in force (#172).** Normattiva dated the
+  versions carrying art. 27 of d.lgs. 116/2017 (giudice di pace reform) by superseded dates of its
+  entry-into-force chain (31/10/2021, 2025) and served them as the text in force, `ESATTO`, although
+  the articles' own update notes defer them to 31/10/2027 (d.l. 100/2026). The notes' dated
+  entry-into-force clauses are now read (`lib/visualex/vigenza_differita.py`; the latest note of each
+  provision wins). When one falls after today, the article's table of updates decides: the latest
+  version carries only the deferred act and the acts that deferred it, so the previous version is
+  served as the text in force (case A, e.g. art. 7 c.p.c., version 01/01/2023-30/10/2025); the
+  article itself was inserted by the deferred act, so it is not in force yet (art. 15-bis c.p.c.);
+  otherwise no version is the text in force and it is said (case B, art. 543 c.p.c.). Always
+  `INDICATIVO`, with a notice naming the note and the date, and `upcoming` {amended, 2027-10-31};
+  `cite_law` JSON carries `rinvio`, and `verifica_citazioni` says it, also when the table of updates
+  could not be read (or was read only in part) to tell which text is in force. `storia_norma` and
+  `api.modifiche_articolo` name the version Normattiva wrongly gives as in force, `INDICATIVO`, from
+  the notes of the page the walk already reads (no request more). Checked live on the 20 articles of
+  the c.p.c. and c.c. that carry the note.
+- **A false deferral notice on the articles of the 2005-2006 esecuzioni reform (#177).** Since #179,
+  arts. 567 and 569 c.p.c. (and every article d.l. 35/2005 touched) came out `INDICATIVO` with «non è
+  stato possibile leggere sull'art. 2, comma 3-sexies … se quella data è stata rinviata ancora». Their
+  notes move that entry into force from 1/1/2006 to 1/3/2006, a chain read live as possibly stale.
+  The comma defers part of an article («Le disposizioni di cui ai commi 3, lettera e) …»), so it was
+  «not known» before its dates were looked at, and each reading also walked the article's versions
+  since 2005. A comma all of whose dates have passed (every date it states, with an entry-into-force
+  formula or not) and with no exception or derogation now defers nothing, whatever part it names:
+  the articles are `ESATTO` again with no notice, and no table is read. A comma with an exception
+  or derogation («salvo», «fatte salve», «ad eccezione», «ad esclusione», «eccettuati», «fuorché»,
+  «fermo restando», «in deroga», «diversamente disposto/previsto/stabilito» …) stays not known even
+  with past dates, since it may defer
+  elsewhere; so does a spent comma with a date still to come in other words («si applicano a
+  decorrere dal …»). A date to come is taken only when the comma states no other date, past or
+  future: two dates in one comma may belong to different articles.
+- **Two more provisions of art. 27 d.lgs. 116/2017 served as in force, and a case B notice that
+  said too much (#177).** A scan of all 32 provisions art. 27 amends found:
+  - art. 765 c.p.c. served `ESATTO` with «cancelliere del giudice di pace». Normattiva's notes on that
+    page stop at 31/10/2026, never updated to 2027. A chain of notes whose date was moved later and
+    has now passed is checked against the provision that sets it: art. 32, comma 3 of d.lgs.
+    116/2017, read live as in force today (the page is kept a day). Never a date written in the
+    code.
+    - One date in that comma still to come: the deferral. The chain also takes the acts of the
+      provision's latest table of updates (d.l. 100/2026).
+    - All its dates passed, or the comma repealed: nothing is deferred.
+    - The provision not readable, or its date not known: a notice without a date, `INDICATIVO`,
+      whenever a version read carries the deferred act. The date is not known when the comma has
+      no date or more than one future date, or when it may not be the date of what the chain
+      defers: an exception («salvo», «ad eccezione», «in deroga» …), only part of an article, or
+      another article than the one the notes name.
+
+    Case A now also covers the versions after the deferred one when they carry only the acts that
+    deferred it: version 4 (art. 27), then version 5 (d.l. 162/2019), so version 3 («cancelliere del
+    tribunale») is served. The deferred act in more than one version stays a case B.
+  - art. 73-bis disp. att. c.c. served as repealed, `ESATTO`. Its notes word the deferral «la proroga
+    al 31 ottobre 2027 dell'entrata in vigore della presente abrogazione», with or without «che»,
+    and that wording is now read. A repealed page goes through case A: version 2 is served with the
+    notice, `upcoming` {abrogated, 2027-10-31} and `successione` dated 2027-10-31, `INDICATIVO`.
+  - case B notice: it no longer says the text «already contains» the deferred amendments.
+    Normattiva may have rewritten them since (art. 518 and 521-bis c.p.c., d.lgs. 164/2024) or never
+    applied them (art. 17 l. 108/1996). It now says Normattiva applied later amendments on top, so
+    the text may hold them in whole or in part and is not verified as the text in force.
+
+  `storia_norma` and `api.modifiche_articolo` give the same answers. The AKN channel is unchanged
+  (#177, point 2).
 - **«c.g.c.» was refused as ambiguous.** The key «cgc» of `NOMI_AMBIGUI` caught «c.g.c.» through the
   dotted-acronym collapse, so «art. 190 c.g.c.» (d.lgs. 174/2016) was refused by callers that ask
   for ambiguity first. «cgc» is dropped (no second act was ever named for it) and a name the tables

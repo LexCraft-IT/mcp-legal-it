@@ -26,7 +26,7 @@ What it checks, on provvedimenti whose identifiers are fixed and public:
   one (its date of publication, «Pubblicato il» on the page or `<dataPubblicazione>` in
   the XML, within 30 days of `_clock.today()`).
 
-Reference values: the search page https://www.giustizia-amministrativa.it/web/guest/dcsnprr
+Reference values: the search page https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri
 and the XML/PDF served by https://mdp.giustizia-amministrativa.it/visualizza/ (an HTML page
 instead of the XML since 2026-10: «Pubblicato il 09/11/2021», same text),
 read on 2026-09-25 (AP 17/2021: `<dataPubblicazione>09/11/2021`, deliberated in
@@ -292,14 +292,15 @@ def test_leggi_provvedimento_pubblicato_solo_in_pdf():
 
     CdS sez. VII n. 6915/2026: the portal links only `202606915_11.pdf` (the .html
     and .xml names answer with the error page). About 30% of the latest 50 CdS
-    provvedimenti (15/50 on 2026-09-25) are PDF-only.
+    provvedimenti (15/50 on 2026-09-25) are PDF-only. Since December 2026 mdp serves
+    such a file as an HTML page of its own layout (#211): the text is read.
     """
     out = _call("leggi_provvedimento_amm", sede="cds", nrg=PDF_NRG, nome_file=PDF_FILE)
     assert "%PDF-" not in out and "endobj" not in out, (
         "il tool restituisce i byte grezzi del PDF come testo integrale: " + out[:300]
     )
-    # It says why there is no text and where the official document is.
-    assert "solo in formato PDF" in out and f"nomeFile={PDF_FILE}" in out, out[:400]
+    # Read as text since December 2026 (#211); before, it said why there was no text.
+    assert "Sentenza n. 6915/2026" in out and "P.Q.M." in out, out[:400]
 
 
 def test_leggi_riferimento_inesistente_pagina_di_errore_riconosciuta():
@@ -338,7 +339,10 @@ def test_ultimi_sentenze_tar_lombardia_milano():
         assert re.fullmatch(r"ECLI:IT:TARMI:\d{4}:\d+SEN[TB]", doc.get("ECLI", "")), doc["block"][:200]
         assert doc.get("nrg") and doc.get("nome_file")
     numeri = [int(d["numero"]) for d in docs]
-    assert numeri == sorted(numeri, reverse=True) and len(set(numeri)) == 5, numeri
+    # One judgment deciding joined cases is listed once per case (n. 5664/2026 of TAR Milano on
+    # appeals 4855 and 4856/2025, read 2026-12-14): a row is the number with its NRG.
+    righe = {(d["numero"], d["nrg"]) for d in docs}
+    assert numeri == sorted(numeri, reverse=True) and len(righe) == 5, numeri
 
 
 def test_ultimi_sentenze_tar_lombardia_milano_sono_recenti():

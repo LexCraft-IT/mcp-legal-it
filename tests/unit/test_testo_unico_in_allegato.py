@@ -127,7 +127,7 @@ class TestDecreeCitation:
         _serve_akn(monkeypatch, tu, pagine={";175~art2": _PAGINA_DECRETO_ART1,
                                             ";175:1~art2": _PAGINA_DECRETO_ART1})
         out = await lc._cite_law_impl("art. 2 d.lgs. 175/2024")
-        assert "Testo tratto dall'Allegato" in out.split("###")[0] or "Testo tratto dall'Allegato" in out
+        assert "Testo tratto da: Allegato" in out.split("###")[0] or "Testo tratto da: Allegato" in out
 
 
 class TestTestoUnicoByName:
@@ -141,7 +141,9 @@ class TestTestoUnicoByName:
         "tugt",
         "T.U.G.T.",
     ])
-    def test_names_resolve_to_the_annex(self, nome):
+    def test_names_resolve_to_the_annex(self, nome, monkeypatch):
+        # From the day it applies (art. 131, LI-086); before it, the same act with a notice.
+        monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
         assert resolve_atto(nome) == {"tipo_atto": "decreto legislativo", "data": "2024-11-14",
                                       "numero_atto": "175", "allegato": "1"}
 

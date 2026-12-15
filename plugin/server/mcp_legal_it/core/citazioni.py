@@ -13,12 +13,14 @@ turn, and ``tests/unit/test_citation_gate.py`` checks that it pulls in no
 HTTP stack.
 """
 
+import bisect
 import re
 from dataclasses import dataclass
 
 from mcp_legal_it.core.riferimenti import _parse_reference, _resolve_act
 from mcp_legal_it.lib.visualex.article_suffixes import ARTICLE_SUFFIX_ALTERNATION
-from mcp_legal_it.lib.visualex.map import SIGLE_COME_MESI
+from mcp_legal_it.lib.visualex.map import (LEGGE_PROVINCIALE_NEL_TESTO, LEGGE_REGIONALE_NEL_TESTO, SIGLE_COME_MESI,
+                                             fonte_locale, legge_provinciale, legge_regionale)
 from mcp_legal_it.lib.visualex.models import ANNEX_ID, Norma
 
 # Cassazione decision shape: a decision number followed by a 4-digit year,
@@ -380,6 +382,16 @@ def _estratto(testo: str, start: int, end: int) -> str:
     return re.sub(r"\s+", " ", testo[start:end]).strip()[:80]
 
 
+def _dopo_gli_articoli(testo: str, m: "re.Match") -> "tuple[re.Match, int, str] | None":
+    """``(articles, end of their indicators, rest of the line)`` after an article heading *m*."""
+    lista = _LISTA_ARTICOLI.match(testo, m.end())
+    if not lista:
+        return None
+    dopo = _INDICATORI.match(testo, lista.end()).end()
+    fine_riga = testo.find("\n", dopo)
+    return lista, dopo, testo[dopo: (fine_riga if fine_riga != -1 else len(testo))][:200]
+
+
 def norme_nel_testo(testo: str) -> list[NormaCitata]:
     """Every article of an act cited in *testo*, resolved with the server's resolver.
 
@@ -390,12 +402,15 @@ def norme_nel_testo(testo: str) -> list[NormaCitata]:
     """
     trovate: list[NormaCitata] = []
     for m in _INTESTAZIONE.finditer(testo):
-        lista = _LISTA_ARTICOLI.match(testo, m.end())
-        if not lista:
+        letta = _dopo_gli_articoli(testo, m)
+        if letta is None:
             continue
-        dopo = _INDICATORI.match(testo, lista.end()).end()
-        fine_riga = testo.find("\n", dopo)
-        coda = testo[dopo: (fine_riga if fine_riga != -1 else len(testo))][:200]
+        lista, dopo, coda = letta
+        if fonte_locale(coda):
+            # An article of a regional or provincial law (LI-086): never read as a State act's,
+            # even where its first words would resolve («legge 10 novembre 2014, n. 65 della
+            # Regione Toscana»). leggi_regionali_nel_testo / leggi_provinciali_nel_testo read the law.
+            continue
         info = _atto_dopo(coda)
         if info is None and not _GENITIVO.match(coda) and not _FONTE_NON_RISOLTA.match(coda):
             inizio_riga = testo.rfind("\n", 0, m.start()) + 1
@@ -408,6 +423,45 @@ def norme_nel_testo(testo: str) -> list[NormaCitata]:
         comma = _comma_citato(testo, m.start(), lista.end(), dopo) if len(articoli) == 1 else None
         for articolo in articoli:
             trovate.append(NormaCitata(atto, normalizza_articolo(articolo), estratto, comma))
+    return trovate
+
+
+def leggi_regionali_nel_testo(testo: str) -> list[str]:
+    """Every regional law cited in *testo* («l.r. Toscana 65/2014», «legge regionale 12 marzo 2015,
+    n. 3»), as written, once each. No tool reads a regional law (LI-086): the gate warns on each."""
+    return _leggi_locali_nel_testo(testo, LEGGE_REGIONALE_NEL_TESTO, legge_regionale)
+
+
+def leggi_provinciali_nel_testo(testo: str) -> list[str]:
+    """Every law of the Province autonome di Trento e di Bolzano cited in *testo* («l.p. 13/1997»,
+    «legge 13/1997 della Provincia autonoma di Trento»), as written, once each, as the regional laws."""
+    return _leggi_locali_nel_testo(testo, LEGGE_PROVINCIALE_NEL_TESTO, legge_provinciale)
+
+
+def _leggi_locali_nel_testo(testo: str, pattern: "re.Pattern[str]", riconosce) -> list[str]:
+    """The laws *pattern* reads in *testo*, plus the act after any article *riconosce* as one."""
+    visti, trovate, inizi = set(), [], []
+
+    def aggiungi(estratto: str) -> None:
+        estratto = re.sub(r"\s+", " ", estratto).strip(" ,;:.")
+        if estratto and estratto.lower() not in visti:
+            visti.add(estratto.lower())
+            trovate.append(estratto)
+
+    for m in pattern.finditer(testo):
+        inizi.append(m.start())
+        aggiungi(m.group(0))
+    # An article whose act is such a law (norme_nel_testo leaves it out) is never left silent:
+    # when the pattern above did not read its law, the start of what follows it is.
+    for m in _INTESTAZIONE.finditer(testo):
+        letta = _dopo_gli_articoli(testo, m)
+        if letta is None or not riconosce(letta[2]):
+            continue
+        dopo = letta[1]
+        i = bisect.bisect_left(inizi, dopo)  # inizi is sorted: finditer reads left to right
+        if i < len(inizi) and inizi[i] <= dopo + 40:
+            continue
+        aggiungi(re.split(r"[;.](?:\s|$)|,\s+(?:e|nonché|che)\b", letta[2].strip(), maxsplit=1)[0][:80])
     return trovate
 
 
@@ -646,7 +700,7 @@ _TITOLO_ARTICOLO = re.compile(
 def articolo_servito(testo: str) -> "str | None":
     """The article a ``cite_law``/``fetch_law_article`` text is about, from its first line of body.
 
-    Header lines ("**Fonte**: ...", "**Testo tratto dall'Allegato ...**") are skipped.
+    Header lines ("**Fonte**: ...", "**Testo tratto da: Allegato ...**") are skipped.
     None when the text does not open on an article heading (an annex, a recital).
     """
     corpo = next((r for r in testo.splitlines() if r.strip() and not r.lstrip().startswith("**")), "")

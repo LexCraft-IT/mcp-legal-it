@@ -97,6 +97,9 @@ HOST_PER_FONTE: dict[str, frozenset[str] | None] = {
     "vies": frozenset({"ec.europa.eu"}),
     "cnf": frozenset({"www.consiglionazionaleforense.it"}),
     "dpa_probe": None,
+    # Not a legal source: the daily new-version notice of the .mcpb build
+    # (mcp_legal_it/_update_check.py, LEGAL_UPDATE_CHECK, LI-096). Off unless the .mcpb switches it on.
+    "github_releases": frozenset({"api.github.com"}),
 }
 
 
@@ -226,11 +229,12 @@ def motivo_rifiuto_host(fonte: str, url: httpx.URL) -> str | None:
         return f"schema non consentito: {url.scheme!r}"
     if url.userinfo:
         return "credenziali nell'URL"
-    if fonte == "brocardi":
-        from mcp_legal_it.lib import _brocardi_switch
+    from mcp_legal_it.lib import _brocardi_switch
 
-        if not _brocardi_switch.enabled():
-            return "Brocardi è disattivato"
+    # Any Brocardi URL, whatever the source asking for it (a supplier probe pointed at
+    # brocardi.it included): while Brocardi is off nothing reaches it.
+    if _brocardi_switch.is_brocardi_url(str(url)) and not _brocardi_switch.enabled():
+        return "Brocardi non è attivo"
     ammessi = HOST_PER_FONTE.get(fonte, frozenset())
     if ammessi is not None and url.host not in ammessi:
         return f"host non previsto per la fonte: {url.host!r}"

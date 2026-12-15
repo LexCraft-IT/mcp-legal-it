@@ -1,6 +1,6 @@
 # Guida agli strumenti
 
-mcp-legal-it espone 235 tool MCP. Questo documento è la guida discorsiva: per ogni tool
+mcp-legal-it espone 233 tool MCP per default, 235 con Brocardi acceso (`LEGAL_BROCARDI=on`). Questo documento è la guida discorsiva: per ogni tool
 trattato riporta parametri, uso tipico ed esempio concreto.
 
 > **Copertura**: 147 tool su 235. Mancano le schede dei moduli aggiunti dalla v2.6 in poi —
@@ -21,7 +21,7 @@ trattato riporta parametri, uso tipico ed esempio concreto.
 | Recupero credito | `interessi_mora` → `rivalutazione_monetaria` → `decreto_ingiuntivo` → `parcella_avvocato_civile` |
 | Causa civile | `contributo_unificato` → `scadenza_processuale` → `scadenze_impugnazioni` → `preventivo_civile` |
 | Successione | `calcolo_eredita` → `imposte_successione` → `calcolo_valore_catastale` |
-| Analisi norma | `cite_law` → `cerca_brocardi` → `cerca_giurisprudenza` → `leggi_sentenza` |
+| Analisi norma | `cite_law` → `giurisprudenza_su_norma` → `leggi_sentenza` (con Brocardi acceso anche `cerca_brocardi`) |
 | Privacy / GDPR | `cite_law` (art. GDPR) → `cerca_provvedimenti_garante` → `leggi_provvedimento_garante` |
 
 ---
@@ -296,7 +296,7 @@ _Interessi legali con acconti intermedi: ogni pagamento parziale riduce il capit
 - `acconti` (list[dict], obbligatorio) — lista di dict con `data` (YYYY-MM-DD) e `importo` (float).
 - `data_fine` (str, obbligatorio) — data fine decorrenza (YYYY-MM-DD).
 
-**Quando usare**: crediti con pagamenti parziali dilazionati nel tempo (rate, acconti stragiudiziali).
+**Quando usare**: crediti con pagamenti parziali dilazionati nel tempo (rate, acconti stragiudiziali). Applica solo il saggio legale dell'art. 1284 co. 1 c.c.: per il saggio del co. 4 (dalla domanda giudiziale) usare `interessi_corso_causa`, che non gestisce acconti.
 
 **Esempio**: `interessi_acconti(capitale=10000, data_inizio="2021-01-01", acconti=[{"data":"2022-06-01","importo":3000}], data_fine="2025-01-01")` → interessi calcolati per sub-periodi con capitale residuo post-acconto.
 
@@ -594,8 +594,8 @@ _Genera bozza di ricorso per decreto ingiuntivo con giudice competente per valor
 - `creditore` (str, obbligatorio) — nome del creditore.
 - `debitore` (str, obbligatorio) — nome del debitore.
 - `importo` (float, obbligatorio) — importo del credito in euro.
-- `tipo_credito` (str, opzionale, default `"ordinario"`) — `'ordinario'`, `'professionale'`, `'condominiale'`, `'cambiale'`.
-- `provvisoria_esecuzione` (bool, opzionale, default `False`) — `True` per richiedere clausola art. 642 c.p.c.
+- `tipo_credito` (str, opzionale, default `"ordinario"`) — `'ordinario'` (interessi ex art. 1282 c.c. e, dalla domanda, art. 1284 co. 4 c.c.), `'commerciale'` (transazione commerciale, D.Lgs. 231/2002: interessi moratori dal giorno successivo alla scadenza, senza costituzione in mora, e importo forfettario di 40 euro per fattura, art. 6 co. 2; tasso concordato tra imprese in avvertenza; per l'elenco delle fatture il modello `decreto_ingiuntivo_fatture`), `'professionale'` (la bozza dà due ipotesi: cliente impresa o PA, interessi come `'commerciale'`, art. 2 co. 1 lett. a e c D.Lgs. 231/2002; altro cliente, come `'ordinario'`), `'condominiale'` (contributi dovuti in base allo stato di ripartizione approvato, art. 63 disp. att. c.c.: interessi dalla scadenza di ciascuna rata, art. 1282 c.c., e dalla domanda art. 1284 co. 4 c.c.), `'cambiale'` (interessi al tasso legale dalla scadenza alla domanda e poi al saggio dell'art. 1284 co. 4 c.c., o nella misura indicata nel titolo fino al saldo, e spese di protesto, art. 55 R.D. 1669/1933), `'retribuzioni'` (interessi legali e rivalutazione dalla maturazione, art. 429 co. 3 c.p.c.; per i dipendenti pubblici senza cumulo, in avvertenza).
+- `provvisoria_esecuzione` (bool, opzionale, default `False`) — `True` per richiedere clausola art. 642 c.p.c. (per i crediti ordinari, commerciali e di lavoro la bozza propone i due motivi del co. 2: pericolo di grave pregiudizio nel ritardo o documentazione sottoscritta dal debitore).
 
 **Quando usare**: avviare il procedimento monitorio per crediti certi, liquidi ed esigibili.
 
@@ -1844,7 +1844,7 @@ _Recupero a basso livello con parametri espliciti (tipo atto, anno, numero) — 
 ---
 
 ### `fetch_law_annotations`
-_Recupera le annotazioni Brocardi per un articolo (ratio legis, spiegazione dottrinale, massime) con parametri espliciti._
+_Recupera le annotazioni Brocardi per un articolo (ratio legis, spiegazione dottrinale, massime) con parametri espliciti. Esposto solo con Brocardi acceso (`LEGAL_BROCARDI=on`)._
 
 **Parametri**: `act_type` (str, obbligatorio); `article` (str, obbligatorio); `date` (str, opzionale); `act_number` (str, opzionale).
 
@@ -1855,7 +1855,7 @@ _Recupera le annotazioni Brocardi per un articolo (ratio legis, spiegazione dott
 ---
 
 ### `cerca_brocardi`
-_Cerca annotazioni Brocardi da un riferimento in linguaggio naturale, restituendo anche i riferimenti strutturati alle sentenze della Cassazione utilizzabili con `leggi_sentenza`._
+_Cerca annotazioni Brocardi da un riferimento in linguaggio naturale, restituendo anche i riferimenti strutturati alle sentenze della Cassazione utilizzabili con `leggi_sentenza`. Esposto solo con Brocardi acceso (`LEGAL_BROCARDI=on`)._
 
 **Parametri**: `reference` (str, obbligatorio) — es. `"art. 2043 c.c."`, `"art. 575 c.p."`, `"art. 13 Costituzione"`.
 

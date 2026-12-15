@@ -26,6 +26,7 @@ from mcp_legal_it.lib.giustizia_amm.client import (
     _extract_p_auth,
     _extract_portlet_id,
     _is_error_page,
+    PaginaNonRiconosciuta,
     _parse_results,
     _parse_total,
     _parse_xml_text,
@@ -51,15 +52,16 @@ from mcp_legal_it.tools.giustizia_amm import (
 
 _PORTLET = "decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_XKc17mrB8J10"
 _ACTION = (
-    "https://www.giustizia-amministrativa.it/web/guest/dcsnprr"
+    "https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri"
     f"?p_p_id={_PORTLET}&p_p_lifecycle=1&p_p_state=normal&p_p_mode=view"
-    f"&_{_PORTLET}_javax.portlet.action=search&p_auth=6O8im78W"
+    f"&_{_PORTLET}_jakarta.portlet.action=search"
 )
 
-# The real search page: the portlet id and p_auth live only in the form action.
+# The real search page (December 2026, #211): the portlet id lives in the form action,
+# which no longer carries p_auth.
 _SEARCH_PAGE_HTML = f"""
 <html><body>
-<form id="_{_PORTLET}_provvedimentiForm" action="{_ACTION}" method="post">
+<form class="form-provvedimenti" id="_{_PORTLET}_provvedimentiForm" action="{_ACTION}" method="post">
 <input type="text" name="_{_PORTLET}_searchtextProvvedimenti" value="">
 <select name="_{_PORTLET}_sedeProvvedimenti"><option value=""></option>
 <option value="Roma">Roma</option></select>
@@ -79,59 +81,62 @@ _PAUTH_HTML_NONE = """
 <html><body><form action="/web/guest/dcsnprr" method="post"></form></body></html>
 """
 
-# Two real result items (TAR Roma + Consiglio di Stato) plus the pagination
-# footer, which is ALSO an <article class="ricerca--item"> and must be skipped.
-_SEARCH_HTML = """
+# A result card as the portal draws it since December 2026 (#211), trimmed from a live answer.
+# The copy button carries the document URL on every card; the «Visualizza» link carries it only
+# for a PDF (an HTML document opens in-page, href="#").
+def _card(schema, nrg, nome_file, tipo, sede, sezione, numero, ecli, snippet="", pdf=False):
+    url = ("https://mdp.giustizia-amministrativa.it/visualizza/?nodeRef=&amp;"
+           f"schema={schema}&amp;nrg={nrg}&amp;nomeFile={nome_file}&amp;subDir=Provvedimenti")
+    href = url if pdf else "#"
+    return f"""
+<div class="service-card col">
+ <!-- NGR -->
+ <div class="service-card__meta mb-1"><span class="me-1">NGR:</span><span>{nrg}</span></div>
+ <div class="service-card__header d-flex align-items-start justify-content-between">
+  <div class="flex-grow-1 service-card__title-wrap">
+   <span class="mdp-provvedimento-card__reference"><b>{tipo}</b> sede di <b>{sede}</b>, sezione <b>{sezione}</b>, numero provv.: <b>{numero}</b></span>
+  </div>
+  <button type="button" class="btn btn-xs btn-only-icon mdp-provvedimento-card__copy-btn" data-copy="{url}" title="Copia"></button>
+ </div>
+ <div class="service-card__body d-flex flex-column justify-content-start">
+  <div class="d-flex align-items-center gap-1">
+   <a class="visited-provvedimenti clickable" href="{href}" target="_blank">{numero} ({sede}, {sezione}) {"pdf" if pdf else "html"}</a>
+  </div>
+  <div class="service-card__description mdp-provvedimento-card__snippet">{snippet}</div>
+ </div>
+ <div class="service-card__meta">{ecli}</div>
+</div>"""
+
+
+def _results_page(count_html, *cards):
+    return f"""
 <html><body>
-<article class="ricerca--item">
- <div class="ricerca--item__footer row">
-  <div class="col-sm-12">
-   <a class="visited-provvedimenti clickable" data-idprovv="Ob28x58BHkNp04hX6Cof"
-      data-nrg="202510565" data-sede="tar_rm"
-      href="https://mdp.giustizia-amministrativa.it/visualizza/?nodeRef=&amp;schema=tar_rm&amp;nrg=202510565&amp;nomeFile=202614035_01.html&amp;subDir=Provvedimenti"
-      target="_blank"><img alt="Apri il documento html originale"/></a>
-   <a class="visited-provvedimenti clickable visualizza-provvedimento-h" href="#">
-    202614035 (ROMA, SEZIONE 3Q) html
-   </a>
-  </div>
-  <div class="col-sm-12">
-   <b>SENTENZA</b> sede di <b>ROMA</b>, sezione <b>SEZIONE 3Q</b>, numero provv.: <b>202614035</b>
-  </div>
-  <div class="col-sm-12 snippet">
-   ...Si tratterebbe di criticit&agrave; rilevanti anche dal punto di vista degli operatori
-   economici e non solo dell'interesse <em>pubblico</em>. 2....
-  </div>
-  <div class="col-sm-12">Numero ricorso: <b>202510565</b></div>
-  <div class="col-sm-12"><b>ECLI:IT:TARLAZ:2026:14035SENT</b></div>
- </div>
-</article>
-<article class="ricerca--item">
- <div class="ricerca--item__footer row">
-  <div class="col-sm-12">
-   <a class="visited-provvedimenti clickable" data-nrg="202401476" data-sede="cds"
-      href="https://mdp.giustizia-amministrativa.it/visualizza/?nodeRef=&amp;schema=cds&amp;nrg=202401476&amp;nomeFile=202605674_18.html&amp;subDir=Provvedimenti"
-      target="_blank"><img alt="Apri il documento html originale"/></a>
-   <a class="visited-provvedimenti clickable visualizza-provvedimento-h" href="#">
-    202605674 (CONSIGLIO DI STATO, SEZIONE 5) html
-   </a>
-  </div>
-  <div class="col-sm-12">
-   <b>ORDINANZA</b> sede di <b>CONSIGLIO DI STATO</b>, sezione <b>SEZIONE 5</b>, numero provv.: <b>202605674</b>
-  </div>
-  <div class="col-sm-12 snippet">...appalto di servizi e <em>esclusione</em> dalla gara...</div>
-  <div class="col-sm-12">Numero ricorso: <b>202401476</b></div>
-  <div class="col-sm-12"><b>ECLI:IT:CDS:2026:5674ORD</b></div>
- </div>
-</article>
-<article class="ricerca--item">
- <div class="ricerca--item__footer row">
-  <div class="col-sm-12">Risultati da 1 a 20 di 16297 totali</div>
-  <div class="col-sm-12"><a href="#">Primo</a><a href="#">Successivo</a></div>
- </div>
-</article>
+<div class="results__heading"><div class="banner__noresult"></div>{count_html}</div>
+<div class="results">{"".join(cards)}</div>
 </body></html>
 """
 
+
+# Two real results (TAR Roma, an HTML document; Consiglio di Stato, a PDF) under the count.
+_SEARCH_HTML = _results_page(
+    '<p class="summary"><span class="summary__count">16297</span> risultati trovati</p>',
+    _card("tar_rm", "202510565", "202614035_01.html", "SENTENZA", "ROMA", "SEZIONE 3Q", "202614035",
+          "ECLI:IT:TARLAZ:2026:14035SENT",
+          "...Si tratterebbe di criticit&agrave; rilevanti anche dal punto di vista degli operatori\n"
+          "   economici e non solo dell'interesse <em>pubblico</em>. 2...."),
+    _card("cds", "202401476", "202605674_18.pdf", "ORDINANZA", "CONSIGLIO DI STATO", "SEZIONE 5",
+          "202605674", "ECLI:IT:CDS:2026:5674ORD",
+          "...appalto di servizi e <em>esclusione</em> dalla gara...", pdf=True),
+)
+
+# «0 risultati trovati!»: the answer to a search that found nothing.
+_SEARCH_HTML_ZERO = """
+<html><body>
+<div class="results__heading"><div class="banner__noresult">0 risultati trovati!</div></div>
+</body></html>
+"""
+
+# A page with neither a count nor the «0 risultati trovati» banner: not the results page.
 _SEARCH_HTML_EMPTY = """<html><body><div class="risultati"></div></body></html>"""
 
 # Real <GA> shape: sections are nested under <Provvedimento>, never direct
@@ -205,9 +210,9 @@ def _make_mock_response(html_or_bytes, status: int = 200):
 # ---------------------------------------------------------------------------
 
 class TestEndpoint:
-    def test_search_path_is_dcsnprr(self):
-        """The old /web/guest/-/ricerca-giurisprudenza path 404s since 2026."""
-        assert _SEARCH_PATH == "/web/guest/dcsnprr"
+    def test_search_path_is_the_december_2026_page(self):
+        """/web/guest/dcsnprr redirects here since the portal upgrade of December 2026 (#211)."""
+        assert _SEARCH_PATH == "/it/web/guest/decisione-e-pareri"
 
     def test_search_path_is_not_the_dead_one(self):
         assert "ricerca-giurisprudenza" not in _SEARCH_PATH
@@ -235,8 +240,11 @@ class TestExtractFormAction:
 
 
 class TestExtractPAuth:
-    def test_extracts_from_form_action_url(self):
-        assert _extract_p_auth(_SEARCH_PAGE_HTML) == "6O8im78W"
+    def test_action_without_token_since_december_2026(self):
+        # the action lost p_auth in the upgrade of December 2026 (#211): nothing to read, no error
+        assert _extract_p_auth(_SEARCH_PAGE_HTML) == ""
+        old = _SEARCH_PAGE_HTML.replace("jakarta.portlet.action=search", "javax.portlet.action=search&p_auth=6O8im78W")
+        assert _extract_p_auth(old) == "6O8im78W"
 
     def test_extracts_from_hidden_input(self):
         assert _extract_p_auth(_PAUTH_HTML_HIDDEN_INPUT) == "testToken123"
@@ -276,7 +284,10 @@ class TestBuildSearchParams:
 
     def test_mandatory_mode_fields_always_present(self):
         params = _build_search_params(_PORTLET)
-        assert params[f"_{_PORTLET}_searchModeRadio"] == "provv"
+        assert params[f"_{_PORTLET}_searchMode"] == "provv"
+        assert f"_{_PORTLET}_searchModeRadio" not in params
+        # without the button's own field the portal serves the empty form again (#211)
+        assert params[f"_{_PORTLET}_findBtn"] == "true"
         assert params[f"_{_PORTLET}_isAdvancedSearch"] == "false"
 
     def test_all_keys_are_portlet_scoped(self):
@@ -371,17 +382,30 @@ class TestParseResults:
         assert doc.sede == "cds"
         assert doc.sede_label == "Consiglio di Stato"
         assert doc.nrg == "202401476"
-        assert doc.nome_file == "202605674_18.html"
+        # a PDF: its URL is on the «Visualizza» link as well as on the copy button
+        assert doc.nome_file == "202605674_18.pdf"
         assert doc.tipo == "ORDINANZA"
+        assert doc.ecli == "ECLI:IT:CDS:2026:5674ORD"
 
     def test_empty_html_returns_empty_list(self):
         assert _parse_results(_SEARCH_HTML_EMPTY) == []
 
+    def test_html_document_url_is_read_from_the_copy_button(self):
+        # an HTML document's «Visualizza» link is href="#": the URL is on data-copy (#211)
+        doc = _parse_results(_SEARCH_HTML)[0]
+        assert (doc.sede, doc.nrg, doc.nome_file) == ("tar_rm", "202510565", "202614035_01.html")
+        assert "\n" not in doc.oggetto
+
+    def test_unreadable_card_is_a_changed_page_not_a_dropped_row(self):
+        card = _card("cds", "202401476", "202605674_18.pdf", "ORDINANZA", "CONSIGLIO DI STATO",
+                     "SEZIONE 5", "202605674", "").replace("data-copy=", "data-x=").replace(
+                     'href="https://mdp', 'href="https://example')
+        with pytest.raises(PaginaNonRiconosciuta):
+            _parse_results(_results_page("", card))
+
     def test_unknown_schema_uses_code_as_label(self):
-        html = """<html><body><article class="ricerca--item">
-        <a data-sede="tar_zz" data-nrg="1"
-           href="https://mdp.giustizia-amministrativa.it/visualizza/?schema=tar_zz&nrg=1&nomeFile=x.html"></a>
-        </article></body></html>"""
+        html = _results_page("", _card("tar_zz", "1", "x.html", "SENTENZA", "ZZ", "SEZIONE 1",
+                                         "202600001", ""))
         results = _parse_results(html)
         assert len(results) == 1
         assert results[0].sede_label == "tar_zz"
@@ -558,10 +582,28 @@ class TestCercaImpl:
 
     @pytest.mark.asyncio
     async def test_no_results_message(self):
-        with _patch_session(search_html=_SEARCH_HTML_EMPTY):
+        with _patch_session(search_html=_SEARCH_HTML_ZERO):
             result = await _cerca_giurisprudenza_amministrativa_impl(query="xyzzy")
         assert result.success is False
         assert result.error_type == "no_results"
+
+    @pytest.mark.asyncio
+    async def test_unknown_page_is_a_source_error_not_no_results(self):
+        # #211: the portal served the empty form again and every search said «nessun provvedimento»
+        for page in (_SEARCH_HTML_EMPTY, _SEARCH_PAGE_HTML):
+            with _patch_session(search_html=page):
+                result = await _cerca_giurisprudenza_amministrativa_impl(query="xyzzy")
+            assert result.success is False
+            assert result.error_type == "source_down"
+            assert "cambiata" in result.error_message
+
+    @pytest.mark.asyncio
+    async def test_announced_results_without_cards_is_a_source_error(self):
+        page = _results_page('<p class="summary"><span class="summary__count">12</span> risultati trovati</p>')
+        with _patch_session(search_html=page):
+            result = await _cerca_giurisprudenza_amministrativa_impl(query="xyzzy")
+        assert result.error_type == "source_down"
+        assert "12 risultati" in result.error_message
 
     @pytest.mark.asyncio
     async def test_network_error_surfaces_as_source_down(self):
@@ -659,35 +701,11 @@ class TestUltimiProvvedimentiImpl:
 
 # Trimmed copy of the REAL result item + footer for AP 17/2021 (query with
 # anno=2021, numero=17: "Risultati da 1 a 1 di 1 totali").
-_SEARCH_HTML_AP17 = """
-<html><body>
-<article class="ricerca--item">
- <div class="ricerca--item__footer row">
-  <div class="col-sm-12">
-   <a data-sede="cds" data-nrg="202105584" data-idprovv="c3xlSpMBITmkOkrmiUpf"
-      href="https://mdp.giustizia-amministrativa.it/visualizza/?nodeRef=&amp;schema=cds&amp;nrg=202105584&amp;nomeFile=202100017_11.html&amp;subDir=Provvedimenti"
-      class="visited-provvedimenti clickable" target="_blank"><img alt="Apri il documento html originale"></a>
-   <a data-word="" href="#" class="visited-provvedimenti clickable visualizza-provvedimento-h">202100017 (CONSIGLIO DI STATO, SEZIONE P) html
-   </a>
-  </div>
-  <div class="col-sm-12">
-   <b>SENTENZA</b> sede di <b>CONSIGLIO DI STATO</b>, sezione <b>SEZIONE P</b>, numero provv.: <b>202100017</b>
-  </div>
-  <div class="col-sm-12 snippet">...<em>demaniali</em> <em>marittime</em>. 38.2....</div>
-  <div class="col-sm-12">Numero ricorso: <b>202105584</b></div>
-  <div class="col-sm-12"><b>ECLI:IT:CDS:2021:17APLE</b></div>
- </div>
-</article>
-<article class="ricerca--item">
- <div class="ricerca--item__footer row">
-  <div class="col-sm-12">
-
-   Risultati da 1 a 1 di 1 totali
-  </div>
- </div>
-</article>
-</body></html>
-"""
+_SEARCH_HTML_AP17 = _results_page(
+    '<p class="summary"><span class="summary__count">1</span> risultati trovati</p>',
+    _card("cds", "202105584", "202100017_11.html", "SENTENZA", "CONSIGLIO DI STATO", "SEZIONE P",
+          "202100017", "ECLI:IT:CDS:2021:17APLE", "...<em>demaniali</em> <em>marittime</em>. 38.2...."),
+)
 
 
 class TestCitationForm:
@@ -726,6 +744,7 @@ class TestPortalTotal:
         assert _parse_total(_SEARCH_HTML_AP17) == 1
         assert _parse_total(_SEARCH_HTML) == 16297
         assert _parse_total(_SEARCH_HTML_EMPTY) is None
+        assert _parse_total(_SEARCH_HTML_ZERO) == 0
 
     @pytest.mark.asyncio
     async def test_count_says_it_is_a_page_of_a_larger_answer(self):
@@ -1083,6 +1102,8 @@ from pathlib import Path as _Path
 
 _GA_FIXTURES = _Path(__file__).resolve().parents[1] / "fixtures" / "giustizia_amm"
 _AP17_HTML = (_GA_FIXTURES / "ap17_2021.html").read_bytes()
+# A provvedimento filed as PDF, which mdp serves as a second HTML layout since December 2026 (#211).
+_CDS_DA_PDF_HTML = (_GA_FIXTURES / "cds_8780_2026_da_pdf.html").read_bytes()
 _MDP_404_REAL = (_GA_FIXTURES / "pagina_non_trovata.html").read_bytes()
 # Parere n. 1918/2026 of the Sezione Prima (the parties are already -OMISSIS- on the portal).
 _PARERE_HTML = (_GA_FIXTURES / "parere_1918_2026.html").read_bytes()
@@ -1105,6 +1126,19 @@ def _assert_stesse_parole(page: bytes, text: str) -> None:
 
 
 class TestHtmlDocument:
+    def test_the_layout_of_a_pdf_is_a_document_with_its_heading(self):
+        # #211: «pagina di errore» on every .pdf; the text was there, in another layout
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document, is_document_html
+
+        assert is_document_html(_CDS_DA_PDF_HTML) is True
+        assert _is_error_page(_CDS_DA_PDF_HTML) is False
+        title, text, meta = _parse_html_document(_CDS_DA_PDF_HTML)
+        # the second line is classed "body" by the portal's converter, and still belongs to the heading
+        assert title == "Il Consiglio di Stato in sede giurisdizionale (Sezione Terza)"
+        assert meta == {"tipologia": "Sentenza", "numero": "8780/2026", "data_pubblicazione": "27/11/2026"}
+        assert "\n\nDISPOSITIVO\n\nP.Q.M." in text
+        assert "<" not in text and "font-family" not in text
+
     def test_the_page_is_a_document_not_an_error(self):
         from mcp_legal_it.lib.giustizia_amm.client import is_document_html
 
