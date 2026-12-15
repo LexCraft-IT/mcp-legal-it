@@ -1053,6 +1053,12 @@ described in those sections, not repeated here. Upgrading from 2.x:
   server runs without the disk cache.
 
 ### Fixed
+- **FOI index through October 2026 (#210).** September 104,3 and October 105,4 (base 2025=100;
+  126,6 and 128,0 in the 2015 series), with their official annual and two-year changes, from the
+  ISTAT comunicati in GU n. 248 of 24-10-2026 (26A05582) and n. 274 of 24-11-2026 (26A06116);
+  August's changes cite the September comunicato's table. `scripts/refresh_data.py` now takes the
+  period right above the index on the ISTAT page, whose header metadata may lag a month: it would
+  have filed October's value as September.
 - **TAR and Consiglio di Stato searches answer again after the portal upgrade of December 2026
   (#211).** `cerca_giurisprudenza_amministrativa`, `giurisprudenza_amm_su_norma` and
   `ultimi_provvedimenti_amm` said «nessun provvedimento» to every query: the search moved to

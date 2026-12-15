@@ -74,6 +74,15 @@ def test_parse_foi_page_real_snapshot():
     assert raccordo == Decimal("1.214")
 
 
+def test_parse_foi_page_takes_the_tables_period_not_the_header_metadata():
+    # 2026-12-15: the header metadata still said «Settembre 2026» above the «OTTOBRE 2026»
+    # table; reading the first period would have filed October's 105,4 as September.
+    html = ('<div class="meta">Periodo di riferimento: Settembre 2026 '
+            'Data pubblicazione: 17 Novembre 2026</div>' + ISTAT_HTML)
+    year, month, value, _ = rd.parse_foi_page(html)
+    assert (year, month, value) == (2026, 6, Decimal("102.8"))
+
+
 def test_parse_foi_page_missing_period():
     with pytest.raises(ValueError, match="periodo di riferimento"):
         rd.parse_foi_page("<html>niente</html>")
