@@ -30,6 +30,7 @@ import httpx
 
 from src.lib._http import retry_request
 from src.lib._paging import page, resume_hint
+from src.lib.cerdef._tls import ssl_context
 from bs4 import BeautifulSoup
 
 _BASE = "https://def.finanze.it/DocTribFrontend/"
@@ -215,7 +216,7 @@ class CerdefSession:
 
     async def __aenter__(self) -> "CerdefSession":
         self._client = httpx.AsyncClient(
-            timeout=_TIMEOUT, headers=_HEADERS, follow_redirects=True
+            timeout=_TIMEOUT, headers=_HEADERS, follow_redirects=True, verify=ssl_context()
         )
         return self
 
@@ -637,7 +638,7 @@ async def fetch_provvedimento(guid: str) -> ProvvedimentoDetail:
             "cerca_giurisprudenza_tributaria o ultime_sentenze_tributarie"
         )
     async with httpx.AsyncClient(
-        timeout=_TIMEOUT, headers=_HEADERS, follow_redirects=True
+        timeout=_TIMEOUT, headers=_HEADERS, follow_redirects=True, verify=ssl_context()
     ) as client:
         params = {"id": guid}
         try:

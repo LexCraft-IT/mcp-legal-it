@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.17.4] - 2026-12-15
 
 ### Fixed
 - **FOI index through October 2026 (#210).** September 104,3 and October 105,4 (base 2025=100;
@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   twice, and its header metadata may lag a month (on 15 December it said «Settembre 2026» above
   the «OTTOBRE 2026» table): the script now takes the period right above the index, so October's
   value is never filed as September.
+- **CeRDEF answers again (#217).** `def.finanze.it` sends only its leaf certificate, without the
+  *Sectigo Public Server Authentication CA OV R36* intermediate: browsers fetch it through the AIA
+  extension, Python does not, and every CeRDEF tool failed with `CERTIFICATE_VERIFY_FAILED`. The
+  public intermediate (valid to 2036, chaining to certifi's Sectigo R46 root, SHA-256 pinned in a
+  test) is now trusted for the CeRDEF client only; TLS verification stays on. A live test fails
+  the day the server sends its chain again, so the pin can be dropped. Thanks to Felix85397.
+- **`cerca_giurisprudenza_amministrativa` says that `numero` does not override `query` (#211).**
+  The portal applies the search text together with the number: a word absent from the
+  provvedimento gives «nessun provvedimento». The description now says to leave `query` empty, or
+  use a word surely in it, when searching by number. Thanks to Felix85397.
 
 ## [2.17.3] - 2026-12-15
 
