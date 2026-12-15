@@ -1053,6 +1053,14 @@ described in those sections, not repeated here. Upgrading from 2.x:
   server runs without the disk cache.
 
 ### Fixed
+- **CeRDEF answers again (#217).** `def.finanze.it` sends only its leaf certificate, without the
+  *Sectigo Public Server Authentication CA OV R36* intermediate: Python cannot build the chain and
+  every CeRDEF tool failed with `CERTIFICATE_VERIFY_FAILED`. The public intermediate (to 2036,
+  chaining to certifi's Sectigo R46 root, SHA-256 pinned in a test) is trusted by the CeRDEF client
+  only, passed to `async_client` as `verify`; TLS verification stays on. A live test fails the day
+  the server sends its chain again. Thanks to Felix85397.
+- **`cerca_giurisprudenza_amministrativa` says that `numero` does not override `query` (#211):**
+  leave `query` empty, or use a word surely in the provvedimento, when searching by number.
 - **FOI index through October 2026 (#210).** September 104,3 and October 105,4 (base 2025=100;
   126,6 and 128,0 in the 2015 series), with their official annual and two-year changes, from the
   ISTAT comunicati in GU n. 248 of 24-10-2026 (26A05582) and n. 274 of 24-11-2026 (26A06116);
