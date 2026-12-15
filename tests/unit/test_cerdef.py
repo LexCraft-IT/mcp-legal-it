@@ -1134,3 +1134,48 @@ async def test_live_guid_inesistente():
     result = await _cerdef_leggi_provvedimento_impl("{00000000-0000-4000-8000-000000000000}")
     assert result.error_type == "source_error", result.to_str()[:400]
     assert "inesistente" in result.to_str()
+
+
+# ---------------------------------------------------------------------------
+# TLS: def.finanze.it does not send its intermediate (#217)
+# ---------------------------------------------------------------------------
+
+class TestCerdefTls:
+    def test_shipped_intermediate_is_the_pinned_one(self):
+        import hashlib
+        import ssl
+
+        from src.lib.cerdef import _tls
+
+        der = ssl.PEM_cert_to_DER_cert(_tls.SECTIGO_OV_R36_PEM)
+        assert hashlib.sha256(der).hexdigest().upper() == _tls.SECTIGO_OV_R36_SHA256
+
+    def test_verification_stays_on(self):
+        import ssl
+
+        from src.lib.cerdef._tls import ssl_context
+
+        ctx = ssl_context()
+        assert ctx.verify_mode == ssl.CERT_REQUIRED
+        assert ctx.check_hostname is True
+
+    def test_every_cerdef_client_uses_the_context(self):
+        import inspect
+
+        from src.lib.cerdef import client
+
+        source = inspect.getsource(client)
+        assert source.count("httpx.AsyncClient(") == source.count("verify=ssl_context()") == 2
+        assert "verify=False" not in source
+
+    @pytest.mark.live
+    def test_def_finanze_chain_needs_the_intermediate(self):
+        import httpx
+
+        from src.lib.cerdef._tls import ssl_context
+
+        url = "https://def.finanze.it/DocTribFrontend/"
+        assert httpx.get(url, verify=ssl_context(), timeout=30).status_code < 500
+        # If this starts passing, the server sends its chain again and the pin can go.
+        with pytest.raises(httpx.ConnectError):
+            httpx.get(url, timeout=30)

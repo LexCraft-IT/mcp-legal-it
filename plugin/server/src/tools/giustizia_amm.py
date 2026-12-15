@@ -239,7 +239,10 @@ async def cerca_giurisprudenza_amministrativa(
             restituiti (ordinati dal più recente), quindi per anni remoti conviene
             indicare anche `numero` o restringere la query.
         numero: Numero del provvedimento (es. "1234"); con `anno` individua il
-            provvedimento esatto (es. anno="2023" + numero="1234")
+            provvedimento esatto (es. anno="2023" + numero="1234"). Il portale applica
+            comunque anche `query`: una parola assente dal provvedimento dà «nessun
+            provvedimento». Per cercarlo per numero lasciare `query` vuota o usare una
+            parola che vi compare di sicuro (#211).
         max_risultati: Numero massimo di risultati (default 10, max 50)
     """
     result = await _cerca_giurisprudenza_amministrativa_impl(
