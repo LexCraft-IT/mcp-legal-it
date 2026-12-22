@@ -12,10 +12,10 @@ Claude Code — non è un prodotto separato mantenuto a mano. Contiene:
 
 - **`.agents/skills/`** — 42 skill in formato SKILL.md (28 skill del corpus +
   6 skill derivate dagli agenti specialisti + 8 derivate dagli slash command;
-  `cookie-audit` ed `esporta-documento` sono escluse — la prima perché il suo
-  workflow pilota tool browser specifici di Claude, la seconda perché il suo
+  `cookie-audit`, `esporta-documento` e `collegamenti-atto` sono escluse — la prima perché il suo
+  workflow pilota tool browser specifici di Claude, le altre due perché il loro
   corpo cita percorsi `${CLAUDE_PLUGIN_ROOT}`, non risolvibili fuori da un
-  processo plugin Claude — entrambe non funzionerebbero fuori da
+  processo plugin Claude — nessuna funzionerebbe fuori da
   quell'ambiente). Ogni
   `SKILL.md` ha un frontmatter ridotto a `name` + `description` (Codex tollera
   chiavi extra ma non le richiede); i tool nel corpo sono citati con il nome
@@ -31,7 +31,7 @@ Claude Code — non è un prodotto separato mantenuto a mano. Contiene:
 
 Dei 10 slash command del plugin Claude Code solo 8 diventano skill: i comandi
 `release` e `digest` — maintainer-only e legati allo scheduling dell'harness —
-sono esclusi, come `cookie-audit` ed `esporta-documento`.
+sono esclusi, come `cookie-audit`, `esporta-documento` e `collegamenti-atto`.
 
 Il bundle **non include il server MCP**: le skill sono istruzioni per
 l'agente, il server (233 tool, 235 con Brocardi acceso) resta un checkout separato di questo repository
@@ -50,7 +50,7 @@ o un endpoint remoto — vedi «Server MCP» sotto.
 | 233 tool di calcolo e ricerca (235 con `LEGAL_BROCARDI=on`) | ✓ | ✓ | ✓ | ✓ |
 | 23 prompt guidati | ✓ | — | — | — |
 | 15 risorse `legal://` | ✓ | — | — | — |
-| 30 skill + 9 comandi + 6 agenti (plugin Claude) | ✓ | ✓ 42 skill via bundle | ✓ 42 skill via bundle | — |
+| 31 skill + 9 comandi + 6 agenti (plugin Claude) | ✓ | ✓ 42 skill via bundle | ✓ 42 skill via bundle | — |
 | Transport stdio (locale) | ✓ | — | ✓ | — |
 | Transport Streamable HTTP | ✓ | ✓ | ✓ | ✓ |
 | Transport SSE (legacy) | ✓ | ✓ | ? | ? |

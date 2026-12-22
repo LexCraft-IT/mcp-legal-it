@@ -25,5 +25,10 @@
     "difensori_firmatari": ["Avv. Giulia Bianchi", "Avv. Paolo Verdi"],
     "accettazione_denominazione": "Esempio S.r.l. (Esempio Brand)",
     "livello_default": "minimi"
+  },
+  "collegamenti": {
+    "autore": "Studio Esempio",
+    "sigla": "ESEMPIO",
+    "avvertenze": "L'archivio è condiviso con lo studio: salvare solo su richiesta, mai sovrascrivere."
   }
 }

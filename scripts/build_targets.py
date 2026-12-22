@@ -103,7 +103,7 @@ def build_claude_web(root: Path, out_dir: Path | None = None) -> int:
     count = 0
     for skill_dir in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
         skill_md = skill_dir / "SKILL.md"
-        if not skill_md.is_file():
+        if not skill_md.is_file() or f"skills/{skill_dir.name}" in (cfg.get("exclude") or []):
             continue
         skill_name = skill_dir.name
         converted = _convert_skill_md(skill_md.read_text(encoding="utf-8"), cfg)
