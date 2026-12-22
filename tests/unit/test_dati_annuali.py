@@ -18,7 +18,7 @@ import json
 import pathlib
 import re
 import tempfile
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 
@@ -90,6 +90,14 @@ def test_the_covered_period_is_the_last_year_of_the_table(tabella, chiave):
     assert PERIODICHE[tabella].copre_fino_a.isoformat() == f"{max(anni, key=int)}-12-31"
     if tabella == "inps_pensioni":
         assert {"trattamento_minimo_annuo", "assegno_sociale_mensile"} <= set(anni[max(anni)])
+
+
+def test_the_micropermanenti_expire_with_the_next_decree():
+    """Art. 139 CAP: amounts from April to March, decree by July. Silent until 31 August, then flagged."""
+    anno = _data._read("tabella_danno_bio")["micropermanenti"]["anno_ultimo_dm"]
+    info = PERIODICHE["tabella_danno_bio"]
+    assert info.copre_fino_a.isoformat() == f"{anno + 1}-03-31"
+    assert not info.scaduto(date(anno + 1, 8, 31)) and info.scaduto(date(anno + 1, 9, 1))
 
 
 def test_every_table_with_yearly_rows_is_checked_above():
