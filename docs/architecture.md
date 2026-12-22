@@ -3,6 +3,9 @@
 Documento tecnico per sviluppatori che lavorano sul codebase.
 Per la panoramica ad alto livello vedere [README.md](README.md).
 
+Il pacchetto Python è `mcp_legal_it` e vive in `plugin/server/mcp_legal_it/`: i percorsi
+`mcp_legal_it/...` citati qui sono relativi a `plugin/server/`.
+
 ---
 
 ## Indice
@@ -38,28 +41,35 @@ else:
 ```
 
 Con `MCP_TRANSPORT=http` l'endpoint Streamable HTTP è `MCP_PATH` (default
-`/mcp`); `sse` resta come transport legacy. La logica vive in `src/cli.py`
+`/mcp`); `sse` resta come transport legacy. La logica vive in `mcp_legal_it/cli.py`
 (`run_server.py` è un guscio che vi delega), che è anche l'entry point
 `mcp-legal-it` della wheel.
 
-### `src/server.py` — FastMCP init
+Prima di `mcp.run`, `cli.main` (e `python -m mcp_legal_it`) passa da
+`mcp_legal_it/_update_check.py`: con `LEGAL_UPDATE_CHECK=on`, che accende il manifest
+del `.mcpb` (altrove va attivato espressamente), al più una volta al giorno chiede a `api.github.com` l'ultima
+release stabile e, se è più recente, lo aggiunge alle istruzioni del server e lo
+scrive su stderr, mai nelle risposte dei tool (LI-045, LI-096). L'avvio aspetta al
+massimo 2 secondi; un errore di rete non produce né avviso né messaggi.
+
+### `mcp_legal_it/server.py` — FastMCP init
 
 Costruisce l'istanza `mcp` e registra tutti i moduli:
 
 ```python
 mcp = FastMCP("Legal IT", instructions="...")
 
-from src.tools import (  # 34 moduli — l'elenco completo è in src/server.py
+from mcp_legal_it.tools import (  # 37 moduli — l'elenco completo è in mcp_legal_it/server.py
     rivalutazioni_istat, tassi_interessi, scadenze_termini,
     atti_giudiziari, fatturazione_avvocati, parcelle_professionisti,
     risarcimento_danni, diritto_penale, diritto_societario, diritto_lavoro,
     crisi_impresa, proprieta_successioni, investimenti, dichiarazione_redditi,
     varie, procedura_civile, legal_citations, italgiure, gpdp, privacy_gdpr,
-    cerdef, giustizia_amm, cgue, consob, gazzetta, corte_cost, orientamento,
+    cerdef, giustizia_amm, cgue, consob, anac, corte_conti, gazzetta, corte_cost, orientamento,
     eu_implementation, giurisprudenza_unificata, modelli_atti,
     procure_quotazioni, analisi_fornitori,
 )
-from src import prompts, resources
+from mcp_legal_it import prompts, resources
 ```
 
 Il parametro `instructions` è la stringa che FastMCP espone all'LLM client
@@ -72,21 +82,21 @@ regole di formattazione output (`€ 1.234,56`, `GG/MM/AAAA`).
 ## 2. Catena di import e registrazione tool
 
 La registrazione avviene per **side-effect di import**: quando Python esegue
-`from src.tools import rivalutazioni_istat`, il corpo del modulo viene eseguito
+`from mcp_legal_it.tools import rivalutazioni_istat`, il corpo del modulo viene eseguito
 e i decorator `@mcp.tool()` registrano le funzioni nell'istanza `mcp` globale.
 
 ```
 run_server.py
-  └─ from src.server import mcp
+  └─ from mcp_legal_it.server import mcp
        └─ FastMCP("Legal IT") → istanza mcp
-       └─ from src.tools import rivalutazioni_istat
+       └─ from mcp_legal_it.tools import rivalutazioni_istat
             └─ @mcp.tool() → mcp._tool_registry["rivaluta_moneta"] = fn
-       └─ from src.tools import tassi_interessi
+       └─ from mcp_legal_it.tools import tassi_interessi
             └─ @mcp.tool() → mcp._tool_registry["tasso_interesse_legale"] = fn
-       └─ ... (34 moduli, 228 tool totali)
-       └─ from src import prompts
+       └─ ... (37 moduli, 235 tool registrati; 233 esposti per default, Brocardi spento)
+       └─ from mcp_legal_it import prompts
             └─ @mcp.prompt() → 23 prompt registrati
-       └─ from src import resources
+       └─ from mcp_legal_it import resources
             └─ @mcp.resource() → 15 resource statiche registrate
 ```
 
@@ -105,38 +115,64 @@ una *visibility transform* (`mcp.enable(tags=..., only=True)`): l'attributo
 vecchia assegnazione era un no-op che esponeva tutti i tool in ogni profilo.
 `tests/unit/test_profiles.py` fa fallire la suite se il filtro smette di agire.
 
+I profili nominano etichette di tipo e di area, mai singoli tool, secondo il vocabolario
+di `mcp_legal_it/tool_taxonomy.py` (tabella in [tool-tags.md](tool-tags.md));
+`tests/unit/test_tool_taxonomy.py` controlla il vocabolario e l'intento di ogni profilo
+(per esempio: `privacy` vede sempre il Garante, ogni profilo vede la diagnostica).
+
 ```python
-# src/server.py
+# mcp_legal_it/server.py
 _PROFILES: dict[str, set[str]] = {
-    "sinistro":  {"danni", "rivalutazione", "interessi", "normativa", "giurisprudenza", "sinistro"},
-    "credito":   {"interessi", "rivalutazione", "parcelle_avv", "normativa", "giurisprudenza", "credito"},
-    "penale":    {"penale", "normativa", "giurisprudenza"},
-    "fiscale":   {"fiscale", "proprieta", "utility", "consob", "investimenti", "crisi_impresa", "societario"},
-    "normativa": {"normativa", "giurisprudenza", "giurisprudenza_amm", "giurisprudenza_ue", "privacy", "consob", "costituzionale"},
-    "privacy":   {"privacy", "normativa", "giurisprudenza"},
-    "studio":    {"scadenze", "giudiziario", "parcelle_avv", "parcelle_prof", "investimenti", "lavoro"},
-    "redattore": {"atti", "giudiziario", "parcelle_avv", "scadenze", "normativa"},
-    "cowork":    {"normativa", "giurisprudenza", "privacy", "parcelle_avv"},
+    "sinistro":  {"danni", "rivalutazione", "interessi", "normativa", "giurisprudenza", "sinistro", "diagnostica"},
+    "credito":   {"interessi", "rivalutazione", "parcelle_avv", "normativa", "giurisprudenza", "credito", "diagnostica"},
+    "penale":    {"penale", "normativa", "giurisprudenza", "diagnostica"},
+    "fiscale":   {"fiscale", "proprieta", "utility", "consob", "investimenti", "crisi_impresa", "societario", "diagnostica"},
+    "normativa": {"normativa", "giurisprudenza", "autorita", "registri", "privacy", "diagnostica"},
+    "privacy":   {"privacy", "garante", "normativa", "giurisprudenza", "diagnostica"},
+    "studio":    {"scadenze", "giudiziario", "parcelle_avv", "parcelle_prof", "investimenti", "lavoro", "diagnostica"},
+    "redattore": {"atti", "giudiziario", "parcelle_avv", "scadenze", "normativa", "diagnostica"},
+    "cowork":    {"normativa", "giurisprudenza", "privacy", "parcelle_avv", "diagnostica"},
+    "calcoli":   {"calcolo", "diagnostica"},   # offline only
 }
 
-_profile = os.environ.get("LEGAL_PROFILE", "full")
-if _profile != "full" and _profile in _PROFILES:
+_profile = profilo_richiesto(_PROFILES)   # an unknown name raises ProfiloSconosciuto
+if _profile != "full":
     mcp.enable(tags=_PROFILES[_profile], only=True)
     mcp.enable(components={"prompt", "resource", "template"})
 ```
 
+Dopo il profilo agiscono gli interruttori: `LEGAL_PREVIGENTE=off` nasconde il tag
+`previgente`; Brocardi, spento per default (LI-079), nasconde il tag `solo_brocardi`
+finché `LEGAL_BROCARDI=on` non lo accende (e gli scraper rifiutano ogni richiesta a
+brocardi.it). Il primo è un `disable()` statico all'import; Brocardi invece decide **a
+ogni richiesta**, leggendo `_brocardi_switch.enabled()`: una trasformazione di visibilità
+(`_BrocardiVisibility` in `server.py`) toglie i `solo_brocardi` dall'elenco e un middleware
+(`_BrocardiCallGate`) rifiuta la loro chiamata come tool sconosciuto. Un `disable()` statico
+sul server standard non si potrebbe annullare da un server che lo monta, mentre
+`crea_server(brocardi=True)` deve poter rimostrare e chiamare i `solo_brocardi` per le
+proprie richieste (un suo middleware imposta l'interruttore su `list_tools` e `call_tool`).
+Il blocco sta sulla chiamata e non sulla ricerca per nome perché FastMCP, attraverso un
+montaggio, cerca un tool senza eseguire il middleware del server montato: un filtro lì
+nasconderebbe i tool a un host che monta `crea_server(brocardi=True)`.
+`crea_server(include_tags, exclude_tags, brocardi)` costruisce un server nuovo che monta
+quello standard con gli stessi filtri, senza modificarlo.
+
+I conteggi della tabella valgono con Brocardi spento, come per default; con
+`LEGAL_BROCARDI=on` i profili che includono `normativa` espongono due tool in più.
+
 | Profilo | Tool esposti | Caso d'uso |
 |---------|-------------|-----------|
-| `full` | 228 | Claude Code con Tool Search |
+| `full` | 233 | Claude Code con Tool Search |
 | `sinistro` | 81 | Risarcimento danni e sinistri |
 | `credito` | 91 | Recupero crediti |
 | `penale` | 53 | Diritto penale |
-| `fiscale` | 65 | Calcoli fiscali, immobiliari, societari e di crisi |
-| `normativa` | 69 | Ricerca normativa e giurisprudenziale (tutte le corti) |
+| `fiscale` | 66 | Calcoli fiscali, immobiliari, societari e di crisi |
+| `normativa` | 75 | Ricerca su tutte le fonti (norme, ogni corte, autorità, registri) |
 | `privacy` | 66 | GDPR e privacy compliance |
-| `studio` | 73 | Gestione studio legale |
-| `redattore` | 86 | Redazione di atti giudiziari |
+| `studio` | 76 | Gestione studio legale |
+| `redattore` | 75 | Redazione di atti giudiziari |
 | `cowork` | 79 | Set ridotto per host con contesto limitato (l'agente cloud Cowork non avvia server MCP locali, vedi README) |
+| `calcoli` | 144 | Solo calcoli e diagnostica, nessuna connessione di rete |
 
 Il profilo `full` è consigliato per Claude Code, che usa Tool Search per
 caricare i tool on-demand senza saturare il context window.
@@ -150,7 +186,7 @@ I moduli tool seguono di norma il pattern `_impl` + wrapper `@mcp.tool()`:
 ```python
 # Logica pura — testabile in isolamento, senza dipendenze FastMCP
 async def _nome_tool_impl(param1: str, param2: str = "default") -> str:
-    # chiama src/lib/, esegue calcoli, formatta risultato
+    # chiama mcp_legal_it/lib/, esegue calcoli, formatta risultato
     return risultato
 
 # Wrapper MCP — solo decoratore + docstring per l'LLM + delega
@@ -170,9 +206,9 @@ essere importata e testata in isolamento:
 
 ```python
 # In test:
-@patch("src.lib.visualex.scraper.httpx.AsyncClient")
+@patch("mcp_legal_it.lib.visualex.scraper.httpx.AsyncClient")
 async def test_fetch_article(mock_client):
-    from src.tools.legal_citations import _fetch_law_article_impl
+    from mcp_legal_it.tools.legal_citations import _fetch_law_article_impl
     result = await _fetch_law_article_impl("decreto legislativo", "2003", "196", "13")
     assert "art. 13" in result
 ```
@@ -184,22 +220,24 @@ sia per `_impl` che per il wrapper. FastMCP gestisce entrambi correttamente.
 
 ## 5. Layer lib/ — client esterni
 
-`src/lib/` contiene 15 client, uno per fonte esterna, più i moduli trasversali
+`mcp_legal_it/lib/` contiene 15 client, uno per fonte esterna, più i moduli trasversali
 descritti nella sezione 5-bis. Nessun client importa
-`src.server`: dipendono solo da httpx, BeautifulSoup e dalla stdlib, così restano
+`mcp_legal_it.server`: dipendono solo da httpx, BeautifulSoup e dalla stdlib, così restano
 testabili senza il server MCP.
 
 | Modulo | Fonte | Trasporto | Note |
 |--------|-------|-----------|------|
 | `visualex/` | Normattiva, EUR-Lex | HTML scraping | Vedi dettaglio sotto |
 | `brocardi/` | Brocardi.it | HTML scraping | Massime strutturate, cache URL su disco |
-| `italgiure/` | Cassazione | API Solr | `verify=False`, cookie anti-bot |
+| `italgiure/` | Cassazione | API Solr | TLS verificato (intermedio incluso), cookie anti-bot |
 | `corte_cost/` | Corte Costituzionale | HTML scraping | Sentenze e ordinanze, parametri costituzionali |
 | `cerdef/` | CeRDEF (MEF) | POST + XML embeddato | Paginazione via cookie di sessione |
 | `giustizia_amm/` | TAR e Consiglio di Stato | Liferay + HTML (XML `<GA>` fino al 2026-10) | Portlet con id d'istanza letto a runtime |
 | `cgue/` | Corte di Giustizia UE | SPARQL su CELLAR | CELEX literal con `^^xsd:string` |
 | `gpdp/` | Garante Privacy | Liferay scraping | Lettura via endpoint "stampa" |
 | `consob/` | CONSOB | Liferay scraping | Bollettino delibere |
+| `anac/` | ANAC | Liferay scraping (GET) | Delibere, pareri, linee guida: scheda dell'atto + link al PDF |
+| `corte_conti/` | Corte dei conti | JSON (servizio del fornitore) | Deliberazioni di controllo; credenziali pubbliche lette a runtime dalla configurazione del sito, mai salvate; al più 5 documenti per ricerca |
 | `gazzetta/` | Gazzetta Ufficiale | HTML + RSS | Ricerca parametrica e sommari |
 | `eu_implementation/` | EUR-Lex | HTML scraping | Misure nazionali di recepimento |
 | `vies/` | VIES (Commissione UE) | SOAP | Validazione P.IVA intracomunitaria |
@@ -210,7 +248,7 @@ testabili senza il server MCP.
 I quattro moduli storici sono documentati in dettaglio qui sotto; per gli altri il
 riferimento è il rispettivo `client.py`, che espone le funzioni pubbliche via `__init__.py`.
 
-### `src/lib/visualex/` — Normattiva, EUR-Lex, Brocardi
+### `mcp_legal_it/lib/visualex/` — Normattiva, EUR-Lex, Brocardi
 
 Tre file distinti:
 
@@ -226,9 +264,9 @@ Tre file distinti:
   `fetch_normattiva_full_text()`. Il parser Normattiva gestisce 4 scenari di
   struttura HTML (AKN dettagliato, AKN semplice, allegato, fallback).
 
-### `src/lib/italgiure/` — Corte di Cassazione
+### `mcp_legal_it/lib/italgiure/` — Corte di Cassazione
 
-API Solr su `italgiure.giustizia.it` (pubblica, SSL non valido → `verify=False`).
+API Solr su `italgiure.giustizia.it` (pubblica; il server non invia l'intermedio TLS corretto, che il client aggiunge da `lib/italgiure/ti_trust_ov_ca.crt` alla verifica).
 Cookie anti-bot: GET homepage prima di ogni query POST.
 
 Funzioni principali: `solr_query()`, `build_search_params()`, `build_lookup_params()`,
@@ -237,14 +275,14 @@ Funzioni principali: `solr_query()`, `build_search_params()`, `build_lookup_para
 Archivi: `snciv` (civile, ~186K doc), `snpen` (penale, ~238K doc).
 Campo `ocr` = testo completo OCR, troncato a 30.000 caratteri.
 
-### `src/lib/brocardi/` — Brocardi standalone
+### `mcp_legal_it/lib/brocardi/` — Brocardi standalone
 
 Client separato (rispetto a `visualex/`) per il parsing strutturato delle massime.
 Espone `BrocardiResult` con `massime: list[Massima]` e property `cassazione_references`
 (filtra solo massime Cass.). `parse_massime_references()` estrae numero e anno per
 `leggi_sentenza()`.
 
-### `src/lib/gpdp/` — Garante Privacy
+### `mcp_legal_it/lib/gpdp/` — Garante Privacy
 
 Scraping Liferay Portal (nessuna API JSON). Ricerca tramite GET su `/web/guest/home/ricerca`
 con parametri portlet. Lettura documento via endpoint "stampa" (`/docweb-display/print/{ID}`).
@@ -254,24 +292,25 @@ Dataclass `DocResult` con `docweb_id`, `title`, `date`, `tipologia`, `argomenti`
 
 ## 5-bis. Layer trasversale — provenienza, precisione, cache, orologio
 
-Dalla 2.14.0 ogni risposta dichiara su cosa poggia. I moduli `src/lib/_*.py`
+Dalla 2.14.0 ogni risposta dichiara su cosa poggia. I moduli `mcp_legal_it/lib/_*.py`
 non parlano con fonti esterne: osservano le chiamate.
 
 | Modulo | Ruolo |
 |--------|-------|
-| `_data.py` | Carica le tabelle di `src/data/*.json` con il loro `_vintage` (fonte, `copre_fino_a`/`aggiornato_al`, `verifica`: `manuale`, `automatica`, `da_verificare`) e scrive il footer `dati_applicati` |
+| `_data.py` | Carica le tabelle di `mcp_legal_it/data/*.json` con il loro `_vintage` (fonte, `copre_fino_a`/`aggiornato_al`, `verifica`: `manuale`, `automatica`, `da_verificare`) e scrive il footer `dati_applicati` |
 | `_tables_open.py`, `_ledger.py` | Registrano, per chiamata, quali tabelle il tool ha *davvero* letto (wrapper trasparenti sulle costanti di `table_bindings.py`); il risultato finisce in `_meta` come `mcp-legal-it/opened_tables` |
 | `_precision.py` | Trasforma la riga `Precisione: ESATTO / INDICATIVO / STIMATO` del docstring in una regola: una tabella `da_verificare` ritira la pretesa di esattezza, una tabella scaduta blocca solo i calcoli ancorati a oggi; il rifiuto è negoziabile con `accetta_precisione` |
 | `_regime.py` | Legge la riga `Regime: PREVIGENTE — <casi residuali>; tool vigenti: <nomi>` del docstring: il wrapper `@previgente` mette `regime_normativo` in ogni risposta, il middleware lo ripete in `_meta` (`mcp-legal-it/regime`) e in `tools/list`, il tag `previgente` permette a `LEGAL_PREVIGENTE=off` di nascondere il gruppo; l'audit tiene allineati riga, tag e wrapper |
+| `_brocardi_switch.py` | Interruttore di Brocardi, spento per default (`LEGAL_BROCARDI=on` lo accende; `crea_server(brocardi=True/False)`, `configurazione(brocardi=…)`, `set_default()`, `disabled()` in codice): gli scraper Brocardi chiamano `guard()`/`enabled()` prima di ogni richiesta, i tool misti dichiarano `DISABLED_NOTE`, la trasformazione di visibilità di `server.py` nasconde i `solo_brocardi`; uno spento nell'ambiente (o un valore non riconosciuto) vince sul codice |
 | `_clock.py` | Unico lettore dell'orologio (`LEGAL_TODAY`/`LEGAL_NOW` lo pinnano); chi lo consulta è "ancorato al presente" ai fini della regola sopra; l'audit vieta `date.today()`/`datetime.now()` altrove |
 | `_cache.py` | Unico lettore di `MCP_CACHE_DIR` e dello switch `LEGAL_CACHE=off`; le cache su disco dichiarate sono in `docs/cache-inventory.md` (generato) |
 | `_sources.py`, `_http.py` | Provenienza delle fonti online: ogni fetch con `dataset=` viene annotato e la risposta espone `mcp-legal-it/fonti_consultate` (host e momento, URL senza query string) |
 | `_refusals.py` | Verbale JSONL opt-in (`LEGAL_REFUSAL_LEDGER=on`) dei rifiuti e delle accettazioni — solo tool, tabelle, stati e timestamp, mai dati di causa; letto da `verbale_mensile` e `backlog_riconciliazione` |
 | `_egress.py` | Allowlist degli host contattabili, verificata da `tests/unit/test_egress_allowlist.py` e pubblicata in `SECURITY.md` |
 
-Tre file in `src/` sono **generati** da `scripts/audit_tool_annotations.py --write`
+Tre file in `mcp_legal_it/` sono **generati** da `scripts/audit_tool_annotations.py --write`
 e verificati in CI (`policy-sync`): `tool_annotations.py` (`readOnlyHint`/`openWorldHint`
-per ciascuno dei 228 tool, derivati dal grafo delle chiamate), `table_bindings.py`
+per ciascuno dei 235 tool, derivati dal grafo delle chiamate), `table_bindings.py`
 (tabella → costante) e `source_bindings.py` (tool → dataset online). Modificarli a
 mano è inutile: la rigenerazione li sovrascrive e `--check` fallisce sul drift.
 `tests/unit/test_golden_calcoli.py` congela le risposte dei calcolatori locali per
@@ -281,7 +320,11 @@ gruppo di tabelle: dopo un refresh dati si rigenera con `GOLDEN_UPDATE=1`.
 
 ## 6. Prompts e Resources
 
-### `src/prompts.py` — 23 prompt guidati (`@mcp.prompt()`)
+### `mcp_legal_it/prompts.py` — 23 prompt guidati (`@mcp.prompt()`), GENERATED dal corpus
+
+> Dal 2026-08 questo file è generato da `scripts/corpus/generate_prompts.py` a
+> partire dai blocchi `prompt:` delle skill in `content/skills/`. Non modificarlo
+> a mano — vedi CONTRIBUTING.md § Generated files.
 
 Workflow pre-definiti che l'LLM può attivare: `analisi_sinistro`, `recupero_credito`,
 `causa_civile`, `pianificazione_successione`, `parere_legale`, `quantificazione_danni`,
@@ -293,7 +336,7 @@ Workflow pre-definiti che l'LLM può attivare: `analisi_sinistro`, `recupero_cre
 
 Elenco con parametri e catena di tool in [prompts-resources.md](prompts-resources.md).
 
-### `src/resources.py` — 15 resource statiche (`@mcp.resource("legal://...")`)
+### `mcp_legal_it/resources.py` — 15 resource statiche (`@mcp.resource("legal://...")`)
 
 Dati di riferimento sempre disponibili:
 - `legal://riferimenti/procedura-civile`
@@ -321,8 +364,8 @@ Dati di riferimento sempre disponibili:
 **1. Creare il modulo tool**
 
 ```python
-# src/tools/nuovo.py
-from src.server import mcp
+# mcp_legal_it/tools/nuovo.py
+from mcp_legal_it.server import mcp
 
 async def _mio_calcolo_impl(valore: float, anno: int) -> str:
     # logica pura
@@ -344,7 +387,7 @@ async def mio_calcolo(valore: float, anno: int) -> str:
 **2. Registrare in `server.py`**
 
 ```python
-from src.tools import (
+from mcp_legal_it.tools import (
     ...,
     nuovo,  # aggiungere qui
 )
@@ -366,7 +409,7 @@ import pytest
 
 @pytest.mark.asyncio
 async def test_mio_calcolo_base():
-    from src.tools.nuovo import _mio_calcolo_impl
+    from mcp_legal_it.tools.nuovo import _mio_calcolo_impl
     result = await _mio_calcolo_impl(1000.0, 2024)
     assert "Risultato" in result
 ```
@@ -377,16 +420,16 @@ async def test_mio_calcolo_base():
 
 | Obiettivo | File |
 |-----------|------|
-| Aggiungere tool di calcolo | `src/tools/` — modulo per categoria, pattern `_impl` + wrapper |
-| Aggiungere codice a Normattiva | `src/lib/visualex/map.py` → `NORMATTIVA_URN_CODICI` |
-| Aggiungere codice a Brocardi | `src/lib/visualex/map.py` → `BROCARDI_CODICI` |
-| Modificare istruzioni all'LLM | `src/server.py` → parametro `instructions` |
-| Debug URL Normattiva | `src/lib/visualex/models.py` → `Norma.url()` |
-| Debug parsing HTML Normattiva | `src/lib/visualex/scraper.py` → `_extract_normattiva_article()` |
-| Debug query Solr Cassazione | `src/lib/italgiure/client.py` → `solr_query()` |
-| Debug scraping GPDP | `src/lib/gpdp/client.py` → `_parse_results()`, `_parse_doc()` |
-| Aggiungere prompt guidato | `src/prompts.py` → `@mcp.prompt()` |
-| Aggiungere resource statica | `src/resources.py` → `@mcp.resource()` |
-| Configurare un profilo | `src/server.py` → `_PROFILES` dict (+ `tests/unit/test_profiles.py`) |
+| Aggiungere tool di calcolo | `mcp_legal_it/tools/` — modulo per categoria, pattern `_impl` + wrapper |
+| Aggiungere codice a Normattiva | `mcp_legal_it/lib/visualex/map.py` → `NORMATTIVA_URN_CODICI` |
+| Aggiungere codice a Brocardi | `mcp_legal_it/lib/visualex/map.py` → `BROCARDI_CODICI` |
+| Modificare istruzioni all'LLM | `mcp_legal_it/server.py` → parametro `instructions` |
+| Debug URL Normattiva | `mcp_legal_it/lib/visualex/models.py` → `Norma.url()` |
+| Debug parsing HTML Normattiva | `mcp_legal_it/lib/visualex/scraper.py` → `_extract_normattiva_article()` |
+| Debug query Solr Cassazione | `mcp_legal_it/lib/italgiure/client.py` → `solr_query()` |
+| Debug scraping GPDP | `mcp_legal_it/lib/gpdp/client.py` → `_parse_results()`, `_parse_doc()` |
+| Aggiungere prompt guidato | `mcp_legal_it/prompts.py` → `@mcp.prompt()` |
+| Aggiungere resource statica | `mcp_legal_it/resources.py` → `@mcp.resource()` |
+| Configurare un profilo | `mcp_legal_it/server.py` → `_PROFILES` dict (+ `tests/unit/test_profiles.py`) |
 | Dichiarare una nuova cache o fonte online | `scripts/audit_tool_annotations.py` → `CACHE_LOCATIONS`; fetch con `dataset=` in `retry_request` |
 | Rigenerare policy annotazioni / binding | `python scripts/audit_tool_annotations.py --write` |

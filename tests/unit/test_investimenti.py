@@ -6,7 +6,7 @@ import pytest
 
 
 def _call(fn_name: str, **kwargs):
-    mod = importlib.import_module("src.tools.investimenti")
+    mod = importlib.import_module("mcp_legal_it.tools.investimenti")
     fn = getattr(mod, fn_name)
     actual = fn.fn if hasattr(fn, "fn") else fn
     if inspect.iscoroutinefunction(actual):
@@ -154,12 +154,14 @@ class TestRendimentoBtp:
         assert r["imposta_plusvalenza"] == pytest.approx(0.0)
         assert r["plusvalenza_netta"] == pytest.approx(-50.0)
 
-    def test_rendimento_netto_annuo_formula(self):
+    def test_rendimento_semplice_formula(self):
+        """The simple (non-compound) yield is kept as a secondary field (LI-059)."""
         r = _call("rendimento_btp", valore_nominale=1000, prezzo_acquisto=950,
                   cedola_annua_pct=3.0, anni_scadenza=10)
         guadagno = r["guadagno_netto_totale"]
         expected = (guadagno / 950 / 10) * 100
-        assert r["rendimento_netto_annuo_pct"] == pytest.approx(expected, rel=1e-4)
+        assert r["rendimento_semplice_netto_pct"] == pytest.approx(expected, rel=1e-4)
+        assert r["rendimento_effettivo_netto_pct"] < r["rendimento_semplice_netto_pct"]
 
     def test_error_anni_zero(self):
         r = _call("rendimento_btp", valore_nominale=1000, prezzo_acquisto=980,
@@ -457,7 +459,7 @@ class TestRendimentoBuoniPostali:
     def test_tabella_buoni_postali_netto_uguale_lordo_meno_12_5_per_cento(self):
         # Every netto coefficient of the table is 1 + (lordo - 1) x 0,875 (12,50%, D.Lgs. 239/1996),
         # as in the fogli; the historical series derive it the same way.
-        from src.lib import _data
+        from mcp_legal_it.lib import _data
 
         for cfg in _data.load("buoni_postali")["tipi"].values():
             for serie in cfg["serie"].values():
@@ -469,7 +471,7 @@ class TestRendimentoBuoniPostali:
                     assert netto == pytest.approx(1 + (lordo - 1) * 0.875, abs=2e-8)
 
     def test_tabella_buoni_postali_dichiara_la_provenienza(self):
-        from src.lib import _data
+        from mcp_legal_it.lib import _data
 
         v = _data.vintage("buoni_postali")
         assert v.verificato
@@ -482,7 +484,7 @@ class TestRendimentoBuoniPostali:
     def test_aggiungi_anni_29_febbraio(self):
         from datetime import date
 
-        from src.tools.investimenti import _aggiungi_anni
+        from mcp_legal_it.tools.investimenti import _aggiungi_anni
 
         assert _aggiungi_anni(date(2028, 2, 29), 1) == date(2029, 2, 28)
         assert _aggiungi_anni(date(2028, 2, 29), 4) == date(2032, 2, 29)

@@ -1,6 +1,6 @@
 """Live gate: the procedura_civile tools against the vigente c.p.c., D.Lgs. 116/2017, CCII and D.Lgs. 28/2010.
 
-`src/tools/procedura_civile.py` hard-codes the rules it applies:
+`mcp_legal_it/tools/procedura_civile.py` hard-codes the rules it applies:
 
 - `competenza_giudice`: the thresholds of art. 7 co. 1 and co. 2 c.p.c. (10.000 and 25.000
   euro, in force since 28/02/2023 through D.Lgs. 149/2022), a comment dating the D.Lgs.
@@ -8,7 +8,7 @@
   matters it treats as reserved to the tribunale "ex art. 9 c.p.c." (locazione, condominio,
   lavoro, famiglia, fallimento, crisi d'impresa); every other matter falls through to the
   "beni mobili" rule of art. 7 co. 1.
-- `verifica_mediazione_obbligatoria`: the table `src/data/mediazione_obbligatoria.json`
+- `verifica_mediazione_obbligatoria`: the table `mcp_legal_it/data/mediazione_obbligatoria.json`
   (the matters of art. 5 co. 1 D.Lgs. 28/2010 and a list of exclusions) matched against the
   input by substring.
 
@@ -24,8 +24,8 @@ the new fourth comma on usucapione up to 30.000 euro), with a note that art. 27 
 force only on 31 ottobre 2027 (art. 32 co. 3 D.Lgs. 116/2017 as amended by art. 5 co. 1
 lett. b) D.L. 12 giugno 2026 n. 100, conv. L. 7 agosto 2026 n. 145). Until then co. 3 n. 2
 still reads "cause relative alla misura ed alle modalita' d'uso dei servizi di condominio di
-case" and there is no fourth comma. The assertions below hold under both wordings; the tests
-that depend on the 2027 date must be revisited on 31/10/2027.
+case" and there is no fourth comma. Since #173 cite_law serves that earlier text as the one
+in force. The tests that depend on the 2027 date must be revisited on 31/10/2027.
 
 It needs the network and is skipped by default:
 
@@ -53,7 +53,7 @@ DL_100_2026 = "D.L. 100/2026"
 CCII = "D.Lgs. 14/2019"
 DLGS_28 = "D.Lgs. 28/2010"
 
-_TABELLA = Path(__file__).resolve().parents[2] / "src" / "data" / "mediazione_obbligatoria.json"
+_TABELLA = Path(__file__).resolve().parents[2] / "plugin" / "server" / "mcp_legal_it" / "data" / "mediazione_obbligatoria.json"
 
 
 @lru_cache(maxsize=None)
@@ -69,8 +69,8 @@ def _assert_testo(reference: str, *frasi: str) -> str:
 
 
 def _tool(name: str):
-    import src.server  # noqa: F401  (registers every tool module first: avoids a circular import)
-    from src.tools import procedura_civile
+    import mcp_legal_it.server  # noqa: F401  (registers every tool module first: avoids a circular import)
+    from mcp_legal_it.tools import procedura_civile
 
     obj = getattr(procedura_civile, name)
     return getattr(obj, "fn", obj)
@@ -182,6 +182,28 @@ def test_usucapione_immobile_non_e_causa_su_beni_mobili_art_7_co_1_e_art_9_co_1_
         "artt. 7 co. 1 e 9 co. 1 c.p.c.: l'usucapione di un immobile non e' causa su beni mobili "
         f"(competenza GdP ex art. 7 co. 4 n. 1 solo dal 31/10/2027). Tool: {r}"
     )
+
+
+def test_servitu_e_condominio_secondo_l_art_7_co_3_vigente_non_quello_del_2027():
+    """Art. 7 co. 3 c.p.c. in force has nn. 1, 2, 3, 3-bis; art. 27 D.Lgs. 116/2017 adds n. 3-novies.
+
+    N. 3-novies (servitu' prediali, GdP at any value) and the rewritten n. 2 (condominio negli
+    edifici) enter into force on 31/10/2027 (art. 32 co. 3). Until then a servitude is a real
+    right on immovables, outside art. 7 co. 1: residual competence of the tribunale (#178).
+    """
+    art7 = _assert_testo(f"art. 7 {CPC}", "qualunque ne sia il valore",
+                         "misura ed alle modalita' d'uso dei servizi di condominio di case")
+    assert "servitu" not in art7, "art. 7 c.p.c. vigente ora cita le servitu': rivedere competenza_giudice"
+    _assert_testo(f"art. 27 {DLGS_116}", "3-novies) per le cause in materia di esercizio delle servitu' prediali",
+                  "per le cause in materia di condominio negli edifici")
+    _assert_testo(f"art. 32 {DLGS_116}", "le disposizioni dell'articolo 27 entrano in vigore il", "31 ottobre 2027")
+    r = _competenza(500_000.0, "servitu")
+    assert r["giudice_competente"] == "Tribunale", (
+        "art. 7 co. 3 n. 3-novies c.p.c. in vigore solo dal 31/10/2027: oggi la servitu' e' "
+        f"competenza residuale del tribunale (artt. 7 co. 1 e 9 co. 1). Tool: {r}"
+    )
+    nota = normalizza(_competenza(20_000.0, "condominio")["note"])
+    assert not contiene(nota, "modalita' d'uso dei servizi di condominio"), nota
 
 
 def test_querela_di_falso_competenza_esclusiva_del_tribunale_art_9_co_2_cpc():
@@ -304,6 +326,14 @@ def test_art_5_co_1_dlgs_28_2010_elenco_coincide_con_la_tabella():
     for chiave in _MATERIE_ART_5:
         r = _mediazione(chiave)
         assert r["obbligatoria"] is True and r["materia_trovata"] == chiave, r
+
+
+def test_nota_non_determinabile_riporta_l_elenco_vigente_dell_art_5_co_1():
+    """#195: the «non determinabile» answer quotes the list of art. 5 co. 1 for the user to check;
+    the quotation must be the text in force, word for word."""
+    nota = _mediazione("diritto_sportivo")["note"]
+    elenco = nota.split("L'elenco: ", 1)[1].rstrip(".")
+    assert normalizza(elenco) in _art_5_co(1), elenco
 
 
 def test_circolazione_stradale_fuori_dall_art_5_co_1_e_soggetta_a_negoziazione_assistita():

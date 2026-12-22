@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from src.lib.visualex.models import (
+from mcp_legal_it.lib.visualex.models import (
     IntervalloArticoli,
     Norma,
     NormaVisitata,
@@ -65,14 +65,17 @@ def test_range_never_becomes_a_urn():
 async def test_entry_points_refuse_a_range_before_any_request():
     import json
 
-    import src.server  # noqa: F401
-    from src.tools import legal_citations as lc
+    import mcp_legal_it.server  # noqa: F401
+    from mcp_legal_it import api
+    from mcp_legal_it.tools import legal_citations as lc
 
     cite = getattr(lc.cite_law, "fn", lc.cite_law)
     fetch = getattr(lc.fetch_law_article, "fn", lc.fetch_law_article)
     assert "intervallo" in json.loads(await cite(reference="art. 3-5 c.c.", formato="json"))["errore"]
     assert (await cite(reference="art. 3-5 c.c.")).startswith("**Errore**: «3-5» indica un intervallo")
     assert (await fetch(act_type="codice civile", article="3-5")).startswith("**Errore**: «3-5»")
+    assert api.riferimento_da_parametri(tipo_atto="codice civile", numero_articolo="3-5").esito == "riferimento_non_valido"
+    assert api.leggi_riferimento("art. 3-5 c.c.").esito == "riferimento_non_valido"
 
 
 # --- verifica_citazioni: the court a decision belongs to ---------------------------
@@ -103,8 +106,8 @@ async def test_entry_points_refuse_a_range_before_any_request():
     ("n. 12345/2024", "cassazione"),
 ])
 def test_court_named_by_the_citation(reference, corte):
-    import src.server  # noqa: F401
-    from src.tools import legal_citations as lc
+    import mcp_legal_it.server  # noqa: F401
+    from mcp_legal_it.tools import legal_citations as lc
 
     assert lc._corte_citata(reference) == corte
     assert lc._classify_citazione(reference) == "sentenza"
@@ -113,20 +116,20 @@ def test_court_named_by_the_citation(reference, corte):
 async def test_corte_costituzionale_is_checked_on_its_own_archive():
     from unittest.mock import AsyncMock, patch
 
-    import src.server  # noqa: F401
-    from src.lib._result import SearchResult
-    from src.tools import legal_citations as lc
+    import mcp_legal_it.server  # noqa: F401
+    from mcp_legal_it.lib._result import SearchResult
+    from mcp_legal_it.tools import legal_citations as lc
 
     trovata = AsyncMock(return_value=SearchResult(success=True, source="corte_cost", results_text="x"))
     italgiure = AsyncMock(side_effect=AssertionError("Italgiure must not be asked"))
-    with patch("src.tools.corte_cost._leggi_pronuncia_costituzionale_impl", trovata), \
-         patch("src.tools.italgiure._leggi_sentenza_impl", italgiure):
+    with patch("mcp_legal_it.tools.corte_cost._leggi_pronuncia_costituzionale_impl", trovata), \
+         patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", italgiure):
         verdetto, nota = await lc._verifica_sentenza("Corte cost. n. 238/2014", "tutti")
     assert verdetto == "verificata" and "Corte cost. n. 238/2014" in nota
     trovata.assert_awaited_once_with(238, 2014)
 
     assente = AsyncMock(return_value=SearchResult(success=False, source="corte_cost", error_type="no_results"))
-    with patch("src.tools.corte_cost._leggi_pronuncia_costituzionale_impl", assente):
+    with patch("mcp_legal_it.tools.corte_cost._leggi_pronuncia_costituzionale_impl", assente):
         assert (await lc._verifica_sentenza("Corte cost. n. 9999/2014", "tutti"))[0] == "inesistente"
 
 
@@ -138,11 +141,11 @@ async def test_corte_costituzionale_is_checked_on_its_own_archive():
 async def test_other_courts_are_not_verifiable_and_never_sent_to_italgiure(reference):
     from unittest.mock import AsyncMock, patch
 
-    import src.server  # noqa: F401
-    from src.tools import legal_citations as lc
+    import mcp_legal_it.server  # noqa: F401
+    from mcp_legal_it.tools import legal_citations as lc
 
     italgiure = AsyncMock(side_effect=AssertionError("Italgiure must not be asked"))
-    with patch("src.tools.italgiure._leggi_sentenza_impl", italgiure):
+    with patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", italgiure):
         verdetto, nota = await lc._verifica_sentenza(reference, "tutti")
     assert verdetto == "non verificabile"
     assert "non è sull'archivio della Cassazione" in nota
@@ -154,7 +157,7 @@ async def test_other_courts_are_not_verifiable_and_never_sent_to_italgiure(refer
 ])
 def test_every_spelling_of_a_range_reaches_the_range_check(reference):
     """Spaces, en/em dash and "artt." used to give art. 3 or an unrelated error."""
-    from src.tools.legal_citations import _parse_reference
+    from mcp_legal_it.core.norme import _parse_reference
 
     article, act = _parse_reference(reference)
     assert (article, act) == ("3-5", "c.c.")
@@ -167,6 +170,6 @@ def test_every_spelling_of_a_range_reaches_the_range_check(reference):
     ("D.Lgs. 196/2003 art. 13", ("13", "D.Lgs. 196/2003")),
 ])
 def test_range_normalisation_leaves_single_articles_alone(reference, expected):
-    from src.tools.legal_citations import _parse_reference
+    from mcp_legal_it.core.norme import _parse_reference
 
     assert _parse_reference(reference) == expected

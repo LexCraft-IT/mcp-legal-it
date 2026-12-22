@@ -126,8 +126,8 @@ def _cerca(pattern: str, testo: str, fonte: str) -> re.Match:
 
 
 def _tool(nome: str):
-    import src.server  # noqa: F401  (registers every tool module first)
-    from src.tools import diritto_lavoro
+    import mcp_legal_it.server  # noqa: F401  (registers every tool module first)
+    from mcp_legal_it.tools import diritto_lavoro
 
     fn = getattr(diritto_lavoro, nome)
     return getattr(fn, "fn", fn)
@@ -272,8 +272,11 @@ def test_costo_lavoro_aliquota_ivs_lavoratore_9_19_inps():
     _cerca(r"è pari al 33%", aliquote, "INPS, Aliquote contributive")
     enpals = _pagina_inps(PAGINA_EX_ENPALS)
     m = _cerca(
-        r"pari al 33% della retribuzione giornaliera lorda \(o compenso\), di cui il (\d+,\d+)% a carico "
-        r"del datore di lavoro \(o committente\) e il (\d+,\d+)% a carico del lavoratore",
+        # Reworded by INPS in 2026 ("di questa quota: il 23,81% è a carico del datore...;
+        # il 9,19% è a carico del lavoratore"); the split itself is unchanged.
+        r"pari al 33% della retribuzione giornaliera lorda o del compenso\. di questa quota: "
+        r"il (\d+,\d+)% è a carico del datore di lavoro o del committente; "
+        r"il (\d+,\d+)% è a carico del lavoratore",
         enpals,
         "INPS, contributi ex ENPALS",
     )
@@ -299,7 +302,8 @@ def test_costo_lavoro_aliquota_apprendista_5_84_circolare_inps_128_2012():
     quota_apprendista = float(m.group(1).replace(",", "."))
     assert quota_apprendista == 5.84
     _cerca(r"onere \(1,61%", testo, "circ. INPS 128/2012 (ASpI)")
-    assert_parole("art. 1 L. 296/2006", "complessivamente rideterminata nel 10 per cento")
+    # Art. 1 L. 296/2006 is split into parts on Normattiva: the comma names the part to read.
+    assert_parole("art. 1, comma 773, L. 296/2006", "complessivamente rideterminata nel 10 per cento")
 
     r = _tool("costo_lavoro")(retribuzione_lorda_annua=20000, tipo_contratto="apprendista")
     assert r["aliquota_contributi_datore_pct"] == pytest.approx(10 + 1.61, abs=1e-4)
@@ -383,12 +387,12 @@ def test_costo_lavoro_scaglioni_irpef_2026_art_11_tuir():
     (50.000 - 49.945,50) / 22.000 = 0,002477 "si assume nelle prime quattro cifre decimali"
     (0,0024), so the deduction is 4,58 euro (not 4,73) and the IRPEF 13.677,44."""
     assert_parole(
-        "art. 11 TUIR",
+        "art. 11 d.P.R. 917/1986",  # TUIR (sigla: LI-086)
         "fino a 28.000 euro, 23 per cento",
         "oltre 28.000 euro e fino a 50.000 euro, 33 per cento",
         "oltre 50.000 euro, 43 per cento",
     )
-    from src.tools.diritto_lavoro import _IRPEF
+    from mcp_legal_it.tools.diritto_lavoro import _IRPEF
 
     s2026 = _IRPEF["scaglioni_per_anno"]["2026"]
     assert [(s.get("fino_a"), s["aliquota"]) for s in s2026] == [(28000, 23), (50000, 33), (None, 43)]
@@ -411,7 +415,7 @@ def test_costo_lavoro_irpef_30000_detrazioni_art_13_tuir_e_l_207_2024():
     35.000) + ulteriore detrazione 1.000 euro (art. 1 co. 6 lett. a L. 207/2024, reddito
     tra 20.000 e 32.000): IRPEF netta 3.221,63."""
     assert_parole(
-        "art. 13 TUIR",
+        "art. 13 d.P.R. 917/1986",  # TUIR (sigla: LI-086)
         "aumentata di un importo pari a 65 euro",
         "superiore a 25.000 euro ma non a 35.000 euro",
     )

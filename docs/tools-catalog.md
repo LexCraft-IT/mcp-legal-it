@@ -3,7 +3,7 @@
 Riferimento completo di tutti i tool esposti dal server MCP. Fonte di verità per nome, firma e
 descrizione di ogni tool.
 
-**Totale tool: 228.**
+**Totale tool: 235.**
 
 ---
 
@@ -43,23 +43,26 @@ descrizione di ogni tool.
 32. [Procure e quotazioni (recupero crediti)](#32-procure-e-quotazioni-recupero-crediti) — 2 tool
 33. [Iter parlamentare (DDL)](#33-iter-parlamentare-ddl) — 3 tool
 34. [Marchi (TMview)](#34-marchi-tmview) — 3 tool
+35. [Atti ANAC](#35-atti-anac) — 3 tool
+36. [Corte dei conti](#36-corte-dei-conti) — 3 tool
+37. [Vigenza delle norme](#37-vigenza-delle-norme) — 1 tool
 
 ---
 
 ## 1. Consultazione normativa
 
-**Modulo:** `src/tools/legal_citations.py`
+**Modulo:** `mcp_legal_it/tools/legal_citations.py`
 **Tag:** `normativa`
 **API esterne:** Normattiva, EUR-Lex, Brocardi
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
-| `cite_law` | `cite_law(reference: str, include_annotations: bool = False, formato: str = "markdown")` | Testo ufficiale di una norma da Normattiva/EUR-Lex. Entry point principale per citazioni; formato="json" per output strutturato; anche allegati ("art. 30 dell'allegato I.7 al D.Lgs. 36/2023", "Allegato III AI Act"). |
+| `cite_law` | `cite_law(reference: str, include_annotations: bool = False, formato: str = "markdown")` | Testo ufficiale di una norma da Normattiva/EUR-Lex (codice deontologico forense: dal PDF del CNF). Entry point principale per citazioni; formato="json" per output strutturato; anche allegati ("art. 30 dell'allegato I.7 al D.Lgs. 36/2023", "Allegato III AI Act"). |
 | `fetch_law_article` | `fetch_law_article(act_type: str, article: str, date: str = "", act_number: str = "")` | Recupero a basso livello del testo di un articolo con parametri espliciti; `article` accetta anche "allegato I.7 art. 30" o "Allegato III". |
 | `fetch_law_annotations` | `fetch_law_annotations(act_type: str, article: str, date: str = "", act_number: str = "")` | Solo annotazioni Brocardi per un articolo specifico. |
 | `cerca_brocardi` | `cerca_brocardi(reference: str)` | Annotazioni complete Brocardi: ratio, spiegazione, massime strutturate con riferimenti Cassazione. |
 | `fetch_act_index` | `fetch_act_index(reference: str)` | Indice degli articoli di un atto normativo. |
-| `fetch_full_act` | `fetch_full_act(reference: str)` | Testo integrale di un atto normativo. |
+| `fetch_full_act` | `fetch_full_act(reference: str, da_carattere: int = 1)` | Testo integrale di un atto normativo, a finestre di 30000 caratteri. |
 | `download_law_pdf` | `download_law_pdf(reference: str)` | PDF ufficiale (EUR-Lex) o generato (Normattiva) della norma. |
 | `verifica_citazioni` | `verifica_citazioni(citazioni: str, archivio: str = "tutti", formato: str = "markdown")` | Verifica l'esistenza e la coerenza dei metadati di un elenco di citazioni legali (non entra nel merito); formato="json" per output strutturato. |
 
@@ -67,10 +70,10 @@ descrizione di ogni tool.
 
 ## 2. Giurisprudenza Cassazione
 
-**Modulo:** `src/tools/italgiure.py`
+**Modulo:** `mcp_legal_it/tools/italgiure.py`
 **Tag:** `giurisprudenza`
 **API esterne:** Italgiure (Cassazione Solr API, `https://www.italgiure.giustizia.it`)
-**Note:** SSL non valido → `verify=False`; collezioni `snciv` (civile) e `snpen` (penale); OCR letto a blocchi di 30.000 caratteri (inizio e fine nella prima risposta, il resto con `da_carattere`).
+**Note:** TLS verificato con l'intermedio incluso nel pacchetto; collezioni `snciv` (civile) e `snpen` (penale); OCR letto a blocchi di 30.000 caratteri (inizio e fine nella prima risposta, il resto con `da_carattere`).
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
@@ -84,7 +87,7 @@ descrizione di ogni tool.
 
 ## 3. Provvedimenti Garante Privacy (GPDP)
 
-**Modulo:** `src/tools/gpdp.py`
+**Modulo:** `mcp_legal_it/tools/gpdp.py`
 **Tag:** `privacy`
 **API esterne:** Portale GPDP (`https://www.gpdp.it`)
 
@@ -98,7 +101,7 @@ descrizione di ogni tool.
 
 ## 4. Privacy / GDPR Compliance
 
-**Modulo:** `src/tools/privacy_gdpr.py`
+**Modulo:** `mcp_legal_it/tools/privacy_gdpr.py`
 **Tag:** `privacy`
 **Riferimento normativo:** GDPR (Reg. UE 2016/679); D.Lgs. 101/2018
 
@@ -121,9 +124,9 @@ descrizione di ogni tool.
 
 ## 5. Rivalutazioni ISTAT
 
-**Modulo:** `src/tools/rivalutazioni_istat.py`
+**Modulo:** `mcp_legal_it/tools/rivalutazioni_istat.py`
 **Tag:** `rivalutazione`
-**File dati:** `src/data/indici_foi.json`
+**File dati:** `mcp_legal_it/data/indici_foi.json`
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
@@ -144,9 +147,9 @@ descrizione di ogni tool.
 
 ## 6. Tassi e interessi
 
-**Modulo:** `src/tools/tassi_interessi.py`
+**Modulo:** `mcp_legal_it/tools/tassi_interessi.py`
 **Tag:** `interessi`
-**File dati:** `src/data/tassi_legali.json`, `src/data/tassi_mora.json`, `src/data/tegm.json`
+**File dati:** `mcp_legal_it/data/tassi_legali.json`, `mcp_legal_it/data/tassi_mora.json`, `mcp_legal_it/data/tegm.json`
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
@@ -155,7 +158,7 @@ descrizione di ogni tool.
 | `interessi_tasso_fisso` | `interessi_tasso_fisso(capitale: float, tasso_annuo: float, data_inizio: str, data_fine: str, tipo: str = "semplici")` | Interessi a tasso fisso personalizzato, semplici o composti. |
 | `calcolo_ammortamento` | `calcolo_ammortamento(capitale: float, tasso_annuo: float, durata_mesi: int, tipo: str = "francese")` | Piano di ammortamento (francese/italiano/americano) con tabella rate. |
 | `verifica_usura` | `verifica_usura(tasso_applicato: float, tipo_operazione: str = "mutuo_prima_casa", trimestre: str \| None = None)` | Verifica superamento soglia usura (TEGM + spread L. 108/1996). |
-| `interessi_acconti` | `interessi_acconti(capitale: float, data_inizio: str, acconti: list[dict], data_fine: str)` | Interessi su credito con defalco progressivo degli acconti versati. |
+| `interessi_acconti` | `interessi_acconti(capitale: float, data_inizio: str, acconti: list[dict], data_fine: str, imputazione: str = 'interessi', saggio: str = 'legale', data_domanda: str | None = None, contratto_ante_2013: bool | None = None)` | Interessi su credito con defalco progressivo degli acconti versati. |
 | `calcolo_maggior_danno` | `calcolo_maggior_danno(capitale: float, data_inizio: str, data_fine: str)` | Maggior danno da svalutazione monetaria (art. 1224 co. 2 c.c.). |
 | `interessi_corso_causa` | `interessi_corso_causa(capitale: float, data_citazione: str, data_sentenza: str, data_pagamento: str \| None = None)` | Interessi dalla citazione alla sentenza e al pagamento effettivo. |
 | `calcolo_surroga_mutuo` | `calcolo_surroga_mutuo(debito_residuo: float, rata_attuale: float, tasso_attuale: float, tasso_nuovo: float, mesi_residui: int)` | Convenienza della surroga mutuo: confronto rata e risparmio totale. |
@@ -165,9 +168,9 @@ descrizione di ogni tool.
 
 ## 7. Scadenze processuali
 
-**Modulo:** `src/tools/scadenze_termini.py`
+**Modulo:** `mcp_legal_it/tools/scadenze_termini.py`
 **Tag:** `scadenze`
-**File dati:** `src/data/festivita.json`
+**File dati:** `mcp_legal_it/data/festivita.json`
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
@@ -180,16 +183,16 @@ descrizione di ogni tool.
 | `termini_procedimento_semplificato` | `termini_procedimento_semplificato(data_udienza: str, giorni_memoria: int = 20, giorni_replica: int = 10, sospensione_feriale: bool = True)` | Termini del procedimento semplificato di cognizione (artt. 281-undecies e 281-duodecies c.p.c.): notifica, costituzione a 10 giorni, memorie eventuali 20+10. |
 | `termini_183_190_cpc` | `termini_183_190_cpc(data_udienza: str, sospensione_feriale: bool = True)` | **Regime previgente** (cause ante 28/02/2023): memorie ex art. 183 co. 6 e atti ex art. 190 c.p.c. nel testo anteriore alla Riforma Cartabia. |
 | `termini_esecuzioni` | `termini_esecuzioni(tipo: str, data_atto: str)` | Termini processuali per procedure esecutive (pignoramento, udienza, etc.). |
-| `termini_deposito_atti_appello` | `termini_deposito_atti_appello(data_notifica_sentenza: str | None, data_pubblicazione: str | None, data_notifica_citazione: str | None, data_udienza: str | None, sospensione_feriale: bool = True)` | Termini dell'appello: impugnazione breve e lunga, costituzione dell'appellante (10 gg, art. 165 via 347) e comparsa dell'appellato (70 gg, art. 166 via 347). |
+| `termini_deposito_atti_appello` | `termini_deposito_atti_appello(data_notifica_sentenza: str | None, data_pubblicazione: str | None, data_notifica_citazione: str | None, data_udienza: str | None, sospensione_feriale: bool = True)` | Termini dell'appello: impugnazione breve e lunga, costituzione dell'appellante (10 gg, art. 165 via 347) e comparsa dell'appellato (20 gg prima dell'udienza, art. 347 co. 1 nel testo D.Lgs. 164/2024, con avviso per gli appelli introdotti tra il 28/02/2023 e il 26/11/2024). |
 | `termini_deposito_ctu` | `termini_deposito_ctu(data_conferimento_incarico: str, giorni_proroga: int = 0)` | Termine deposito relazione CTU con eventuale proroga. |
 
 ---
 
 ## 8. Atti giudiziari
 
-**Modulo:** `src/tools/atti_giudiziari.py`
+**Modulo:** `mcp_legal_it/tools/atti_giudiziari.py`
 **Tag:** `giudiziario`
-**File dati:** `src/data/contributo_unificato.json`, `src/data/codici_ruolo.json`, `src/data/tribunali_competenti.json`
+**File dati:** `mcp_legal_it/data/contributo_unificato.json`, `mcp_legal_it/data/codici_ruolo.json`, `mcp_legal_it/data/tribunali_competenti.json`
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
@@ -221,9 +224,9 @@ descrizione di ogni tool.
 
 ## 9. Parcelle avvocati
 
-**Modulo:** `src/tools/fatturazione_avvocati.py`
+**Modulo:** `mcp_legal_it/tools/fatturazione_avvocati.py`
 **Tag:** `parcelle_avv`
-**File dati:** `src/data/parametri_forensi.json`
+**File dati:** `mcp_legal_it/data/parametri_forensi.json`
 **Riferimento:** D.M. 55/2014 (mod. D.M. 147/2022)
 
 | Tool | Firma | Descrizione |
@@ -245,7 +248,7 @@ descrizione di ogni tool.
 
 ## 10. Parcelle professionisti
 
-**Modulo:** `src/tools/parcelle_professionisti.py`
+**Modulo:** `mcp_legal_it/tools/parcelle_professionisti.py`
 **Tag:** `parcelle_prof`
 **Riferimento:** DPR 115/2002 (CTU), DM 150/2023 (mediazione), DM 30/2012 (curatore), DM 227/2015 (delegati vendite)
 
@@ -267,7 +270,7 @@ descrizione di ogni tool.
 
 ## 11. Risarcimento danni
 
-**Modulo:** `src/tools/risarcimento_danni.py`
+**Modulo:** `mcp_legal_it/tools/risarcimento_danni.py`
 **Tag:** `danni`
 **Riferimento:** Tabelle Milano 2023, DM 3/7/2023 (macro-permanenti), INAIL
 
@@ -285,7 +288,7 @@ descrizione di ogni tool.
 
 ## 12. Diritto penale
 
-**Modulo:** `src/tools/diritto_penale.py`
+**Modulo:** `mcp_legal_it/tools/diritto_penale.py`
 **Tag:** `penale`
 
 | Tool | Firma | Descrizione |
@@ -300,9 +303,9 @@ descrizione di ogni tool.
 
 ## 13. Proprietà e successioni
 
-**Modulo:** `src/tools/proprieta_successioni.py`
+**Modulo:** `mcp_legal_it/tools/proprieta_successioni.py`
 **Tag:** `proprieta`
-**File dati:** `src/data/imposte_successione.json`, `src/data/usufrutto_coefficienti.json`
+**File dati:** `mcp_legal_it/data/imposte_successione.json`, `mcp_legal_it/data/usufrutto_coefficienti.json`
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
@@ -323,14 +326,14 @@ descrizione di ogni tool.
 
 ## 14. Investimenti
 
-**Modulo:** `src/tools/investimenti.py`
+**Modulo:** `mcp_legal_it/tools/investimenti.py`
 **Tag:** `investimenti`
 **Tassazione:** 12,5% titoli di Stato (D.Lgs. 239/1996); 26% altri strumenti
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
 | `rendimento_bot` | `rendimento_bot(valore_nominale: float, prezzo_acquisto: float, giorni_scadenza: int, commissione_pct: float = 0.0)` | Rendimento netto BOT (zero-coupon) con imposta sostitutiva 12,5%. |
-| `rendimento_btp` | `rendimento_btp(valore_nominale: float, prezzo_acquisto: float, cedola_annua_pct: float, anni_scadenza: int, frequenza_cedola: int = 2)` | Rendimento netto BTP cedola fissa con flusso cedole e capital gain. |
+| `rendimento_btp` | `rendimento_btp(valore_nominale: float, prezzo_acquisto: float, cedola_annua_pct: float, anni_scadenza: int = 0, frequenza_cedola: int = 2, data_regolamento: str = '', data_scadenza: str = '')` | Rendimento effettivo a scadenza (TIR) lordo e netto di un BTP a cedola fissa, convenzione MEF, con flusso cedole, rateo e capital gain; rendimento semplice come voce secondaria. |
 | `pronti_termine` | `pronti_termine(capitale: float, tasso_lordo_pct: float, giorni: int, tipo_sottostante: str = "titoli_stato")` | Rendimento netto pronti contro termine (12,5% o 26% secondo sottostante). |
 | `rendimento_buoni_postali` | `rendimento_buoni_postali(importo: float, tipo: str = "ordinario", anni: int = 10, serie: str \| None = None, eta_minore: int = 0, valore_portafoglio_buoni: float \| None = None)` | Montante e rendimento netto buoni fruttiferi postali con i coefficienti dei fogli informativi CDP per serie. |
 | `confronto_investimenti` | `confronto_investimenti(importo: float, investimenti: list[dict])` | Confronto rendimento netto tra strumenti finanziari diversi. |
@@ -339,9 +342,9 @@ descrizione di ogni tool.
 
 ## 15. Dichiarazione redditi
 
-**Modulo:** `src/tools/dichiarazione_redditi.py`
+**Modulo:** `mcp_legal_it/tools/dichiarazione_redditi.py`
 **Tag:** `fiscale`
-**File dati:** `src/data/irpef_scaglioni.json`
+**File dati:** `mcp_legal_it/data/irpef_scaglioni.json`
 **Riferimento:** L. 199/2025 (scaglioni IRPEF 2026), TUIR (DPR 917/1986)
 
 | Tool | Firma | Descrizione |
@@ -368,9 +371,9 @@ descrizione di ogni tool.
 
 ## 16. Utilità generali
 
-**Modulo:** `src/tools/varie.py`
+**Modulo:** `mcp_legal_it/tools/varie.py`
 **Tag:** `utility`
-**File dati:** `src/data/comuni.json`, `src/data/festivita.json`, `src/data/codici_ateco.json`, `src/data/violazioni_patente.json`
+**File dati:** `mcp_legal_it/data/comuni.json`, `mcp_legal_it/data/festivita.json`, `mcp_legal_it/data/codici_ateco.json`, `mcp_legal_it/data/violazioni_patente.json`
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
@@ -405,7 +408,7 @@ descrizione di ogni tool.
 
 ## 18. Gazzetta Ufficiale
 
-**Modulo:** `src/tools/gazzetta.py`
+**Modulo:** `mcp_legal_it/tools/gazzetta.py`
 **Tag:** `normativa`
 **API esterne:** gazzettaufficiale.it (ricerca parametrica + RSS)
 
@@ -421,7 +424,7 @@ descrizione di ogni tool.
 
 ## 19. Corte Costituzionale
 
-**Modulo:** `src/tools/corte_cost.py`
+**Modulo:** `mcp_legal_it/tools/corte_cost.py`
 **Tag:** `giurisprudenza`, `normativa`
 **API esterne:** cortecostituzionale.it
 
@@ -436,7 +439,7 @@ descrizione di ogni tool.
 
 ## 20. Giurisprudenza tributaria (CeRDEF)
 
-**Modulo:** `src/tools/cerdef.py`
+**Modulo:** `mcp_legal_it/tools/cerdef.py`
 **Tag:** `giurisprudenza`, `fiscale`
 **API esterne:** def.finanze.it (MEF)
 **Note:** Ricerca POST con XML embeddato; paginazione via cookie di sessione; max 25.000 caratteri.
@@ -451,7 +454,7 @@ descrizione di ogni tool.
 
 ## 21. Giustizia amministrativa (TAR/CdS)
 
-**Modulo:** `src/tools/giustizia_amm.py`
+**Modulo:** `mcp_legal_it/tools/giustizia_amm.py`
 **Tag:** `giurisprudenza_amm`, `normativa`
 **API esterne:** giustizia-amministrativa.it + mdp.giustizia-amministrativa.it
 **Note:** Portlet Liferay con id d'istanza letto a runtime; sedi indicate per citta; il filtro per anno vale solo insieme al numero.
@@ -467,7 +470,7 @@ descrizione di ogni tool.
 
 ## 22. Giurisprudenza CGUE
 
-**Modulo:** `src/tools/cgue.py`
+**Modulo:** `mcp_legal_it/tools/cgue.py`
 **Tag:** `giurisprudenza_ue`, `normativa`
 **API esterne:** publications.europa.eu (CELLAR SPARQL)
 **Note:** CELEX case law `6{anno}{corte}{numero}`; literal CELEX con `^^xsd:string`; max 25.000 caratteri.
@@ -483,22 +486,22 @@ descrizione di ogni tool.
 
 ## 23. Delibere CONSOB
 
-**Modulo:** `src/tools/consob.py`
+**Modulo:** `mcp_legal_it/tools/consob.py`
 **Tag:** `consob`
 **API esterne:** consob.it (Liferay)
 **Note:** Max 8.000 caratteri per delibera.
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
-| `cerca_delibere_consob` | `cerca_delibere_consob(query: str, tipologia: str = '', argomento: str = '', data_da: str = '', data_a: str = '', max_risultati: int = 20)` | Cerca delibere e provvedimenti CONSOB nel bollettino ufficiale. |
+| `cerca_delibere_consob` | `cerca_delibere_consob(query: str, tipologia: TipologiaConsob = '', argomento: ArgomentoConsob = '', data_da: str = '', data_a: str = '', max_risultati: int = 20)` | Cerca delibere e provvedimenti CONSOB nel bollettino ufficiale. |
 | `leggi_delibera_consob` | `leggi_delibera_consob(numero: str, da_carattere: int = 1)` | Legge il testo completo di una delibera CONSOB tramite numero. |
-| `ultime_delibere_consob` | `ultime_delibere_consob(tipologia: str = '', argomento: str = '', max_risultati: int = 10)` | Ultime delibere e provvedimenti pubblicati dalla CONSOB, con filtro opzionale. |
+| `ultime_delibere_consob` | `ultime_delibere_consob(tipologia: TipologiaConsob = '', argomento: ArgomentoConsob = '', max_risultati: int = 10)` | Ultime delibere e provvedimenti pubblicati dalla CONSOB, con filtro opzionale. |
 
 ---
 
 ## 24. Orientamenti giurisprudenziali
 
-**Modulo:** `src/tools/orientamento.py`
+**Modulo:** `mcp_legal_it/tools/orientamento.py`
 **Tag:** `giurisprudenza`
 **API esterne:** Italgiure + Brocardi
 **Note:** Output DESCRITTIVO: mappa conformi/contrasti e interventi delle Sezioni Unite, non predittivo.
@@ -513,7 +516,7 @@ descrizione di ogni tool.
 
 ## 25. Ricerca giurisprudenziale unificata
 
-**Modulo:** `src/tools/giurisprudenza_unificata.py`
+**Modulo:** `mcp_legal_it/tools/giurisprudenza_unificata.py`
 **Tag:** `giurisprudenza`
 **API esterne:** tutte le fonti giurisprudenziali in parallelo
 
@@ -525,7 +528,7 @@ descrizione di ogni tool.
 
 ## 26. Recepimento UE -> Italia
 
-**Modulo:** `src/tools/eu_implementation.py`
+**Modulo:** `mcp_legal_it/tools/eu_implementation.py`
 **Tag:** `normativa`
 **API esterne:** EUR-Lex (misure nazionali di recepimento)
 
@@ -539,14 +542,14 @@ descrizione di ogni tool.
 
 ## 27. Diritto del lavoro
 
-**Modulo:** `src/tools/diritto_lavoro.py`
+**Modulo:** `mcp_legal_it/tools/diritto_lavoro.py`
 **Tag:** `lavoro`
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
 | `calcolo_naspi` | `calcolo_naspi(retribuzione_media_mensile: float, settimane_contributive: int, eta_anni: int)` | Calcola l'importo e la durata della NASpI (indennità di disoccupazione). |
 | `costo_lavoro` | `costo_lavoro(retribuzione_lorda_annua: float, tipo_contratto: str = 'dipendente')` | Stima il costo totale del lavoro per l'azienda e il netto per il dipendente. |
-| `indennita_licenziamento` | `indennita_licenziamento(anni_servizio: float, retribuzione_mensile: float, dimensione_azienda: str = 'grande', tipo: str = 'indennitario')` | Calcola l'indennità di licenziamento per tutele crescenti (D.Lgs. 23/2015). |
+| `indennita_licenziamento` | `indennita_licenziamento(anni_servizio: float, retribuzione_mensile: float, dimensione_azienda: str = 'grande', tipo: str = 'indennitario')` | Calcola la forbice dell'indennità di licenziamento per tutele crescenti (D.Lgs. 23/2015). |
 | `indennita_preavviso` | `indennita_preavviso(ccnl: str, livello: str, anzianita_anni: float, retribuzione_mensile: float, tipo: str = 'licenziamento')` | Calcola l'indennità sostitutiva del preavviso per CCNL principali. |
 | `offerta_conciliativa` | `offerta_conciliativa(anni_servizio: float, retribuzione_mensile: float, dimensione_azienda: str = 'grande')` | Calcola l'offerta conciliativa esente da IRPEF e contributi (art. 6 D.Lgs. 23/2015). |
 | `scadenze_licenziamento` | `scadenze_licenziamento(data_licenziamento: str)` | Calcola le scadenze perentorie per l'impugnazione del licenziamento. |
@@ -555,7 +558,7 @@ descrizione di ogni tool.
 
 ## 28. Diritto societario
 
-**Modulo:** `src/tools/diritto_societario.py`
+**Modulo:** `mcp_legal_it/tools/diritto_societario.py`
 **Tag:** `societario`
 
 | Tool | Firma | Descrizione |
@@ -569,7 +572,7 @@ descrizione di ogni tool.
 
 ## 29. Crisi d'impresa
 
-**Modulo:** `src/tools/crisi_impresa.py`
+**Modulo:** `mcp_legal_it/tools/crisi_impresa.py`
 **Tag:** `crisi`
 **Note:** Codice della crisi d'impresa e dell'insolvenza (D.Lgs. 14/2019).
 
@@ -584,7 +587,7 @@ descrizione di ogni tool.
 
 ## 30. Procedura civile
 
-**Modulo:** `src/tools/procedura_civile.py`
+**Modulo:** `mcp_legal_it/tools/procedura_civile.py`
 **Tag:** `giudiziario`
 
 | Tool | Firma | Descrizione |
@@ -597,34 +600,34 @@ descrizione di ogni tool.
 
 ## 31. Modelli di atti
 
-**Modulo:** `src/tools/modelli_atti.py`
+**Modulo:** `mcp_legal_it/tools/modelli_atti.py`
 **Tag:** `atti`
 **Note:** 100 tipi di atti; vedere `legal://riferimenti/modelli-atti-catalogo`.
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
 | `esporta_atto_docx` | `esporta_atto_docx(testo: str, titolo: str = 'Atto', autore: str = '')` | Esporta un testo (atto, parere, bozza) in formato DOCX (Microsoft Word). |
-| `genera_modello_atto` | `genera_modello_atto(tipo_atto: str, parametri: dict \| None = None)` | Restituisce i metadati per comporre un atto legale: struttura, campi obbligatori, |
+| `genera_modello_atto` | `genera_modello_atto(tipo_atto: str, parametri: dict \| None = None)` | Restituisce i metadati per comporre un atto legale: campi obbligatori, tool di calcolo, tool che genera la bozza (se esiste), riferimenti normativi e avvertenze. |
 | `lista_categorie_atti` | `lista_categorie_atti()` | Restituisce le categorie di atti disponibili con il conteggio per ciascuna. |
 
 ---
 
 ## 32. Procure e quotazioni (recupero crediti)
 
-**Modulo:** `src/tools/procure_quotazioni.py`
+**Modulo:** `mcp_legal_it/tools/procure_quotazioni.py`
 **Tag:** `credito`, `atti`
 **Note:** Output DOCX pronto-firma.
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
-| `genera_procura_liti_docx` | `genera_procura_liti_docx(mandante_denominazione: str, mandante_sede: str, mandante_cf_piva: str, firmatario_nome: str, firmatario_cf: str, controparte: str, difensori: list[dict], domicilio_studio: str, pec: str, firmatario_qualifica: str = 'legale rappresentante', fax: str = '', luogo: str = 'Milano', data_documento: str = '')` | Genera la procura alle liti ex art. 83, co. 3, c.p.c. in DOCX pronto-firma (una pagina). |
+| `genera_procura_liti_docx` | `genera_procura_liti_docx(mandante_denominazione: str, mandante_sede: str, mandante_cf_piva: str, firmatario_nome: str, firmatario_cf: str, controparte: str, difensori: list[dict], domicilio_studio: str, pec: str, firmatario_qualifica: str = 'legale rappresentante', fax: str = '', luogo: str = 'Milano', data_documento: str = '', mandante_ente: bool | None = None)` | Genera la procura alle liti ex art. 83, co. 3, c.p.c. in DOCX pronto-firma (una o due pagine). |
 | `genera_quotazione_docx` | `genera_quotazione_docx(tipo: str, valore_causa: float, debitore: str, cliente_denominazione: str, cliente_indirizzo: str, difensori: list[str], livello: str = 'minimi', accettazione_denominazione: str = '', luogo: str = 'Milano', data_documento: str = '', contributo_unificato: float = -1, compenso_fase_introduttiva: float = 166, compenso_fase_trattazione: float = 284)` | Genera la lettera di quotazione compensi (D.M. 55/2014 agg. D.M. 147/2022) in DOCX. |
 
 ---
 
 ## 33. Iter parlamentare (DDL)
 
-**Modulo:** `src/tools/parlamento.py`
+**Modulo:** `mcp_legal_it/tools/parlamento.py`
 **Tag:** `parlamento`, `normativa`
 **Note:** Fonti: SPARQL open data del Senato (dati.senato.it, copre le fasi di entrambi i rami) e della Camera (dati.camera.it, dettaglio statoIter e PDF stampati). `ddl_su_norma` cerca solo nei TITOLI dei DDL — best-effort dichiarato nell'output.
 
@@ -675,11 +678,14 @@ descrizione di ogni tool.
 | 32 | Procure e quotazioni (recupero crediti) | 2 |
 | 33 | Iter parlamentare (DDL) | 3 |
 | 34 | Marchi (TMview) | 3 |
-| | **Totale** | **228** |
+| 35 | Atti ANAC | 3 |
+| 36 | Corte dei conti | 3 |
+| 37 | Vigenza delle norme | 1 |
+| | **Totale** | **235** |
 
 ---
 
-## File dati (`src/data/`)
+## File dati (`mcp_legal_it/data/`)
 
 24 file JSON. Struttura e fonte normativa di ciascuno in [data-files.md](data-files.md).
 
@@ -726,15 +732,58 @@ prima dell'uso — non sono documenti legali pronti alla firma.
 
 ## 34. Marchi (TMview)
 
-**Modulo:** `src/tools/tmview.py`
+**Modulo:** `mcp_legal_it/tools/tmview.py`
 **Tag:** `marchi`, `normativa`
 **API esterne:** tmdn.org (TMview — EUIPO/TMDN, JSON API)
-**Note:** Aggrega UIBM, EUIPO, WIPO e ~75 uffici nazionali (140M+ marchi). WAF anti-bot: richieste distanziate (min 1s); su blocco, riprovare dopo ~1 minuto.
+**Note:** Aggrega UIBM, EUIPO, WIPO e ~75 uffici nazionali (140M+ marchi). WAF anti-bot: richieste distanziate (min 1s); su blocco, riprovare dopo ~1 minuto. Dal 29/10/2026 la scheda (`leggi_marchio`) risponde HTTP 403 alle richieste automatiche: il tool restituisce una scheda parziale dichiarata, con i dati della ricerca e il link alla scheda TMview da aprire nel browser.
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
 | `cerca_marchi` | `cerca_marchi(query: str, uffici: str = '', classi_nizza: str = '', stato: str = '', max_risultati: int = 20)` | Cerca marchi registrati o depositati su TMview (UIBM, EUIPO, WIPO e uffici nazionali). |
 | `leggi_marchio` | `leggi_marchio(st13: str)` | Legge la scheda completa di un marchio da TMview tramite identificativo ST13. |
 | `verifica_anteriorita_marchio` | `verifica_anteriorita_marchio(nome: str, classi_nizza: str = '', uffici: str = '', max_risultati: int = 50)` | Verifica preliminare di anteriorità: marchi identici o simili a un nome, con classi di Nizza. |
+
+---
+
+## 35. Atti ANAC
+
+**Modulo:** `mcp_legal_it/tools/anac.py`
+**Tag:** `autorita`, `anac`
+**API esterne:** anticorruzione.it (Liferay, ricerca «Consulta i documenti»)
+**Note:** La scheda dell'atto riporta estremi, oggetto, riferimenti normativi, parole chiave e il link al PDF ufficiale; il testo integrale sta solo nel PDF e non viene estratto.
+
+| Tool | Firma | Descrizione |
+|------|-------|-------------|
+| `cerca_atti_anac` | `cerca_atti_anac(query: str, tipologia: str = '', max_risultati: int = 10, pagina: int = 1, anno: str = '')` | Cerca delibere, pareri, linee guida e altri atti dell'ANAC (Autorità Nazionale Anticorruzione). |
+| `leggi_atto_anac` | `leggi_atto_anac(riferimento: str = '', tipologia: str = '', numero: str = '', anno: str = '')` | Legge la scheda di un atto ANAC: estremi, oggetto, riferimenti normativi, parole chiave e PDF. |
+| `ultimi_atti_anac` | `ultimi_atti_anac(tipologia: str = '', max_risultati: int = 10)` | Ultimi atti pubblicati dall'ANAC, dal più recente, con filtro opzionale per tipologia. |
+
+---
+
+## 36. Corte dei conti
+
+**Modulo:** `mcp_legal_it/tools/corte_conti.py`
+**Tag:** `giurisprudenza`, `giurisprudenza_conti`
+**API esterne:** banchedati.corteconti.it (configurazione pubblica), corteconti-iit.almawave.cloud (servizio di ricerca del fornitore)
+**Note:** Solo le deliberazioni delle sezioni di controllo: il servizio pubblico non restituisce le sentenze giurisdizionali. Al più 5 documenti per ricerca (limite del servizio). Le credenziali HTTP Basic che il sito dà a ogni visitatore sono lette a runtime e mai salvate (decisione LI-054).
+
+| Tool | Firma | Descrizione |
+|------|-------|-------------|
+| `cerca_deliberazioni_corte_conti` | `cerca_deliberazioni_corte_conti(query: str = '', sezione: str = '', anno: str = '', numero: str = '', max_risultati: int = 5)` | Cerca deliberazioni e pareri delle sezioni di controllo della Corte dei conti. |
+| `leggi_deliberazione_corte_conti` | `leggi_deliberazione_corte_conti(id_deliberazione: str = '', numero: str = '', anno: str = '', sezione: str = '', da_carattere: int = 1)` | Legge una deliberazione della Corte dei conti (sezioni di controllo): scheda e testo integrale. |
+| `ultime_deliberazioni_corte_conti` | `ultime_deliberazioni_corte_conti(sezione: str = '', max_risultati: int = 5)` | Ultime deliberazioni depositate dalle sezioni di controllo della Corte dei conti. |
+
+---
+
+## 37. Vigenza delle norme
+
+**Modulo:** `mcp_legal_it/tools/vigenza.py`
+**Tag:** `normativa`, `vigenza`
+**API esterne:** Normattiva (pagine delle versioni e tabelle degli aggiornamenti per versione)
+**Note:** Wrapper di `api.modifiche_articolo` (ADR-001). Le date sono di entrata in vigore, lette dalla finestra di ogni versione, non dalla Gazzetta. Vigenza non è applicabilità: un testo in vigore può non applicarsi a un fatto anteriore. Solo atti italiani, un articolo per volta; un atto non riconosciuto è rifiutato con i nomi più vicini. Scrive solo nella cache (`normattiva_aggiornamenti/`).
+
+| Tool | Firma | Descrizione |
+|------|-------|-------------|
+| `storia_norma` | `storia_norma(riferimento: str, dal: str \| None = None, al: str \| None = None, max_versioni: int = 20, formato: str = "testo")` | Versioni di un articolo con le date di vigenza e gli atti che le hanno prodotte; ESATTO con la storia completa, altrimenti INDICATIVO con gli avvisi; formato="json" per l'oggetto `ModificheArticolo`. |
 
 ---

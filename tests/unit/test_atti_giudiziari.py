@@ -1,4 +1,4 @@
-"""Unit tests for src/tools/atti_giudiziari.py."""
+"""Unit tests for mcp_legal_it/tools/atti_giudiziari.py."""
 
 import importlib
 
@@ -8,7 +8,7 @@ from .mcp_harness import tool_body
 
 
 def _call(fn_name, **kwargs):
-    mod = importlib.import_module("src.tools.atti_giudiziari")
+    mod = importlib.import_module("mcp_legal_it.tools.atti_giudiziari")
     return tool_body(getattr(mod, fn_name))(**kwargs)
 
 
@@ -482,6 +482,15 @@ class TestDecretoIngiuntivo:
         r = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=5000)
         assert "art. 14 co. 2 DPR 115/2002" in r["bozza_ricorso"]
 
+    def test_importi_in_formato_italiano(self):
+        # An Italian deed: "Euro 25.000,00", never the English "25,000.00"
+        r = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=25000)
+        bozza = r["bozza_ricorso"]
+        assert "Euro 25.000,00" in bozza
+        cu = f"{r['riepilogo']['contributo_unificato']:.2f}".replace(".", ",")
+        assert f"il contributo dovuto è di Euro {cu}" in bozza
+        assert "25,000.00" not in bozza
+
     def test_tipo_credito_sconosciuto(self):
         r = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=5000, tipo_credito="inesistente")
         assert "errore" in r
@@ -503,8 +512,7 @@ class TestDecretoIngiuntivo:
 
     def test_bozza_contiene_importo(self):
         r = _call("decreto_ingiuntivo", creditore="Creditor SRL", debitore="Debtor SPA", importo=12345.67)
-        # Python {:,.2f} usa separatore US: "12,345.67"
-        assert "12,345.67" in r["bozza_ricorso"]
+        assert "12.345,67" in r["bozza_ricorso"]
 
     def test_condominiale_pe_motivo(self):
         r = _call(
@@ -516,6 +524,159 @@ class TestDecretoIngiuntivo:
             provvisoria_esecuzione=True,
         )
         assert "delibera" in r["riepilogo"]["motivi_pe"][0]
+
+    # --- #203: interest clause by kind of credit, art. 642 co. 2 grounds, routing ---
+
+    def test_commerciale_interessi_moratori_senza_costituzione_in_mora(self):
+        # Art. 4 co. 1 D.Lgs. 231/2002 (read 2026-11-26): «Gli interessi moratori decorrono, senza che sia
+        # necessaria la costituzione in mora, dal giorno successivo alla scadenza del termine per il pagamento»
+        r = _call("decreto_ingiuntivo", creditore="Alfa S.r.l.", debitore="Beta S.r.l.", importo=12000,
+                  tipo_credito="commerciale")
+        bozza = r["bozza_ricorso"]
+        assert "dalla messa in mora" not in bozza
+        assert "interessi moratori nella misura degli interessi legali di mora (art. 5 D.Lgs. 231/2002)" in bozza
+        assert "dal giorno successivo alla scadenza del termine per il pagamento di ciascuna fattura" in bozza
+        assert "senza che sia necessaria la costituzione in mora (art. 4 co. 1 D.Lgs. 231/2002)" in bozza
+        assert "D.Lgs. 231/2002" in r["riferimento_normativo"]
+        # the commercial draft points to the invoice model (#203, point 3)
+        assert any("decreto_ingiuntivo_fatture" in a for a in r["avvertenze"])
+        # same court and contributo as an ordinary credit
+        o = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=12000)
+        assert r["riepilogo"]["giudice_competente"] == o["riepilogo"]["giudice_competente"]
+        assert r["riepilogo"]["contributo_unificato"] == o["riepilogo"]["contributo_unificato"]
+
+    def test_commerciale_importo_forfettario_e_tasso_concordato(self):
+        # Art. 6 co. 2 D.Lgs. 231/2002 (read 2026-11-26): «un importo forfettario di 40 euro a titolo di
+        # risarcimento del danno», with no formal demand; CJEU C-78/22: due for each late payment.
+        # Art. 5 co. 1, second sentence: between businesses the parties may agree a different rate (LI-101)
+        r = _call("decreto_ingiuntivo", creditore="Alfa S.r.l.", debitore="Beta S.r.l.", importo=12000,
+                  tipo_credito="commerciale")
+        bozza = r["bozza_ricorso"]
+        assert ("e l'importo forfettario di Euro 40,00 per ciascuna fattura non pagata alla scadenza "
+                "[indicare il totale], a titolo di risarcimento per i costi di recupero "
+                "(art. 6 co. 2 D.Lgs. 231/2002), oltre spese e competenze") in bozza
+        assert "artt. 4, 5 e 6 D.Lgs. 231/2002" in r["riferimento_normativo"]
+        avv = " ".join(r["avvertenze"])
+        assert "fatta salva la prova del maggior danno" in avv and "C-78/22" in avv
+        assert "concordare un tasso di interesse diverso, nei limiti dell'art. 7" in avv
+        assert "sostituisce gli interessi legali di mora" in avv
+        assert "non riguarda le transazioni con una pubblica amministrazione" in avv
+        assert "concluse dal 1° gennaio 2013" in avv and "contratto_ante_2013" in avv
+        # the lump sum belongs to the commercial draft only
+        o = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=12000)
+        assert "forfettario" not in o["bozza_ricorso"]
+
+    def test_ordinario_interessi_non_legati_alla_messa_in_mora(self):
+        # Art. 1282 co. 1 c.c.: liquid and due money credits bear interest «di pieno diritto»;
+        # art. 1284 co. 4 c.c.: from the claim, the rate of the late-payment law
+        r = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=5000)
+        bozza = r["bozza_ricorso"]
+        assert "dalla messa in mora" not in bozza
+        assert "liquido ed esigibile] alla domanda (art. 1282 c.c.)" in bozza
+        assert "dalla domanda al saldo" in bozza and "(art. 1284 co. 4 c.c.)" in bozza
+        avv = " ".join(r["avvertenze"])
+        assert "art. 1282 co. 2 c.c." in avv and "fitti e pigioni" in avv  # rents: only from the demand
+        assert "non hanno determinato la misura" in avv  # art. 1284 co. 4 applies only then
+
+    # --- other kinds of credit, each from its own rules (LI-101); norms read 2026-11-26 ---
+
+    def test_nessun_tipo_chiede_interessi_dalla_messa_in_mora(self):
+        for tipo in ("ordinario", "commerciale", "professionale", "condominiale", "cambiale", "retribuzioni"):
+            r = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=5000, tipo_credito=tipo)
+            assert "dalla messa in mora" not in r["bozza_ricorso"], tipo
+            assert r["avvertenze"], tipo
+
+    def test_professionale_due_ipotesi_secondo_il_cliente(self):
+        # Art. 2 co. 1 lett. a and c D.Lgs. 231/2002: «"imprenditore": ogni soggetto esercente un'attività
+        # economica organizzata o una libera professione»; any other client: art. 1282 c.c.
+        r = _call("decreto_ingiuntivo", creditore="Avv. A", debitore="B S.r.l.", importo=5000,
+                  tipo_credito="professionale")
+        bozza = r["bozza_ricorso"]
+        assert "Euro 5.000,00, [mantenere l'ipotesi che ricorre]\n" in bozza
+        assert "\n- (a) se il cliente è un'impresa o una pubblica amministrazione: oltre interessi moratori" in bozza
+        assert "(art. 6 co. 2 D.Lgs. 231/2002),\n- (b) altrimenti: oltre interessi al saggio legale" in bozza
+        assert "(art. 1284 co. 4 c.c.),\noltre spese e competenze del procedimento." in bozza
+        avv = " ".join(r["avvertenze"])
+        assert "imprenditore anche chi esercita una libera professione (art. 2 co. 1 lett. a e c" in avv
+        assert "trenta giorni dal ricevimento della fattura" in avv and "(art. 636 c.p.c.)" in avv
+        assert "Tasso concordato" in avv and "Importo forfettario" in avv  # D.Lgs. 231/2002 warnings
+        assert "D.Lgs. 231/2002" in r["riferimento_normativo"] and "1282" in r["riferimento_normativo"]
+        # the art. 636 provisional-enforcement ground is unchanged
+        pe = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=5000, tipo_credito="professionale",
+                   provvisoria_esecuzione=True)
+        assert "art. 636 c.p.c." in pe["riepilogo"]["motivi_pe"][0]
+
+    def test_condominiale_contributi_da_stato_di_ripartizione(self):
+        # Art. 63 co. 1 disp. att. c.c.: «Per la riscossione dei contributi in base allo stato di ripartizione
+        # approvato dall'assemblea...»; art. 1282 co. 1 c.c. from each instalment's due date
+        r = _call("decreto_ingiuntivo", creditore="Condominio X", debitore="B", importo=3000,
+                  tipo_credito="condominiale")
+        bozza = r["bozza_ricorso"]
+        assert ("oltre interessi al saggio legale dalla scadenza di ciascuna rata dei contributi dovuti in base "
+                "allo stato di ripartizione approvato dall'assemblea [indicare delibere e scadenze] alla domanda "
+                "(art. 1282 c.c.) e, dalla domanda al saldo,") in bozza
+        assert "(art. 1284 co. 4 c.c.), oltre spese" in bozza
+        avv = " ".join(r["avvertenze"])
+        assert "regolamento di condominio" in avv and "non hanno determinato la misura" in avv
+        assert "art. 63 disp. att. c.c." in r["riferimento_normativo"]
+
+    def test_cambiale_interessi_e_spese_art_55(self):
+        # Art. 55 R.D. 1669/1933: «2° gli interessi dalla scadenza in misura uguale a quella indicata nel titolo
+        # a norma dell'art. 5 o, in mancanza, al tasso legale; 3° le spese per il protesto, per gli avvisi dati
+        # e le altre spese»; art. 33 co. 2: the direct action covers what arts. 55 and 56 allow
+        r = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=2000, tipo_credito="cambiale")
+        bozza = r["bozza_ricorso"]
+        # two consecutive periods, never two rates at once: legal rate until the claim, then art. 1284 co. 4
+        assert ("oltre interessi al tasso legale dalla scadenza del titolo [indicare] alla domanda (art. 55 n. 2 "
+                "R.D. 1669/1933) e, dalla domanda al saldo, al saggio previsto dalla legislazione speciale") in bozza
+        assert "al saldo, nella misura" not in bozza
+        assert ("e le spese per il protesto, per gli avvisi dati e le altre spese (art. 55 n. 3 R.D. 1669/1933), "
+                "oltre spese") in bozza
+        avv = " ".join(r["avvertenze"])
+        assert "art. 33 co. 2" in avv and "art. 103" in avv
+        assert "pagabile a vista o a certo tempo vista" in avv
+        assert "Se il titolo indica il tasso, la clausola chiede gli interessi in quella misura dalla scadenza al " \
+               "saldo, senza il saggio dell'art. 1284 co. 4 c.c." in avv
+        assert "R.D. 1669/1933" in r["riferimento_normativo"]
+
+    def test_retribuzioni_interessi_e_rivalutazione_art_429(self):
+        # Art. 429 co. 3 c.p.c.: «oltre gli interessi nella misura legale, il maggior danno eventualmente subito
+        # dal lavoratore per la diminuzione di valore del suo credito ... dal giorno della maturazione del diritto»
+        r = _call("decreto_ingiuntivo", creditore="A", debitore="B S.p.A.", importo=8000,
+                  tipo_credito="retribuzioni")
+        bozza = r["bozza_ricorso"]
+        assert ("oltre interessi nella misura legale e il maggior danno per la diminuzione di valore del credito "
+                "(rivalutazione monetaria), dal giorno della maturazione di ciascun credito [indicare] al saldo "
+                "(art. 429 co. 3 c.p.c.; art. 150 disp. att. c.p.c.)") in bozza
+        assert "1284 co. 4" not in bozza  # labour credits: art. 429 only (version A)
+        avv = " ".join(r["avvertenze"])
+        # public employees: no cumulation (art. 16 co. 6 L. 412/1991 via art. 22 co. 36 L. 724/1994;
+        # «e privati» struck down by Corte cost. 459/2000, per the Normattiva note)
+        assert "portato in detrazione" in avv and "art. 22 co. 36 L. 724/1994" in avv
+        assert "Corte cost. n. 459/2000" in avv and "23 dicembre 1994" in avv
+        assert "art. 429 co. 3 c.p.c." in r["riferimento_normativo"]
+
+    def test_provvisoria_esecuzione_ordinario_due_motivi_art_642_co_2(self):
+        # Art. 642 co. 2 c.p.c. (read 2026-11-26): danger of serious prejudice, «ovvero» documentation
+        # signed by the debtor proving the right
+        # the norm does not distinguish the kind of credit: labour credits, which had the danger ground
+        # only, get both too
+        for tipo in ("ordinario", "commerciale", "retribuzioni"):
+            r = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=5000, tipo_credito=tipo,
+                      provvisoria_esecuzione=True)
+            motivi = r["riepilogo"]["motivi_pe"]
+            assert len(motivi) == 2, tipo
+            assert "pericolo di grave pregiudizio nel ritardo" in motivi[0]
+            assert "documentazione sottoscritta dal debitore, comprovante il diritto fatto valere" in motivi[1]
+            bozza = r["bozza_ricorso"]
+            assert "[mantenere il motivo che ricorre]:" in bozza
+            assert "\n- vi è pericolo" in bozza and "\n- il ricorrente produce documentazione" in bozza
+
+    def test_provvisoria_esecuzione_un_motivo_senza_scelta(self):
+        r = _call("decreto_ingiuntivo", creditore="A", debitore="B", importo=5000, tipo_credito="cambiale",
+                  provvisoria_esecuzione=True)
+        assert "in quanto:\n- credito fondato su cambiale" in r["bozza_ricorso"]
+        assert "[mantenere il motivo che ricorre]" not in r["bozza_ricorso"]
 
 
 # ---------------------------------------------------------------------------
@@ -1042,6 +1203,14 @@ class TestIndiceDocumenti:
         r = _call("indice_documenti", documenti=[])
         assert r["tipo_atto"] == "indice_documenti"
 
+    @pytest.mark.parametrize("pagine", ["abc", "3 pagine", [2], -1])
+    def test_pagine_non_valide_errore(self, pagine):
+        r = _call("indice_documenti", documenti=[{"numero": 1, "descrizione": "Contratto", "pagine": pagine}])
+        assert "errore" in r and "documento 1" in r["errore"]
+
+    def test_documento_non_oggetto_errore(self):
+        assert "errore" in _call("indice_documenti", documenti=["Contratto"])
+
 
 # ---------------------------------------------------------------------------
 # note_trattazione_scritta
@@ -1187,8 +1356,7 @@ class TestAttoDiPrecetto:
             interessi=100.0,
             spese=50.0,
         )
-        # Python {:,.2f} usa separatore US: "5,150.00"
-        assert "5,150.00" in r["testo"]
+        assert "5.150,00" in r["testo"]
 
     def test_solo_capitale_senza_accessori(self):
         r = _call(
@@ -1527,7 +1695,7 @@ class TestCercaUfficioGiudiziario:
 
 def _call_modelli(fn_name, **kwargs):
     import importlib
-    mod = importlib.import_module("src.tools.modelli_atti")
+    mod = importlib.import_module("mcp_legal_it.tools.modelli_atti")
     return tool_body(getattr(mod, fn_name))(**kwargs)
 
 

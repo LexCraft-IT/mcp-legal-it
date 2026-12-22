@@ -8,7 +8,7 @@ espone le voci "481 cpc: Cessazione efficacia del precetto (90 giorni)" e "617 c
 opposizione agli atti esecutivi (20 giorni)" oltre a un termine manuale in giorni.
 
 Convenzioni: il sito proroga i termini che cadono di sabato/domenica/festivo (art. 155 c.p.c.),
-come il tool; la sospensione feriale e' una spunta del sito ("SospensioneFeriale") e il tool non la
+come il tool per l'art. 617; per l'art. 481 il tool non proroga il sabato (G-414); la sospensione feriale e' una spunta del sito ("SospensioneFeriale") e il tool non la
 applica mai (art. 3 L. 742/1969: opposizioni esecutive escluse; termine ex art. 481 sostanziale).
 Per questo i confronti si fanno con la sospensione feriale DISATTIVATA.
 """
@@ -25,8 +25,8 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-import src.server  # noqa: F401,E402  (registra i moduli)
-from src.tools.scadenze_termini import termini_esecuzioni  # noqa: E402
+import mcp_legal_it.server  # noqa: F401,E402  (registra i moduli)
+from mcp_legal_it.tools.scadenze_termini import termini_esecuzioni  # noqa: E402
 
 from tests.comparison.conftest import accept_cookies, goto  # noqa: E402
 
@@ -82,15 +82,16 @@ def _efficacia(data: str, tipo: str = "pignoramento_mobiliare") -> date:
 
 
 def _opposizione(data: str) -> date:
-    return date.fromisoformat(_tool(data, "opposizione_esecuzione")["scadenza_opposizione"])
+    return date.fromisoformat(_tool(data, "opposizione_atti_esecutivi")["scadenza_opposizione"])
 
 
 # ---------------------------------------------------------------- efficacia del precetto (art. 481)
 
-def test_efficacia_precetto_sabato_prorogato(page):
-    """Piano: notifica 2025-06-01, il 90 giorno e' sabato 2025-08-30 -> tool 2025-09-01 (art. 481 +
-    art. 155 co. 5). Sito senza sospensione feriale: lunedi 1 settembre 2025."""
-    assert _efficacia("2025-06-01") == _sito(page, "2025-06-01", _ID_481)
+def test_efficacia_precetto_sabato_non_prorogato():
+    """Notifica 2025-06-01, il 90 giorno e' sabato 2025-08-30. Il sito proroga a lunedi 1 settembre;
+    il tool no (G-414: il co. 5 dell'art. 155 riguarda gli atti processuali e il pignoramento si
+    puo' eseguire di sabato). Non confrontabile."""
+    assert _efficacia("2025-06-01") == date(2025, 8, 30)
 
 
 def test_efficacia_precetto_santo_stefano_marzo(page):
@@ -100,7 +101,8 @@ def test_efficacia_precetto_santo_stefano_marzo(page):
 
 def test_efficacia_precetto_ferragosto_limite(page):
     """LIMITE (festivita' + sabato): notifica 2025-05-17, il 90 giorno e' venerdi 15 agosto
-    (Assunzione), poi sabato 16 -> lunedi 2025-08-18 (art. 481, art. 155 co. 4-5)."""
+    (Assunzione) -> sabato 2025-08-16, primo giorno non festivo (art. 481, art. 155 co. 4; il sabato
+    non si proroga, G-414)."""
     assert _efficacia("2025-05-17") == _sito(page, "2025-05-17", _ID_481)
 
 
@@ -154,21 +156,21 @@ def test_opposizione_natale_santo_stefano_sabato_limite(page):
 # ------------------------------------------------ termine dilatorio (art. 482), solo aritmetica
 
 def test_dilatorio_10_giorni_aritmetica(page):
-    """Il sito non ha una voce per l'art. 482; si usa il termine manuale di 10 giorni (aritmetica
-    +10 con proroga). Piano: notifica 2025-06-01, il tool apre la finestra il 2025-06-11 (il piano
-    nota che giuridicamente il pignoramento e' eseguibile dall'undicesimo giorno, 2025-06-12: e'
-    una questione di norma, non di confronto col sito)."""
-    d = date.fromisoformat(_tool("2025-06-01", "pignoramento_mobiliare")["termine_minimo_10gg"]["data"])
-    assert d == _sito(page, "2025-06-01", giorni_manuali=10)
+    """Il sito non ha una voce per l'art. 482; si usa il termine manuale di 10 giorni. Senza
+    festivi di mezzo l'aritmetica +10 del sito e' l'ultimo giorno di divieto del tool (G-329:
+    notifica 2025-06-01, divieto fino all'11/06, primo giorno utile il 12/06)."""
+    t = _tool("2025-06-01", "pignoramento_mobiliare")["termine_minimo_10gg"]
+    assert date.fromisoformat(t["divieto_fino_al"]) == _sito(page, "2025-06-01", giorni_manuali=10)
+    assert t["primo_giorno_utile"] == "2025-06-12"
 
 
-def test_dilatorio_10_giorni_santo_stefano_limite(page):
-    """LIMITE. Piano: notifica 2025-12-16, dieci giorni al 26 dicembre (festivo): il tool indica
-    2025-12-29 (26 festivo, 27 sabato). Il piano ritiene che per un termine dilatorio la proroga
-    non serva (eseguibile da sabato 27/12): il sito, con termine manuale, proroga come un termine
-    ordinario. Si confronta il tool con l'aritmetica del sito."""
-    d = date.fromisoformat(_tool("2025-12-16", "pignoramento_presso_terzi")["termine_minimo_10gg"]["data"])
-    assert d == _sito(page, "2025-12-16", giorni_manuali=10)
+def test_dilatorio_10_giorni_santo_stefano_senza_proroga():
+    """Notifica 2025-12-16: i dieci giorni finiscono il 26 dicembre (festivo). Il sito, con
+    termine manuale, proroga come un termine per compiere un atto (lunedi 29/12); il tool no
+    (G-329: l'art. 482 non impone un atto): primo giorno utile sabato 27/12. Non confrontabile."""
+    t = _tool("2025-12-16", "pignoramento_presso_terzi")["termine_minimo_10gg"]
+    assert (t["divieto_fino_al"], t["primo_giorno_utile"]) == ("2025-12-26", "2025-12-27")
+    assert t["prorogata_art_155"] is False
 
 
 # ------------------------------------------------------------------------------ non confrontabili
@@ -194,6 +196,7 @@ def test_pagina_primaria_termini_post_pignoramento_non_confrontabile():
 # CONVENTION (phase 2-3): the failing cases are a deadline that art. 155 co. 4 moves from a
 # holiday (15/8, 26/12) onto a Saturday. Co. 5 extends only terms that "scadono nella giornata del
 # sabato" and co. 6 makes Saturday a working day, so whether the extended date needs a second
-# extension is not settled by the text. The tool goes to Monday, the site stops on Saturday.
-# Not decidable from the primary source: no change. Art. 482 (10 days) is a dilatory term whose
-# reading (last day vs first day to execute) is also open.
+# extension is not settled by the text. For art. 617 the tool goes to Monday, the site stops on
+# Saturday: not decidable from the primary source, no change. For art. 481 the tool now stops on
+# Saturday too (G-414: no Saturday extension for that term). Art. 482 (10 days) is a dilatory term: the
+# tool gives the first day to execute, without extension (decision G-329).

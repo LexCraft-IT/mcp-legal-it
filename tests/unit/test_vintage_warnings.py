@@ -3,7 +3,7 @@
 `tests/unit/test_data_vintage.py` covers how a table declares its own currency.
 This file covers the other half -- what a *call* is told about it:
 
-* which tables the warnings are about is the observed set (`src/lib/_ledger.py`),
+* which tables the warnings are about is the observed set (`mcp_legal_it/lib/_ledger.py`),
   not the declaration, so a call that branches between two tables is flagged for
   the one it used;
 * an expired covered period and an unverified provenance are different states,
@@ -26,8 +26,8 @@ import tempfile
 
 import pytest
 
-from src.lib import _data, _tables_open
-from src.lib._data import warnings
+from mcp_legal_it.lib import _data, _tables_open
+from mcp_legal_it.lib._data import warnings
 
 from .mcp_harness import (
     REPO,
@@ -52,7 +52,7 @@ UNVERIFIED_TABLE = "codici_ateco"
 STABLE = "festivita"
 
 PRESENT = {"LEGAL_TODAY": "2026-09-15", "LEGAL_NOW": "2026-09-15T12:00:00", "TZ": "UTC"}
-FUTURE = {"LEGAL_TODAY": "2027-06-01", "LEGAL_NOW": "2027-06-01T12:00:00", "TZ": "UTC"}
+FUTURE = {"LEGAL_TODAY": "2028-06-01", "LEGAL_NOW": "2028-06-01T12:00:00", "TZ": "UTC"}
 #: Tools that answer from one of the three tables above, plus
 #: `ricerca_codici_ateco`, which reads an unverified table (`codici_ateco`) and
 #: answers at a lowered grade -- the shape an unverified provenance takes now
@@ -74,7 +74,7 @@ def _audit():
     try:
         from audit_tool_annotations import Audit  # type: ignore[import-not-found]
 
-        return Audit(pathlib.Path(REPO / "plugin/server/src"))
+        return Audit(pathlib.Path(REPO / "plugin/server/mcp_legal_it"))
     finally:
         sys.path.pop(0)
 
@@ -154,11 +154,11 @@ def test_only_the_two_states_that_carry_weight_are_flagged(monkeypatch):
 
 
 def test_an_elapsed_period_is_a_different_state_from_an_unverified_one(monkeypatch):
-    monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
+    monkeypatch.setenv("LEGAL_TODAY", "2028-01-01")
     expired = warnings([IN_FORCE])
     assert _states(expired) == [(IN_FORCE, "scaduta")]
     assert expired[0]["verificata"] is True, "the source is known; the period is what ended"
-    assert expired[0]["copre_fino_a"] == "2026-12-31"
+    assert expired[0]["copre_fino_a"] == "2027-12-31"
 
     both = warnings([IN_FORCE, UNVERIFIED_TABLE])
     assert _states(both) == [

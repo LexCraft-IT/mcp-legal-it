@@ -5,7 +5,7 @@ The benchmark site has no counterpart for either tool, so this file checks what 
 against the vigente text of the norms (Normattiva / EUR-Lex through `cite_law`) and against
 the registered MCP surface:
 
-* `genera_modello_atto` is a catalogue (src/data/modelli_atti.json, 100 entries): every entry
+* `genera_modello_atto` is a catalogue (mcp_legal_it/data/modelli_atti.json, 100 entries): every entry
   must route to a registered tool with parameters that tool accepts, its `riferimenti_normativi`
   must exist (`verifica_citazioni`) and be in force (no "ARTICOLO/PROVVEDIMENTO ABROGATO"), and
   its `avvertenze` must match the vigente text of the article they cite. The plan's four cases
@@ -13,8 +13,8 @@ the registered MCP surface:
   the abrogated artt. 16-bis co. 9-bis and 16-undecies DL 179/2012), search for "196-octies",
   atto di precetto (artt. 479-481 c.p.c., art. 480 co. 2 warning in the direct tool) and
   citazione ordinaria (art. 163-bis c.p.c., 120/150 days).
-* `esporta_atto_docx` writes a .docx under /tmp/mcp-legal-it: each produced file is copied into
-  a `tempfile` directory, deleted from /tmp/mcp-legal-it straight away, and opened with
+* `esporta_atto_docx` writes a .docx under <tempdir>/mcp-legal-it: each produced file is copied into
+  a `tempfile` directory, deleted from that folder straight away, and opened with
   python-docx to check headings, runs, list styles, core properties, numbering and the
   citations it carries (again through `verifica_citazioni`).
 
@@ -43,8 +43,8 @@ from tests.unit._norme_live import assert_parole, cite_law_json, contiene, norma
 pytestmark = pytest.mark.live
 
 _REPO = Path(__file__).resolve().parents[2]
-_CATALOGO_JSON = _REPO / "src" / "data" / "modelli_atti.json"
-_DOCX_DIR = "/tmp/mcp-legal-it"  # fixed by the tool (src/tools/modelli_atti.py)
+_CATALOGO_JSON = _REPO / "plugin" / "server" / "mcp_legal_it" / "data" / "modelli_atti.json"
+from mcp_legal_it.lib._output import OUTPUT_DIR as _DOCX_DIR  # where esporta_atto_docx saves
 _NORMATTIVA = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:"
 _DISP_ATT_CPC = "regio.decreto:1941-12-18;1368:1"
 _BATCH = 20  # verifica_citazioni resolves at most 20 references per call
@@ -57,9 +57,9 @@ _BATCH = 20  # verifica_citazioni resolves at most 20 references per call
 def _tool(module: str, name: str):
     import importlib
 
-    import src.server  # noqa: F401  (registers every tool module first)
+    import mcp_legal_it.server  # noqa: F401  (registers every tool module first)
 
-    obj = getattr(importlib.import_module(f"src.tools.{module}"), name)
+    obj = getattr(importlib.import_module(f"mcp_legal_it.tools.{module}"), name)
     return getattr(obj, "fn", obj)
 
 
@@ -90,7 +90,7 @@ def _superficie_mcp() -> tuple[dict[str, dict], list[str]]:
     """Registered tools (name -> inputSchema) and static resources, read in-process."""
     from fastmcp import Client
 
-    from src.server import mcp
+    from mcp_legal_it.server import mcp
 
     async def run():
         async with Client(mcp) as client:
@@ -233,7 +233,9 @@ def test_piano_atto_di_precetto_artt_479_481_e_avvertimento_art_480_co_2():
     r = _genera("atto_di_precetto")
     assert r["riferimenti_normativi"] == ["artt. 479-481 c.p.c."]
     assert r["tool_diretto"] == "atto_di_precetto"
-    assert not contiene(" ".join(r["avvertenze"]), "90 giorni", "art. 481")
+    avvertenze = " ".join(r["avvertenze"])
+    assert not contiene(avvertenze, "novanta giorni dalla sua notificazione", "art. 481", "non minore di dieci giorni")
+    assert "644" not in avvertenze  # #195: the decreto ingiuntivo's rule, not the precetto's
 
     precetto = _tool("atti_giudiziari", "atto_di_precetto")(
         creditore="Alfa S.r.l.", debitore="Mario Rossi",
@@ -251,8 +253,8 @@ def test_piano_citazione_ordinaria_art_163_bis_120_150_giorni():
     r = _genera("citazione_ordinaria")
     assert r["riferimenti_normativi"] == ["art. 163 c.p.c.", "D.Lgs. 149/2022"]
     assert not contiene(" ".join(r["avvertenze"]), "120 giorni", "150 giorni")
-    assert r["resource_modello"] == "legal://modelli-atti/introduttivi"
-    assert "non ancora disponibile" in r["istruzioni"]
+    assert r["resource_modello"] == "legal://riferimenti/modelli-atti-catalogo"
+    assert "Nessun modello testuale" in r["istruzioni"]
 
 
 # ---------------------------------------------------------------------------
@@ -264,8 +266,8 @@ def _albero_disp_att() -> str:
     import httpx
     from bs4 import BeautifulSoup
 
-    from src.lib import _clock
-    from src.lib.visualex.scraper import _HEADERS
+    from mcp_legal_it.lib import _clock
+    from mcp_legal_it.lib.visualex.scraper import _HEADERS
 
     url = f"{_NORMATTIVA}{_DISP_ATT_CPC}~art196octies!vig={_clock.today().isoformat()}"
     with httpx.Client(headers=_HEADERS, timeout=40, follow_redirects=True) as client:
@@ -339,15 +341,16 @@ def test_routing_e_tool_calcolo_puntano_a_tool_registrati():
 
 
 def test_resource_e_preventivo_procedura_dichiarati_non_disponibili():
-    """47 entries have no generator yet (30 resource entries, 17 preventivo_procedura): the tool
-    must say so instead of pointing to a resource or tool that does not exist."""
+    """Entries with no generator (34 resource entries, 14 preventivo_procedura): the tool must say
+    so and point only to a resource or tool that exists. Since #195 the resource entries name the
+    registered catalog and say that no per-type text model exists."""
     tools, resources = _superficie_mcp()
     assert "preventivo_procedura" not in tools
     for k, e in _catalogo().items():
         tipo = e["routing"]["tipo"]
         if tipo == "resource":
-            assert e["routing"]["resource"] not in resources
-            assert "non ancora disponibile" in _genera(k)["istruzioni"], k
+            assert e["routing"]["resource"] in resources, k
+            assert "Nessun modello testuale" in _genera(k)["istruzioni"], k
         elif tipo == "preventivo_procedura":
             r = _genera(k)
             assert r["tool_diretto"] == "preventivo_civile" and "approssimazione" in r["istruzioni"], k
@@ -450,6 +453,10 @@ _AVVERTENZE_CORRETTE = [
      ["alle opposizioni previste dagli articoli 615, primo comma, 617, primo comma, e 645"]),
     ("opposizione_decreto_ingiuntivo", ["30 giorni dalla scadenza del termine minimo a comparire"], "art. 645 c.p.c.",
      ["non oltre trenta giorni dalla scadenza del termine minimo a comparire"]),
+    # LI-086: the comma art. 645 co. 3 refers to is shown as repealed on Normattiva, and the model says so.
+    ("opposizione_decreto_ingiuntivo", ["163-bis, secondo comma, c.p.c. risulta abrogato", "n. 149", "n. 197"],
+     "art. 163-bis c.p.c.", ["comma abrogato dal d.lgs. 10 ottobre 2022, n. 149 come modificato dalla l. 29 "
+                             "dicembre 2022, n. 197"]),
     ("relata_pec_opposizione_di", ["fissato nel decreto ingiuntivo", "fino a 10", "tra 30 e 120", "art. 650"],
      "art. 641 c.p.c.", ["ridotto sino a dieci giorni oppure aumentato a sessanta"]),
     # G-493: the notice goes to the third party, is deposited, and its lack makes the pignoramento inefficace.
@@ -481,8 +488,11 @@ _AVVERTENZE_CORRETTE = [
      ["ridotto alla meta' per i processi speciali previsti nel libro iv, titolo i"]),
     ("decreto_ingiuntivo_retribuzioni", ["tre volte", "art. 9 co. 1-bis"], "art. 9 DPR 115/2002",
      ["tre volte l'importo previsto dall'articolo 76"]),
-    ("atto_di_precetto", ["90 giorni", "art. 481"], "art. 481 c.p.c.", ["novanta giorni"]),
-    ("atto_di_precetto", ["60 giorni", "90 se all'estero", "art. 644"], "art. 644 c.p.c.",
+    ("atto_di_precetto", ["novanta giorni dalla sua notificazione", "art. 481", "art. 627"], "art. 481 c.p.c.",
+     ["novanta giorni dalla sua notificazione", "riprende a decorrere a norma dell'articolo 627"]),
+    ("atto_di_precetto", ["non minore di dieci giorni", "art. 482", "giudice competente per l'esecuzione"],
+     "art. 480 c.p.c.", ["termine non minore di dieci giorni", "indicazione del giudice competente per l'esecuzione"]),
+    ("decreto_ingiuntivo_ordinario", ["60 giorni", "90 se all'estero", "art. 644"], "art. 644 c.p.c.",
      ["sessanta giorni", "novanta giorni"]),
     ("termine_efficacia_titolo", ["90 giorni"], "art. 481 c.p.c.", ["novanta giorni"]),
     ("invito_negoziazione", ["30 giorni"], "art. 4 DL 132/2014", ["trenta giorni dalla ricezione"]),
@@ -680,11 +690,18 @@ def test_citazioni_nel_docx_verificate(esporta):
 
 def _numeri_resi(doc) -> list[int]:
     """Numbers Word shows for the List Number paragraphs: one counter per numId, no restart
-    unless a paragraph carries its own numbering (numPr) pointing to another list."""
+    unless a paragraph carries its own numbering (numPr) pointing to another list, which
+    starts from its level-0 startOverride when it has one."""
     from docx.oxml.ns import qn
 
     stile = doc.styles["List Number"].element
     num_stile = stile.find(f".//{qn('w:numId')}").get(qn("w:val"))
+    numbering = doc.part.numbering_part.element
+    inizi: dict[str, int] = {}
+    for num in numbering.findall(qn("w:num")):
+        start = num.find(f"./{qn('w:lvlOverride')}[@{qn('w:ilvl')}='0']/{qn('w:startOverride')}")
+        if start is not None:
+            inizi[num.get(qn("w:numId"))] = int(start.get(qn("w:val")))
     contatori: dict[str, int] = {}
     resi = []
     for p in doc.paragraphs:
@@ -693,7 +710,7 @@ def _numeri_resi(doc) -> list[int]:
         ppr = p._p.pPr
         own = ppr.find(f".//{qn('w:numId')}") if ppr is not None else None
         num_id = own.get(qn("w:val")) if own is not None else num_stile
-        contatori[num_id] = contatori.get(num_id, 0) + 1
+        contatori[num_id] = contatori.get(num_id, inizi.get(num_id, 1) - 1) + 1
         resi.append(contatori[num_id])
     return resi
 

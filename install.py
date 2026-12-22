@@ -32,10 +32,11 @@ VENV_PYTHON = (
 )
 RUN_SERVER = PROJECT_DIR / "run_server.py"
 CACHE_DIR = Path.home() / ".cache" / "mcp-legal-it"
-REMOTE_SSE_URL = "https://unsomber-lashanda-uneffaceable.ngrok-free.dev/legal-it/sse"
 
-MIN_PYTHON = (3, 10)
+MIN_PYTHON = (3, 11)
 
+# Tool counts with Brocardi off, as by default (LI-079); LEGAL_BROCARDI=on adds two
+# to every profile that contains `normativa` (full: 235).
 PROFILES = {
     "sinistro": {
         "desc": "Sinistri e risarcimento danni",
@@ -60,7 +61,7 @@ PROFILES = {
     "normativa": {
         "desc": "Ricerca normativa e giurisprudenziale",
         "detail": "testo leggi, sentenze Cassazione, provvedimenti Garante Privacy",
-        "tools": 69,
+        "tools": 75,
     },
     "privacy": {
         "desc": "Privacy e GDPR",
@@ -70,22 +71,27 @@ PROFILES = {
     "studio": {
         "desc": "Gestione studio legale",
         "detail": "scadenze processuali, atti giudiziari, parcelle, contributo unificato",
-        "tools": 73,
+        "tools": 76,
     },
     "redattore": {
         "desc": "Redazione atti giudiziari",
         "detail": "modelli di atti, atti giudiziari, parcelle, scadenze, normativa",
-        "tools": 86,
+        "tools": 75,
     },
     "cowork": {
         "desc": "Set ridotto per host con contesto limitato",
         "detail": "normativa, giurisprudenza, privacy, parcelle avvocato",
         "tools": 79,
     },
+    "calcoli": {
+        "desc": "Solo strumenti di calcolo, senza rete",
+        "detail": "interessi, rivalutazioni, termini, parcelle, imposte, danni: nessuna connessione",
+        "tools": 144,
+    },
     "full": {
         "desc": "Tutti gli strumenti",
         "detail": "consigliato per Claude Code (usa Tool Search per caricarli on-demand)",
-        "tools": 228,
+        "tools": 233,
     },
 }
 
@@ -116,7 +122,6 @@ def parse_args() -> argparse.Namespace:
               python3 install.py                              # interattivo
               python3 install.py -y                           # defaults (full, desktop)
               python3 install.py --profile full --target plugin
-              python3 install.py --target plugin --mode local # plugin con server locale
               python3 install.py --uninstall
         """),
     )
@@ -140,11 +145,6 @@ def parse_args() -> argparse.Namespace:
         choices=["desktop", "code", "plugin"],
         action="append",
         help="Target di installazione (ripetibile, es. --target desktop --target code)",
-    )
-    parser.add_argument(
-        "--mode",
-        choices=["local", "remote"],
-        help="Modalità server per il plugin: locale (stdio) o remoto (SSE)",
     )
     return parser.parse_args()
 
@@ -325,7 +325,7 @@ def verify_server() -> int:
     """Verify server starts and return actual tool count."""
     info("Verifico che il server si avvii correttamente...")
     result = subprocess.run(
-        [str(VENV_PYTHON), "-c", "import asyncio; from src.server import mcp; print(len(asyncio.run(mcp.list_tools())))"],
+        [str(VENV_PYTHON), "-c", "import asyncio; from mcp_legal_it.server import mcp; print(len(asyncio.run(mcp.list_tools())))"],
         capture_output=True,
         text=True, encoding="utf-8", errors="replace",
         cwd=str(PROJECT_DIR),
@@ -452,11 +452,9 @@ def _quit_claude_desktop() -> bool:
     return not _is_claude_desktop_running()
 
 
-def _build_plugin_mcp_config(*, local: bool) -> dict:
-    """Build the plugin's .mcp.json content."""
-    if local:
-        return {"mcpServers": {"legal-it": _build_server_entry("full")}}
-    return {"mcpServers": {"legal-it": {"url": REMOTE_SSE_URL}}}
+def _build_plugin_mcp_config() -> dict:
+    """Build the plugin's .mcp.json content: the server runs locally (stdio)."""
+    return {"mcpServers": {"legal-it": _build_server_entry("full")}}
 
 
 def install_claude_desktop(profiles: list[str], *, non_interactive: bool = False) -> bool:
@@ -581,7 +579,7 @@ def install_claude_code(profiles: list[str]) -> bool:
         return False
 
 
-def install_plugin(*, non_interactive: bool = False, local: bool = False) -> bool:
+def install_plugin(*, non_interactive: bool = False) -> bool:
     """Install the Claude Code plugin (skills, agents, hooks + MCP server)."""
     if not PLUGIN_DIR.exists():
         error(f"Directory plugin non trovata: {PLUGIN_DIR}")
@@ -600,11 +598,10 @@ def install_plugin(*, non_interactive: bool = False, local: bool = False) -> boo
     # Write appropriate .mcp.json for the plugin
     plugin_mcp = PLUGIN_DIR / ".mcp.json"
     plugin_mcp.write_text(
-        json.dumps(_build_plugin_mcp_config(local=local), indent=2, ensure_ascii=False) + "\n",
+        json.dumps(_build_plugin_mcp_config(), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    mode_label = "locale (stdio)" if local else "remoto (SSE)"
-    info(f"Modalità server: {c(BOLD, mode_label)}")
+    info(f"Modalità server: {c(BOLD, 'locale (stdio)')}")
 
     # Check if already installed
     already_installed = _is_plugin_installed()
@@ -649,7 +646,7 @@ def install_plugin(*, non_interactive: bool = False, local: bool = False) -> boo
         return False
 
     success("Plugin legal-it installato")
-    print("     Contenuto: 17 skill, 3 agenti, hooks Legal Grounding, server MCP")
+    print("     Contenuto: 30 skill, 9 comandi, 6 agenti, hooks Legal Grounding, server MCP")
     return True
 
 
@@ -665,7 +662,7 @@ def select_targets(args: argparse.Namespace) -> list[str]:
     print()
     print(f"  {c(BOLD, '1.')} Claude Desktop {c(DIM, '(app desktop — stdio)')}")
     print(f"  {c(BOLD, '2.')} Claude Code — MCP server {c(DIM, '(.mcp.json nel progetto)')}")
-    print(f"  {c(BOLD, '3.')} Claude Code — Plugin completo {c(DIM, '(17 skill + 3 agenti + hooks + MCP)')}")
+    print(f"  {c(BOLD, '3.')} Claude Code — Plugin completo {c(DIM, '(30 skill + 9 comandi + 6 agenti + hooks + MCP)')}")
     print(f"  {c(BOLD, '4.')} Desktop + Code MCP server")
     print(f"  {c(BOLD, '5.')} Desktop + Plugin")
     print(f"  {c(BOLD, '6.')} Tutto (Desktop + Code + Plugin)")
@@ -682,27 +679,6 @@ def select_targets(args: argparse.Namespace) -> list[str]:
         "6": ["desktop", "code", "plugin"],
     }
     return target_map.get(answer, ["desktop"])
-
-
-def select_plugin_mode(args: argparse.Namespace) -> bool:
-    """Select plugin server mode. Returns True for local, False for remote."""
-    if args.mode:
-        is_local = args.mode == "local"
-        label = "locale (stdio)" if is_local else "remoto (SSE)"
-        info(f"Modalità plugin: {c(BOLD, label)}")
-        return is_local
-
-    if args.non_interactive:
-        return True  # default: local
-
-    print()
-    print(c(BOLD, "  Modalità server per il plugin:"))
-    print()
-    print(f"  {c(BOLD, '1.')} Locale {c(DIM, '(stdio — il server gira sulla tua macchina)')}")
-    print(f"  {c(BOLD, '2.')} Remoto {c(DIM, '(SSE — connessione al server ngrok)')}")
-    print()
-    answer = ask("Scegli", "1")
-    return answer != "2"
 
 
 # ---------------------------------------------------------------------------
@@ -940,9 +916,8 @@ def main() -> None:
         info("Configuro Claude Code (.mcp.json)...")
         ok = install_claude_code(profiles) and ok
     if "plugin" in targets:
-        plugin_local = select_plugin_mode(args)
         info("Installo il plugin Claude Code...")
-        ok = install_plugin(non_interactive=args.non_interactive, local=plugin_local) and ok
+        ok = install_plugin(non_interactive=args.non_interactive) and ok
 
     if not ok:
         print()

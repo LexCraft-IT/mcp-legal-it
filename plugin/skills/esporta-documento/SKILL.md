@@ -1,6 +1,6 @@
 ---
 name: esporta-documento
-description: Esporta un deliverable legale (parere, informativa privacy, DPA, DPIA, registro trattamenti, parcella, atto, analisi giurisprudenziale) in un file Word (.docx) e/o PDF nella cartella attiva. Usa quando l'utente chiede di "esporta in word", "esporta in pdf", "salva il documento", "genera docx", "genera pdf", "metti in word", oppure "informativa/DPA/parere/parcella in word/pdf". Lavora sul markdown del documento gia' prodotto nella conversazione, oppure sul campo "testo" restituito da un tool (es. genera_informativa_privacy, genera_dpa).
+description: Usa quando l'utente chiede di "esporta in word", "esporta in pdf", "salva il documento", "genera docx", "genera pdf", "metti in word", oppure "informativa/DPA/parere/parcella in word/pdf" — esporta un deliverable legale (parere, informativa privacy, DPA, DPIA, registro trattamenti, parcella, atto, analisi giurisprudenziale) in un file Word (.docx) e/o PDF nella cartella attiva. Lavora sul markdown del documento già prodotto nella conversazione, oppure sul campo "testo" restituito da un tool (es. genera_informativa_privacy, genera_dpa).
 ---
 
 # esporta-documento — Word/PDF di un deliverable legale
@@ -19,12 +19,11 @@ le skill appropriate; questo skill prende quel testo e lo trasforma in un file c
 ## Quando usare lo skill
 
 - L'utente chiede esplicitamente di **esportare / salvare** un documento in Word o PDF.
-- Al termine di un workflow (`/parere`, `/giurisprudenza`, `/compliance`, oppure le skill
-  `parere-legale`, `analisi-giurisprudenziale`, `compliance-privacy`) quando l'utente vuole
-  il deliverable come file.
+- Al termine di un workflow con le skill `parere-legale`, `analisi-giurisprudenziale`,
+  `compliance-privacy` quando l'utente vuole il deliverable come file.
 - L'utente ha appena ricevuto da un tool un dict con un campo `testo`
-  (es. `genera_informativa_privacy`, `genera_dpa`, `genera_dpia`,
-  `genera_registro_trattamenti`, `genera_notifica_data_breach`) e vuole il file finito.
+  (es. `legal-it:genera_informativa_privacy`, `legal-it:genera_dpa`, `legal-it:genera_dpia`,
+  `legal-it:genera_registro_trattamenti`, `legal-it:genera_notifica_data_breach`) e vuole il file finito.
 
 ## Sorgente del contenuto
 

@@ -66,7 +66,7 @@ chiedi: *«N fornitori unici (da M righe). Procedo con la ricerca? [tempo stimat
 
 A blocchi di ~15 fornitori. Per ciascuno:
 
-1. **Aggancio**: se ha P.IVA → `verifica_partita_iva_vies(partita_iva=...)`. Se
+1. **Aggancio**: se ha P.IVA → `legal-it:verifica_partita_iva_vies(partita_iva=...)`. Se
    `valido` e `denominazione` compatibile → identità confermata (`fonte_piva`
    resta `"mastrino"`; annota la conferma). Se il VIES è indisponibile
    (`disponibile: false`) → prosegui web-only e annotalo in `note`.
@@ -74,7 +74,7 @@ A blocchi di ~15 fornitori. Per ciascuno:
    `references/metodologia.md` §Identificazione). Cita sempre la fonte in `fonti`.
 3. **Classificazione**: applica `references/classificazione.md` (3 categorie,
    casi controversi con default e flag).
-4. **DPA** (solo responsabili): chiama `verifica_dpa_fornitore(dominio=...)` con
+4. **DPA** (solo responsabili): chiama `legal-it:verifica_dpa_fornitore(dominio=...)` con
    il dominio del sito ufficiale già trovato al passo 2. Mappatura dell'esito:
    - `dpa_dedicato` → `dpa_proprio: "si"`; l'URL dell'evidenza va in `fonti`.
    - `clausola_in_condizioni` → `dpa_proprio: "si"` **e annota obbligatoriamente
@@ -85,7 +85,7 @@ A blocchi di ~15 fornitori. Per ciascuno:
      fai la ricerca mirata «{fornitore} data processing agreement / DPA / nomina
      responsabile». Se anche la ricerca non trova nulla: PMI locale o fornitore
      senza DPA pubblicato → `dpa_proprio: "no"` (serve la nomina del titolare,
-     tool `genera_dpa`); nel dubbio → `da_verificare`.
+     tool `legal-it:genera_dpa`); nel dubbio → `da_verificare`.
 
    **In entrambi i casi `si`**, la pubblicazione non equivale alla copertura:
    la nomina risulta di norma superflua solo se il DPA pubblicato è
@@ -104,8 +104,8 @@ Appendi ogni record completato ad `analisi` nel checkpoint a fine blocco.
 
 ### Modalità parallela (>~40 fornitori, su conferma dell'utente)
 
-Dispatch di un subagent generico per blocco (~15 fornitori) con questo prompt,
-compilando i placeholder.
+Elabora a blocchi di ~15 fornitori; se il tuo ambiente supporta l'esecuzione parallela
+(subagent), lancia un blocco per subagent con questo prompt, compilando i placeholder.
 
 **Etichette di classe condivise.** I blocchi non si vedono fra loro: se ognuno
 inventa le proprie etichette, lo stesso tipo di fornitore torna come
@@ -120,10 +120,10 @@ l'elenco.
 > Sei un DPO esperto di GDPR e prassi del Garante. Analizza questi fornitori del
 > cliente «{CLIENTE}» (titolare del trattamento) e restituisci SOLO un array JSON
 > di record canonici, nessun altro testo. Per ogni fornitore: (1) se ha P.IVA
-> usa il tool verifica_partita_iva_vies per confermare l'identità; (2) ricerca
+> usa il tool legal-it:verifica_partita_iva_vies per confermare l'identità; (2) ricerca
 > web per attività/servizi, cita gli URL in `fonti`, non inventare nulla; (3)
 > classifica secondo le regole che seguono; (4) per i responsabili chiama
-> verifica_dpa_fornitore col dominio del sito ufficiale e applica la mappatura
+> legal-it:verifica_dpa_fornitore col dominio del sito ufficiale e applica la mappatura
 > del passo 4 della skill, ricadendo sulla ricerca mirata se l'esito è
 > non_trovato/bloccato/dominio_irraggiungibile; (5) taratura confidenza: `alto`
 > solo con P.IVA confermata, nel dubbio abbassa. Fornitore non identificabile o
@@ -152,14 +152,14 @@ Al merge di ogni blocco applica i **guardrail**:
   successivi. Il controllo del tool confronta le etichette per stringa esatta:
   due sinonimi restano due classi separate, ciascuna internamente coerente, e il
   lotto incoerente passa. **Questa riconciliazione va fatta PRIMA di chiamare
-  `genera_report_fornitori`** — è l'unico punto in cui il problema è visibile;
+  `legal-it:genera_report_fornitori`** — è l'unico punto in cui il problema è visibile;
 - **coerenza di classe**: sulle etichette già riconciliate, raggruppa i record
   per `classe_attivita` e verifica che ogni classe porti UNA sola
   qualificazione. Blocchi diversi non si vedono fra loro, quindi fornitori dello
   stesso tipo possono tornare qualificati in modo diverso senza che nulla lo
   segnali. Se una classe è incoerente, decidi la qualificazione corretta per
   l'intera classe e riallinea i record — non spezzare la classe per far passare
-  il controllo. `genera_report_fornitori` rifiuta comunque il lotto.
+  il controllo. `legal-it:genera_report_fornitori` rifiuta comunque il lotto.
 
 ## Fase 4 — Report
 
@@ -169,7 +169,7 @@ le etichette distinte presenti in `analisi` e unifica le sinonime su una sola
 confronta le etichette per stringa esatta, quindi due sinonimi gli nascondono
 l'incoerenza che deve intercettare.
 
-Chiama `genera_report_fornitori(fornitori=<analisi dal checkpoint>,
+Chiama `legal-it:genera_report_fornitori(fornitori=<analisi dal checkpoint>,
 cliente=..., data_analisi=..., file_sorgente=...)`. Se restituisce errori di
 validazione, correggi i record indicati e richiama. Consegna il file all'utente
 e imposta `fase: "completata"` (report e nomine sono rigenerabili in qualsiasi
@@ -178,7 +178,7 @@ momento dai dati del checkpoint).
 ## Fase 5 — Nomine ex art. 28 (su conferma)
 
 Elenca i responsabili con `dpa_proprio: "no"` e chiedi UNA conferma per
-generarle tutte. Per ciascuno chiama `genera_dpa` con titolare = cliente,
+generarle tutte. Per ciascuno chiama `legal-it:genera_dpa` con titolare = cliente,
 responsabile = fornitore (usa denominazione confermata e P.IVA se nota) e la
 descrizione del trattamento derivata da `attivita`/`categorie_dati`. Un DOCX
 per fornitore. Ricorda all'utente che per i responsabili `da_verificare` va

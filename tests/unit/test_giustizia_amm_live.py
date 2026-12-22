@@ -55,10 +55,10 @@ from datetime import datetime, timedelta
 import httpx
 import pytest
 
-import src.server  # noqa: F401  (registers every tool module first: avoids a circular import)
-from src.lib import _clock
-from src.lib.giustizia_amm.client import GASession, _parse_html_document, _parse_xml_text, is_document_html
-from src.tools import giustizia_amm as ga_tools
+import mcp_legal_it.server  # noqa: F401  (registers every tool module first: avoids a circular import)
+from mcp_legal_it.lib import _clock
+from mcp_legal_it.lib.giustizia_amm.client import GASession, _parse_html_document, _parse_xml_text, is_document_html
+from mcp_legal_it.tools import giustizia_amm as ga_tools
 
 pytestmark = pytest.mark.live
 
@@ -347,7 +347,7 @@ def test_ultimi_sentenze_tar_lombardia_milano():
 
 def test_ultimi_sentenze_tar_lombardia_milano_sono_recenti():
     """'Ultimi' holds only if the newest result was published recently (its date of publication)."""
-    from src.lib.giustizia_amm.client import _parse_xml_meta
+    from mcp_legal_it.lib.giustizia_amm.client import _parse_xml_meta
 
     first = _ultimi_tar_milano()[0]
     if not first["nome_file"].endswith(".html"):

@@ -18,27 +18,51 @@ Allegati II and III).
 """
 
 import json
+import re
 from pathlib import Path
 
-import httpx
 import pytest
 
-import src.server  # noqa: F401  (registers every tool module first: avoids a circular import)
-from src.lib.visualex import akn_fetch, scraper
-from src.lib.visualex.akn_parser import parse_akn
-from src.lib.visualex.models import Norma, NormaVisitata, split_annex
-from src.lib.visualex.scraper import _extract_eurlex_article, fetch_article
-from src.tools import legal_citations as lc
+import mcp_legal_it.server  # noqa: F401  (registers every tool module first: avoids a circular import)
+from mcp_legal_it.lib.visualex import akn_fetch, scraper
+from mcp_legal_it.lib.visualex.akn_parser import parse_akn
+from mcp_legal_it.lib.visualex.models import Norma, NormaVisitata, split_annex
+from mcp_legal_it.lib.visualex.scraper import _extract_eurlex_article, fetch_article
+from mcp_legal_it.tools import legal_citations as lc
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
-
-
-_CLIENT_REALE = httpx.AsyncClient  # taken once, before any test replaces it
 
 
 @pytest.fixture(scope="module")
 def codice_appalti():
     return parse_akn((FIXTURES / "akn" / "dlgs_36_2023_trimmed.xml").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def codice_appalti_posizioni():
+    """D.Lgs. 36/2023 with every part of the export (texts only for I.7 artt. 1, 30, I.11 art. 1):
+    the parts' Normattiva positions are the real ones (Allegato I.7 is :8, checked live)."""
+    return parse_akn((FIXTURES / "akn" / "dlgs_36_2023_positions.xml").read_text(encoding="utf-8"))
+
+
+def _pagina_da_export(testo: str) -> str:
+    """A Normattiva annex page carrying *testo* (an export article) as the page writes it:
+    no "### Art." heading, real accents for the export's transliterated ones."""
+    corpo = re.sub(r"^#+[^\n]*\n+", "", testo)
+    corpo = re.sub(r"\b([A-Za-z]*)e'(?![A-Za-z])", lambda m: m.group(1) + "è", corpo)
+    corpo = re.sub(r"\b([A-Za-z]+)a'(?![A-Za-z])", lambda m: m.group(1) + "à", corpo)
+    return ('<html><body><div class="bodyTesto"><span class="attachment-just-text">'
+            + " ".join(corpo.split()) + "</span></div></body></html>")
+
+
+#: The page of art. 30 of Allegato I.7 (";36:8~art30"), in the attachment shape of annex pages.
+_PAGINA_I7_ART30 = _pagina_da_export(
+    parse_akn((FIXTURES / "akn" / "dlgs_36_2023_positions.xml").read_text(encoding="utf-8"))
+    .annex_article("I.7", "30"))
+#: Art. 1 of Allegato I.11: what a page of the wrong part would serve under the same number.
+_PAGINA_I11_ART1 = _pagina_da_export(
+    parse_akn((FIXTURES / "akn" / "dlgs_36_2023_positions.xml").read_text(encoding="utf-8"))
+    .annex_article("I.11", "1"))
 
 
 @pytest.fixture(scope="module")
@@ -62,19 +86,39 @@ _CODE_IN_ANNEX = """<?xml version="1.0" encoding="UTF-8"?>
 </attachments></act></akomaNtoso>"""
 
 
-def _serve_akn(monkeypatch, act):
-    """Make fetch_article read ``act`` as the AKN export, and fail on any HTML fetch."""
+def _serve_akn(monkeypatch, act, pagine: "dict[str, str] | None" = None):
+    """Make fetch_article read ``act`` as the AKN export; HTML only from *pagine* (url suffix -> page)."""
 
     async def fake_fetch_act_akn(norma, data_vigenza=None):
         return act
 
+    class _Risposta:
+        def __init__(self, url, text):
+            self.url, self.text, self.status_code = url, text, 200
+
+        def raise_for_status(self):
+            return None
+
     class _NoNetwork:
         def __init__(self, *a, **k):
-            raise AssertionError("the HTML fallback must not be reached")
+            if not pagine:
+                raise AssertionError("the HTML fallback must not be reached")
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def get(self, url):
+            for suffisso, pagina in pagine.items():
+                if url.endswith(suffisso):
+                    return _Risposta(url, pagina)
+            raise AssertionError(f"unexpected request: {url}")
 
     async def fake_metadata(norma):
         # Real date of an act cited with the year only, as the Normattiva page gives it.
-        return {"date": "2023-03-31"} if norma.numero_atto == "36" else {}
+        return {"date": "2023-03-31", "data_titolo": "2023-03-31"} if norma.numero_atto == "36" else {}
 
     monkeypatch.delenv("AKN_DISABLED", raising=False)
     monkeypatch.setattr(akn_fetch, "fetch_act_akn", fake_fetch_act_akn)
@@ -203,18 +247,47 @@ class TestNormattivaAnnexes:
     @pytest.mark.asyncio
     async def test_art_30_is_the_codes_article(self, monkeypatch, codice_appalti):
         _serve_akn(monkeypatch, codice_appalti)
-        result = await fetch_article(_codice_appalti("30"))
+        result = await fetch_article(_codice_appalti("30"), canale="akn")
         assert "Uso di procedure automatizzate" in result["text"]
         assert result["source"] == "normattiva-akn"
         assert not result.get("allegato")
 
     @pytest.mark.asyncio
-    async def test_annex_article_is_served_and_labelled(self, monkeypatch, codice_appalti):
-        _serve_akn(monkeypatch, codice_appalti)
-        result = await fetch_article(_codice_appalti("allegato I.7 art. 30"))
+    async def test_annex_article_is_served_and_labelled(self, monkeypatch, codice_appalti_posizioni):
+        # The annex the act calls "I.7" is Normattiva's part :8: its article has an URN of its
+        # own, never the body article's ";36~art30" (issue #47).
+        _serve_akn(monkeypatch, codice_appalti_posizioni)
+        result = await fetch_article(_codice_appalti("allegato I.7 art. 30"), canale="akn")
         assert "Cronoprogramma" in result["text"]
-        assert result["allegato"] == "Allegato I.7"
-        assert "~art" not in result["url"]
+        assert result["allegato"] == "Allegato I.7" and result["source"] == "normattiva-akn"
+        assert result["url"].endswith(";36:8~art30")
+
+    @pytest.mark.asyncio
+    async def test_html_channel_an_annex_article_is_its_page(self, monkeypatch, codice_appalti_posizioni):
+        # The export says which part the act calls "I.7"; the text is that part's page.
+        _serve_akn(monkeypatch, codice_appalti_posizioni, pagine={";36:8~art30": _PAGINA_I7_ART30})
+        result = await fetch_article(_codice_appalti("allegato I.7 art. 30"))
+        assert result["text"].startswith("Articolo 30. Cronoprogramma.") and "è corredato" in result["text"]
+        assert result["source"] == "normattiva" and result["allegato"] == "Allegato I.7"
+        assert result["url"].endswith(";36:8~art30")
+
+    @pytest.mark.asyncio
+    async def test_html_channel_a_page_that_is_another_article_leaves_the_export(self, monkeypatch,
+                                                                                codice_appalti_posizioni):
+        altra = _PAGINA_I7_ART30.replace("Articolo 30.", "Articolo 1.")
+        _serve_akn(monkeypatch, codice_appalti_posizioni, pagine={";36:8~art30": altra})
+        result = await fetch_article(_codice_appalti("allegato I.7 art. 30"))
+        assert result["source"] == "normattiva-akn" and "Cronoprogramma" in result["text"]
+
+    @pytest.mark.asyncio
+    async def test_html_channel_a_page_of_another_part_with_the_same_number_is_refused(
+            self, monkeypatch, codice_appalti_posizioni):
+        # Were :8 not I.7, its page would serve another annex's article under the number
+        # asked for: the export's text, which knows the part, refuses it.
+        fuori_parte = _PAGINA_I11_ART1.replace("Articolo 1.", "Articolo 30.", 1)
+        _serve_akn(monkeypatch, codice_appalti_posizioni, pagine={";36:8~art30": fuori_parte})
+        result = await fetch_article(_codice_appalti("allegato I.7 art. 30"))
+        assert result["source"] == "normattiva-akn" and "Cronoprogramma" in result["text"]
 
     @pytest.mark.asyncio
     async def test_unknown_annex_lists_the_available_ones(self, monkeypatch, codice_appalti):
@@ -233,48 +306,80 @@ class TestNormattivaAnnexes:
 
     @pytest.mark.asyncio
     async def test_code_in_an_annex_is_labelled(self, monkeypatch):
-        """Cited by the decree's number, an article the decree lacks is the annex's, labelled.
-        The decree's page says it lacks it: for ``;104~art3`` Normattiva serves the decree's
-        art. 1 (real page, 17 Nov 2026). The decree's own articles come from its page (G-493,
-        ``test_articolo_di_un_altro_atto.py``)."""
         _serve_akn(monkeypatch, parse_akn(_CODE_IN_ANNEX))
-        pagina = (FIXTURES / "normattiva" / "dlgs104_2010_decreto_art3_serve_art1.html").read_text(encoding="utf-8")
-        chieste = []
-
-        async def handler(request):
-            chieste.append(str(request.url))
-            assert str(request.url).endswith("decreto.legislativo:2010-07-02;104~art3"), request.url
-            return httpx.Response(200, text=pagina)
-
-        reale = _CLIENT_REALE
-        monkeypatch.setattr(scraper.httpx, "AsyncClient",
-                            lambda *a, **k: reale(*a, **{**k, "transport": httpx.MockTransport(handler)}))
         nv = NormaVisitata(
             norma=Norma(tipo_atto="decreto legislativo", data="2010-07-02", numero_atto="104"),
-            numero_articolo="3",
+            numero_articolo="2",
         )
-        result = await fetch_article(nv)
-        assert "Dovere di motivazione" in result["text"]
+        result = await fetch_article(nv, canale="akn")
+        assert "Giusto processo" in result["text"]
         assert result["allegato"] == "Allegato 1"
-        assert len(chieste) == 1
+        # The decree's own number serves the code's article: the URL is the code's (part :1 here).
+        assert result["url"].endswith(";104:1~art2")
 
     @pytest.mark.asyncio
-    async def test_cite_law_markdown_says_where_the_text_comes_from(self, monkeypatch, codice_appalti):
-        _serve_akn(monkeypatch, codice_appalti)
+    async def test_html_channel_a_code_in_an_annex_is_served_from_the_export_and_labelled(self, monkeypatch):
+        """Art. 2 of a decree whose body has one article and whose main text is a code in an
+        annex: Normattiva's page for ~art2 serves the decree's art. 1. The default channel must
+        neither answer «non esiste» nor serve the decree's article: the code's art. 2, labelled,
+        from the export when the code's own page (";104:1~art2") does not confirm it."""
+        pagina = ('<html><body><div class="bodyTesto"><h2 class="article-num-akn" id="art_1">Art. 1</h2>'
+                  '<div class="article-heading-akn">(Approvazione)</div><div class="art-comma-div-akn">'
+                  "1. E' approvato il codice allegato.</div></div></body></html>")
+        _serve_akn(monkeypatch, parse_akn(_CODE_IN_ANNEX), pagine={";104~art2": pagina, ";104:1~art2": pagina})
+        nv = NormaVisitata(
+            norma=Norma(tipo_atto="decreto legislativo", data="2010-07-02", numero_atto="104"),
+            numero_articolo="2",
+        )
+        result = await fetch_article(nv)
+        assert "Giusto processo" in result["text"], result
+        assert result["allegato"] == "Allegato 1" and result["source"] == "normattiva-akn"
+        assert result["url"].endswith(";104:1~art2")
+
+    @pytest.mark.asyncio
+    async def test_html_channel_a_code_in_an_annex_is_read_from_its_own_page(self, monkeypatch):
+        """Art. 120 of d.lgs. 104/2010 cited as the decree's: the codice del processo
+        amministrativo is Normattiva's part :2 ("Indice generale" is :1), and its page is the
+        text, VisuaLex's article_text, under the code's own URN."""
+        act = parse_akn((FIXTURES / "akn" / "dlgs_104_2010_trimmed.xml").read_text(encoding="utf-8"))
+        decreto = ('<html><body><div class="bodyTesto"><h2 class="article-num-akn" id="art_2">Art. 2</h2>'
+                   '<div class="art-comma-div-akn">1. Il presente decreto entra in vigore il 16 settembre '
+                   "2010.</div></div></body></html>")
+        codice = _pagina_da_export(act.article("120"))
+        _serve_akn(monkeypatch, act, pagine={";104~art120": decreto, ";104:2~art120": codice})
+        nv = NormaVisitata(
+            norma=Norma(tipo_atto="decreto legislativo", data="2010-07-02", numero_atto="104"),
+            numero_articolo="120",
+        )
+        result = await fetch_article(nv)
+        assert result["text"].startswith("Art. 120 (Disposizioni specifiche") and result["source"] == "normattiva"
+        assert result["url"].endswith(";104:2~art120")
+        assert result["allegato"] == "Allegato 1 Codice del processo amministrativo"
+
+    @pytest.mark.asyncio
+    async def test_cite_law_markdown_says_where_the_text_comes_from(self, monkeypatch, codice_appalti_posizioni):
+        _serve_akn(monkeypatch, codice_appalti_posizioni, pagine={";36:8~art30": _PAGINA_I7_ART30})
         out = await lc._cite_law_impl("art. 30 dell'allegato I.7 al D.Lgs. 36/2023")
         assert "Cronoprogramma" in out
         header = out.split("###")[0]
-        assert "Testo tratto da: Allegato I.7" in header
+        assert "Testo tratto da: Allegato I.7" in header and "Testo tratto dall'" not in header
 
     @pytest.mark.asyncio
-    async def test_cite_law_json_carries_the_annex(self, monkeypatch, codice_appalti):
-        _serve_akn(monkeypatch, codice_appalti)
+    async def test_cite_law_json_carries_the_annex(self, monkeypatch, codice_appalti_posizioni):
+        # The body article comes from its page (HTML channel); an annex article from the page
+        # of the part the export names, under that part's URN.
+        pagina = ('<html><body><div class="bodyTesto"><h2 class="article-num-akn" id="art_30">Art. 30</h2>'
+                  '<div class="article-heading-akn">(Uso di procedure automatizzate nel ciclo di vita dei '
+                  'contratti)</div><div class="art-comma-div-akn">1. Per migliorare l\'efficienza...</div>'
+                  '</div></body></html>')
+        _serve_akn(monkeypatch, codice_appalti_posizioni,
+                   pagine={";36~art30": pagina, ";36:8~art30": _PAGINA_I7_ART30})
         body = json.loads(await lc._cite_law_impl("art. 30 D.Lgs. 36/2023", formato="json"))
         assert body["allegato"] is None
         assert "Uso di procedure automatizzate" in body["testo"]
         annex = json.loads(await lc._cite_law_impl("allegato I.7 art. 30 D.Lgs. 36/2023", formato="json"))
         assert annex["allegato"] == "Allegato I.7"
-        assert annex["urn"] == "urn:nir:stato:decreto.legislativo:2023-03-31;36"
+        assert annex["urn"] == "urn:nir:stato:decreto.legislativo:2023-03-31;36:8~art30"
 
 
 # ---------------------------------------------------------------------------
@@ -391,3 +496,32 @@ class TestAnnexEdgeCases:
         monkeypatch.setattr(lc, "fetch_brocardi", boom)
         out = await lc._cerca_brocardi_impl("allegato I.7 art. 30 D.Lgs. 36/2023")
         assert "allegat" in out.lower()
+
+
+class TestReviewOf64:
+    @pytest.mark.asyncio
+    async def test_an_unlabelled_page_of_the_decree_is_not_the_codes_article(self, monkeypatch):
+        """Art. 2 of a decree whose main text is a code in an annex: the ~art2 page has no
+        heading and holds the decree's own art. 1. It must not be served as art. 2: the
+        code's art. 2 comes from the export, labelled with its part."""
+        senza_titolo = ('<html><body><div class="bodyTesto"><span class="art-just-text-akn">'
+                        "E' approvato il codice allegato.</span></div></body></html>")
+        _serve_akn(monkeypatch, parse_akn(_CODE_IN_ANNEX), pagine={";104~art2": senza_titolo})
+        nv = NormaVisitata(
+            norma=Norma(tipo_atto="decreto legislativo", data="2010-07-02", numero_atto="104"),
+            numero_articolo="2",
+        )
+        result = await fetch_article(nv)
+        assert "approvato" not in result["text"], result
+        assert "Giusto processo" in result["text"]
+        assert result["source"] == "normattiva-akn" and result["allegato"] == "Allegato 1"
+
+    @pytest.mark.asyncio
+    async def test_an_unlabelled_page_of_a_code_named_by_its_urn_is_still_the_article(self, monkeypatch):
+        # c.p. 524: the page lost its heading, the URN names the code (;1398:1): the page is it.
+        cp = parse_akn((FIXTURES / "akn" / "codice_penale.xml").read_text(encoding="utf-8"))
+        pagina = ('<html><body><div class="bodyTesto"><span class="art-just-text-akn">'
+                  "((ARTICOLO ABROGATO DALLA L. 15 FEBBRAIO 1996, N. 66))</span></div></body></html>")
+        _serve_akn(monkeypatch, cp, pagine={";1398:1~art524": pagina})
+        result = await fetch_article(NormaVisitata(norma=Norma(tipo_atto="codice penale"), numero_articolo="524"))
+        assert result["source"] == "normattiva" and "ARTICOLO ABROGATO" in result["text"]

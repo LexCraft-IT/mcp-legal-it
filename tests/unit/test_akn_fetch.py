@@ -1,4 +1,4 @@
-"""Unit tests for the AKN network/cache layer (src/lib/visualex/akn_fetch.py).
+"""Unit tests for the AKN network/cache layer (mcp_legal_it/lib/visualex/akn_fetch.py).
 
 Network is fully mocked: a fake ``httpx.AsyncClient`` is injected via monkeypatch
 and records every GET so we can assert on round-trip counts. No live calls.
@@ -9,15 +9,15 @@ from pathlib import Path
 
 import pytest
 
-from src.lib.visualex import akn_fetch
-from src.lib.visualex.akn_fetch import (
+from mcp_legal_it.lib.visualex import akn_fetch
+from mcp_legal_it.lib.visualex.akn_fetch import (
     _akn_cache_stats,
     _extract_params,
     clear_akn_cache,
     fetch_act_akn,
 )
-from src.lib.visualex.akn_parser import ParsedAct
-from src.lib.visualex.models import Norma
+from mcp_legal_it.lib.visualex.akn_parser import ParsedAct
+from mcp_legal_it.lib.visualex.models import Norma
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "akn"
 
@@ -239,7 +239,22 @@ class TestDiskPersistence:
         hits_file = tmp_path / "cache" / "akn_acts" / "akn_hits.json"
         assert hits_file.exists()
         hits = json.loads(hits_file.read_text(encoding="utf-8"))
-        assert hits["090G0294|19900818|20260614"] == 2
+        # A warm hit counts in memory and does not rewrite the file at once.
+        assert hits["090G0294|19900818|20260614"] == 1
+        assert akn_fetch._hits["090G0294|19900818|20260614"] == 2
+
+    async def test_hit_counter_is_written_again_after_a_while(self, monkeypatch, tmp_path, norma, routes):
+        _install_client(monkeypatch, routes)
+        await fetch_act_akn(norma, data_vigenza="20260614")
+        await fetch_act_akn(norma, data_vigenza="20260614")
+        # One second past the interval: (T + 30) - T can fall a hair short of 30 in floats.
+        later = akn_fetch._hits_written_at + akn_fetch._HITS_WRITE_EVERY + 1.0
+        monkeypatch.setattr(akn_fetch, "_now", lambda: later)
+        await fetch_act_akn(norma, data_vigenza="20260614")
+
+        hits_file = tmp_path / "cache" / "akn_acts" / "akn_hits.json"
+        hits = json.loads(hits_file.read_text(encoding="utf-8"))
+        assert hits["090G0294|19900818|20260614"] == 3
 
 
 # ---------------------------------------------------------------------------
@@ -308,8 +323,8 @@ class TestPartsSerialization:
     """
 
     def test_act_dict_round_trip_preserves_parts(self):
-        from src.lib.visualex.akn_parser import ParsedAct, ParsedPart
-        from src.lib.visualex.akn_fetch import _act_to_dict, _act_from_dict
+        from mcp_legal_it.lib.visualex.akn_parser import ParsedAct, ParsedPart
+        from mcp_legal_it.lib.visualex.akn_fetch import _act_to_dict, _act_from_dict
 
         act = ParsedAct(
             title="Codice civile",
@@ -335,7 +350,7 @@ class TestPartsSerialization:
         # Cache files written before multi-part support have no "parts" key: they
         # must load without crashing and simply expose no parts (the article
         # lookup then falls back to the HTML path in the caller).
-        from src.lib.visualex.akn_fetch import _act_from_dict
+        from mcp_legal_it.lib.visualex.akn_fetch import _act_from_dict
 
         legacy = {
             "title": "Codice civile",
@@ -347,3 +362,109 @@ class TestPartsSerialization:
         assert act.parts == {}
         assert act.article("12") == "body 12"
         assert act.article("12", part="preleggi") is None
+
+
+# ---------------------------------------------------------------------------
+# In-flight dedupe and the memory cap (contract with the library callers)
+# ---------------------------------------------------------------------------
+
+class _SlowClient(_FakeClient):
+    """A fake whose GETs yield to the loop, so concurrent fetches overlap."""
+
+    async def get(self, url, **kwargs):
+        import asyncio
+
+        await asyncio.sleep(0.01)
+        return await super().get(url, **kwargs)
+
+
+class TestInFlightDedupe:
+    @pytest.fixture
+    def norma(self):
+        return Norma(tipo_atto="legge", data="1990", numero_atto="241")
+
+    @pytest.fixture
+    def routes(self):
+        return {
+            "uri-res": _load("landing_legge_241_1990.html"),
+            "caricaAKN": _load("legge_241_1990.xml"),
+        }
+
+    def _install_slow(self, monkeypatch, routes) -> list:
+        calls: list = []
+        monkeypatch.setattr(akn_fetch.httpx, "AsyncClient", lambda *a, **kw: _SlowClient(routes, calls, **kw))
+        return calls
+
+    async def test_concurrent_cold_requests_download_the_act_once(self, monkeypatch, norma, routes):
+        import asyncio
+
+        calls = self._install_slow(monkeypatch, routes)
+        acts = await asyncio.gather(*(fetch_act_akn(norma, data_vigenza="20260614") for _ in range(8)))
+        assert all(a is not None for a in acts)
+        assert all(a is acts[0] for a in acts)  # one parsed act, shared
+        assert sum("caricaAKN" in c for c in calls) == 1
+        assert sum("uri-res" in c for c in calls) == 1
+        assert akn_fetch._in_flight == {}
+
+    async def test_a_cancelled_download_hands_waiters_none_not_the_cancellation(self, monkeypatch, norma, routes):
+        import asyncio
+
+        self._install_slow(monkeypatch, routes)
+        first = asyncio.ensure_future(fetch_act_akn(norma, data_vigenza="20260614"))
+        await asyncio.sleep(0)  # first one is now downloading
+        waiter = asyncio.ensure_future(fetch_act_akn(norma, data_vigenza="20260614"))
+        await asyncio.sleep(0)
+        first.cancel()
+        assert await waiter is None  # falls back to HTML, like any AKN failure
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        assert akn_fetch._in_flight == {}
+
+    async def test_every_waiter_names_the_source_of_the_shared_download(self, monkeypatch, norma, routes):
+        import asyncio
+
+        from mcp_legal_it.lib import _sources
+
+        self._install_slow(monkeypatch, routes)
+
+        async def one_call():
+            with _sources.recording() as noted:
+                await fetch_act_akn(norma, data_vigenza="20260614")
+            return {dataset for dataset, _ in noted}
+
+        seen = await asyncio.gather(*(one_call() for _ in range(4)))
+        assert seen == [{"normattiva"}] * 4
+
+    async def test_different_acts_are_not_merged(self, monkeypatch, routes):
+        import asyncio
+
+        calls = self._install_slow(monkeypatch, routes)
+        a = Norma(tipo_atto="legge", data="1990", numero_atto="241")
+        b = Norma(tipo_atto="legge", data="1990", numero_atto="242")
+        esiti = await asyncio.gather(fetch_act_akn(a, data_vigenza="20260614"),
+                                     fetch_act_akn(b, data_vigenza="20260614"), return_exceptions=True)
+        assert sum("uri-res" in c for c in calls) == 2
+        # The routes serve L. 241/1990 for both: the n. 242's own download sees another act's
+        # page and refuses it (#146 follow-up), the n. 241's reads its export.
+        from mcp_legal_it.lib.visualex.scraper import AttoNonVerificato
+
+        assert esiti[0] is not None and not isinstance(esiti[0], Exception)
+        assert isinstance(esiti[1], AttoNonVerificato) and esiti[1].altro_atto
+
+
+class TestMemoryCapFromEnvironment:
+    def test_akn_cache_max_acts_sets_the_cap(self):
+        import os
+        import subprocess
+        import sys
+
+        from pathlib import Path
+
+        code = "from mcp_legal_it.lib.visualex import akn_fetch as a; print(a._CACHE_MAX)"
+        package_root = Path(__file__).resolve().parents[2] / "plugin" / "server"
+        env = {**os.environ, "AKN_CACHE_MAX_ACTS": "3", "PYTHONPATH": str(package_root)}
+        out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True)
+        assert out.stdout.strip() == "3"
+        env["AKN_CACHE_MAX_ACTS"] = ""
+        out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True)
+        assert out.stdout.strip() == "50"

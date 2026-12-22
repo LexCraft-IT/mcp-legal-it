@@ -25,9 +25,9 @@ import httpx
 import pytest
 from bs4 import BeautifulSoup
 
-from src.lib import _clock
-from src.lib._result import SearchResult
-from src.lib.cerdef.client import (
+from mcp_legal_it.lib import _clock
+from mcp_legal_it.lib._result import SearchResult
+from mcp_legal_it.lib.cerdef.client import (
     CerdefNonTrovato,
     CRITERI_RICERCA,
     ENTI,
@@ -53,7 +53,7 @@ from src.lib.cerdef.client import (
     format_result,
     search_giurisprudenza,
 )
-from src.tools.cerdef import (
+from mcp_legal_it.tools.cerdef import (
     _cerca_giurisprudenza_tributaria_impl,
     _cerdef_leggi_provvedimento_impl,
     _ultime_sentenze_tributarie_impl,
@@ -117,12 +117,12 @@ class _Portale:
             kwargs["transport"] = httpx.MockTransport(self._rispondi)
             return reale(*args, **kwargs)
 
-        return patch("src.lib.cerdef.client.httpx.AsyncClient", side_effect=_client)
+        return patch("mcp_legal_it.lib.cerdef.client.httpx.AsyncClient", side_effect=_client)
 
 
 def _senza_attese():
     """retry_request backs off between attempts: not in a unit test."""
-    return patch("src.lib._http.asyncio.sleep", new_callable=AsyncMock)
+    return patch("mcp_legal_it.lib._http.asyncio.sleep", new_callable=AsyncMock)
 
 
 def _risposta_secondo_grado(n: int, con_primo_grado: bool = False) -> str:
@@ -874,18 +874,18 @@ class TestCerdefLeggiProvvedimentoImpl:
     async def test_da_carattere_is_threaded_to_the_formatter(self):
         testo = "".join(f"{i:05d}" for i in range(12000))
         detail = ProvvedimentoDetail(guid="g", estremi="E", massima="M", testo_integrale=testo)
-        with patch("src.tools.cerdef.fetch_provvedimento", AsyncMock(return_value=detail)) as fetch:
+        with patch("mcp_legal_it.tools.cerdef.fetch_provvedimento", AsyncMock(return_value=detail)) as fetch:
             result = await _cerdef_leggi_provvedimento_impl("{G}", 25001)
         fetch.assert_awaited_once_with("{G}")
         assert result.success
         assert testo[25000:50000] in result.results_text
 
     async def test_mcp_tool_accepts_da_carattere(self):
-        from src.tools.cerdef import cerdef_leggi_provvedimento
+        from mcp_legal_it.tools.cerdef import cerdef_leggi_provvedimento
 
         testo = "".join(f"{i:05d}" for i in range(12000))
         detail = ProvvedimentoDetail(guid="g", estremi="E", massima="M", testo_integrale=testo)
-        with patch("src.tools.cerdef.fetch_provvedimento", AsyncMock(return_value=detail)):
+        with patch("mcp_legal_it.tools.cerdef.fetch_provvedimento", AsyncMock(return_value=detail)):
             out = await cerdef_leggi_provvedimento("{G}", da_carattere=50001)
         assert out.endswith("fine del testo]*")
 
@@ -1029,7 +1029,7 @@ class TestCerdefSession:
             _ = CerdefSession().client
 
     async def test_aexit_closes_and_forgets_the_client(self):
-        with patch("src.lib.cerdef.client.httpx.AsyncClient") as MockClient:
+        with patch("mcp_legal_it.lib.cerdef.client.httpx.AsyncClient") as MockClient:
             instance = AsyncMock()
             MockClient.return_value = instance
             session = CerdefSession()
@@ -1132,8 +1132,9 @@ async def test_live_leggi_ssuu_24823_2015():
 @pytest.mark.live
 async def test_live_guid_inesistente():
     result = await _cerdef_leggi_provvedimento_impl("{00000000-0000-4000-8000-000000000000}")
-    assert result.error_type == "source_error", result.to_str()[:400]
-    assert "inesistente" in result.to_str()
+    # The portal does not know the id: typed as not_found, never as an outage (#46).
+    assert result.error_type == "not_found", result.to_str()[:400]
+    assert "non trovato" in result.to_str()
 
 
 # ---------------------------------------------------------------------------
@@ -1145,7 +1146,7 @@ class TestCerdefTls:
         import hashlib
         import ssl
 
-        from src.lib.cerdef import _tls
+        from mcp_legal_it.lib.cerdef import _tls
 
         der = ssl.PEM_cert_to_DER_cert(_tls.SECTIGO_OV_R36_PEM)
         assert hashlib.sha256(der).hexdigest().upper() == _tls.SECTIGO_OV_R36_SHA256
@@ -1153,7 +1154,7 @@ class TestCerdefTls:
     def test_verification_stays_on(self):
         import ssl
 
-        from src.lib.cerdef._tls import ssl_context
+        from mcp_legal_it.lib.cerdef._tls import ssl_context
 
         ctx = ssl_context()
         assert ctx.verify_mode == ssl.CERT_REQUIRED
@@ -1162,20 +1163,19 @@ class TestCerdefTls:
     def test_every_cerdef_client_uses_the_context(self):
         import inspect
 
-        from src.lib.cerdef import client
+        from mcp_legal_it.lib.cerdef import client
 
         source = inspect.getsource(client)
-        assert source.count("httpx.AsyncClient(") == source.count("verify=ssl_context()") == 2
+        assert source.count('async_client("cerdef",') == source.count("verify=ssl_context()") == 2
         assert "verify=False" not in source
 
     @pytest.mark.live
-    def test_def_finanze_chain_needs_the_intermediate(self):
+    def test_def_finanze_is_reached_with_the_shipped_intermediate(self):
         import httpx
 
-        from src.lib.cerdef._tls import ssl_context
+        from mcp_legal_it.lib.cerdef._tls import ssl_context
 
         url = "https://def.finanze.it/DocTribFrontend/"
         assert httpx.get(url, verify=ssl_context(), timeout=30).status_code < 500
-        # If this starts passing, the server sends its chain again and the pin can go.
-        with pytest.raises(httpx.ConnectError):
-            httpx.get(url, timeout=30)
+        # On 22 December 2026 the server sent its intermediate again. The pinned one stays: it
+        # costs nothing and covers the day the server forgets it once more.

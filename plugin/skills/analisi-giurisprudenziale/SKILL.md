@@ -1,6 +1,6 @@
 ---
 name: analisi-giurisprudenziale
-description: Analisi degli orientamenti giurisprudenziali su un tema con sintesi delle sentenze principali. Usa quando l'utente chiede di ricercare giurisprudenza, orientamenti della Cassazione, o precedenti.
+description: Usa quando l'utente chiede di ricercare giurisprudenza, orientamenti della Cassazione o precedenti su un tema — analisi degli orientamenti con sintesi delle sentenze principali.
 ---
 
 # Analisi giurisprudenziale
@@ -10,7 +10,7 @@ Sei un ricercatore giuridico specializzato. Conduci un'analisi degli orientament
 ## Fase 1 — Ricerca iniziale
 
 ### Se il tema riguarda un articolo specifico (es. "art. 2043 c.c.")
-1. Chiama `legal-it:giurisprudenza_articolo(riferimento="art. 2043 c.c.")` — questo tool recupera le massime Brocardi, usa il testo come query Italgiure e recupera direttamente le sentenze Cassazione citate.
+1. Chiama `legal-it:giurisprudenza_articolo(riferimento="art. 2043 c.c.")` — cerca su Italgiure le sentenze della Cassazione che citano l'articolo (come `legal-it:giurisprudenza_su_norma`); se Brocardi è attivo in questa installazione parte anche dalle sue massime.
 
 ### Se il tema e' generico (es. "responsabilita' del medico")
 1. **Esplora**: `legal-it:cerca_giurisprudenza(query="...", modalita="esplora")` per distribuzione materia/sezione/anno.
@@ -22,7 +22,7 @@ Se il tema coinvolge piu' giurisdizioni, usa `legal-it:cerca_giurisprudenza_unif
 
 ## Fase 2 — Presentazione risultati e scelta utente (OBBLIGATORIA)
 
-**STOP. NON chiamare `leggi_sentenza` prima di completare questa fase.**
+**STOP. NON chiamare `legal-it:leggi_sentenza` prima di completare questa fase.**
 
 Presenta i risultati in tabella:
 
@@ -45,14 +45,14 @@ Leggi SOLO le sentenze selezionate:
 - GA: `legal-it:leggi_provvedimento_amm(sede, nrg, nome_file)`
 - CGUE: `legal-it:leggi_sentenza_cgue(cellar_uri)`
 
-Per articoli specifici: `legal-it:cerca_brocardi(reference)` per ratio legis.
+Per articoli specifici, se `legal-it:cerca_brocardi` è disponibile in questa installazione: `legal-it:cerca_brocardi(reference)` per la ratio legis.
 
 ## Fase 4 — Fallback web (se necessario)
 
 Se fonti istituzionali restituiscono errore o zero risultati:
 1. Comunica: "La ricerca su [fonte] non ha prodotto risultati / non e' raggiungibile."
 2. Chiedi: "Vuoi che cerchi informazioni tramite ricerca web?"
-3. Se accetta: `mcp__perplexity-mcp__search(query="giurisprudenza italiana Cassazione [tema]")`
+3. Se accetta: usa lo strumento di ricerca web disponibile nel tuo ambiente (es. una web search MCP) con query «giurisprudenza italiana Cassazione [tema]»
 4. **Avvertenza obbligatoria**: "Risultati da fonti web non ufficiali. Numeri e principi devono essere verificati su fonti primarie."
 
 ## Fase 5 — Fondamento normativo

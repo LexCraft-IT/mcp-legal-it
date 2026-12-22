@@ -108,7 +108,7 @@ the call needs (others fall back to the shipped table):
 ```
 
 **`contributo_unificato`** — the whole replacement table, in the same shape as
-`src/data/contributo_unificato.json` (brackets you do not need may be left
+`mcp_legal_it/data/contributo_unificato.json` (brackets you do not need may be left
 out):
 
 ```json
@@ -194,9 +194,9 @@ is already visible from its side of the wire — no extra configuration beyond
 the connector itself.
 
 **Approval, once.** The connector's annotations (`readOnlyHint` /
-`openWorldHint`, audited from the call graph) let Freebuff pre-approve the 205
+`openWorldHint`, audited from the call graph) let Freebuff pre-approve the 210
 read-only lookups, so a refusal and a negotiated re-call are ordinary tool
-calls — no prompt, no click. The 17 tools that write a document wait for a
+calls — no prompt, no click. The 18 tools that write a file (13 only refresh a cache) wait for a
 one-time manual approval in *Connectors*. `accetta_precisione` and the
 alternative parameters are plain tool arguments: they need no approval of
 their own, because the tool answering with them is already approved.

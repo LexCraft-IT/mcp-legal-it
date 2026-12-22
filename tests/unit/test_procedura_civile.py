@@ -4,7 +4,7 @@ import pytest
 
 
 def _call(fn_name: str, **kwargs):
-    mod = importlib.import_module("src.tools.procedura_civile")
+    mod = importlib.import_module("mcp_legal_it.tools.procedura_civile")
     fn = getattr(mod, fn_name)
     actual = fn.fn if hasattr(fn, "fn") else fn
     return actual(**kwargs)
@@ -58,11 +58,21 @@ class TestCompetenzaGiudice:
 
     def test_condominio_non_riservato_al_tribunale(self):
         # Art. 9 c.p.c. non menziona il condominio; art. 7 co. 1 (mobili fino a 10.000 euro)
-        # e co. 3 n. 2 (cause in materia di condominio, qualunque valore): 500 euro -> GdP.
+        # e co. 3 n. 2 vigente (misura e modalità d'uso dei servizi di condominio, qualunque
+        # valore): 500 euro -> GdP.
         result = _call("competenza_giudice", valore_causa=500.0, materia="condominio")
         assert result["giudice_competente"] == "Giudice di Pace"
         assert result["materia_riservata"] is False
         assert _call("competenza_giudice", valore_causa=20_000.0, materia="condominio")["giudice_competente"] == "Tribunale"
+
+    def test_condominio_nota_sul_n_2_vigente_non_sul_testo_2027(self):
+        # Art. 7 co. 3 n. 2 c.p.c. vigente: «misura ed ... modalità d'uso dei servizi di condominio
+        # di case». «Condominio negli edifici» è il n. 2 riscritto dall'art. 27 D.Lgs. 116/2017,
+        # in vigore dal 31/10/2027 (art. 32 co. 3): la nota lo può citare solo come futuro (#178).
+        note = _call("competenza_giudice", valore_causa=20_000.0, materia="condominio")["note"]
+        assert "modalità d'uso dei servizi di condominio" in note
+        assert "Dal 31/10/2027" in note
+        assert note.index("condominio negli edifici") > note.index("Dal 31/10/2027")
 
     def test_materie_esclusive_art_9_co_2_e_immobili_tribunale(self):
         # Art. 9 co. 2 c.p.c. (letto su Normattiva): querela di falso, imposte e tasse, esecuzione forzata.
@@ -70,8 +80,28 @@ class TestCompetenzaGiudice:
             assert _call("competenza_giudice", valore_causa=1_000.0, materia=m)["giudice_competente"] == "Tribunale", m
 
     def test_art_7_co_3_gdp_qualunque_valore(self):
-        r = _call("competenza_giudice", valore_causa=500_000.0, materia="servitu")
-        assert r["giudice_competente"] == "Giudice di Pace"
+        # Art. 7 co. 3 nn. 1 e 3 c.p.c. vigenti: apposizione di termini, immissioni.
+        for m in ("apposizione_termini", "immissioni"):
+            r = _call("competenza_giudice", valore_causa=500_000.0, materia=m)
+            assert r["giudice_competente"] == "Giudice di Pace", m
+            assert r["materia_riservata"] is True, m
+
+    def test_servitu_al_tribunale_fino_al_31_10_2027(self):
+        # Il n. 3-novies (servitù prediali, GdP qualunque valore) è aggiunto dall'art. 27
+        # D.Lgs. 116/2017, in vigore dal 31/10/2027 (art. 32 co. 3). Oggi la servitù è un
+        # diritto reale immobiliare: competenza residuale del Tribunale (artt. 7 co. 1 e 9 co. 1) (#178).
+        for valore in (500.0, 500_000.0):
+            r = _call("competenza_giudice", valore_causa=valore, materia="servitu")
+            assert r["giudice_competente"] == "Tribunale", valore
+            assert "9 co. 1" in r["articolo"]
+            assert "Dal 31/10/2027" in r["note"] and "3-novies" in r["note"]
+
+    def test_materia_con_accenti_e_spazi(self):
+        # «Servitù», «stato_capacità» erano rifiutate come materie sconosciute (accento non tolto).
+        assert _call("competenza_giudice", valore_causa=1_000.0, materia="Servitù")["giudice_competente"] == "Tribunale"
+        assert _call("competenza_giudice", valore_causa=1_000.0, materia="stato_capacità")["materia_riservata"] is True
+        assert _call("competenza_giudice", valore_causa=1_000.0, materia="querela di falso")["materia_riservata"] is True
+        assert _call("competenza_giudice", valore_causa=1_000.0, materia=" Circolazione stradale ")["articolo"] == "Art. 7 co. 2 c.p.c."
 
     def test_materia_non_riconosciuta_rifiutata(self):
         with pytest.raises(ValueError):
@@ -144,14 +174,15 @@ class TestVerificaMediazione:
         assert result["obbligatoria"] is True
         assert "Cartabia" in result["fonte"]
 
-    def test_lavoro_non_obbligatoria(self):
+    def test_lavoro_non_determinabile(self):
+        # Not in the table is not «not listed»: never False for an unknown matter (#195).
         result = _call("verifica_mediazione_obbligatoria", materia="lavoro")
-        assert result["obbligatoria"] is False
+        assert result["obbligatoria"] is None
         assert result["materia_trovata"] is None
 
-    def test_appalti_non_obbligatoria(self):
+    def test_appalti_non_determinabile(self):
         result = _call("verifica_mediazione_obbligatoria", materia="appalti")
-        assert result["obbligatoria"] is False
+        assert result["obbligatoria"] is None
 
     def test_case_insensitive(self):
         result = _call("verifica_mediazione_obbligatoria", materia="CONDOMINIO")
@@ -188,10 +219,77 @@ class TestVerificaMediazione:
         assert not any("cautelar" in e.lower() for e in r["esclusioni_applicabili"])
         assert "non preclude" in r["nota_provvedimenti_urgenti"]
 
-    def test_materia_generica_non_trovata(self):
+    def test_materia_non_riconosciuta_non_determinabile(self):
+        # #195: an unknown matter is «non determinabile» with a pointer to art. 5 co. 1, never False.
         result = _call("verifica_mediazione_obbligatoria", materia="diritto_sportivo")
+        assert result["obbligatoria"] is None
+        assert result["materia_trovata"] is None
+        assert "non determinabile" in result["note"].lower()
+        assert "art. 5 co. 1" in result["note"]
+
+    def test_circolazione_stradale_resta_fuori_elenco(self):
+        # A known matter outside the list keeps False: negoziazione assistita instead (art. 3 D.L. 132/2014).
+        result = _call("verifica_mediazione_obbligatoria", materia="circolazione stradale")
         assert result["obbligatoria"] is False
-        assert "volontaria" in result["note"].lower()
+        assert "132/2014" in result["note"]
+
+    def test_apostrofi_articoli_e_preposizioni_non_contano(self):
+        # #195: «contratti d'opera» answered False although art. 5 co. 1 lists «opera».
+        for m in ("contratti d'opera", "contratto d'opera", "Contratti di opera", "contratti d’opera",
+                  "contratti opera", "CONTRATTI D'OPERA", "l'affitto di azienda"):
+            r = _call("verifica_mediazione_obbligatoria", materia=m)
+            assert r["obbligatoria"] is True, m
+        assert _call("verifica_mediazione_obbligatoria", materia="contratti d'opera")["materia_trovata"] == "contratti_opera"
+
+    def test_chiavi_della_tabella_non_si_sovrappongono(self):
+        # Dropping articles and prepositions must not make two matters share a key,
+        # nor a composite item of art. 5 co. 1 shadow a single matter.
+        from mcp_legal_it.tools.procedura_civile import _chiave_materia, _load_mediazione
+
+        tabella = _load_mediazione()
+        chiavi: dict[str, str] = {}
+        for m in tabella["materie"]:
+            for k in (m["nome"], *m.get("alias", [])):
+                assert chiavi.setdefault(_chiave_materia(k), m["nome"]) == m["nome"], k
+        nomi = {m["nome"] for m in tabella["materie"]}
+        for voce in tabella["voci_composte"]:
+            assert _chiave_materia(voce["voce"]) not in chiavi, voce["voce"]
+            assert set(voce["materie"]) <= nomi and len(voce["materie"]) > 1, voce
+
+    # Every item of art. 5 co. 1 D.Lgs. 28/2010 in force (read on Normattiva on 2026-11-22), in the
+    # norm's own words. The «non determinabile» note quotes the same list: a user who copies an item
+    # from it must get True, not null again.
+    _VOCI_ART_5_CO_1 = (
+        "condominio", "diritti reali", "divisione", "successioni ereditarie", "patti di famiglia",
+        "locazione", "comodato", "affitto di aziende",
+        "risarcimento del danno derivante da responsabilità medica e sanitaria",
+        "risarcimento del danno derivante da responsabilità medica e sanitaria e da diffamazione con il "
+        "mezzo della stampa o con altro mezzo di pubblicità",
+        "diffamazione con il mezzo della stampa o con altro mezzo di pubblicità",
+        "contratti assicurativi, bancari e finanziari", "associazione in partecipazione", "consorzio",
+        "franchising", "opera", "rete", "somministrazione", "società di persone", "subfornitura",
+    )
+
+    def test_ogni_voce_dell_art_5_co_1_nelle_parole_della_norma_e_obbligatoria(self):
+        nota = _call("verifica_mediazione_obbligatoria", materia="diritto_sportivo")["note"]
+        for voce in self._VOCI_ART_5_CO_1:
+            assert voce in nota, f"la nota «non determinabile» non riporta {voce!r}"
+            r = _call("verifica_mediazione_obbligatoria", materia=voce)
+            assert r["obbligatoria"] is True and r["materia_trovata"], (voce, r)
+        # Spellings of the same items that a user writes by hand
+        for voce in ("contratti assicurativi bancari e finanziari", "diffamazione con altro mezzo di pubblicità",
+                     "diffamazione con il mezzo della stampa", "Contratti assicurativi, bancari e finanziari"):
+            assert _call("verifica_mediazione_obbligatoria", materia=voce)["obbligatoria"] is True, voce
+
+    def test_voce_composta_elenca_tutte_le_materie(self):
+        r = _call("verifica_mediazione_obbligatoria", materia="contratti assicurativi, bancari e finanziari")
+        assert r["materia_trovata"] == "contratti_assicurativi, contratti_bancari, contratti_finanziari"
+        assert r["fonte"] == "originaria (2010)"
+
+    def test_sinistro_stradale_resta_fuori_elenco(self):
+        for m in ("sinistro stradale", "circolazione_stradale"):
+            r = _call("verifica_mediazione_obbligatoria", materia=m)
+            assert r["obbligatoria"] is False and "negoziazione assistita" in r["note"], m
 
 
 # ---------------------------------------------------------------------------

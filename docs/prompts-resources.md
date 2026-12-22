@@ -1,6 +1,8 @@
 # Prompts e Resources — mcp-legal-it
 
 > Documentazione dei 23 workflow guidati (`@mcp.prompt`) e delle 15 risorse statiche (`@mcp.resource`).
+>
+> Dal 2026-08 i prompt sono GENERATI dai blocchi `prompt:` delle skill (scripts/corpus/generate_prompts.py) e 12 delle 15 risorse sono file in content/references/.
 
 ## Indice
 
@@ -15,7 +17,7 @@
 
 ## Prompts — Workflow guidati
 
-**File sorgente**: `src/prompts.py`
+**File sorgente**: `mcp_legal_it/prompts.py`
 
 I prompt MCP sono workflow strutturati che guidano il modello LLM in sequenze di chiamate ai tool. Ogni prompt riceve parametri utente, li incorpora in un testo di istruzione e definisce l'ordine esatto dei tool da chiamare.
 
@@ -67,7 +69,7 @@ Struttura rigida con sezioni: FATTO → QUESITO → DIRITTO (quadro normativo + 
 
 #### `verifica_prescrizione`
 
-Per la **prescrizione civile**: distinzione tra termine ordinario (10 anni, art. 2946 c.c.) e termini brevi (5 anni per risarcimento, 2 anni per assicurazione, 1 anno per trasporti). Per la **prescrizione penale**: applica il regime corretto in base alla data del fatto (ordinario fino al 02/08/2017; Orlando dal 03/08/2017 al 31/12/2019; dal 01/01/2020 blocco dopo il primo grado ex art. 161-bis c.p. e improcedibilità ex art. 344-bis c.p.p., L. 3/2019 e L. 134/2021).
+Per la **prescrizione civile**: chiama `prescrizione_diritti` distinguendo termine ordinario (10 anni, art. 2946 c.c.), risarcimento danni (5 anni, art. 2947 c.c.) e danno da circolazione veicoli/RCA (2 anni, art. 2947 c.2 c.c.); verifica sospensione (artt. 2941-2942 c.c.) e interruzione (art. 2943 c.c.). Per la **prescrizione penale**: chiama `prescrizione_reato`, che applica il regime in base alla data del fatto (ordinario fino al 02/08/2017; Orlando dal 03/08/2017 al 31/12/2019; dal 01/01/2020 blocco dopo il primo grado ex art. 161-bis c.p. e improcedibilità ex art. 344-bis c.p.p., L. 3/2019 e L. 134/2021). Output: stato PRESCRITTA / NON PRESCRITTA / IN SCADENZA con data esatta.
 
 #### `analisi_giurisprudenziale`
 
@@ -81,7 +83,7 @@ Assessment GDPR end-to-end. Se `verifica_necessita_dpia` restituisce `dpia_neces
 
 ## Resources — Risorse statiche
 
-**File sorgente**: `src/resources.py`
+**File sorgente**: `mcp_legal_it/resources.py`
 
 Le risorse MCP sono documenti di riferimento statici accessibili tramite URI `legal://`. Contengono tabelle, checklist e schemi normativi aggiornati.
 
@@ -150,7 +152,7 @@ content = await client.read_resource("legal://riferimenti/gdpr-checklist")
 # semplicemente citando il loro URI nel contesto della conversazione
 ```
 
-Le risorse sono più utili come contesto di background; i tool di calcolo applicano già le tabelle rilevanti internamente (il tool `contributo_unificato` usa `src/data/contributo_unificato.json`, non la risorsa testuale).
+Le risorse sono più utili come contesto di background; i tool di calcolo applicano già le tabelle rilevanti internamente (il tool `contributo_unificato` usa `mcp_legal_it/data/contributo_unificato.json`, non la risorsa testuale).
 
 ### Quando usare i prompt vs. chiamare i tool direttamente
 

@@ -59,7 +59,7 @@ ACCEPTED_HOLDS = {
         "the local MCP server starts through `uv run --frozen`: "
         "the directory always holds a launcher that installs packages, even "
         "pinned ones (\"Runs a pinned npx or uvx package\"). A Python server "
-        "with compiled dependencies cannot ship without one (LI-011, B-23)"
+        "with compiled dependencies cannot ship without one (accepted by the owner)"
     ),
     "subfolder-program": (
         "the server and the hook run Python files from a plugin that lives in "
@@ -202,55 +202,93 @@ def check_files(rev: str, files: dict[str, tuple[str, int]], report: Report) -> 
             report.hold(f"{path}: inline `!` command in a skill or command")
 
 
-# `uv run` options that take a value (uv 0.11 `uv help run`). The executed command is the
-# first word that is neither an option nor such a value: anything after it is the command's
-# own arguments, so a "--no-project" there says nothing about uv. An option missing here
-# makes its value read as the command, which only hides later options: stricter, not looser.
-UV_RUN_VALUE_OPTIONS = {
-    "--extra", "--no-extra", "--group", "--no-group", "--only-group", "--env-file",
-    "-w", "--with", "--with-editable", "--with-requirements", "--package",
-    "--python-platform", "--index", "--default-index", "-i", "--index-url",
-    "--extra-index-url", "-f", "--find-links", "--index-strategy", "--keyring-provider",
-    "-P", "--upgrade-package", "--upgrade-group", "--resolution", "--prerelease",
-    "--fork-strategy", "--exclude-newer", "--exclude-newer-package", "--no-sources-package",
-    "--reinstall-package", "--link-mode", "-C", "--config-setting",
-    "--config-settings-package", "--no-build-isolation-package", "--no-build-package",
-    "--no-binary-package", "--cache-dir", "--refresh-package", "-p", "--python", "--color",
-    "--allow-insecure-host", "--directory", "--project", "--config-file",
+# `uv run` options that take a value (as the next argument or after "="). The command
+# uv runs starts at the first argument that is neither an option nor an option's value.
+UV_VALUE_OPTIONS = {
+    "--python", "-p", "--project", "--directory", "--with", "-w", "--with-editable",
+    "--with-requirements", "--index", "--index-url", "-i", "--extra-index-url", "--default-index",
+    "--find-links", "-f", "--env-file", "--package", "--extra", "--group", "--only-group",
+    "--no-group", "--config-file", "--cache-dir", "--python-preference", "--exclude-newer",
+    "--index-strategy", "--keyring-provider", "--resolution", "--prerelease", "--link-mode",
+    "--color", "--upgrade-package", "-P", "--reinstall-package", "--refresh-package",
+    "--no-binary-package", "--no-build-package", "--python-platform", "--allow-insecure-host",
+}
+UV_SWITCHES = {
+    "--frozen", "--locked", "--no-sync", "--no-project", "--isolated", "--no-config", "--active",
+    "--no-dev", "--all-extras", "--all-groups", "--no-default-groups", "--offline", "--no-cache",
+    "-n", "--quiet", "-q", "--verbose", "-v", "--no-progress", "--native-tls", "--no-python-downloads",
+    "--managed-python", "--no-managed-python", "--no-editable", "--exact", "--inexact",
+    "--no-env-file", "--refresh", "--reinstall", "--upgrade", "-U", "--compile-bytecode",
+    "--script", "-s", "--gui-script", "--module", "-m", "--no-build-isolation",
 }
 
 
-def uv_run_options(args: list[str]) -> list[str]:
-    """The options of `uv run` (``args[0]`` is "run") before the command it executes."""
-    options: list[str] = []
-    rest = iter(args[1:])
-    for arg in rest:
-        if not arg.startswith("-"):
+def uv_run_options(args: list[str]) -> "tuple[list[str], dict[str, str], list[str], list[str]]":
+    """`uv run ...` split: (option names, their values, unknown names, the command it runs).
+
+    Short options may be grouped («-qw six», «-wsix»): each letter is an option, and one
+    that takes a value takes the rest of the token, or the next argument.
+    """
+    names: list[str] = []
+    values: dict[str, str] = {}
+    unknown: list[str] = []
+    i = 1  # args[0] == "run"
+    while i < len(args):
+        token = args[i]
+        if token == "--":
+            i += 1
             break
-        options.append(arg)
-        if arg in UV_RUN_VALUE_OPTIONS:
-            options.append(next(rest, ""))
-    return options
+        if not token.startswith("-") or token == "-":
+            break
+        if token.startswith("--"):
+            name, eq, value = token.partition("=")
+            names.append(name)
+            if name in UV_VALUE_OPTIONS:
+                if not eq and i + 1 < len(args):
+                    value = args[i + 1]
+                    i += 1
+                values[name] = value
+            elif name not in UV_SWITCHES:
+                unknown.append(name)
+            i += 1
+            continue
+        lettere = token[1:]
+        for k, lettera in enumerate(lettere):
+            name = f"-{lettera}"
+            names.append(name)
+            if name in UV_VALUE_OPTIONS:
+                value = lettere[k + 1:].lstrip("=")
+                if not value and i + 1 < len(args):
+                    value = args[i + 1]
+                    i += 1
+                values[name] = value
+                break
+            if name not in UV_SWITCHES:
+                unknown.append(name)
+        i += 1
+    return names, values, unknown, args[i:]
 
 
-def uv_run_installs(options: list[str]) -> bool:
-    """`--with*`, `-w`, `--script` and `-s` (inline script metadata) install packages,
-    also inside a group of short flags (`-qw six`)."""
-    return any(
-        o.startswith("--with") or o == "--script"
-        or (o.startswith("-") and not o.startswith("--") and any(c in "ws" for c in o[1:]))
-        for o in options
-    )
+# The only folders a launcher may start uv from: the plugin's (or, in a .mcpb, the bundle's).
+_CARTELLA_DEL_PLUGIN = re.compile(r"^\$\{(?:CLAUDE_PLUGIN_ROOT|__dirname)\}(?:/|$)")
+
+_INLINE_SCRIPT = re.compile(r"^# /// script\s*$", re.M)
 
 
-def uv_run_command(args: list[str]) -> str:
-    """The command `uv run` executes, or "" when there is none."""
-    rest = args[1 + len(uv_run_options(args)):]
-    return rest[0] if rest else ""
+def uv_installs(names: list[str], comando: list[str], leggi=None) -> bool:
+    """Whether `uv run` resolves and installs packages: --with*, --script, or a script with
+    inline metadata («# /// script») run as the command, which uv reads without --script."""
+    if any(n.startswith("--with") or n in ("-w", "--script", "-s", "--gui-script") for n in names):
+        return True
+    if comando and comando[0].endswith((".py", ".pyw")):
+        testo = leggi(comando[0]) if leggi is not None else None
+        return testo is None or bool(_INLINE_SCRIPT.search(testo))  # unreadable: assume it does
+    return False
 
 
 def check_command(where: str, command: str, args: list[str], report: Report,
-                  files: dict[str, tuple[str, int]] | None = None) -> None:
+                  files: dict[str, tuple[str, int]] | None = None, leggi=None) -> None:
+    """*leggi*: the text of a file the command names (``${CLAUDE_PLUGIN_ROOT}/…``), or None."""
     line = " ".join([command, *args])
     if OTHER_VARIABLE.search(line) or "$(" in line or "`" in line:
         report.block(f"{where}: variable other than ${{CLAUDE_PLUGIN_ROOT}} or "
@@ -260,26 +298,47 @@ def check_command(where: str, command: str, args: list[str], report: Report,
     if command in ("bash", "sh", "zsh", "cmd", "powershell", "pwsh"):
         report.hold(f"{where}: starts through a shell")
     if command == "uv" and args[:1] == ["run"]:
-        options = uv_run_options(args)
-        if ("--no-project" in options and not uv_run_installs(options)
-                and uv_run_command(args) == "python"):
+        # Only the options before the command count: «--with» in the script's own
+        # arguments installs nothing, and an option after the command is not uv's.
+        names, values, unknown, comando = uv_run_options(args)
+        for name in unknown:
+            report.block(f"{where}: `uv run` option {name} the validator does not know")
+        frozen = "--frozen" in names or "--locked" in names
+        if "--no-project" in names and not uv_installs(names, comando, leggi):
             pass  # a bare interpreter: nothing is resolved or installed
-            # (a script run directly may carry inline `# /// script` dependencies)
-        elif "--frozen" not in options and "--locked" not in options:
+        elif not frozen:
             report.block(f"{where}: `uv run` without --frozen or --locked")
         else:
             report.accept("uv-run-frozen")
+        for opzione in ("--directory", "--project"):
+            cartella = values.get(opzione)
+            if cartella is not None and (not _CARTELLA_DEL_PLUGIN.match(cartella) or ".." in cartella):
+                report.block(f"{where}: `uv run {opzione} {cartella}` is not inside the plugin's own folder")
+        if "--project" not in names and "--directory" not in names:
+            # Started from the user's folder, uv runs the Python environment it finds there
+            # (its .pth files execute) and reads its uv.toml.
+            report.block(f"{where}: `uv run` with neither --project nor --directory starts "
+                         "from the user's folder")
         report.accept("subfolder-program")
-        if "--project" in options and files is not None:
-            project = options[options.index("--project") + 1]
-            lock = project.replace("${CLAUDE_PLUGIN_ROOT}", PLUGIN) + "/uv.lock"
-            if ("--frozen" in options or "--locked" in options) and lock not in files:
+        if "--project" in values and files is not None:
+            lock = values["--project"].replace("${CLAUDE_PLUGIN_ROOT}", PLUGIN) + "/uv.lock"
+            if frozen and lock not in files:
                 report.block(f"{where}: `uv run --frozen/--locked` needs {lock}, "
                              "which is not tracked (check .gitignore)")
     if command in LAUNCHERS:
         package = next((a for a in args if not a.startswith("-")), "")
         if not re.search(r"(@|==)\d", package):
             report.block(f"{where}: {command} package not pinned to an exact version")
+
+
+def _lettore(rev: str, files: dict[str, tuple[str, int]]):
+    """The text of a plugin file a launcher names, at *rev*; None when it is not tracked."""
+    def leggi(percorso: str) -> "str | None":
+        path = percorso.replace("${CLAUDE_PLUGIN_ROOT}", PLUGIN)
+        if path not in files:
+            return None
+        return blob(rev, path).decode("utf-8", "replace")
+    return leggi
 
 
 def check_runtime(rev: str, files: dict[str, tuple[str, int]], report: Report) -> None:
@@ -296,7 +355,7 @@ def check_runtime(rev: str, files: dict[str, tuple[str, int]], report: Report) -
                     report.block(f"{mcp} {name}: URL is not https")
                 continue
             check_command(f"{mcp} {name}", server.get("command", ""),
-                          server.get("args", []), report, files)
+                          server.get("args", []), report, files, _lettore(rev, files))
 
     hooks_path = f"{PLUGIN}/hooks/hooks.json"
     if hooks_path in files:
@@ -313,7 +372,7 @@ def check_runtime(rev: str, files: dict[str, tuple[str, int]], report: Report) -
                     words = re.findall(r'"[^"]*"|\S+', hook["command"])
                     words = [w.strip('"') for w in words]
                     check_command(f"{hooks_path} {event}", words[0], words[1:],
-                                  report, files)
+                                  report, files, _lettore(rev, files))
 
 
 def main() -> int:

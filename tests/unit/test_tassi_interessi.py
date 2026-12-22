@@ -1,13 +1,13 @@
 import importlib
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 
 
 def _call(fn_name: str, **kwargs):
-    mod = importlib.import_module("src.tools.tassi_interessi")
+    mod = importlib.import_module("mcp_legal_it.tools.tassi_interessi")
     fn = getattr(mod, fn_name)
     actual = fn.fn if hasattr(fn, "fn") else fn
     return actual(**kwargs)
@@ -490,11 +490,11 @@ class TestVerificaUsura:
         # as long as the data-freshness workflow keeps tegm.json current.
         r = _call("verifica_usura", tasso_applicato=5.0, tipo_operazione="mutuo_prima_casa")
         trimestri = json.loads(
-            (Path(__file__).parents[2] / "src" / "data" / "tegm.json").read_text()
+            (Path(__file__).parents[2] / "plugin" / "server" / "mcp_legal_it" / "data" / "tegm.json").read_text()
         )["trimestri"]
         # The server's clock, not the wall clock: other modules in the same
         # session pin LEGAL_TODAY, and the tool reads the date from _clock.
-        from src.lib._clock import today as server_today
+        from mcp_legal_it.lib._clock import today as server_today
 
         today = server_today().isoformat()
         expected = next(
@@ -508,6 +508,97 @@ class TestVerificaUsura:
 # ---------------------------------------------------------------------------
 # interessi_acconti
 # ---------------------------------------------------------------------------
+
+
+class TestSaggioLegale2027:
+    """DM MEF 14 December 2026 (GU n. 291 of 15 December 2026, 26A06595): 3,40% from 1 January 2027."""
+
+    def test_the_rate_changes_on_1_january(self):
+        r = _call("interessi_legali", capitale=10000, data_inizio="2026-12-01", data_fine="2027-01-31")
+        assert [(p["tasso_pct"], p["giorni"]) for p in r["periodi"]] == [(1.6, 30), (3.4, 31)]
+        assert r["totale_interessi"] == pytest.approx(10000 * (0.016 * 30 + 0.034 * 31) / 365, abs=0.01)
+        assert "avvertenza" not in r
+
+    def test_days_past_the_table_are_never_silent(self):
+        dati = dict(capitale=10000, data_inizio="2027-12-01", data_fine="2098-02-01")
+        assert "parziale" in _call("interessi_legali", **dati)["avvertenza"]
+        assert "parziale" in _call("interessi_acconti", acconti=[], **dati)["avvertenze"][0]
+        assert "parziale" in _call("interessi_corso_causa", capitale=10000, data_citazione="2026-01-01",
+                                   data_sentenza="2098-01-01")["avvertenza"]
+
+
+class TestInteressiAccontiSaggio:
+    """#202: the art. 1284 co. 4 and D.Lgs. 231/2002 rates with part payments."""
+
+    BASE = dict(capitale=10000, data_inizio="2024-01-01", data_fine="2025-01-01")
+
+    def test_the_default_is_the_legal_rate(self):
+        r = _call("interessi_acconti", acconti=[], **self.BASE)
+        assert r["saggio"] == "legale" and r["avvertenze"] == []
+        assert r["totale_interessi"] == _call("interessi_legali", **self.BASE)["totale_interessi"]
+
+    def test_mora_without_part_payments_is_interessi_mora(self):
+        for inizio, fine in (("2024-01-01", "2025-01-01"), ("2012-06-30", "2014-06-30")):
+            r = _call("interessi_acconti", capitale=10000, data_inizio=inizio, data_fine=fine, acconti=[],
+                      saggio="mora_commerciale")
+            m = _call("interessi_mora", capitale=10000, data_inizio=inizio, data_fine=fine)
+            assert r["totale_interessi"] == pytest.approx(m["totale_interessi"], abs=0.01)
+
+    def test_co4_from_the_claim_is_interessi_corso_causa(self):
+        r = _call("interessi_acconti", acconti=[], saggio="1284_co4", data_domanda="2024-01-01", **self.BASE)
+        c = _call("interessi_corso_causa", capitale=10000, data_citazione="2024-01-01", data_sentenza="2025-01-01")
+        assert r["data_domanda"] == "2024-01-01"
+        assert r["totale_interessi"] == pytest.approx(c["totale_interessi"], abs=0.01)
+
+    def test_legal_rate_up_to_the_claim_then_co4_and_art_1194(self):
+        r = _call("interessi_acconti", acconti=[{"data": "2024-10-01", "importo": 3000}], saggio="1284_co4",
+                  data_domanda="2024-06-30", **self.BASE)
+        prima = _call("interessi_legali", capitale=10000, data_inizio="2024-01-01", data_fine="2024-06-30")
+        dopo = _call("interessi_mora", capitale=10000, data_inizio="2024-06-30", data_fine="2024-10-01")
+        maturati = prima["totale_interessi"] + dopo["totale_interessi"]
+        residuo = 10000 - (3000 - maturati)  # interest first, the rest to the capital
+        coda = _call("interessi_mora", capitale=residuo, data_inizio="2024-10-01", data_fine="2025-01-01")
+        assert [p["dal"] for p in r["periodi"]] == ["2024-01-02", "2024-07-01", "2024-10-02"]
+        assert ["co. 4" in p["saggio"] for p in r["periodi"]] == [False, True, True]
+        assert r["capitale_residuo_finale"] == pytest.approx(residuo, abs=0.02)
+        assert r["interessi_residui"] == pytest.approx(coda["totale_interessi"], abs=0.02)
+
+    def test_a_payment_on_the_day_of_the_claim(self):
+        r = _call("interessi_acconti", acconti=[{"data": "2024-06-30", "importo": 3000}], saggio="1284_co4",
+                  data_domanda="2024-06-30", **self.BASE)
+        assert len(r["periodi"]) == 2 and r["periodi"][0]["acconto_successivo"] == 3000
+
+    def test_a_claim_before_11_12_2014_keeps_the_legal_rate(self):
+        dati = dict(capitale=10000, data_inizio="2014-01-01", data_fine="2015-12-31")
+        r = _call("interessi_acconti", acconti=[], saggio="1284_co4", data_domanda="2014-06-01", **dati)
+        assert r["totale_interessi"] == _call("interessi_legali", **dati)["totale_interessi"]
+        assert "11/12/2014" in r["avvertenze"][0]
+
+    @pytest.mark.parametrize("extra", [
+        {"saggio": "boh"}, {"saggio": "1284_co4"}, {"contratto_ante_2013": True}, {"data_domanda": "2024-06-30"},
+        {"saggio": "1284_co4", "data_domanda": "2023-06-30"}, {"saggio": "1284_co4", "data_domanda": "2025-06-30"},
+    ])
+    def test_wrong_choices_are_refused(self, extra):
+        assert "errore" in _call("interessi_acconti", acconti=[], **self.BASE, **extra)
+
+    def test_a_contract_before_2013_with_a_later_due_date(self):
+        dati = dict(capitale=10000, data_inizio="2013-03-31", data_fine="2014-03-31")
+        r = _call("interessi_acconti", acconti=[], saggio="mora_commerciale", contratto_ante_2013=True, **dati)
+        assert r["totale_interessi"] == _call("interessi_mora", contratto_ante_2013=True, **dati)["totale_interessi"]
+
+    def test_mora_before_the_table_is_refused(self):
+        assert "errore" in _call("interessi_acconti", capitale=10000, data_inizio="2001-01-01", data_fine="2003-01-01",
+                                 acconti=[], saggio="mora_commerciale")
+
+    def test_a_payment_past_the_last_known_rate_is_said(self):
+        r = _call("interessi_acconti", capitale=10000, data_inizio="2026-01-01", data_fine="2099-02-01",
+                  acconti=[{"data": "2099-01-01", "importo": 5000}], saggio="mora_commerciale")
+        assert "sottostimati" in r["avvertenze"][0]
+
+    def test_days_past_the_last_known_rate_are_said(self):
+        r = _call("interessi_acconti", capitale=10000, data_inizio="2026-01-01", data_fine="2099-01-01", acconti=[],
+                  saggio="mora_commerciale")
+        assert "non sono calcolati" in r["avvertenze"][0]
 
 
 class TestInteressiAcconti:
@@ -1002,3 +1093,96 @@ class TestMaggiorDannoAvvertenza:
             data_fine="2020-01-01",
         )
         assert "errore" in r
+
+
+# ---------------------------------------------------------------------------
+# Period start (#201): "dal" is the first day that accrues interest
+# ---------------------------------------------------------------------------
+
+
+def _contigui(periodi):
+    """Each period starts the day after the previous one ends: no day counted twice or skipped."""
+    for prima, dopo in zip(periodi, periodi[1:]):
+        assert date.fromisoformat(dopo["dal"]) == date.fromisoformat(prima["al"]) + timedelta(days=1)
+
+
+class TestDecorrenzaPeriodi:
+    """The count starts the day after the date passed in (dies a quo non computatur, LI-092):
+    the first period must show that day, not the start date, so a draft copying it is right."""
+
+    def test_interessi_legali_primo_dal_e_il_giorno_dopo(self):
+        r = _call("interessi_legali", capitale=10000, data_inizio="2026-04-12", data_fine="2026-06-30")
+        assert r["periodi"][0]["dal"] == "2026-04-13"
+        assert r["periodi"][0]["giorni"] == 79  # 13/4 -> 30/6 inclusive
+
+    def test_interessi_legali_periodi_contigui_tra_anni(self):
+        r = _call("interessi_legali", capitale=10000, data_inizio="2023-05-10", data_fine="2025-03-01")
+        assert r["periodi"][0]["dal"] == "2023-05-11"
+        _contigui(r["periodi"])
+        for p in r["periodi"]:
+            span = date.fromisoformat(p["al"]).toordinal() - date.fromisoformat(p["dal"]).toordinal() + 1
+            assert span == p["giorni"]
+
+    def test_interessi_mora_primo_dal_e_il_giorno_dopo(self):
+        # Art. 4 co. 1 D.Lgs. 231/2002: late-payment interest from the day after the due date
+        r = _call("interessi_mora", capitale=10000, data_inizio="2026-04-12", data_fine="2026-06-30")
+        assert r["periodi"][0]["dal"] == "2026-04-13"
+        assert r["periodi"][0]["giorni"] == 79
+
+    def test_interessi_mora_periodi_contigui_tra_semestri(self):
+        r = _call("interessi_mora", capitale=10000, data_inizio="2024-03-31", data_fine="2025-02-28")
+        assert r["periodi"][0]["dal"] == "2024-04-01"
+        _contigui(r["periodi"])
+
+    def test_interessi_acconti_ogni_tratto_parte_dal_giorno_dopo(self):
+        r = _call(
+            "interessi_acconti",
+            capitale=10000,
+            data_inizio="2024-01-01",
+            acconti=[{"data": "2024-06-30", "importo": 2000}],
+            data_fine="2024-12-31",
+        )
+        assert r["periodi"][0]["dal"] == "2024-01-02"
+        # after the part payment of 30/6 interest on the residue runs from 1/7
+        assert r["periodi"][1]["dal"] == "2024-07-01"
+        _contigui(r["periodi"])
+
+    def test_interessi_acconti_casi_limite(self):
+        # part payment on data_inizio: no stretch before it, the first stretch starts the day after
+        r = _call("interessi_acconti", capitale=10000, data_inizio="2024-01-01",
+                  acconti=[{"data": "2024-01-01", "importo": 2000}], data_fine="2024-12-31")
+        assert [p["dal"] for p in r["periodi"]] == ["2024-01-02"]
+        assert r["periodi"][0]["capitale_residuo"] == 8000
+        # part payment on data_fine, and two payments on the same day: contiguous stretches, never dal > al
+        r = _call("interessi_acconti", capitale=10000, data_inizio="2024-01-01",
+                  acconti=[{"data": "2024-06-30", "importo": 1000}, {"data": "2024-06-30", "importo": 1000},
+                           {"data": "2024-12-31", "importo": 500}],
+                  data_fine="2024-12-31")
+        assert [p["dal"] for p in r["periodi"]] == ["2024-01-02", "2024-07-01"]
+        _contigui(r["periodi"])
+        for p in r["periodi"]:
+            assert p["dal"] <= p["al"]
+
+    def test_interessi_corso_causa_dal_giorno_dopo_domanda_e_sentenza(self):
+        r = _call(
+            "interessi_corso_causa",
+            capitale=10000,
+            data_citazione="2023-03-15",
+            data_sentenza="2024-09-20",
+            data_pagamento="2025-01-31",
+        )
+        assert r["periodi"][0]["dal"] == "2023-03-16"
+        assert r["periodi"][1]["dal"] == "2024-09-21"
+        _contigui(r["periodi"])
+
+    def test_interessi_corso_causa_ante_2014_stessa_decorrenza(self):
+        r = _call(
+            "interessi_corso_causa",
+            capitale=10000,
+            data_citazione="2013-03-15",
+            data_sentenza="2014-09-20",
+            data_pagamento="2015-01-31",
+        )
+        assert r["periodi"][0]["dal"] == "2013-03-16"
+        assert r["periodi"][1]["dal"] == "2014-09-21"
+        _contigui(r["periodi"])

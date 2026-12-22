@@ -32,9 +32,9 @@ import functools
 
 import pytest
 
-import src.server  # noqa: F401  (registers every tool module first: avoids a circular import)
-from src.tools import investimenti as modulo
-from src.tools.investimenti import confronto_investimenti
+import mcp_legal_it.server  # noqa: F401  (registers every tool module first: avoids a circular import)
+from mcp_legal_it.tools import investimenti as modulo
+from mcp_legal_it.tools.investimenti import confronto_investimenti
 from tests.unit import _norme_live  # module import: a bare `testo_vigente` would be collected as a test
 
 pytestmark = pytest.mark.live
@@ -44,7 +44,8 @@ _confronto = getattr(confronto_investimenti, "fn", confronto_investimenti)
 DL_66_2014 = "art. 3 D.L. 66/2014"
 DLGS_239_1996 = "art. 2 D.Lgs. 239/1996"
 DPR_601_1973 = "art. 31 D.P.R. 601/1973"
-TUIR_45 = "art. 45 TUIR"
+# By number: from 2027 the sigla «TUIR» names the new testo unico, numbered otherwise (LI-086).
+TUIR_45 = "art. 45 d.P.R. 917/1986"
 
 
 @functools.lru_cache(maxsize=None)

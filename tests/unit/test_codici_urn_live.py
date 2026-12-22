@@ -14,9 +14,9 @@ import time
 import httpx
 import pytest
 
-from src.lib.visualex import map as m
-from src.lib.visualex.models import Norma
-from src.lib.visualex.scraper import _HEADERS, _normattiva_article_page
+from mcp_legal_it.lib.visualex import map as m
+from mcp_legal_it.lib.visualex.models import Norma
+from mcp_legal_it.lib.visualex.scraper import _HEADERS, _normattiva_article_page
 
 pytestmark = pytest.mark.live
 

@@ -30,7 +30,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.lib import _clock, _data, _precision, _tables_open
+from mcp_legal_it.lib import _clock, _data, _precision, _tables_open
 
 from .mcp_harness import (
     REPO,
@@ -267,8 +267,8 @@ def test_an_expired_table_under_a_figure_about_today_is_not_negotiable():
 
 def test_a_table_expired_under_a_call_that_read_the_clock_stops_it(monkeypatch):
     """The clock is what makes the difference, and it is observed, not guessed."""
-    monkeypatch.setenv("LEGAL_TODAY", "2027-06-01")
-    monkeypatch.setenv("LEGAL_NOW", "2027-06-01T12:00:00")
+    monkeypatch.setenv("LEGAL_TODAY", "2028-06-01")
+    monkeypatch.setenv("LEGAL_NOW", "2028-06-01T12:00:00")
     body = _tool(
         "Interessi.\n    Precisione: ESATTO per tassi legali storici.\n",
         {"interessi": 100.0},
@@ -301,9 +301,9 @@ def test_the_audit_and_the_runtime_read_the_same_line_the_same_way():
     independent implementations, over all 222 docstrings.
     """
     module = _audit_module()
-    audit = module.Audit(pathlib.Path(REPO / "plugin/server/src"))
+    audit = module.Audit(pathlib.Path(REPO / "plugin/server/mcp_legal_it"))
     assert module.runtime_grades() == list(_precision.GRADI), (
-        "the audit and src/lib/_precision.py disagree on the vocabulary"
+        "the audit and mcp_legal_it/lib/_precision.py disagree on the vocabulary"
     )
 
     disagree = {}
@@ -408,7 +408,7 @@ def test_every_table_reading_tool_declares_the_negotiation_parameter():
     what describes it: a docstring shape the injector mishandles would leave a
     parameter a model cannot interpret, and this is the check that notices.
     """
-    audit = _audit_module().Audit(pathlib.Path(REPO / "plugin/server/src"))
+    audit = _audit_module().Audit(pathlib.Path(REPO / "plugin/server/mcp_legal_it"))
     readers = sorted(
         name for fq, name in audit.tools.items() if audit.datasets(fq)
     )

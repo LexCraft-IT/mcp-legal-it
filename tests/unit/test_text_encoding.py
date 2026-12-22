@@ -1,9 +1,10 @@
-"""Every text file the shipped code opens names its encoding (#133; ported from the 3.0 line).
+"""Every text file the shipped code opens names its encoding (#76, #133).
 
 Without `encoding=` Python uses the locale's: cp1252 on Windows, where the server failed at
 start with a UnicodeDecodeError on the bundled JSON tables (privacy_gdpr.py first). This scan
 fails on any `open()` / `Path.open()` in text mode, `read_text()` or `write_text()` without it,
-in the server package, the plugin's own scripts and the installer.
+in the server package, the plugin's other scripts (hooks, bootstrap, skill scripts) and the
+installer a Windows user runs from a clone.
 """
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ import ast
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-PACKAGE = REPO / "plugin" / "server" / "src"
+PACKAGE = REPO / "plugin" / "server" / "mcp_legal_it"
 TEXT_CALLS = {"open", "read_text", "write_text"}
 
 
@@ -82,11 +83,15 @@ def text_calls_without_encoding(source: str) -> list[int]:
 
 
 def _shipped_python() -> list[Path]:
-    """The server package, the plugin's other scripts (hooks, bootstrap, skill scripts) and
-    the installer a Windows user runs from a clone."""
-    plugin = REPO / "plugin"
-    files = set(PACKAGE.rglob("*.py")) | set(plugin.rglob("*.py")) | {REPO / "install.py"}
+    """The plugin folder (server package included) and the installer."""
+    files = set((REPO / "plugin").rglob("*.py")) | {REPO / "install.py"}
     return sorted(p for p in files if "__pycache__" not in p.parts)
+
+
+def test_the_scan_covers_the_package_and_the_installer():
+    shipped = _shipped_python()
+    assert PACKAGE / "server.py" in shipped
+    assert REPO / "install.py" in shipped
 
 
 def test_every_text_open_names_its_encoding():
@@ -129,8 +134,8 @@ def test_importing_the_server_reads_nothing_in_the_locale_encoding():
         # `-W` matches the module name literally: the regex for the whole package goes in code.
         [sys.executable, "-X", "warn_default_encoding", "-c",
          "import warnings; warnings.filterwarnings('error', category=EncodingWarning, "
-         "module=r'src(\\..*)?$'); import src.server"],
-        cwd=REPO / "plugin" / "server", env=env, capture_output=True, text=True,
+         "module=r'mcp_legal_it(\\..*)?$'); import mcp_legal_it.server"],
+        cwd=PACKAGE.parent, env=env, capture_output=True, text=True,
     )
     assert out.returncode == 0, out.stderr[-2000:]
 

@@ -8,10 +8,10 @@
 
 <p align="center">
   <a href="https://github.com/LexCraft-IT/mcp-legal-it/releases"><img src="https://img.shields.io/github/v/release/LexCraft-IT/mcp-legal-it?style=flat-square" alt="Version"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License"></a>
-  <img src="https://img.shields.io/badge/python-%3E%3D3.10-3776ab?style=flat-square" alt="Python">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MPL--2.0-blue?style=flat-square" alt="License"></a>
+  <img src="https://img.shields.io/badge/python-%3E%3D3.11-3776ab?style=flat-square" alt="Python">
   <a href="https://github.com/LexCraft-IT/mcp-legal-it/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/LexCraft-IT/mcp-legal-it/ci.yml?branch=develop&style=flat-square&label=CI" alt="CI"></a>
-  <img src="https://img.shields.io/badge/tool-228-green?style=flat-square" alt="Tools">
+  <img src="https://img.shields.io/badge/tool-233-green?style=flat-square" alt="Tools">
 </p>
 
 <p align="center">
@@ -23,17 +23,19 @@
 
 ## Cos'e mcp-legal-it
 
-Un avvocato che usa Claude non dovrebbe cercare manualmente testi di legge, ricalcolare interessi o compilare informative privacy a mano. **mcp-legal-it** e un server [Model Context Protocol](https://modelcontextprotocol.io/) che mette a disposizione **228 tool** di calcolo legale, consultazione normativa, ricerca giurisprudenziale e compliance — tutti accessibili direttamente da Claude.
+Un avvocato che usa Claude non dovrebbe cercare manualmente testi di legge, ricalcolare interessi o compilare informative privacy a mano. **mcp-legal-it** e un server [Model Context Protocol](https://modelcontextprotocol.io/) che mette a disposizione **233 tool** di calcolo legale, consultazione normativa, ricerca giurisprudenziale e compliance — tutti accessibili direttamente da Claude.
 
-- **Normativa verificata** — testi vigenti da Normattiva, EUR-Lex e Brocardi (no allucinazioni)
+- **Normativa verificata** — testi vigenti da Normattiva ed EUR-Lex (no allucinazioni); le leggi regionali e quelle delle Province autonome di Trento e di Bolzano non sono coperte e vanno verificate sul Bollettino ufficiale
 - **Giurisprudenza Cassazione** — ricerca full-text e testo sentenze da Italgiure
 - **Giurisprudenza Tributaria** — sentenze CTP/CTR/CGT e Cassazione tributaria da CeRDEF (def.finanze.it)
 - **Giustizia Amministrativa** — sentenze TAR e Consiglio di Stato (giustizia-amministrativa.it)
 - **Giurisprudenza CGUE** — sentenze Corte di Giustizia UE e Tribunale UE via CELLAR SPARQL
 - **Delibere CONSOB** — ricerca e testo integrale dal Bollettino ufficiale
+- **Atti ANAC** — delibere, pareri di precontenzioso e sulla normativa, linee guida: ricerca e scheda ufficiale con link al PDF
+- **Corte dei conti** — deliberazioni e pareri delle sezioni di controllo: ricerca, testo integrale e link al PDF dalla banca dati ufficiale
 - **Calcoli giuridici** — interessi, rivalutazione ISTAT, parcelle, contributo unificato, IRPEF, successioni, danni e altro
 - **GDPR compliance** — informative, DPIA, DPA, registro trattamenti, data breach, sanzioni
-- **23 skill + 6 agenti** — workflow guidati per pareri, cause civili, sinistri, recupero crediti
+- **30 skill + 6 agenti** — workflow guidati per pareri, cause civili, sinistri, recupero crediti
 - **Legal Grounding Protocol** — hook che verificano che ogni norma citata sia supportata da `cite_law()`
 
 ---
@@ -42,8 +44,8 @@ Un avvocato che usa Claude non dovrebbe cercare manualmente testi di legge, rica
 
 > **Prima volta?** La [guida passo passo](https://lexcraft-it.github.io/mcp-legal-it/) porta da zero a Legal IT funzionante in Claude Desktop, su Mac e Windows, anche senza Python installato.
 
-> **Prerequisito unico: [`uv`](https://docs.astral.sh/uv/).** Gestisce automaticamente
-> Python 3.12 e le dipendenze, identico su Windows/macOS/Linux.
+> **Prerequisito unico: [`uv`](https://docs.astral.sh/uv/), versione 0.4.16 o successiva** (`uv --version`).
+> Gestisce automaticamente Python 3.12 e le dipendenze, identico su Windows/macOS/Linux.
 > macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh` ·
 > Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`.
 > Dopo l'installazione di `uv` **chiudi Claude del tutto** (⌘Q su macOS, non basta chiudere la finestra) e riaprilo: un'app già aperta non vede il nuovo `PATH`. Il primo avvio scarica Python 3.12 + dipendenze (~1 min).
@@ -58,7 +60,7 @@ Un avvocato che usa Claude non dovrebbe cercare manualmente testi di legge, rica
 1. Installa `uv` (vedi sopra).
 2. Scarica **`legal-it-X.Y.Z.mcpb`** dall'ultima [Release](https://github.com/LexCraft-IT/mcp-legal-it/releases/latest).
 3. In Claude Desktop: **doppio click sul file** — oppure **Impostazioni → Estensioni → Impostazioni avanzate → Sviluppatore estensioni → Installa file `.mcpb`**.
-4. Riavvia Claude. I 228 tool girano in locale.
+4. Riavvia Claude. I 233 tool girano in locale.
 
 > **Il primo avvio è lento** (~1 min: scarica Python 3.12 e le dipendenze) e Claude Desktop
 > può mostrare il server come *disconnesso* mentre sta ancora scaricando. Attendi un minuto
@@ -112,7 +114,7 @@ Richiede `uv` e `git` (vedi sopra). Il primo avvio può essere lento: vedi la ta
 Ogni Release pubblica, oltre al `.mcpb`, anche `legal-it-plugin-X.Y.Z.zip` (generato da `scripts/build-plugin.sh`): una copia autonoma del **plugin per Claude Code** — skill, comandi, agenti, hook e codice del server — pensata per chi non può usare il marketplace (per esempio senza `git`). Si carica, per la sola sessione, con `claude --plugin-dir legal-it-plugin-X.Y.Z.zip` (accetta lo zip o la cartella estratta). Al primo avvio serve comunque la rete: `uv` scarica Python e le dipendenze. **Non** è un file da caricare in Claude Desktop (per quello c'è il `.mcpb`) né in claude.ai.
 
 
-Ogni Release pubblica anche `legal-it-skills-X.Y.Z.zip`: le 23 skill in formato `.zip`, una per file, da caricare su claude.ai (**Impostazioni → Funzionalità → Skill**). Senza il server MCP le skill che usano gli strumenti di Legal IT non hanno i dati: servono soprattutto come guida di metodo.
+Ogni Release pubblica anche `legal-it-skills-X.Y.Z.zip`: le 30 skill in formato `.zip`, una per file, da caricare su claude.ai (**Impostazioni → Funzionalità → Skill**). Senza il server MCP le skill che usano gli strumenti di Legal IT non hanno i dati: servono soprattutto come guida di metodo.
 
 ### Docker
 
@@ -165,13 +167,41 @@ Configurazione in `claude_desktop_config.json`:
 }
 ```
 
+### Codex CLI / ChatGPT
+
+Il server MCP funziona anche fuori da Claude — ma Codex CLI e ChatGPT non
+leggono i prompt guidati né le risorse `legal://`. Al posto delle skill del
+plugin Claude Code, usa il **bundle OpenAI** generato dallo stesso corpus:
+
+1. Scarica **`legal-it-openai-skills-X.Y.Z.zip`** dall'ultima [Release](https://github.com/LexCraft-IT/mcp-legal-it/releases/latest) — contiene 42 skill (`.agents/skills/`), `AGENTS.md` e `config.toml.example`.
+2. **Codex CLI**: estrai `.agents/skills/` in `$HOME/.agents/skills/` (globale) o nella root del progetto; copia `AGENTS.md`; aggiungi il blocco `config.toml.example` a `~/.codex/config.toml` (server MCP separato, via `uv`).
+3. **ChatGPT**: carica `.agents/skills/` nella Skills UI; i 233 tool richiedono un connector Developer Mode su un endpoint HTTPS self-hosted (vedi Docker sopra).
+
+Guida completa (naming del server, verifica `/mcp`, limiti rispetto al plugin Claude Code): [`docs/openai.md`](docs/openai.md).
+
+### Canale beta
+
+| Canale | Tag | Dove | Cosa ottieni |
+|---|---|---|---|
+| **Stabile** | `vX.Y.Z` | [`releases/latest`](https://github.com/LexCraft-IT/mcp-legal-it/releases/latest), marketplace Claude Code | La linea in uso oggi (2.x) |
+| **Beta** | `vX.Y.Z-beta.N` | [Releases](https://github.com/LexCraft-IT/mcp-legal-it/releases) marcate **Pre-release** | Anteprima della prossima major/minor (es. 3.0.0) prima del rilascio definitivo |
+
+`releases/latest` e il marketplace continuano a servire sempre la linea stabile: una beta non li tocca mai.
+
+Per provare una beta:
+
+1. Scarica gli artefatti dalla release Pre-release specifica (`.mcpb`, plugin zip, bundle OpenAI — stessa build della release stabile, versione beta stampata dentro) dalla pagina [Releases](https://github.com/LexCraft-IT/mcp-legal-it/releases).
+2. In alternativa, da sorgente: `git checkout vX.Y.Z-beta.N`.
+
 ---
 
-## Tool disponibili — 228 tool, 34 moduli
+## Tool disponibili — 233 tool, 37 moduli
+
+I conteggi sono quelli di un'installazione standard, con Brocardi spento (vedi [Brocardi (spento per default)](#brocardi-spento-per-default)): acceso, aggiunge `cerca_brocardi` e `fetch_law_annotations` (235 tool).
 
 | # | Categoria | Tool | Esempi |
 |---|-----------|:----:|--------|
-| 1 | Consultazione normativa | 8 | `cite_law`, `cerca_brocardi`, `verifica_citazioni` |
+| 1 | Consultazione normativa | 6 (+2 con Brocardi) | `cite_law`, `verifica_citazioni`, `download_law_pdf` |
 | 2 | Giurisprudenza Cassazione (Italgiure) | 5 | `leggi_sentenza`, `cerca_giurisprudenza`, `giurisprudenza_articolo` |
 | 3 | Giurisprudenza tributaria (CeRDEF) | 3 | `cerca_giurisprudenza_tributaria`, `cerdef_leggi_provvedimento` |
 | 4 | Giustizia amministrativa (TAR/CdS) | 4 | `cerca_giurisprudenza_amministrativa`, `leggi_provvedimento_amm` |
@@ -182,32 +212,35 @@ Configurazione in `claude_desktop_config.json`:
 | 9 | Iter parlamentare (DDL) | 3 | `cerca_ddl`, `iter_ddl`, `ddl_su_norma` |
 | 10 | Recepimento UE → Italia | 3 | `get_italian_implementation`, `get_eu_basis` |
 | 11 | Delibere CONSOB | 3 | `cerca_delibere_consob`, `leggi_delibera_consob` |
-| 12 | Provvedimenti Garante Privacy | 3 | `cerca_provvedimenti_garante`, `leggi_provvedimento_garante` |
-| 13 | Privacy/GDPR | 12 | `genera_informativa_privacy`, `genera_dpia`, `valutazione_data_breach` |
-| 14 | Analisi fornitori (privacy) | 3 | `verifica_partita_iva_vies`, `verifica_dpa_fornitore`, `genera_report_fornitori` |
-| 15 | Marchi (TMview) | 3 | `cerca_marchi`, `leggi_marchio`, `verifica_anteriorita_marchio` |
-| 16 | Rivalutazione monetaria | 12 | `rivalutazione_monetaria`, `adeguamento_canone_locazione` |
-| 17 | Interessi e tassi | 10 | `interessi_legali`, `interessi_mora`, `verifica_usura` |
-| 18 | Scadenze e termini | 11 | `scadenza_processuale`, `termini_memorie_repliche`, `termini_processuali_civili` (artt. 171-ter e 189 c.p.c., sospensione feriale contata giorno per giorno) |
-| 19 | Atti giudiziari | 23 | `contributo_unificato`, `decreto_ingiuntivo`, `pignoramento_stipendio` |
-| 20 | Parcelle avvocati | 12 | `parcella_avvocato_civile`, `parcella_avvocato_penale` |
-| 21 | Parcelle professionisti | 11 | `compenso_ctu`, `spese_mediazione` |
-| 22 | Risarcimento danni | 7 | `danno_biologico_micro`, `danno_biologico_macro`, `danno_parentale` |
-| 23 | Diritto penale | 5 | `prescrizione_reato`, `aumenti_riduzioni_pena` |
-| 24 | Proprietà e successioni | 12 | `calcolo_eredita`, `imposte_successione`, `calcolo_imu` |
-| 25 | Investimenti | 5 | `rendimento_bot`, `rendimento_btp`, `rendimento_buoni_postali` |
-| 26 | Dichiarazione dei redditi | 16 | `calcolo_irpef`, `regime_forfettario`, `calcolo_tfr` |
-| 27 | Diritto del lavoro | 6 | `indennita_licenziamento`, `calcolo_naspi`, `costo_lavoro` |
-| 28 | Diritto societario | 4 | `quorum_assembleari`, `soglie_organo_controllo_srl` |
-| 29 | Crisi d'impresa | 4 | `test_crisi_impresa`, `composizione_negoziata`, `compenso_occ` |
-| 30 | Procedura civile | 3 | `competenza_giudice`, `verifica_mediazione_obbligatoria`, `gratuito_patrocinio` |
-| 31 | Modelli di atti | 3 | `genera_modello_atto`, `esporta_atto_docx`, `lista_categorie_atti` |
-| 32 | Recupero crediti seriale (DOCX) | 2 | `genera_procura_liti_docx`, `genera_quotazione_docx` |
-| 33 | Utilità e provenienza dei dati | 14 | `codice_fiscale`, `verifica_iban`, `verbale_mensile` |
+| 12 | Atti ANAC | 3 | `cerca_atti_anac`, `leggi_atto_anac`, `ultimi_atti_anac` |
+| 13 | Corte dei conti (deliberazioni di controllo) | 3 | `cerca_deliberazioni_corte_conti`, `leggi_deliberazione_corte_conti`, `ultime_deliberazioni_corte_conti` |
+| 14 | Provvedimenti Garante Privacy | 3 | `cerca_provvedimenti_garante`, `leggi_provvedimento_garante` |
+| 15 | Privacy/GDPR | 12 | `genera_informativa_privacy`, `genera_dpia`, `valutazione_data_breach` |
+| 16 | Analisi fornitori (privacy) | 3 | `verifica_partita_iva_vies`, `verifica_dpa_fornitore`, `genera_report_fornitori` |
+| 17 | Marchi (TMview) | 3 | `cerca_marchi`, `leggi_marchio`, `verifica_anteriorita_marchio` (dal 29/10/2026 TMview rifiuta la scheda alle richieste automatiche: `leggi_marchio` dà una scheda parziale dichiarata e il link pubblico) |
+| 18 | Rivalutazione monetaria | 12 | `rivalutazione_monetaria`, `adeguamento_canone_locazione` |
+| 19 | Interessi e tassi | 10 | `interessi_legali`, `interessi_mora`, `verifica_usura` |
+| 20 | Scadenze e termini | 11 | `scadenza_processuale`, `termini_memorie_repliche`, `termini_processuali_civili` (artt. 171-ter e 189 c.p.c., sospensione feriale contata giorno per giorno) |
+| 21 | Atti giudiziari | 23 | `contributo_unificato`, `decreto_ingiuntivo`, `pignoramento_stipendio` |
+| 22 | Parcelle avvocati | 12 | `parcella_avvocato_civile`, `parcella_avvocato_penale` |
+| 23 | Parcelle professionisti | 11 | `compenso_ctu`, `spese_mediazione` |
+| 24 | Risarcimento danni | 7 | `danno_biologico_micro`, `danno_biologico_macro`, `danno_parentale` |
+| 25 | Diritto penale | 5 | `prescrizione_reato`, `aumenti_riduzioni_pena` |
+| 26 | Proprietà e successioni | 12 | `calcolo_eredita`, `imposte_successione`, `calcolo_imu` |
+| 27 | Investimenti | 5 | `rendimento_bot`, `rendimento_btp`, `rendimento_buoni_postali` |
+| 28 | Dichiarazione dei redditi | 16 | `calcolo_irpef`, `regime_forfettario`, `calcolo_tfr` |
+| 29 | Diritto del lavoro | 6 | `indennita_licenziamento`, `calcolo_naspi`, `costo_lavoro` |
+| 30 | Diritto societario | 4 | `quorum_assembleari`, `soglie_organo_controllo_srl` |
+| 31 | Crisi d'impresa | 4 | `test_crisi_impresa`, `composizione_negoziata`, `compenso_occ` |
+| 32 | Procedura civile | 3 | `competenza_giudice`, `verifica_mediazione_obbligatoria`, `gratuito_patrocinio` |
+| 33 | Modelli di atti | 3 | `genera_modello_atto`, `esporta_atto_docx`, `lista_categorie_atti` |
+| 34 | Recupero crediti seriale (DOCX) | 2 | `genera_procura_liti_docx`, `genera_quotazione_docx` |
+| 35 | Utilità e provenienza dei dati | 14 | `codice_fiscale`, `verifica_iban`, `verbale_mensile` |
+| 36 | Vigenza delle norme | 1 | `storia_norma` (versioni di un articolo, date di vigenza, atti modificativi) |
 
 ---
 
-## Skill — 23 workflow guidati
+## Skill — 30 workflow guidati
 
 Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude in base al contesto.
 
@@ -216,12 +249,15 @@ Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude in base a
 | Skill | Descrizione | Tool principali |
 |-------|-------------|-----------------|
 | `parere-legale` | Parere strutturato: Fatto, Diritto, Analisi, Conclusioni — ogni norma verificata con `cite_law` | `cite_law`, `cerca_giurisprudenza`, `leggi_sentenza` |
-| `analisi-articolo` | Testo vigente + ratio legis + annotazioni Brocardi + giurisprudenza + norme collegate | `cite_law`, `cerca_brocardi`, `leggi_sentenza` |
+| `analisi-articolo` | Testo vigente + giurisprudenza (Italgiure) + norme collegate; ratio e annotazioni Brocardi se acceso | `cite_law`, `giurisprudenza_su_norma`, `leggi_sentenza`, `cerca_brocardi` |
 | `analisi-giurisprudenziale` | Ricerca Italgiure con modalita esplora, lettura 2-4 decisioni chiave, sintesi orientamenti | `cerca_giurisprudenza`, `leggi_sentenza`, `cerca_brocardi`, `cite_law` |
 | `ricerca-normativa` | Fonti primarie e secondarie ordinate per gerarchia + giurisprudenza + provvedimenti autorita | `cite_law`, `cerca_brocardi`, `cerca_giurisprudenza`, `cerca_delibere_consob`, `cerca_provvedimenti_garante` |
 | `confronto-norme` | Confronto sistematico tra norme: differenze, sovrapposizioni, criteri di specialita/posteriorita/gerarchia | `cite_law`, `cerca_brocardi`, `cerca_giurisprudenza` |
 | `mappatura-normativa` | Mappa normativa completa per settore con fonti per livello gerarchico e matrice adempimenti | `cite_law`, `cerca_delibere_consob`, `cerca_provvedimenti_garante`, `cerca_brocardi` |
 | `verifica-prescrizione` | Termine prescrizione civile (artt. 2941-2946 c.c.) o penale con sospensione/interruzione | `prescrizione_diritti`, `prescrizione_reato`, `cite_law` |
+| `orientamento-giurisprudenziale` | Mappa descrittiva dell'orientamento di legittimità: conformi vs contrasti, interventi delle Sezioni Unite, evoluzione nel tempo | `orientamento_su_norma`, `orientamento_su_principio`, `mappa_orientamento`, `leggi_sentenza` |
+| `ricerca-gazzetta` | Cosa è uscito in Gazzetta Ufficiale: novità per serie, ricerca parametrica, testo as-published e PDF ufficiale | `cerca_gazzetta_ufficiale`, `leggi_atto_gazzetta`, `sommario_gazzetta`, `scarica_pdf_gazzetta` |
+| `attuazione-direttiva` | Recepimento di una direttiva UE: atto italiano di attuazione, base giuridica europea, giurisprudenza CGUE collegata | `get_italian_implementation`, `get_eu_basis`, `giurisprudenza_cgue_su_norma`, `cite_law` |
 
 ### Contenzioso e calcoli
 
@@ -248,9 +284,18 @@ Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude in base a
 | Skill | Descrizione | Tool principali |
 |-------|-------------|-----------------|
 | `genera-atto` | Generazione atti legali — **100 modelli in 10 categorie** ([dettaglio sotto](#genera-atto--100-modelli-di-atti)) | `genera_modello_atto`, `lista_categorie_atti`, `cite_law` |
-| `redazione-contratto` | Supporto contrattuale: verifica norme, clausole tipo da Brocardi, check privacy/DPA se necessario | `cite_law`, `cerca_brocardi`, `analisi_base_giuridica`, `genera_dpa` |
+| `redazione-contratto` | Supporto contrattuale: verifica norme, orientamenti di Cassazione (Brocardi se acceso), check privacy/DPA se necessario | `cite_law`, `cerca_giurisprudenza`, `analisi_base_giuridica`, `genera_dpa` |
 | `procure-quotazioni` | Procure alle liti e lettere di quotazione D.M. 55/2014 in serie da Excel di posizioni, con rilevamento fase (monitorio/esecuzione/opposizione) | `genera_procura_liti_docx`, `genera_quotazione_docx` |
 | `esporta-documento` | Esporta in DOCX o PDF il documento prodotto (informative, DPA, DPIA, registro, notifica) | `genera_informativa_privacy`, `genera_dpa`, `genera_dpia`, `genera_registro_trattamenti`, `genera_notifica_data_breach` |
+
+### Giurisprudenza specializzata
+
+| Skill | Descrizione | Tool principali |
+|-------|-------------|-----------------|
+| `analisi-tributaria` | Ricerca giurisprudenza tributaria CeRDEF, lettura provvedimenti, quadro normativo fiscale | `cerca_giurisprudenza_tributaria`, `cerdef_leggi_provvedimento`, `cite_law` |
+| `analisi-giurisprudenza-amministrativa` | Ricerca TAR/CdS, lettura sentenze, quadro CPA/L.241 | `cerca_giurisprudenza_amministrativa`, `leggi_provvedimento_amm`, `cite_law` |
+| `analisi-giurisprudenza-europea` | Ricerca CGUE via CELLAR SPARQL, lettura sentenze, quadro TFUE/direttive | `cerca_giurisprudenza_cgue`, `leggi_sentenza_cgue`, `cite_law` |
+| `analisi-costituzionale` | Ricerca e lettura delle pronunce della Consulta, parametri costituzionali invocati, quadro normativo | `cerca_pronuncia_costituzionale`, `leggi_pronuncia_costituzionale`, `pronunce_cost_su_norma`, `cite_law` |
 
 ### CONSOB
 
@@ -451,7 +496,7 @@ La skill `genera-atto` supporta **100 modelli** in **10 categorie**. Il workflow
 
 | Comando | Descrizione | Logica di routing |
 |---------|-------------|-------------------|
-| `/legal-it:norma` | Cerca e cita una norma | Fetch testo vigente con `cite_law`, poi offre annotazioni Brocardi o giurisprudenza collegata |
+| `/legal-it:norma` | Cerca e cita una norma | Fetch testo vigente con `cite_law`, poi offre la giurisprudenza collegata (e le annotazioni Brocardi, se acceso) |
 | `/legal-it:sentenza` | Leggi una sentenza di Cassazione | Testo integrale con `leggi_sentenza` se numero e anno sono noti, altrimenti `cerca_giurisprudenza` |
 | `/legal-it:interessi` | Calcolo interessi legali o di mora | Distingue legali (art. 1284 c.c.) da mora commerciale (BCE+8pp, D.Lgs. 231/2002) |
 | `/legal-it:codice-fiscale` | Calcolo o decodifica CF | Se riceve un CF lo decodifica, se riceve dati anagrafici lo calcola |
@@ -463,15 +508,16 @@ La skill `genera-atto` supporta **100 modelli** in **10 categorie**. Il workflow
 
 ---
 
-## Agenti — 5 specialisti
+## Agenti — 6 specialisti
 
 | Agente | Specializzazione | Aree coperte |
 |--------|------------------|--------------|
 | `civilista` | Contratti, responsabilita, successioni, diritti reali, obbligazioni, famiglia | Artt. 1321-1469 c.c. (contratti), art. 2043 ss. (resp. extracontrattuale), artt. 456-768 (successioni), artt. 832-1172 (diritti reali) |
+| `digest-giuridico` | Briefing giuridico settimanale: ultime novita da tutte le fonti, raggruppate per fonte | Cassazione, tributario (CeRDEF), TAR/CdS, CGUE, Garante Privacy, CONSOB — workflow: raccolta &rarr; deduplica &rarr; top 3 in evidenza &rarr; norme citate |
 | `penalista` | Reati, pene, prescrizione, misure cautelari, riti alternativi | Regime di prescrizione scelto dalla data del fatto: ordinario (fino al 02/08/2017), Orlando (2017-2019), blocco dopo il primo grado e improcedibilità ex art. 344-bis c.p.p. (fatti dal 2020) |
 | `privacy-specialist` | GDPR, Codice Privacy, provvedimenti Garante | Struttura: Quadro normativo &rarr; Analisi &rarr; Rischi e sanzioni &rarr; Raccomandazioni |
 | `redattore-atti` | Redazione atti giudiziari, stragiudiziali, procure, relate, attestazioni | Accesso a tutti i 100 modelli di atti + tool di calcolo (CU, interessi, parcelle) |
-| `ricerca-giurisprudenziale` | Ricerca sistematica su Italgiure, CeRDEF, TAR/CdS, CGUE, CONSOB, Garante | Strategia: esplora &rarr; filtra con facets &rarr; cerca con filtri &rarr; leggi decisioni chiave &rarr; Brocardi &rarr; fondamento normativo |
+| `ricerca-giurisprudenziale` | Ricerca sistematica su Italgiure, CeRDEF, TAR/CdS, CGUE, CONSOB, Garante | Strategia: esplora &rarr; filtra con facets &rarr; cerca con filtri &rarr; leggi decisioni chiave &rarr; Brocardi (se acceso) &rarr; fondamento normativo |
 
 ---
 
@@ -492,7 +538,7 @@ marcati con una flag dichiarata una volta nel docstring e applicata in tre punti
 Per impostazione predefinita i tool restano registrati e marcati; `LEGAL_PREVIGENTE=off` li
 nasconde del tutto. L'audit (`scripts/audit_tool_annotations.py`) fallisce se un tool dichiara
 il regime senza tag o senza wrapper `@previgente`, o se indica come tool vigente un nome non
-registrato. Dettagli in `src/lib/_regime.py`.
+registrato. Dettagli in `mcp_legal_it/lib/_regime.py`.
 
 ## Legal Grounding Protocol
 
@@ -520,19 +566,98 @@ Il plugin include hook che garantiscono l'accuratezza delle citazioni normative:
 | `MCP_TRANSPORT` | `stdio` | Transport: `stdio`, `http` (Streamable HTTP, endpoint `/mcp`; default nell'immagine Docker) o `sse` (legacy) |
 | `MCP_HOST` | `0.0.0.0` | Bind address (solo http/sse) |
 | `MCP_PORT` | `8000` | Porta (solo http/sse) |
-| `LEGAL_PROFILE` | `full` | Profilo tool da caricare |
+| `LEGAL_PROFILE` | `full` | Profilo tool da caricare (un nome sconosciuto blocca l'avvio) |
+| `LEGAL_TOOLS` | *(tutti)* | Elenco di nomi separati da virgola: il server espone solo quegli strumenti, al posto del profilo. Un nome sconosciuto è ignorato e segnalato su stderr; se nessuno è valido il server non parte |
 | `LEGAL_PREVIGENTE` | `on` | `off` nasconde i tool a normativa previgente (tag `previgente`) |
-| `MCP_CACHE_DIR` | — | Directory cache Brocardi |
+| `LEGAL_BROCARDI` | *(spento)* | `on` (anche `1`, `true`, `yes`) accende Brocardi; `off` (anche `0`, `false`, `no`) lo spegne anche per il codice; un altro valore vale come spento. Vedi [Brocardi (spento per default)](#brocardi-spento-per-default) |
+| `MCP_CACHE_DIR` | `~/.cache/mcp-legal-it` | Directory delle cache su disco: percorso assoluto (`~` ammesso); un percorso relativo è ignorato |
+| `MCP_OUTPUT_DIR` | `<temp>/mcp-legal-it` | Cartella dei documenti generati (atti, procure, quotazioni, report, PDF): creata privata; se esiste già, i permessi sono ristretti al solo utente (0700), quindi indicarne una dedicata |
+| `LEGAL_UPDATE_CHECK` | *(spento)* | `on` (anche `1`, `true`, `yes`): al più una volta al giorno chiede a GitHub l'ultima versione e la segnala nelle istruzioni del server e nel log di avvio, mai nelle risposte dei tool. Lo accende il `.mcpb` (si spegne dalle impostazioni dell'estensione in Claude Desktop); le altre installazioni controllano solo se lo si attiva espressamente |
 
 ### Profili disponibili
 
-| Profilo | Tool caricati |
-|---------|---------------|
-| `full` | Tutti i 228 tool |
-| `calcoli` | Solo tool di calcolo (nessuna connessione HTTP) |
-| `normativa` | Normattiva + EUR-Lex + Brocardi + Italgiure + TAR/CdS + CGUE + CONSOB |
-| `fiscale` | Calcoli fiscali + IRPEF + investimenti + CeRDEF + CONSOB |
-| `privacy` | Tool GDPR/Privacy + Garante |
+Un profilo espone i tool che hanno almeno una delle sue etichette; prompt e risorse restano
+sempre disponibili. Etichette e regole: [docs/tool-tags.md](docs/tool-tags.md).
+
+| Profilo | Tool | Contenuto |
+|---------|------|-----------|
+| `full` | 233 | Tutti i tool |
+| `sinistro` | 81 | Danni, rivalutazione, interessi + norme e giurisprudenza |
+| `credito` | 91 | Interessi, rivalutazione, parcelle, recupero crediti + norme e giurisprudenza |
+| `penale` | 53 | Diritto penale + norme e giurisprudenza |
+| `fiscale` | 66 | Fisco, immobili, società, crisi, investimenti, CeRDEF, CONSOB |
+| `normativa` | 75 | Tutte le fonti: norme, ogni giurisprudenza, Garante, CONSOB e ANAC, registri, privacy |
+| `privacy` | 66 | GDPR + Garante + norme e giurisprudenza |
+| `studio` | 76 | Scadenze, atti giudiziari, parcelle, investimenti, lavoro |
+| `redattore` | 75 | Atti, procedura, parcelle, scadenze + norme |
+| `cowork` | 79 | Norme, giurisprudenza, privacy, parcelle (set ridotto) |
+| `calcoli` | 144 | Solo strumenti di calcolo e diagnostica: nessuna connessione di rete |
+
+I conteggi valgono con Brocardi spento, come per default; con `LEGAL_BROCARDI=on` i profili che
+includono `normativa` (`full`, `sinistro`, `credito`, `penale`, `normativa`, `privacy`, `redattore`,
+`cowork`) espongono due tool in più.
+
+Ogni profilo include i tre tool di diagnostica (`stato_server`, `verbale_mensile`,
+`backlog_riconciliazione`). Un `LEGAL_PROFILE` che non è in questa tabella blocca l'avvio
+con un errore che elenca i profili validi: il server non ricade su `full`, che esporrebbe
+anche gli strumenti che vanno in rete.
+
+### Brocardi (spento per default)
+
+Brocardi.it è l'unica fonte privata del server (note dottrinali e massime, mai il testo di una
+norma) ed è **spenta per impostazione predefinita**: nessuna richiesta parte verso brocardi.it,
+`cerca_brocardi` e `fetch_law_annotations` non sono esposti (233 tool), e `cite_law(include_annotations=True)`,
+`giurisprudenza_articolo` e `mappa_orientamento` rispondono senza Brocardi e lo dichiarano in una riga.
+La giurisprudenza arriva comunque da Italgiure (`giurisprudenza_su_norma`, `cerca_giurisprudenza` → `leggi_sentenza`).
+
+Per accenderla:
+
+```bash
+LEGAL_BROCARDI=on mcp-legal-it                      # server da terminale
+LEGAL_BROCARDI=on claude                            # Claude Code su Mac/Linux
+$env:LEGAL_BROCARDI="on"; claude                    # Claude Code su Windows (PowerShell)
+```
+
+Per la scheda Code dell'app Claude (che non parte da un terminale) aggiungi `"LEGAL_BROCARDI": "on"`
+al blocco `env` di `~/.claude/settings.json`. Con Brocardi acceso i tool sono 235.
+`stato_server` dice quale caso vale: `spento_per_default`, `acceso`, `spento_esplicito` o
+`valore_non_riconosciuto` (un valore diverso da `on`/`1`/`true`/`yes` e `off`/`0`/`false`/`no` vale
+come spento, e il server lo segnala all'avvio su stderr).
+
+In codice: `crea_server(brocardi=True)` (vedi sotto), `api.configurazione(brocardi=True)` o
+`mcp_legal_it.lib._brocardi_switch.set_default(True)` accendono Brocardi; `crea_server()` segue il
+processo. Uno *spento* impostato nell'ambiente (`LEGAL_BROCARDI=off`, o un valore non riconosciuto)
+non può essere riacceso dal codice: ogni tentativo solleva `ValueError`.
+
+### Un server con una parte dei tool
+
+```python
+from mcp_legal_it.server import crea_server
+
+fonti = crea_server(include_tags={"normativa", "giurisprudenza"}, brocardi=False)
+fonti.run()                                   # oppure: il_mio_server.mount(fonti)
+```
+
+I tool esclusi non compaiono in `list_tools`; quelli inclusi restano identici a quelli del
+server standard. Parametri ed esempi: [docs/tool-tags.md](docs/tool-tags.md#un-server-con-una-parte-dei-tool-crea_server).
+
+### Come libreria Python: `mcp_legal_it.api`
+
+```python
+import asyncio
+from mcp_legal_it import api
+
+t = asyncio.run(api.testo_articolo("art. 2043 c.c.", canale="html"))
+print(t.esito, t.norma_data.urn)
+print(t.article_text)
+```
+
+Funzioni `async` con risultati tipizzati (dataclass), senza Markdown: norme (riferimento, testo
+dell'articolo, indice, testo dell'atto, Brocardi se acceso) e giurisprudenza (Cassazione, Corte costituzionale,
+CeRDEF, TAR/CdS, CGUE, ricerca unificata). Gli errori sono dati (`esito`, `errore`), non eccezioni.
+Importare `mcp_legal_it.api` non carica FastMCP né il server e non apre connessioni; client HTTP,
+cache e Brocardi si iniettano con `api.configurazione(...)`. È l'unica superficie stabile del
+pacchetto (semver): riferimento completo in [docs/api.md](docs/api.md).
 
 ---
 
@@ -563,7 +688,31 @@ Contributi benvenuti! Leggi [CONTRIBUTING.md](CONTRIBUTING.md) per i dettagli su
 
 ## Licenza
 
-[Apache License 2.0](LICENSE) — Copyright 2025-2026 [capazme](https://github.com/capazme).
+[Mozilla Public License 2.0](LICENSE) — Copyright 2025-2026 [capazme](https://github.com/capazme).
+Fino alla linea 2.x il progetto era distribuito con licenza Apache-2.0: vedi [NOTICE](NOTICE).
+
+### Codice da VisuaLex
+
+Con la 3.0 i lettori delle fonti di [VisuaLex](https://github.com/LexCraft-IT/lexcraft)
+(MPL-2.0, degli stessi autori) confluiscono in mcp-legal-it, che VisuaLex usa poi
+come dipendenza. Ogni file importato porta l'intestazione MPL-2.0 e la riga
+«Imported from VisuaLex (MPL-2.0), `<percorso>` at `<commit>`»; le parti
+riscritte da zero dicono nel commento da quale file di VisuaLex vengono. Finora:
+le regole di rete per fonte (`mcp_legal_it/core/_http.py`, da `http_client.py` e
+`circuit_breaker.py`); la tabella dei suffissi degli articoli
+(`mcp_legal_it/lib/visualex/article_suffixes.py`, importata così com'è); le righe
+delle tabelle dei tipi d'atto e `normalize_act_type`; la convenzione delle fonti
+`golden.json` come fixture dei test (`tests/fixtures/visualex/`); il lettore del testo
+degli articoli dalla pagina di Normattiva (`mcp_legal_it/lib/visualex/normattiva_html.py`);
+il lettore dell'export Akoma Ntoso (`mcp_legal_it/lib/visualex/akn_parser.py`, unito al nostro)
+e i suoi test (`tests/unit/test_akn_parser_visualex.py`); l'albero degli articoli di Normattiva
+e il controllo d'esistenza (`mcp_legal_it/lib/visualex/albero_normattiva.py`); il lettore della vigenza dichiarata
+dalla pagina (`mcp_legal_it/lib/visualex/normattiva_validity.py`) e i suoi test; il lettore del testo
+degli articoli UE, Gazzetta ufficiale e versioni consolidate, e dei considerando
+(`mcp_legal_it/lib/visualex/eurlex_text.py`); l'albero, le rubriche e il titolo degli atti UE
+(`mcp_legal_it/lib/visualex/eurlex_tree.py`); i loro test e le pagine EUR-Lex di prova
+(`tests/fixtures/visualex/eurlex/`). L'inventario della migrazione è in
+[`docs/migration/visualex-inventory.md`](docs/migration/visualex-inventory.md).
 
 [![MCP Badge](https://lobehub.com/badge/mcp/capazme-mcp-legal-it)](https://lobehub.com/mcp/capazme-mcp-legal-it)
 ---

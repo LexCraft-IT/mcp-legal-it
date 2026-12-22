@@ -1,16 +1,16 @@
 # Guida agli strumenti
 
-mcp-legal-it espone 228 tool MCP. Questo documento è la guida discorsiva: per ogni tool
+mcp-legal-it espone 233 tool MCP per default, 235 con Brocardi acceso (`LEGAL_BROCARDI=on`). Questo documento è la guida discorsiva: per ogni tool
 trattato riporta parametri, uso tipico ed esempio concreto.
 
-> **Copertura**: 147 tool su 228. Mancano le schede dei moduli aggiunti dalla v2.6 in poi —
+> **Copertura**: 147 tool su 235. Mancano le schede dei moduli aggiunti dalla v2.6 in poi —
 > Gazzetta Ufficiale, Corte Costituzionale, giurisprudenza tributaria (CeRDEF), giustizia
 > amministrativa (TAR/CdS), CGUE, CONSOB, orientamenti, recepimento UE→IT, diritto del lavoro,
 > diritto societario, crisi d'impresa, procedura civile, modelli di atti, procure e quotazioni,
 > analisi fornitori (incluso `verifica_dpa_fornitore`), marchi TMview, gli strumenti di
 > provenienza dei dati (`verbale_mensile`, `backlog_riconciliazione`) e la generazione di documenti GDPR.
 >
-> L'elenco **completo e verificato** dei 228 tool, con firma e descrizione di ciascuno, è in
+> L'elenco **completo e verificato** dei 235 tool, con firma e descrizione di ciascuno, è in
 > [tools-catalog.md](tools-catalog.md), che è la fonte di verità.
 
 ## Workflow rapidi
@@ -21,7 +21,7 @@ trattato riporta parametri, uso tipico ed esempio concreto.
 | Recupero credito | `interessi_mora` → `rivalutazione_monetaria` → `decreto_ingiuntivo` → `parcella_avvocato_civile` |
 | Causa civile | `contributo_unificato` → `scadenza_processuale` → `scadenze_impugnazioni` → `preventivo_civile` |
 | Successione | `calcolo_eredita` → `imposte_successione` → `calcolo_valore_catastale` |
-| Analisi norma | `cite_law` → `cerca_brocardi` → `cerca_giurisprudenza` → `leggi_sentenza` |
+| Analisi norma | `cite_law` → `giurisprudenza_su_norma` → `leggi_sentenza` (con Brocardi acceso anche `cerca_brocardi`) |
 | Privacy / GDPR | `cite_law` (art. GDPR) → `cerca_provvedimenti_garante` → `leggi_provvedimento_garante` |
 
 ---
@@ -288,15 +288,19 @@ _Verifica se un tasso applicato supera la soglia di usura ex art. 644 c.p. con f
 ---
 
 ### `interessi_acconti`
-_Interessi legali con acconti intermedi: ogni pagamento parziale riduce il capitale residuo dal giorno del versamento._
+_Interessi legali con acconti intermedi: ogni pagamento parziale è imputato prima agli interessi, poi al capitale._
 
 **Parametri**:
 - `capitale` (float, obbligatorio) — capitale iniziale in euro.
 - `data_inizio` (str, obbligatorio) — data inizio decorrenza (YYYY-MM-DD).
 - `acconti` (list[dict], obbligatorio) — lista di dict con `data` (YYYY-MM-DD) e `importo` (float).
 - `data_fine` (str, obbligatorio) — data fine decorrenza (YYYY-MM-DD).
+- `imputazione` (str, default `interessi`) — art. 1194 c.c.: prima gli interessi; `capitale` solo con il consenso del creditore.
+- `saggio` (str, default `legale`) — `legale` (art. 1284 co. 1 c.c.), `1284_co4` (legale fino alla domanda, poi co. 4) o `mora_commerciale` (D.Lgs. 231/2002).
+- `data_domanda` (str) — obbligatoria con `1284_co4`: data della domanda giudiziale.
+- `contratto_ante_2013` (bool) — solo con `mora_commerciale`: maggiorazione di 7 punti invece di 8.
 
-**Quando usare**: crediti con pagamenti parziali dilazionati nel tempo (rate, acconti stragiudiziali).
+**Quando usare**: crediti con pagamenti parziali dilazionati nel tempo (rate, acconti stragiudiziali). Il saggio del co. 4 su una sentenza va usato solo se il titolo lo riconosce.
 
 **Esempio**: `interessi_acconti(capitale=10000, data_inizio="2021-01-01", acconti=[{"data":"2022-06-01","importo":3000}], data_fine="2025-01-01")` → interessi calcolati per sub-periodi con capitale residuo post-acconto.
 
@@ -394,7 +398,7 @@ _Calcola un singolo termine del rito ordinario post-Cartabia: memorie ex art. 17
 
 **Quando usare**: calcolare una singola scadenza per un procedimento iscritto a ruolo dopo il 28/02/2023.
 
-**Esempio**: `termini_processuali_civili(data_udienza="2025-10-01", tipo_termine="memoria_I")` → 2025-07-22 (40 giorni a ritroso saltando agosto; `sospensione_feriale_incidente: true`).
+**Esempio**: `termini_processuali_civili(data_udienza="2025-10-01", tipo_termine="memoria_I")` → 2025-07-22 (40 giorni a ritroso saltando agosto; `sospensione_feriale_incidente: true`). Quando la sospensione sposta il risultato, i tool di scadenza aggiungono `avviso_sospensione_feriale` con le materie escluse e le fonti (art. 3 L. 742/1969, art. 92 R.D. 12/1941); se non lo sposta, nessun avviso.
 
 ---
 
@@ -484,16 +488,17 @@ _Calcola i termini nelle procedure esecutive: finestra utile per pignorare (10-9
 
 **Parametri**:
 - `data_notifica_titolo` (str, obbligatorio) — data di notifica del precetto al debitore (YYYY-MM-DD).
-- `tipo` (str, opzionale, default `"pignoramento_mobiliare"`) — `'pignoramento_mobiliare'`, `'pignoramento_immobiliare'`, `'pignoramento_presso_terzi'`, `'opposizione_esecuzione'`.
+- `tipo` (str, opzionale, default `"pignoramento_mobiliare"`) — `'pignoramento_mobiliare'`, `'pignoramento_immobiliare'`, `'pignoramento_presso_terzi'`, `'opposizione_atti_esecutivi'` (art. 617 c.p.c.).
+- `termine_precetto_giorni` (int, opzionale) — termine ad adempiere indicato nel precetto, se più lungo dei 10 giorni dell'art. 482.
 
 **Quando usare**: pianificare il pignoramento dopo aver notificato il precetto, o verificare il termine per l'opposizione.
 
-**Esempio**: `termini_esecuzioni(data_notifica_titolo="2025-02-01", tipo="pignoramento_mobiliare")` → finestra utile: dal 11/02 al 02/05/2025.
+**Esempio**: `termini_esecuzioni(data_notifica_titolo="2025-02-01", tipo="pignoramento_mobiliare")` → finestra utile: dal 12/02 al 02/05/2025 (art. 482: il divieto dura fino all'11/02 compreso).
 
 ---
 
 ### `termini_deposito_atti_appello`
-_Calcola i termini del giudizio di appello: impugnazione (breve 30gg e lungo 6 mesi, con sospensione feriale), costituzione dell'appellante entro 10 giorni dalla notifica della citazione (artt. 165 e 347 c.p.c.) e comparsa di risposta dell'appellato almeno 70 giorni prima dell'udienza (artt. 166 e 343 c.p.c. post-Cartabia; 20 giorni per le cause ante 28/02/2023)._
+_Calcola i termini del giudizio di appello: impugnazione (breve 30gg e lungo 6 mesi, con sospensione feriale), costituzione dell'appellante entro 10 giorni dalla notifica della citazione (artt. 165 e 347 c.p.c.) e comparsa di risposta dell'appellato almeno 20 giorni prima dell'udienza (art. 347, co. 1, c.p.c. nel testo del D.Lgs. 164/2024, e art. 343 per l'appello incidentale). Per gli appelli introdotti tra il 28/02/2023 e il 26/11/2024, quando l'art. 347 rinviava ai 70 giorni dell'art. 166, la risposta porta `avvertenza_regime_transitorio`: l'applicazione retroattiva dei 20 giorni (art. 7 D.Lgs. 164/2024) è una valutazione dell'avvocato._
 
 **Parametri**:
 - `data_notifica_sentenza` (str, opzionale) — data di notifica della sentenza per il termine breve (YYYY-MM-DD).
@@ -593,8 +598,8 @@ _Genera bozza di ricorso per decreto ingiuntivo con giudice competente per valor
 - `creditore` (str, obbligatorio) — nome del creditore.
 - `debitore` (str, obbligatorio) — nome del debitore.
 - `importo` (float, obbligatorio) — importo del credito in euro.
-- `tipo_credito` (str, opzionale, default `"ordinario"`) — `'ordinario'`, `'professionale'`, `'condominiale'`, `'cambiale'`.
-- `provvisoria_esecuzione` (bool, opzionale, default `False`) — `True` per richiedere clausola art. 642 c.p.c.
+- `tipo_credito` (str, opzionale, default `"ordinario"`) — `'ordinario'` (interessi ex art. 1282 c.c. e, dalla domanda, art. 1284 co. 4 c.c.), `'commerciale'` (transazione commerciale, D.Lgs. 231/2002: interessi moratori dal giorno successivo alla scadenza, senza costituzione in mora, e importo forfettario di 40 euro per fattura, art. 6 co. 2; tasso concordato tra imprese in avvertenza; per l'elenco delle fatture il modello `decreto_ingiuntivo_fatture`), `'professionale'` (la bozza dà due ipotesi: cliente impresa o PA, interessi come `'commerciale'`, art. 2 co. 1 lett. a e c D.Lgs. 231/2002; altro cliente, come `'ordinario'`), `'condominiale'` (contributi dovuti in base allo stato di ripartizione approvato, art. 63 disp. att. c.c.: interessi dalla scadenza di ciascuna rata, art. 1282 c.c., e dalla domanda art. 1284 co. 4 c.c.), `'cambiale'` (interessi al tasso legale dalla scadenza alla domanda e poi al saggio dell'art. 1284 co. 4 c.c., o nella misura indicata nel titolo fino al saldo, e spese di protesto, art. 55 R.D. 1669/1933), `'retribuzioni'` (interessi legali e rivalutazione dalla maturazione, art. 429 co. 3 c.p.c.; per i dipendenti pubblici senza cumulo, in avvertenza).
+- `provvisoria_esecuzione` (bool, opzionale, default `False`) — `True` per richiedere clausola art. 642 c.p.c. (per i crediti ordinari, commerciali e di lavoro la bozza propone i due motivi del co. 2: pericolo di grave pregiudizio nel ritardo o documentazione sottoscritta dal debitore).
 
 **Quando usare**: avviare il procedimento monitorio per crediti certi, liquidi ed esigibili.
 
@@ -1469,13 +1474,13 @@ _Calcola il rendimento netto annualizzato di un BOT (Buono Ordinario del Tesoro,
 ---
 
 ### `rendimento_btp`
-_Calcola il rendimento netto di un BTP a cedola fissa, scorporando l'imposta 12,5% su cedole e capital gain, con il flusso cedolare dettagliato._
+_Calcola il rendimento effettivo a scadenza (TIR) di un BTP a cedola fissa, lordo e netto, con la convenzione dei «Risultati Asta» del MEF (capitalizzazione composta annua, giorni effettivi/365, prezzo più rateo); il rendimento semplice (non composto) resta come voce secondaria._
 
-**Parametri**: `valore_nominale` (float, obbligatorio). `prezzo_acquisto` (float, obbligatorio). `cedola_annua_pct` (float, obbligatorio) — tasso cedolare lordo annuo in %. `anni_scadenza` (int, obbligatorio). `frequenza_cedola` (int, opzionale, default `2`) — cedole per anno (1=annuale, 2=semestrale).
+**Parametri**: `valore_nominale` (float, obbligatorio). `prezzo_acquisto` (float, obbligatorio) — corso secco. `cedola_annua_pct` (float, obbligatorio) — tasso cedolare lordo annuo in %. `anni_scadenza` (int, opzionale) — solo senza date. `frequenza_cedola` (int, opzionale, default `2`). `data_regolamento`, `data_scadenza` (str, opzionali, AAAA-MM-GG, insieme) — calendario cedolare a ritroso dalla scadenza e rateo.
 
-**Quando usare**: per valutare la convenienza di un BTP quotato sotto o sopra la pari rispetto al rendimento netto atteso a scadenza.
+**Quando usare**: per il rendimento a scadenza di un BTP acquistato all'asta o sul mercato, confrontabile con il rendimento lordo pubblicato dal MEF.
 
-**Esempio**: `rendimento_btp(valore_nominale=1000, prezzo_acquisto=950, cedola_annua_pct=3.5, anni_scadenza=5)` → cedole nette totali, plusvalenza netta e rendimento netto annuo.
+**Esempio**: `rendimento_btp(valore_nominale=100, prezzo_acquisto=53.94, cedola_annua_pct=2.15, data_regolamento="2026-09-15", data_scadenza="2072-03-01")` → TIR lordo 4,61% (come il MEF), netto 4,11%, rateo di 14 giorni.
 
 ---
 
@@ -1843,7 +1848,7 @@ _Recupero a basso livello con parametri espliciti (tipo atto, anno, numero) — 
 ---
 
 ### `fetch_law_annotations`
-_Recupera le annotazioni Brocardi per un articolo (ratio legis, spiegazione dottrinale, massime) con parametri espliciti._
+_Recupera le annotazioni Brocardi per un articolo (ratio legis, spiegazione dottrinale, massime) con parametri espliciti. Esposto solo con Brocardi acceso (`LEGAL_BROCARDI=on`)._
 
 **Parametri**: `act_type` (str, obbligatorio); `article` (str, obbligatorio); `date` (str, opzionale); `act_number` (str, opzionale).
 
@@ -1854,7 +1859,7 @@ _Recupera le annotazioni Brocardi per un articolo (ratio legis, spiegazione dott
 ---
 
 ### `cerca_brocardi`
-_Cerca annotazioni Brocardi da un riferimento in linguaggio naturale, restituendo anche i riferimenti strutturati alle sentenze della Cassazione utilizzabili con `leggi_sentenza`._
+_Cerca annotazioni Brocardi da un riferimento in linguaggio naturale, restituendo anche i riferimenti strutturati alle sentenze della Cassazione utilizzabili con `leggi_sentenza`. Esposto solo con Brocardi acceso (`LEGAL_BROCARDI=on`)._
 
 **Parametri**: `reference` (str, obbligatorio) — es. `"art. 2043 c.c."`, `"art. 575 c.p."`, `"art. 13 Costituzione"`.
 

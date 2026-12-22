@@ -101,7 +101,7 @@ Segui `references/newsletter-tracking.md`:
 5. **Domande al cliente**: solo le 8 di `newsletter-tracking.md` (piattaforma, uso dei dati di apertura, liste esistenti, prova del consenso…).
 
 ### Fase 6 — Mappa unica e valutazione
-Unisci cookie, pixel del sito e tracciamento delle email in una **mappa unica degli strumenti di tracciamento**; per ciascuno: base giuridica necessaria, stato del consenso osservato, criticità e priorità (checklist § Remediation), con la scadenza del **29 ottobre 2026** per le newsletter. **Verifica le norme citate con `cite_law()`** prima di finalizzare (es. `art. 122 D.Lgs. 196/2003`, `art. 130 D.Lgs. 196/2003`, `art. 26 GDPR`); i provvedimenti del Garante con `leggi_provvedimento_garante`, le sentenze CGUE con `leggi_sentenza_cgue`; segnala come fuori copertura la Dir. ePrivacy e le Linee guida EDPB.
+Unisci cookie, pixel del sito e tracciamento delle email in una **mappa unica degli strumenti di tracciamento**; per ciascuno: base giuridica necessaria, stato del consenso osservato, criticità e priorità (checklist § Remediation), con la scadenza del **29 ottobre 2026** per le newsletter. **Verifica le norme citate con `legal-it:cite_law()`** prima di finalizzare (es. `art. 122 D.Lgs. 196/2003`, `art. 130 D.Lgs. 196/2003`, `art. 26 GDPR`); i provvedimenti del Garante con `legal-it:leggi_provvedimento_garante`, le sentenze CGUE con `legal-it:leggi_sentenza_cgue`; segnala come fuori copertura la Dir. ePrivacy e le Linee guida EDPB.
 
 ---
 
@@ -130,7 +130,7 @@ Richiede il pacchetto npm globale `docx` (`npm i -g docx`) — la stessa dipende
 
 ## Remediation (su richiesta)
 Quando emergono criticità, produci — vedi `references/compliance-checklist.md` § Remediation:
-1. **Bozza di cookie policy corretta** allineata allo stack reale, **pixel compresi** (puoi usare `genera_informativa_cookie` del plugin legal-it come base, poi correggere l'inventario coi dati raccolti).
+1. **Bozza di cookie policy corretta** allineata allo stack reale, **pixel compresi** (puoi usare `legal-it:genera_informativa_cookie` del plugin legal-it come base, poi correggere l'inventario coi dati raccolti).
 2. Per le newsletter: **informativa sintetica nel modulo** + sezione estesa sul tracciamento delle email, **testo del consenso** (anche unico con il marketing, formulato in modo neutro), **footer con revoca granulare**.
 3. **Checklist di adeguamento** ai provvedimenti del Garante, prioritizzata per gravità e per scadenza.
 

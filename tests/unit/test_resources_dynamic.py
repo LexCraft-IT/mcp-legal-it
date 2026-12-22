@@ -1,4 +1,4 @@
-"""Tests binding the data-driven resources to the src/data JSON files.
+"""Tests binding the data-driven resources to the mcp_legal_it/data JSON files.
 
 Expectations are computed from the same JSONs the renderers read, so these
 tests prove the binding (a value changed in the dataset shows up in the
@@ -8,9 +8,9 @@ resource) without pinning any specific year or rate.
 import json
 from pathlib import Path
 
-import src.resources as res
+import mcp_legal_it.resources as res
 
-_DATA = Path(__file__).parents[2] / "src" / "data"
+_DATA = Path(__file__).parents[2] / "plugin" / "server" / "mcp_legal_it" / "data"
 
 
 def _load(name: str) -> dict:
@@ -53,11 +53,17 @@ def test_cu_static_notes_preserved():
 # --- interessi legali / mora ----------------------------------------------
 
 
-def test_interessi_current_rate_from_dataset():
+def test_interessi_current_rate_is_todays_not_the_tables_last(monkeypatch):
+    # The decree of 14 December 2026 fixes 3,40% from 1 January 2027: until then 1,60% is in force
+    monkeypatch.setenv("LEGAL_TODAY", "2026-12-22")
     out = res._render_interessi_legali()
-    legali = _load("tassi_legali.json")["tassi"]
-    ultimo = max(legali, key=lambda t: t["al"])
-    assert f"Tasso vigente: {res._pct(ultimo['tasso'])}%" in out
+    assert "Tasso vigente: 1,60% (dal 01/01/2026" in out
+    assert "Tasso già fissato: 3,40% (dal 01/01/2027" in out
+    monkeypatch.setenv("LEGAL_TODAY", "2027-01-02")
+    out = res._render_interessi_legali()
+    assert "Tasso vigente: 3,40% (dal 01/01/2027" in out and "già fissato" not in out
+    monkeypatch.setenv("LEGAL_TODAY", "2099-01-02")
+    assert "Tasso vigente: non in tabella" in res._render_interessi_legali()
 
 
 def test_interessi_table_covers_full_history():
@@ -120,19 +126,21 @@ def test_irpef_static_detrazioni_tail_preserved():
 
 # --- G-493: the opposition term of a decreto ingiuntivo is the decree's (art. 641) --------
 
+_RIFERIMENTI_DI = ("termini-processuali.md", "checklist-decreto-ingiuntivo.md")
+_CONTENT_REFERENCES = Path(__file__).parents[2] / "content" / "references"
 
-def _risorsa(nome: str) -> str:
-    funzione = getattr(res, nome)
-    return getattr(funzione, "fn", funzione)()
+
+def _senza_quaranta_giorni(testo: str, nome: str) -> None:
+    assert "40 gg dalla notifica" not in testo and "40 giorni dalla notifica" not in testo, nome
+    assert "fissato nel decreto" in testo and "art. 650" in testo, nome
 
 
 def test_opposizione_decreto_ingiuntivo_termine_del_decreto():
     # art. 641 co. 1-2 c.p.c.: 40 days, 10 to 60 for giusti motivi; EU 50, down to 20; other
     # States 60, between 30 and 120. A flat «40 giorni» loses the opposition when the decree
-    # fixes less, and art. 650 does not save it.
-    for nome in ("termini_processuali", "checklist_decreto_ingiuntivo"):
-        out = _risorsa(nome)
-        assert "40 gg dalla notifica" not in out and "40 giorni dalla notifica" not in out, nome
-        assert "fissato nel decreto" in out and "art. 650" in out, nome
-    checklist = _risorsa("checklist_decreto_ingiuntivo")
+    # fixes less, and art. 650 does not save it. Both the source and the projected copy.
+    for nome in _RIFERIMENTI_DI:
+        _senza_quaranta_giorni((res._REFERENCES_DIR / nome).read_text(encoding="utf-8"), nome)
+        _senza_quaranta_giorni((_CONTENT_REFERENCES / nome).read_text(encoding="utf-8"), f"content/{nome}")
+    checklist = (res._REFERENCES_DIR / "checklist-decreto-ingiuntivo.md").read_text(encoding="utf-8")
     assert "dopo i 40 giorni" not in checklist

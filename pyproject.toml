@@ -1,13 +1,24 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-legal-it"
-version = "2.17.4"
-description = "MCP server with 228 Italian legal tools: calculations, legislation, case law (Cassazione, Corte Costituzionale, CeRDEF, TAR/CdS, CGUE), Gazzetta Ufficiale, EU→IT transposition, citation verification, CONSOB, GDPR, document generation"
-license = {text = "Apache-2.0"}
-requires-python = ">=3.10"
+version = "3.0.0"
+description = "MCP server with 233 Italian legal tools: calculations, legislation, case law (Cassazione, Corte Costituzionale, CeRDEF, TAR/CdS, CGUE, Corte dei conti), Gazzetta Ufficiale, EU→IT transposition, citation verification, CONSOB, GDPR, document generation"
+license = "MPL-2.0"
+# NOTICE points at LICENSES/Apache-2.0.txt for the 2.x contributions: every
+# artefact that carries the code carries that text too.
+license-files = ["LICENSE", "NOTICE", "LICENSES/*"]
+requires-python = ">=3.11"
+# 3.11 is the floor: the article-number patterns imported from VisuaLex use
+# possessive quantifiers (`\s*+`), which `re` reads only from 3.11.
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
 dependencies = [
     "fastmcp>=3.4.11,!=4.0.*,!=4.1.0,!=4.1.1,<5",
     "httpx>=0.27",
@@ -16,6 +27,10 @@ dependencies = [
     "fpdf2>=2.7",
     "python-docx>=1.0",
     "openpyxl>=3.1",
+    # Reads the codice deontologico forense from the PDF the CNF publishes (lib/cnf).
+    # The input is untrusted: 6.x up to 6.21.3 carries DoS advisories on malformed PDFs
+    # (fixed through 6.21.4); 7.0 has none known.
+    "pypdf>=7.0",
     # cryptography arrives transitively (fastmcp -> fastmcp-slim[server] -> joserfc).
     # From 49.0.0 it ships no macOS Intel wheel (arm64 only), so x86_64 Macs fall back
     # to a source build that needs Rust + OpenSSL and fails. 48.x still ships
@@ -32,20 +47,30 @@ dev = [
     "pytest>=7.0",
     "pytest-asyncio>=0.21",
     "playwright>=1.40",
+    "pyyaml>=6.0",
 ]
 
 [project.scripts]
-mcp-legal-it = "src.cli:main"
+mcp-legal-it = "mcp_legal_it.cli:main"
 
 [tool.setuptools.package-data]
-src = ["data/*.json", "data/references/*.md"]
+mcp_legal_it = ["data/*.json", "data/references/*.md", "lib/italgiure/*.crt"]
 
+# The package lives in plugin/server/ (the plugin runs it from there); the
+# library build picks it up from the same folder, so there is one copy and no
+# link at the repository root.
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["src*"]
+where = ["plugin/server"]
+include = ["mcp_legal_it*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+# The package is importable from a plain checkout, without an install.
+pythonpath = ["plugin/server"]
 addopts = "-m 'not live'"
-markers = ["live: live integration tests hitting real APIs"]
+markers = [
+    "live: live integration tests hitting real APIs",
+    "finestra_reale: a unit test of the validity window, without the in-force default for made-up pages",
+    "consolidazioni_reali: a unit test of the EU consolidated default, without the no-consolidation stub",
+]

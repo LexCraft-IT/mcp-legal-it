@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from src.lib.visualex import map as m
+from mcp_legal_it.lib.visualex import map as m
 
 
 def _urn_estremi(urn: str):
