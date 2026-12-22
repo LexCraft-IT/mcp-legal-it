@@ -311,7 +311,7 @@ descrizione di ogni tool.
 |------|-------|-------------|
 | `calcolo_eredita` | `calcolo_eredita(massa_ereditaria: float, eredi: dict)` | Quote di legittima e quota disponibile per composizione del nucleo familiare. |
 | `imposte_successione` | `imposte_successione(valore_beni: float, parentela: str, immobili: bool = False, prima_casa: bool = False)` | Imposta di successione con franchigie, aliquote e imposte ipocatastali. |
-| `calcolo_usufrutto` | `calcolo_usufrutto(valore_piena_proprieta: float, eta_usufruttuario: int)` | Valore dell'usufrutto e della nuda proprietà per coefficienti AgE. |
+| `calcolo_usufrutto` | `calcolo_usufrutto(valore_piena_proprieta: float, eta_usufruttuario: int, anno: int \| None = None)` | Valore dell'usufrutto e della nuda proprietà per coefficienti AgE. |
 | `calcolo_imu` | `calcolo_imu(rendita_catastale: float, categoria: str, aliquota_comunale: float = 0.86, prima_casa: bool = False)` | IMU annua e semestrale per categoria catastale e aliquota comunale. |
 | `imposte_compravendita` | `imposte_compravendita(prezzo: float, tipo_immobile: str = "abitazione", prima_casa: bool = False, da_costruttore: bool = False, rendita_catastale: float \| None = None)` | Imposte acquisto immobile: registro, ipotecaria, catastale e IVA. |
 | `pensione_reversibilita` | `pensione_reversibilita(pensione_de_cuius: float, beneficiari: dict, reddito_beneficiario: float = 0)` | Pensione di reversibilità INPS con quote e riduzione per cumulo redditi. |
@@ -353,7 +353,7 @@ descrizione di ogni tool.
 | `regime_forfettario` | `regime_forfettario(ricavi: float, coefficiente_redditivita: float = 78, anni_attivita: int = 1, contributi_inps: float = 0)` | Imposta sostitutiva forfettaria 15% (5% startup) con confronto IRPEF ordinaria. |
 | `calcolo_tfr` | `calcolo_tfr(retribuzione_annua_lorda: float, anni_servizio: int, rivalutazione_media_pct: float = 2.0)` | TFR lordo e netto con tassazione separata (art. 2120 c.c., artt. 17-19 TUIR). |
 | `ravvedimento_operoso` | `ravvedimento_operoso(imposta_dovuta: float, giorni_ritardo: int, tipo: str = "omesso_versamento")` | Sanzioni ridotte e interessi per ravvedimento (D.Lgs. 87/2024 — sanzione base 25%). |
-| `assegno_unico` | `assegno_unico(isee: float, n_figli: int, eta_figli: list[int] \| None = None, genitore_solo: bool = False)` | Assegno Unico Universale 2026 con maggiorazioni per età e genitore solo. |
+| `assegno_unico` | `assegno_unico(isee: float, n_figli: int, eta_figli: list[int] \| None = None, genitore_solo: bool = False, anno: int \| None = None)` | Assegno Unico Universale dell'anno (in tabella: 2026) con maggiorazioni per età. |
 | `detrazione_figli` | `detrazione_figli(reddito_complessivo: float, n_figli_over21: int, n_figli_disabili: int = 0)` | Detrazione IRPEF per figli a carico ≥21 anni (art. 12 TUIR). |
 | `detrazione_coniuge` | `detrazione_coniuge(reddito_complessivo: float)` | Detrazione IRPEF per coniuge a carico (art. 12 TUIR). |
 | `detrazione_altri_familiari` | `detrazione_altri_familiari(reddito_complessivo: float, n_familiari: int)` | Detrazione IRPEF per altri familiari a carico €750 (art. 12 TUIR). |
@@ -701,7 +701,7 @@ descrizione di ogni tool.
 | `tribunali_competenti.json` | `atti_giudiziari` | Mappa comuni a circondario giudiziario |
 | `codici_ruolo.json` | `atti_giudiziari` | Codici materia per iscrizione a ruolo |
 | `imposte_successione.json` | `proprieta_successioni` | Aliquote e franchigie D.Lgs. 346/1990 |
-| `usufrutto_coefficienti.json` | `proprieta_successioni` | Coefficienti usufrutto per fascia d'eta (DPR 131/1986) |
+| `usufrutto_coefficienti.json` | `proprieta_successioni` | Coefficienti usufrutto per anno e fascia d'eta (DPR 131/1986; dal 2027 D.Lgs. 123/2025) |
 | `irpef_scaglioni.json` | `dichiarazione_redditi, diritto_lavoro` | Scaglioni IRPEF e detrazioni per anno |
 | `codici_tributo.json` | `dichiarazione_redditi` | Codici tributo F24 con descrizione |
 | `comuni.json` | `varie` | Codici catastali dei comuni italiani e stati esteri |

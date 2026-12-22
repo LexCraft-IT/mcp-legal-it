@@ -1,12 +1,15 @@
 {
   "_vintage": {
     "aggiornato_al": "2026-09-03",
+    "copre_fino_a": "2027-03-31",
+    "tolleranza_giorni": 153,
     "fonte": "art. 139 Cod. Ass. (DM MIMIT 20 luglio 2026, GU n.173 del 28/07/2026) per le micropermanenti; macropermanenti: valori indicativi, tabella unica nazionale DPR 12/2025 non ancora trascritta",
-    "verifica": "manuale"
+    "verifica": "manuale",
+    "nota": "importi rivalutati ogni anno da aprile; il decreto esce di solito entro luglio, quindi l'avviso di periodo scaduto parte dal 1° settembre"
   },
   "_description": "Tabelle danno biologico — micropermanenti art. 139 CdA (DM 2026) e macropermanenti (tabella unica nazionale DM 2024)",
   "micropermanenti": {
-    "_note": "Art. 139 Cod. Assicurazioni — DM MIMIT 20/07/2026 (GU n.173 del 28/07/2026, cod. 26A03765): importi rivalutati del 2,6% (FOI aprile 2026, GU n.117 del 22/05/2026), a decorrere dal mese di aprile 2026. Precedente: DM 18/07/2025 (963,40 / 56,18). Coefficienti progressione: Allegato A, art. 5 L.57/2001. anno_ultimo_dm alimenta il freshness check (scripts/update-data.py).",
+    "_note": "Art. 139 Cod. Assicurazioni — DM MIMIT 20/07/2026 (GU n.173 del 28/07/2026, cod. 26A03765): importi rivalutati del 2,6% (FOI aprile 2026, GU n.117 del 22/05/2026), a decorrere dal mese di aprile 2026. Precedente: DM 18/07/2025 (963,40 / 56,18). Coefficienti progressione: Allegato A, art. 5 L.57/2001. anno_ultimo_dm alimenta il freshness check (scripts/update-data.py); con il nuovo DM spostare anche copre_fino_a al 31 marzo successivo.",
     "anno_ultimo_dm": 2026,
     "punto_base": 988.45,
     "coefficienti_punto": {

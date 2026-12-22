@@ -7,7 +7,7 @@ from datetime import date
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-from mcp_legal_it.lib import _clock
+from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 from mcp_legal_it.lib._data import sourced
@@ -101,7 +101,7 @@ def calcolo_irpef(
 ) -> dict:
     """Calcola l'IRPEF con scaglioni, detrazioni da lavoro e addizionali regionali e comunali.
     Vigenza: scaglioni IRPEF storicizzati per anno (art. 11 TUIR: 2024-2025: 23-35-43%,
-    2026+: 23-33-43%, L. 199/2025); detrazioni dell'art. 13 TUIR nel testo vigente al 2026-09-29
+    2026: 23-33-43%, L. 199/2025); detrazioni dell'art. 13 TUIR nel testo vigente al 2026-09-29
     (commi 1, 1.1, 3, 3-bis, 5, 5-ter, 6, 6-bis), calcolate sul reddito complessivo con i rapporti
     troncati alla quarta cifra decimale; anni anteriori al 2024 non supportati.
     Precisione: INDICATIVO (le addizionali regionali e comunali variano per ente impositore;
@@ -115,7 +115,8 @@ def calcolo_irpef(
         tipo_reddito: Tipo di reddito prevalente: 'dipendente', 'pensionato' o 'autonomo'
         deduzioni: Oneri deducibili in euro (€) — riducono il reddito imponibile prima del calcolo
         detrazioni_extra: Detrazioni aggiuntive in euro (€) — riducono l'imposta lorda calcolata
-        anno_fiscale: Anno fiscale di riferimento (default: anno corrente). 2024-2025: aliquota 35%; 2026+: aliquota 33%.
+        anno_fiscale: Anno fiscale di riferimento (default: anno corrente). 2024-2025: aliquota 35%; 2026: aliquota 33%.
+                      Un anno oltre quelli in tabella viene rifiutato.
     """
     if reddito_complessivo <= 0:
         return {"errore": "Il reddito complessivo deve essere positivo"}
@@ -125,7 +126,7 @@ def calcolo_irpef(
             "(per gli anni precedenti l'art. 11 TUIR prevedeva quattro scaglioni 23-25-35-43%)"
         )}
 
-    anno = anno_fiscale if anno_fiscale > 0 else None
+    anno = _data.anno_di_calcolo(anno_fiscale if anno_fiscale > 0 else None)
     imponibile = max(reddito_complessivo - deduzioni, 0)
     imposta_lorda, dettaglio_scaglioni = _calcola_imposta_lorda(imponibile, anno=anno)
 
@@ -169,7 +170,7 @@ def calcolo_irpef(
         "totale_imposte": totale_imposte,
         "reddito_netto": reddito_netto,
         "aliquota_effettiva_pct": round(totale_imposte / reddito_complessivo * 100, 2),
-        "anno_fiscale": anno or _clock.today().year,
+        "anno_fiscale": anno,
         "riferimento_normativo": "TUIR — D.P.R. 917/1986, art. 11-13",
     }
 
@@ -290,7 +291,7 @@ def calcolo_tfr(
     if anni_servizio <= 0:
         return {"errore": "Gli anni di servizio devono essere almeno 1"}
 
-    anno_fine = anno_cessazione if anno_cessazione is not None else _clock.today().year
+    anno_fine = _data.anno_di_calcolo(anno_cessazione)
     if imponibile_previdenziale is None:
         imponibile_previdenziale = retribuzione_annua_lorda
 
@@ -333,7 +334,7 @@ def calcolo_tfr(
     imposta = round(imposta_lorda - detrazione, 2)
     tfr_netto = round(fondo_netto - imposta, 2)
 
-    return {
+    result = {
         "retribuzione_annua_lorda": retribuzione_annua_lorda,
         "anni_servizio": anni_servizio,
         "anno_cessazione": anno_fine,
@@ -357,6 +358,12 @@ def calcolo_tfr(
             "Art. 2120 c.c.; art. 3 L. 297/1982; art. 11 c. 3 D.Lgs. 47/2000; artt. 17 e 19 TUIR"
         ),
     }
+    if anno_fine < min(int(a) for a in _IRPEF["scaglioni_per_anno"]):
+        result["avvertenza"] = (
+            f"Scaglioni IRPEF del {anno_fine} non in tabella: l'aliquota della tassazione separata è calcolata "
+            "sugli scaglioni più recenti ed è solo orientativa."
+        )
+    return result
 
 
 def _round_cent(x) -> float:
@@ -538,11 +545,13 @@ def ravvedimento_operoso(
 
 
 @mcp.tool(tags={"calcolo", "fiscale"})
+@sourced("assegno_unico")
 def assegno_unico(
     isee: float,
     n_figli: int,
     eta_figli: list[int] | None = None,
     genitore_solo: bool = False,
+    anno: int | None = None,
 ) -> dict:
     """Simula l'Assegno Unico Universale (AUU) per figli a carico.
     Vigenza: art. 4 D.Lgs. 230/2021 (importi rivalutati ex c. 11; importi 2026 da INPS circ. 7/2026,
@@ -563,18 +572,24 @@ def assegno_unico(
                    maggiorazioni (es. [0, 2, 5] per figlio neonato, bimbo e bambino)
         genitore_solo: Nessun effetto: il D.Lgs. 230/2021 non prevede una maggiorazione del 30% per il
                        genitore solo (parametro mantenuto per compatibilità)
+        anno: Anno degli importi (default: anno corrente; in tabella: 2026). Un anno non in tabella
+              viene rifiutato: gli importi cambiano ogni anno con la circolare INPS
     """
     if n_figli <= 0:
         return {"errore": "Il numero di figli deve essere almeno 1"}
 
-    # Importi 2026 (INPS circ. 7/2026, rivalutazione +1,4% ex art. 4 c. 11 D.Lgs. 230/2021)
-    ISEE_MIN = 17468.51  # fino a questa soglia importo pieno (175 euro nominali, 15.000 ISEE)
-    ISEE_MAX = 46582.71  # oltre importo minimo (50 euro nominali, 40.000 ISEE)
+    # Importi dell'anno (rivalutati ex art. 4 c. 11 D.Lgs. 230/2021)
+    richiesto = _data.anno_di_calcolo(anno)
+    anno_importi, importi = _data.voce_annuale(_data.load("assegno_unico"), richiesto)
+    if richiesto < anno_importi:
+        return {"errore": f"anno {richiesto} non in tabella: gli importi disponibili partono dal {anno_importi}"}
+    ISEE_MIN = importi["isee_min"]  # fino a questa soglia importo pieno (175 euro nominali, 15.000 ISEE)
+    ISEE_MAX = importi["isee_max"]  # oltre importo minimo (50 euro nominali, 40.000 ISEE)
     # (importo pieno, importo minimo): c. 1 minorenni, c. 2 maggiorenni fino a 21 anni,
     # c. 3 maggiorazione per ciascun figlio successivo al secondo
-    MINORENNE = (203.80, 58.30)
-    MAGGIORENNE = (99.10, 29.10)
-    SUCCESSIVO_AL_SECONDO = (99.10, 17.40)
+    MINORENNE = importi["minorenne"]
+    MAGGIORENNE = importi["maggiorenne"]
+    SUCCESSIVO_AL_SECONDO = importi["successivo_al_secondo"]
 
     # Art. 4 c. 9: senza ISEE spettano gli importi minimi (0 = ISEE non presentato)
     senza_isee = isee <= 0
@@ -653,7 +668,8 @@ def assegno_unico(
         "nota_genitore_solo": "Il D.Lgs. 230/2021 non prevede una maggiorazione per il genitore solo: il parametro non ha effetto",
         "totale_mensile": totale_mensile,
         "totale_annuo": totale_annuo,
-        "riferimento_normativo": "D.Lgs. 230/2021 art. 4 - importi 2026 (INPS circ. 7/2026)",
+        "anno_importi": anno_importi,
+        "riferimento_normativo": f"D.Lgs. 230/2021 art. 4 - importi {anno_importi} ({importi['fonte']})",
     }
 
 

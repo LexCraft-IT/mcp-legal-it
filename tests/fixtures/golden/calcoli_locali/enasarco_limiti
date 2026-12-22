@@ -1,0 +1,13 @@
+{
+ "datasets": [
+  "enasarco_limiti"
+ ],
+ "tools": {
+  "fattura_enasarco": {
+   "arguments": {
+    "provvigioni": 10000.0
+   },
+   "expected": "{\"provvigioni\":10000.0,\"tipo_agente\":\"monocommittente\",\"anno\":2026,\"contributo_enasarco\":{\"aliquota_totale\":17.0,\"aliquota_agente\":8.5,\"contributo_totale\":1700.0,\"quota_agente\":850.0,\"quota_preponente\":850.0,\"provvigioni_soggette_a_contributo\":10000.0,\"provvigioni_oltre_massimale\":0.0,\"minimale_annuo\":1026.0,\"massimale_annuo\":45717.0},\"iva_22pct\":2200.0,\"ritenuta_acconto\":{\"base\":5000.0,\"aliquota\":23.0,\"importo\":1150.0,\"nota\":\"23% sul 50% delle provvigioni (art. 25-bis DPR 600/1973)\"},\"totale_fattura\":12200.0,\"netto_a_pagare\":10200.0,\"nota\":\"Il preponente versa la propria quota Enasarco (€850,00) e trattiene dalla fattura la quota agente (€850,00) + ritenuta (€1.150,00)\",\"riferimento_normativo\":\"Art. 1742 c.c. — Regolamento Enasarco (attivita' istituzionali) artt. 4-5 — Art. 25-bis DPR 600/1973\",\"dati_applicati\":[\"enasarco limiti: copre fino al 31/12/2026 (Fondazione Enasarco, «Minimali e massimali 2026» (enasarco.it), effetto dal 1/1/2026; art. 5 Regolamento delle attività istituzionali) — rivalutati ogni anno dalla Fondazione\"]}"
+  }
+ }
+}

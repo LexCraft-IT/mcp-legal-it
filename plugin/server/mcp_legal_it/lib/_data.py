@@ -44,6 +44,7 @@ elapsed or whose vintage is still unverified, so a gap cannot sit unnoticed.
 
 from __future__ import annotations
 
+import contextvars
 import inspect
 import json
 from dataclasses import dataclass
@@ -99,8 +100,13 @@ class Vintage:
         limite = self.copre_fino_a + timedelta(days=self.tolleranza_giorni)
         return limite < (oggi or _clock.today())
 
-    def to_line(self) -> str:
-        """One human-readable line, in Italian, for a tool's answer."""
+    def to_line(self, segnala_scaduta: bool = True) -> str:
+        """One human-readable line, in Italian, for a tool's answer.
+
+        `segnala_scaduta=False` leaves out «PERIODO SCADUTO» for an answer the end of
+        the period does not touch: a year the table covers, or a result that does not
+        depend on it.
+        """
         label = self.dataset.replace("_", " ")
         coda = f" — {self.nota}" if self.nota else ""
 
@@ -111,7 +117,7 @@ class Vintage:
             )
         if self.copre_fino_a is not None:
             fino = self.copre_fino_a.strftime("%d/%m/%Y")
-            avviso = " — PERIODO SCADUTO, verificare la fonte" if self.scaduto() else ""
+            avviso = " — PERIODO SCADUTO, verificare la fonte" if segnala_scaduta and self.scaduto() else ""
             return f"{label}: copre fino al {fino} ({self.fonte}){avviso}{coda}"
         if self.aggiornato_al is not None:
             giorno = self.aggiornato_al.strftime("%d/%m/%Y")
@@ -173,7 +179,7 @@ def vintage(dataset: str) -> Vintage:
     )
 
 
-def footer(*datasets: str) -> str:
+def footer(*datasets: str, segnala_scaduta: bool = True) -> str:
     """A markdown block naming the tables a tool applied and how current they are.
 
     Append it to a tool's answer so the age of the numbers travels with the
@@ -181,17 +187,99 @@ def footer(*datasets: str) -> str:
     """
     if not datasets:
         return ""
-    righe = "\n".join(f"> - {vintage(d).to_line()}" for d in datasets)
+    righe = "\n".join(f"> - {vintage(d).to_line(segnala_scaduta)}" for d in datasets)
     return f"\n\n> **Dati applicati**\n{righe}"
 
 
-def warnings(datasets: "tuple[str, ...] | list[str]") -> list[dict]:
+@dataclass
+class _Periodo:
+    """What the running call says about the period its yearly table must cover."""
+
+    #: Last day of the period asked for, or None when the call named none.
+    fine: date | None = None
+    #: False when the tool still has a partial answer to give outside the table.
+    rifiuta: bool = True
+    #: False when this call's result does not depend on the table at all.
+    tabella_usata: bool = True
+
+
+_PERIODO: contextvars.ContextVar[_Periodo | None] = contextvars.ContextVar(
+    "legal_it_periodo", default=None
+)
+
+
+def anno_di_calcolo(anno: int | None, *, rifiuta: bool = True) -> int:
+    """The year a tool computes for: the one the caller names, or the running one.
+
+    A named year is judged against what the table covers, whatever day it is: 2027
+    asked in December 2026 is refused exactly as in January 2027, and 2026 asked in
+    2027 is a closed period the table knows, so it carries no warning. With no year
+    the answer is about today and reading the clock says so, as for every other tool.
+
+    `rifiuta=False` is for a tool that still has something true to say outside the
+    table: the answer goes out one grade lower, with the warning, instead of being
+    withheld.
+    """
+    if not anno:
+        return _clock.today().year
+    stato = _PERIODO.get()
+    if stato is not None:
+        stato.fine = date(min(max(anno, 1), 9999), 12, 31)
+        stato.rifiuta = rifiuta
+    return anno
+
+
+def tabella_non_usata() -> None:
+    """Say that this call's result does not depend on the declared table.
+
+    A garnishment on a salary does not read the assegno sociale: refusing it because
+    that amount is last year's would withhold a right answer.
+    """
+    stato = _PERIODO.get()
+    if stato is not None:
+        stato.tabella_usata = False
+
+
+def voce_annuale(tabella: dict, anno: int, campo: str | None = None) -> tuple[int, dict]:
+    """The row of `anno` in a yearly table, or the latest one, with its year.
+
+    Falling back is safe only because the call is then flagged or refused by the
+    table's vintage. The caller passes `load("<table>")`, which is the read both the
+    ledger and the audit recognise. `campo` leaves out the rows without that amount.
+    """
+    anni = {a: voce for a, voce in tabella["anni"].items() if campo is None or campo in voce}
+    chiave = str(anno) if str(anno) in anni else max(anni, key=int)
+    return int(chiave), anni[chiave]
+
+
+def avviso_anno_passato(anno: int) -> str | None:
+    """A sentence for an answer about a past year, None for the running one.
+
+    For the tools whose `anno` defaults to a fixed year, which the 3.x promise keeps:
+    left out, it would go on answering for that year with nothing to show for it. The
+    clock is read without recording it, because the answer is about `anno`, not today.
+    """
+    corrente = _clock.rome_day_unrecorded().year
+    if anno >= corrente:
+        return None
+    return (
+        f"Importi e aliquote dell'anno {anno}, non del {corrente}: per i compensi del "
+        f"{corrente} indicare `anno: {corrente}`."
+    )
+
+
+def warnings(
+    datasets: "tuple[str, ...] | list[str]", periodo: date | None = None
+) -> list[dict]:
     """The tables that need acting on, as data rather than as a sentence.
 
-    Two states carry weight, and they are different failures:
+    Three states carry weight, and they are different failures:
 
     * `scaduta` -- the table declares a covered period and it has ended, so the
       numbers may simply be wrong today (a rate, a bracket, an index series);
+    * `periodo_non_coperto` -- the call named a period (`periodo`, its last day) the
+      table does not reach. The day of the call is then irrelevant: a table that
+      ended last year is not stale for a question about last year;
     * `non_verificata` -- nobody has established where the table comes from or
       how current it is, which the table itself says with
       `verifica: "da_verificare"`.
@@ -208,8 +296,10 @@ def warnings(datasets: "tuple[str, ...] | list[str]") -> list[dict]:
     out: list[dict] = []
     for dataset in datasets:
         info = vintage(dataset)
-        if info.scaduto():
+        if periodo is None and info.scaduto():
             stato = "scaduta"
+        elif periodo is not None and info.scaduto(periodo):
+            stato = "periodo_non_coperto"
         elif not info.verificato:
             stato = "non_verificata"
         else:
@@ -275,6 +365,7 @@ CONSENT_DESC = (
 _STATO_IN_PROSA = {
     "non_verificata": "priva di una provenienza verificata",
     "scaduta": "con il periodo coperto già scaduto",
+    "periodo_non_coperto": "senza i dati del periodo richiesto",
 }
 
 
@@ -346,6 +437,7 @@ def _attach(
     accettata: str | None = None,
     alternativa: str | None = None,
     fornita: bool = False,
+    periodo: _Periodo | None = None,
 ) -> object:
     """Carry the vintage alongside whatever shape a tool returns.
 
@@ -359,9 +451,12 @@ def _attach(
     anything else touches the clock, because computing each vintage's age reads
     it and would otherwise make every call look anchored to the present.
     """
+    periodo = periodo or _Periodo()
     datasets = effective(declared, fiducia=not fornita)
-    ancorata = bool(_clock.consulted())
-    avvisi = warnings(datasets)
+    # A named period replaces "today" as what the answer is about.
+    ancorata = periodo.rifiuta if periodo.fine else bool(_clock.consulted())
+    avvisi = warnings(datasets, periodo.fine) if periodo.tabella_usata else []
+    segnala = periodo.fine is None and periodo.tabella_usata
     esito = _precision.decide(
         grado.grado if grado else None,
         [a["stato"] for a in avvisi],
@@ -369,6 +464,9 @@ def _attach(
         accettata=accettata,
     )
     nota = grado.qualificatore if grado else ""
+    if esito.rifiuta and isinstance(result, dict) and "errore" in result:
+        # Nothing was computed: the caller has to correct the input, whatever the table's state.
+        return {**result, "dati_applicati": [vintage(d).to_line(segnala) for d in datasets]}
     if esito.esito != "piena":
         _precision.note(esito)
     if esito.rifiuta:
@@ -383,13 +481,13 @@ def _attach(
     )
     if isinstance(result, str):
         if sostituzione:
-            return result + footer(*datasets) + (
+            return result + footer(*datasets, segnala_scaduta=segnala) + (
                 "\n\n> **Dati forniti dal chiamante**: `%s` al posto di %s"
                 % (sostituzione["parametro"], ", ".join(sostituzione["al_posto_di"]))
             )
-        return result + footer(*datasets)
+        return result + footer(*datasets, segnala_scaduta=segnala)
     if isinstance(result, dict):
-        out = {**result, "dati_applicati": [vintage(d).to_line() for d in datasets]}
+        out = {**result, "dati_applicati": [vintage(d).to_line(segnala) for d in datasets]}
         if avvisi:
             out["avvisi_dati"] = avvisi
         if sostituzione:
@@ -452,6 +550,25 @@ def _documented(doc: str) -> str:
     return "\n".join([*lines, "", "Args:", "    " + entry])
 
 
+def _consenso(kwargs: dict) -> tuple[str | None, dict | None]:
+    """The accepted grade taken out of `kwargs`, or the error for a word that is no grade.
+
+    An invented value must not travel to the answer as «accettata»: it would read as a
+    consent nobody defined. An empty string is a form field left blank, so it counts as absent.
+    """
+    valore = kwargs.pop(CONSENT_PARAM, None)
+    grado = str(valore).strip().upper() if valore is not None else ""
+    if not grado:
+        return None, None
+    if grado not in _precision.GRADI:
+        return None, {
+            "errore": f"{CONSENT_PARAM} non valida: «{valore}». Valori ammessi: "
+            + ", ".join(_precision.GRADI) + ".",
+            "valori_ammessi": list(_precision.GRADI),
+        }
+    return grado, None
+
+
 def sourced(*datasets: str, alternativa: str | None = None):
     """Declare which hand-maintained tables a tool reads, and say so in its answer.
 
@@ -483,17 +600,33 @@ def sourced(*datasets: str, alternativa: str | None = None):
             @wraps(fn)
             async def wrapper(*args, **kwargs):
                 fornita = _fornita(kwargs)
-                accettata = kwargs.pop(CONSENT_PARAM, None)
+                accettata, errore = _consenso(kwargs)
+                if errore:
+                    return errore
+                periodo = _Periodo()
+                token = _PERIODO.set(periodo)
+                try:
+                    result = await fn(*args, **kwargs)
+                finally:
+                    _PERIODO.reset(token)
                 return _attach(
-                    await fn(*args, **kwargs), datasets, grado, accettata, alternativa, fornita
+                    result, datasets, grado, accettata, alternativa, fornita, periodo
                 )
         else:
             @wraps(fn)
             def wrapper(*args, **kwargs):
                 fornita = _fornita(kwargs)
-                accettata = kwargs.pop(CONSENT_PARAM, None)
+                accettata, errore = _consenso(kwargs)
+                if errore:
+                    return errore
+                periodo = _Periodo()
+                token = _PERIODO.set(periodo)
+                try:
+                    result = fn(*args, **kwargs)
+                finally:
+                    _PERIODO.reset(token)
                 return _attach(
-                    fn(*args, **kwargs), datasets, grado, accettata, alternativa, fornita
+                    result, datasets, grado, accettata, alternativa, fornita, periodo
                 )
         wrapper.__signature__ = _with_consent(inspect.signature(fn))
         # The signature with the extra parameter is not enough: the framework builds

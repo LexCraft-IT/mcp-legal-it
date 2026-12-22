@@ -217,9 +217,16 @@ class TestInteressiMoraRegime:
         assert [p["tasso_mora_pct"] for p in r["periodi"]] == [9.85, 9.10]
 
     def test_beyond_table_warns_instead_of_silent_zero(self):
-        r = _call("interessi_mora", capitale=10000, data_inizio="2026-12-31", data_fine="2027-01-31")
+        r = _call("interessi_mora", capitale=10000, data_inizio="2027-06-30", data_fine="2027-07-31")
         assert r["totale_interessi"] == 0
         assert "avvertenza" in r
+
+    def test_first_half_of_2027(self):
+        # ECB main refinancing rate 2,90% in force from 23/12/2026, + 8 = 10,90%; 31 days: 92,58.
+        r = _call("interessi_mora", capitale=10000, data_inizio="2026-12-31", data_fine="2027-01-31")
+        assert r["periodi"][0]["tasso_mora_pct"] == 10.9
+        assert r["totale_interessi"] == 92.58
+        assert "avvertenza" not in r
 
 
 # ---------------------------------------------------------------------------

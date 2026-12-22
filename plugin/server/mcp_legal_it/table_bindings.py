@@ -56,7 +56,6 @@ TABLE_CONSTANTS: dict[str, dict[str, str]] = {
     "mcp_legal_it.tools.proprieta_successioni": {
         "_SUCCESSIONE": "imposte_successione",
         "_TASSI_LEGALI_REGISTRO": "tassi_legali",
-        "_USUFRUTTO": "usufrutto_coefficienti",
     },
     "mcp_legal_it.tools.risarcimento_danni": {
         "_DANNO_BIO": "tabella_danno_bio",
@@ -99,6 +98,7 @@ TABLE_CONSTANTS: dict[str, dict[str, str]] = {
 TOOL_TABLES: dict[str, tuple[str, ...]] = {
     "adeguamento_canone_locazione": ("indici_foi",),
     "analisi_base_giuridica": ("gdpr_basi_giuridiche",),
+    "assegno_unico": ("assegno_unico",),
     "calcolo_devalutazione": ("indici_foi",),
     "calcolo_inflazione": ("indici_foi",),
     "calcolo_irpef": ("irpef_scaglioni",),
@@ -123,6 +123,7 @@ TOOL_TABLES: dict[str, tuple[str, ...]] = {
     "decreto_ingiuntivo": ("contributo_unificato",),
     "decurtazione_punti_patente": ("violazioni_patente",),
     "detrazione_lavoro_dipendente": ("irpef_scaglioni",),
+    "fattura_enasarco": ("enasarco_limiti",),
     "genera_modello_atto": ("modelli_atti",),
     "genera_quotazione_docx": ("contributo_unificato", "parametri_forensi"),
     "imposta_registro_locazioni": ("tassi_legali",),
@@ -143,6 +144,8 @@ TOOL_TABLES: dict[str, tuple[str, ...]] = {
     "parcella_avvocato_penale": ("parametri_forensi",),
     "parcella_stragiudiziale": ("parametri_forensi",),
     "parcella_volontaria_giurisdizione": ("parametri_forensi",),
+    "pensione_reversibilita": ("inps_pensioni",),
+    "pignoramento_stipendio": ("inps_pensioni",),
     "prescrizione_diritti": ("festivita",),
     "preventivo_civile": ("contributo_unificato", "parametri_forensi"),
     "preventivo_stragiudiziale": ("parametri_forensi",),
@@ -151,6 +154,7 @@ TOOL_TABLES: dict[str, tuple[str, ...]] = {
     "regime_forfettario": ("irpef_scaglioni",),
     "rendimento_buoni_postali": ("buoni_postali",),
     "ricerca_codici_ateco": ("codici_ateco",),
+    "ricevuta_prestazione_occasionale": ("inps_occasionali",),
     "rivalutazione_annuale_media": ("indici_foi",),
     "rivalutazione_mensile": ("indici_foi",),
     "rivalutazione_monetaria": ("indici_foi", "tassi_legali"),
@@ -184,4 +188,5 @@ TOOL_ALTERNATIVES: dict[str, str] = {
     "imposte_compravendita": "aliquote_registro",
     "imposte_successione": "aliquote_franchigie",
     "indennita_preavviso": "giorni_preavviso",
+    "pignoramento_stipendio": "assegno_sociale_mensile",
 }

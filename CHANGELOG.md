@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-22
+
+### Fixed
+- **`tassazione_atti`: conciliation records up to 51.645,69 euro are exempt** (art. 9 co. 9 L. 488/1999; from
+  2027 note IV to art. 8 of the new tariffa, 51.646). The tool charged 3%, or the rate of the transfer.
+- **Yearly figures no longer outlive their year in silence.** `assegno_unico`, `fattura_enasarco`,
+  `ricevuta_prestazione_occasionale`, `pensione_reversibilita` and `pignoramento_stipendio` had the amounts of
+  2026 in the code and would have gone on using them from 1 January 2027. They are now in tables with an end
+  date (`assegno_unico`, `enasarco_limiti`, `inps_occasionali`, `inps_pensioni`): once it has passed the tool
+  refuses, or answers with a warning where part of the result still stands (the Enasarco rate, the 20%
+  withholding). A salary garnishment, or a survivor's pension with no income to cumulate, does not depend on
+  those amounts and keeps answering.
+- **A year the table does not have is refused, whatever day it is.** `calcolo_irpef` with `anno_fiscale=2027`
+  and `calcolo_tfr` with `anno_cessazione=2027` applied the brackets of 2026. Conversely a year the table
+  covers (2026 asked in 2027) no longer carries the «PERIODO SCADUTO» warning. New state
+  `periodo_non_coperto` in `avvisi_dati`.
+- `fattura_enasarco` and `ricevuta_prestazione_occasionale` keep `anno=2026` as default for the 3.x series:
+  from 2027 an answer for a past year says so in `avvertenza`.
+- **`accetta_precisione` takes only ESATTO, INDICATIVO or STIMATO.** An invented value was reported back as
+  accepted; it is now an error that lists the valid ones.
+- **The biological damage table has an end date.** The art. 139 amounts are revalued every year from April;
+  from 1 September 2027, without the new decree, the three tools that use them warn.
+- `calcolo_tfr` for a year before 2024 says that the brackets applied are not those of that year;
+  `pensione_reversibilita` refuses a year before 2024 when the reduction depends on it.
+- `scripts/refresh_data.py` moves the end date of the default-interest table with the semester it adds, and
+  checks a semester entered ahead against the ECB instead of taking it for granted.
+
+### Added
+- **Default interest of the first half of 2027: 10,90%** (ECB 2,90%, in force from 23 December 2026).
+- `assegno_unico` takes an optional `anno`.
+- **The testo unico of registration tax (D.Lgs. 123/2025) from 1 January 2027.** `imposte_compravendita`,
+  `imposta_registro_locazioni`, `tassazione_atti` and `costi_costituzione` refused from that day; they now apply
+  and cite it. Rates and fixed amounts, read in the annexed tariffa and in D.Lgs. 141/2026, are the same.
+  `imposte_successione`, which went on citing the abrogated D.Lgs. 346/1990, follows the same date.
+- **`calcolo_usufrutto` takes the year of the deed or of the opening of the succession (`anno`).** The
+  coefficients of 2026 stay available for those; 2027 is refused until the MEF decree is out.
+- `tests/unit/test_dati_annuali.py`: every tool reading a periodic table is called past its end and must refuse
+  or warn; a yearly figure written in the code fails the suite.
+
 ## [3.0.0] - 2026-12-22
 
 3.0 is 2.17.0 plus the work below. Every 2.x change from 2.13.0 to 2.17.0 is

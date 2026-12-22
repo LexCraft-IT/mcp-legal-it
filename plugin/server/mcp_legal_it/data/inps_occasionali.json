@@ -1,0 +1,19 @@
+{
+  "_vintage": {
+    "fonte": "INPS, circolare n. 8 del 03-02-2026, par. 4.1 e tipo rapporto 09 «Rapporti occasionali autonomi»; art. 44 co. 2 D.L. 269/2003",
+    "aggiornato_al": "2026-09-29",
+    "copre_fino_a": "2026-12-31",
+    "verifica": "manuale",
+    "nota": "aliquote fissate ogni anno dalla circolare INPS di inizio anno"
+  },
+  "_descrizione": "Gestione separata INPS, lavoro autonomo occasionale: aliquote percentuali e franchigia annua.",
+  "_note": "Con la nuova circolare: aggiungere una voce in `anni` e spostare copre_fino_a.",
+  "anni": {
+    "2026": {
+      "aliquota": 33.72,
+      "aliquota_altra_copertura": 24.0,
+      "franchigia": 5000.0,
+      "fonte": "circolare INPS 8/2026"
+    }
+  }
+}

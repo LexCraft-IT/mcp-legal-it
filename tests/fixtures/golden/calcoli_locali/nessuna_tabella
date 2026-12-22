@@ -13,13 +13,6 @@
    },
    "expected": "{\"imposta_anno_precedente\":10000.0,\"metodo\":\"storico\",\"acconto_dovuto\":true,\"acconto_totale\":10000.0,\"primo_acconto\":{\"importo\":4000.0,\"percentuale\":40,\"scadenza\":\"30 giugno (o 30 luglio con maggiorazione 0.40%)\"},\"secondo_acconto\":{\"importo\":6000.0,\"percentuale\":60,\"scadenza\":\"30 novembre\"},\"nota_previsionale\":null,\"riferimento_normativo\":\"Art. 17 D.P.R. 435/2001 — Art. 4 D.L. 69/1989\"}"
   },
-  "assegno_unico": {
-   "arguments": {
-    "isee": 10000.0,
-    "n_figli": 2
-   },
-   "expected": "{\"isee\":10000.0,\"isee_presentato\":true,\"n_figli\":2,\"importo_base_per_figlio\":203.8,\"dettaglio_figli\":[{\"figlio\":1,\"eta\":10,\"importo_base\":203.8,\"maggiorazioni\":[],\"importo_mensile\":203.8},{\"figlio\":2,\"eta\":10,\"importo_base\":203.8,\"maggiorazioni\":[],\"importo_mensile\":203.8}],\"genitore_solo\":false,\"maggiorazione_genitore_solo\":0,\"nota_genitore_solo\":\"Il D.Lgs. 230/2021 non prevede una maggiorazione per il genitore solo: il parametro non ha effetto\",\"totale_mensile\":407.6,\"totale_annuo\":4891.2,\"riferimento_normativo\":\"D.Lgs. 230/2021 art. 4 - importi 2026 (INPS circ. 7/2026)\"}"
-  },
   "attestazione_conformita": {
    "arguments": {
     "avvocato": "x",
@@ -215,7 +208,7 @@
    "arguments": {
     "tipo_societa": "srl"
    },
-   "expected": "{\"tipo_societa\":\"srl\",\"voci_costo\":[{\"voce\":\"Onorario notarile\",\"min\":1500.0,\"max\":2500.0,\"note\":\"Varia per zona e complessità statuto\"},{\"voce\":\"Imposta di registro\",\"min\":200.0,\"max\":200.0,\"note\":\"Fissa (DPR 131/1986)\"},{\"voce\":\"Bolli e diritti\",\"min\":156.0,\"max\":156.0,\"note\":\"Marche da bollo su atto e copia\"},{\"voce\":\"Diritto CCIAA (annuale)\",\"min\":120.0,\"max\":120.0,\"note\":\"Diritto annuale — varia per provincia\"},{\"voce\":\"Diritti MiSE (pratiche Registro Imprese)\",\"min\":90.0,\"max\":90.0,\"note\":\"Diritti di segreteria\"},{\"voce\":\"Tassa di concessione governativa\",\"min\":309.87,\"max\":309.87,\"note\":\"Art. 23 Tariffa TCG\"}],\"totale_stimato_min\":2375.87,\"totale_stimato_max\":3375.87,\"totale_stimato_formato\":\"€2.375,87 – €3.375,87\",\"capitale_minimo\":1.0,\"capitale_consigliato\":10000.0,\"note\":\"Il capitale minimo legale è €1, ma è consigliato almeno €10.000 per operatività e credibilità.\",\"avvertenza\":\"INDICATIVO — i costi notarili variano per zona geografica e complessità dell'operazione. Richiedere preventivo al notaio.\",\"riferimento_normativo\":\"Art. 2463 c.c. — Tariffa parte I DPR 131/1986 — Tariffa DPR 642/1972 art. 1 co. 1-bis.1 — art. 23 Tariffa DPR 641/1972 — D.M. 17/7/2012 (diritti di segreteria)\",\"avviso_disciplina\":\"Calcolo secondo il D.P.R. 131/1986, applicabile fino al 31/12/2026. Dal 1° gennaio 2027 si applica il testo unico di cui al D.Lgs. 123/2025 (art. 205, come modificato dall'art. 4, comma 5, del d.l. 200/2025): per atti con effetti da quella data il calcolo va rifatto. Uno schema di decreto legislativo correttivo dei testi unici, che riguarda anche l'imposta di registro, è stato approvato in esame preliminare dal Consiglio dei ministri il 13/10/2026: non ancora in vigore.\"}"
+   "expected": "{\"tipo_societa\":\"srl\",\"voci_costo\":[{\"voce\":\"Onorario notarile\",\"min\":1500.0,\"max\":2500.0,\"note\":\"Varia per zona e complessità statuto\"},{\"voce\":\"Imposta di registro\",\"min\":200.0,\"max\":200.0,\"note\":\"Fissa (DPR 131/1986)\"},{\"voce\":\"Bolli e diritti\",\"min\":156.0,\"max\":156.0,\"note\":\"Marche da bollo su atto e copia\"},{\"voce\":\"Diritto CCIAA (annuale)\",\"min\":120.0,\"max\":120.0,\"note\":\"Diritto annuale — varia per provincia\"},{\"voce\":\"Diritti MiSE (pratiche Registro Imprese)\",\"min\":90.0,\"max\":90.0,\"note\":\"Diritti di segreteria\"},{\"voce\":\"Tassa di concessione governativa\",\"min\":309.87,\"max\":309.87,\"note\":\"Art. 23 Tariffa TCG\"}],\"totale_stimato_min\":2375.87,\"totale_stimato_max\":3375.87,\"totale_stimato_formato\":\"€2.375,87 – €3.375,87\",\"capitale_minimo\":1.0,\"capitale_consigliato\":10000.0,\"note\":\"Il capitale minimo legale è €1, ma è consigliato almeno €10.000 per operatività e credibilità.\",\"avvertenza\":\"INDICATIVO — i costi notarili variano per zona geografica e complessità dell'operazione. Richiedere preventivo al notaio.\",\"riferimento_normativo\":\"Art. 2463 c.c. — Tariffa parte I DPR 131/1986 — Tariffa DPR 642/1972 art. 1 co. 1-bis.1 — art. 23 Tariffa DPR 641/1972 — D.M. 17/7/2012 (diritti di segreteria)\",\"avviso_disciplina\":\"Calcolo secondo il D.P.R. 131/1986, applicabile fino al 31/12/2026. Dal 1° gennaio 2027 si applica il testo unico di cui al D.Lgs. 123/2025 (art. 205, come modificato dall'art. 4, comma 5, del d.l. 200/2025): per atti con effetti da quella data il calcolo va rifatto. Un decreto legislativo correttivo dei decreti della delega fiscale è stato approvato in esame definitivo dal Consiglio dei ministri il 3/12/2026 (comunicato n. 201) e al 22/12/2026 non risulta in Gazzetta Ufficiale: potrebbe toccare questa disciplina.\"}"
   },
   "detrazione_altri_familiari": {
    "arguments": {
@@ -291,12 +284,6 @@
     "imponibile": 10000.0
    },
    "expected": "{\"regime\":\"ordinario\",\"imponibile\":10000.0,\"cpa_4pct\":400.0,\"imponibile_iva\":10400.0,\"iva_22pct\":2288.0,\"ritenuta_acconto_20pct\":2000.0,\"bollo\":0.0,\"totale_fattura\":10688.0,\"netto_a_pagare\":10688.0,\"voci\":[{\"descrizione\":\"Compenso professionale\",\"importo\":10000.0},{\"descrizione\":\"CPA 4% (Cassa Previdenza Avvocati)\",\"importo\":400.0},{\"descrizione\":\"IVA 22%\",\"importo\":2288.0},{\"descrizione\":\"Ritenuta d'acconto 20% (su compenso)\",\"importo\":-2000.0}]}"
-  },
-  "fattura_enasarco": {
-   "arguments": {
-    "provvigioni": 10000.0
-   },
-   "expected": "{\"provvigioni\":10000.0,\"tipo_agente\":\"monocommittente\",\"anno\":2026,\"contributo_enasarco\":{\"aliquota_totale\":17.0,\"aliquota_agente\":8.5,\"contributo_totale\":1700.0,\"quota_agente\":850.0,\"quota_preponente\":850.0,\"provvigioni_soggette_a_contributo\":10000.0,\"provvigioni_oltre_massimale\":0.0,\"minimale_annuo\":1026.0,\"massimale_annuo\":45717.0},\"iva_22pct\":2200.0,\"ritenuta_acconto\":{\"base\":5000.0,\"aliquota\":23.0,\"importo\":1150.0,\"nota\":\"23% sul 50% delle provvigioni (art. 25-bis DPR 600/1973)\"},\"totale_fattura\":12200.0,\"netto_a_pagare\":10200.0,\"nota\":\"Il preponente versa la propria quota Enasarco (€850,00) e trattiene dalla fattura la quota agente (€850,00) + ritenuta (€1.150,00)\",\"riferimento_normativo\":\"Art. 1742 c.c. — Regolamento Enasarco (attivita' istituzionali) artt. 4-5 — Art. 25-bis DPR 600/1973\"}"
   },
   "fattura_professionista": {
    "arguments": {
@@ -534,25 +521,6 @@
    },
    "expected": "{\"pena_base_mesi\":12.0,\"pena_finale_mesi\":5.33,\"pena_finale_formato\":\"5.33 mesi\",\"attenuanti_generiche\":true,\"diminuente_rito\":true,\"patteggiamento_possibile\":true,\"sospendibile\":true,\"nota_sospensione\":\"Pena ≤ 2 anni: sospensione condizionale possibile\",\"dettaglio\":[{\"step\":\"Pena base\",\"mesi\":12.0},{\"step\":\"Attenuanti generiche art. 62-bis c.p. (-1/3)\",\"riduzione_mesi\":4.0,\"mesi\":8.0},{\"step\":\"Diminuente rito art. 444 c.p.p. (-1/3)\",\"riduzione_mesi\":2.67,\"mesi\":5.33}],\"riferimento_normativo\":\"Art. 444 c.p.p. — Art. 62-bis c.p.\"}"
   },
-  "pensione_reversibilita": {
-   "arguments": {
-    "beneficiari": {
-     "coniuge": true,
-     "figli": 1,
-     "figli_minori": 1,
-     "genitori": 0
-    },
-    "pensione_de_cuius": 18000.0,
-    "reddito_beneficiario": 20000.0
-   },
-   "expected": "{\"pensione_de_cuius\":18000.0,\"beneficiari\":{\"coniuge\":true,\"figli\":1,\"figli_minori\":1,\"genitori\":0},\"descrizione_quota\":\"Coniuge + 1 figlio\",\"quota_pct\":80,\"pensione_lorda_annua\":14400.0,\"pensione_lorda_mensile\":1107.69,\"riduzione_cumulo\":{\"reddito_beneficiario\":20000.0,\"trattamento_minimo\":7954.05,\"riduzione_pct\":0,\"clausola_salvaguardia_applicata\":false,\"anno_trattamento_minimo\":2026,\"esclusa_per_figli_minori\":true},\"pensione_netta_annua\":14400.0,\"pensione_netta_mensile\":1107.69,\"riferimento_normativo\":\"L. 335/1995 art. 1 co. 41; L. 335/1995 Tabella F\"}"
-  },
-  "pignoramento_stipendio": {
-   "arguments": {
-    "stipendio_netto_mensile": 10000.0
-   },
-   "expected": "{\"stipendio_netto_mensile\":10000.0,\"pensione\":false,\"tipo_credito\":\"ordinario\",\"quota_pignorabile\":0.2,\"base_di_calcolo\":10000.0,\"importo_pignorabile\":2000.0,\"importo_non_pignorabile\":8000.0,\"assegno_sociale_mensile\":546.24,\"minimo_impignorabile_pensioni\":1092.48,\"nota_pensioni\":\"Per le pensioni è impignorabile la parte fino al doppio dell'assegno sociale, con un minimo di 1.000 euro (€1.092,48 con l'assegno sociale indicato); la quota si applica solo all'eccedenza (art. 545 co. 7 c.p.c.). Assegno sociale incluso: anno 2026 — aggiornarlo con `assegno_sociale_mensile`.\",\"nota_conto_corrente\":\"Somme accreditate su conto prima del pignoramento: pignorabili solo oltre il triplo dell'assegno sociale (art. 545 co. 8 c.p.c.)\",\"descrizione\":\"1/5 dello stipendio netto (art. 545 co. 4 c.p.c.)\",\"riferimento_normativo\":\"Art. 545 c.p.c. (co. 7 nel testo dell'art. 21-bis DL 115/2022 conv. L. 142/2022); art. 72-ter DPR 602/1973\"}"
-  },
   "prescrizione_reato": {
    "arguments": {
     "data_commissione": "2023-01-01",
@@ -622,15 +590,6 @@
     "valore_nominale": 10000.0
    },
    "expected": "{\"valore_nominale\":10000.0,\"prezzo_acquisto\":10000.0,\"cedola_annua_pct\":5.0,\"anni_scadenza\":10,\"frequenza_cedola\":2,\"anni_residui\":10.0,\"giorni_rateo\":0,\"rateo_cedolare\":0.0,\"prezzo_tel_quel\":10000.0,\"rendimento_effettivo_lordo_pct\":5.0625,\"rendimento_effettivo_netto_pct\":4.4229,\"convenzione\":\"rendimento effettivo a scadenza (TIR); lordo con la convenzione del MEF: capitalizzazione composta annua, prezzo tel quel (corso secco più rateo), rateo Act/Act ICMA (giorni maturati / giorni del periodo cedolare), rimborso al nominale; netto calcolato con imposta 12,5% su cedole (per la parte maturata nel possesso) e scarto; senza date: regolamento in una data di stacco cedola, nessun rateo, tempo in anni = numero di cedole / frequenza\",\"totale_cedole_lordo\":5000.0,\"imposta_cedole\":625.0,\"totale_cedole_netto\":4375.0,\"plusvalenza_lorda\":0.0,\"imposta_plusvalenza\":0.0,\"plusvalenza_netta\":0.0,\"guadagno_netto_totale\":4375.0,\"rendimento_semplice_netto_pct\":4.375,\"nota_rendimento_semplice\":\"rendimento semplice (non composto): guadagno netto totale diviso per prezzo e anni, senza capitalizzazione; voce secondaria, non confrontabile con il rendimento lordo del MEF\",\"flusso_cedole\":[{\"cedola_n\":1,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":2,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":3,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":4,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":5,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":6,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":7,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":8,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":9,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":10,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":11,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":12,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":13,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":14,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":15,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":16,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":17,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":18,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":19,\"lorda\":250.0,\"netta\":218.75},{\"cedola_n\":20,\"lorda\":250.0,\"netta\":218.75}],\"riferimento_normativo\":\"D.Lgs. 239/1996 — imposta sostitutiva 12,5% su titoli di Stato\"}"
-  },
-  "ricevuta_prestazione_occasionale": {
-   "arguments": {
-    "committente": "x",
-    "compenso_lordo": 10000.0,
-    "descrizione": "descrizione",
-    "prestatore": "x"
-   },
-   "expected": "{\"testo_ricevuta\":\"RICEVUTA PER PRESTAZIONE OCCASIONALE\\nArt. 2222 c.c. — Art. 67, comma 1, lett. l) TUIR\\n\\nPrestatore: x\\nCommittente: x\\n\\nDescrizione: descrizione\\n\\n  Compenso lordo: €10.000,00\\n  Ritenuta d'acconto 20%: -€2.000,00\\n  Contributo INPS Gestione separata a carico del prestatore (1/3): -€562,00\\n  Netto a pagare: €7.438,00\\n  Imposta di bollo: €2,00 (importo > €77,47)\\n\\nOperazione fuori campo IVA ex art. 5 DPR 633/1972\",\"calcoli\":{\"compenso_lordo\":10000.0,\"ritenuta_acconto_20pct\":2000.0,\"netto_a_pagare\":7438.0,\"bollo\":2.0,\"inps_gestione_separata\":{\"aliquota\":33.72,\"franchigia_annua\":5000.0,\"base_contributiva\":5000.0,\"contributo_totale\":1686.0,\"quota_prestatore_1_3\":562.0,\"quota_committente_2_3\":1124.0}},\"committente\":\"x\",\"prestatore\":\"x\",\"descrizione\":\"descrizione\",\"note\":[\"Il committente versa la ritenuta con F24 (codice tributo 1040) entro il 16 del mese successivo\",\"Il prestatore dichiara il reddito nella dichiarazione dei redditi (quadro RL)\",\"Franchigia INPS: fino a €5.000 annui di compensi occasionali (somma di tutti i committenti) non c'e' obbligo contributivo; oltre, il contributo e' dovuto sulla sola eccedenza (art. 44 co. 2 DL 269/2003), 1/3 a carico del prestatore e 2/3 del committente, che versa entro il 16 del mese successivo\"],\"riferimento_normativo\":\"Art. 2222 c.c. — Art. 67 co. 1 lett. l) TUIR — Art. 25 DPR 600/1973 — Art. 44 co. 2 DL 269/2003\"}"
   },
   "risarcimento_inail": {
    "arguments": {
@@ -714,7 +673,7 @@
     "tipo_atto": "sentenza_condanna",
     "valore": 10000.0
    },
-   "expected": "{\"tipo_atto\":\"sentenza_condanna\",\"valore\":10000.0,\"prima_casa\":false,\"contenuto\":\"condanna\",\"aliquota_pct\":3.0,\"imposta_registro\":300.0,\"descrizione\":\"Imposta proporzionale 3% su condanna al pagamento (art. 8 lett. b Tariffa I)\",\"riferimento_normativo\":\"DPR 131/1986, Tariffa parte I art. 8 (Note I e II), art. 41 co. 2; art. 26 co. 2 DL 104/2013; art. 10 D.Lgs. 23/2011; art. 46 L. 374/1991; art. 17 D.Lgs. 28/2010\",\"avvertenze\":\"Imposte ipotecaria e catastale escluse. Dal 1/1/2027 si applica il D.Lgs. 123/2025.\",\"avviso_disciplina\":\"Calcolo secondo il D.P.R. 131/1986, applicabile fino al 31/12/2026. Dal 1° gennaio 2027 si applica il testo unico di cui al D.Lgs. 123/2025 (art. 205, come modificato dall'art. 4, comma 5, del d.l. 200/2025): per atti con effetti da quella data il calcolo va rifatto. Uno schema di decreto legislativo correttivo dei testi unici, che riguarda anche l'imposta di registro, è stato approvato in esame preliminare dal Consiglio dei ministri il 13/10/2026: non ancora in vigore.\"}"
+   "expected": "{\"tipo_atto\":\"sentenza_condanna\",\"valore\":10000.0,\"prima_casa\":false,\"contenuto\":\"condanna\",\"aliquota_pct\":3.0,\"imposta_registro\":300.0,\"descrizione\":\"Imposta proporzionale 3% su condanna al pagamento (art. 8 lett. b Tariffa I)\",\"riferimento_normativo\":\"DPR 131/1986, Tariffa parte I art. 8 (Note I e II), art. 41 co. 2; art. 26 co. 2 DL 104/2013; art. 10 D.Lgs. 23/2011; art. 46 L. 374/1991; art. 17 D.Lgs. 28/2010; art. 9 co. 9 L. 488/1999\",\"avvertenze\":\"Imposte ipotecaria e catastale escluse.\",\"avviso_disciplina\":\"Calcolo secondo il D.P.R. 131/1986, applicabile fino al 31/12/2026. Dal 1° gennaio 2027 si applica il testo unico di cui al D.Lgs. 123/2025 (art. 205, come modificato dall'art. 4, comma 5, del d.l. 200/2025): per atti con effetti da quella data il calcolo va rifatto. Un decreto legislativo correttivo dei decreti della delega fiscale è stato approvato in esame definitivo dal Consiglio dei ministri il 3/12/2026 (comunicato n. 201) e al 22/12/2026 non risulta in Gazzetta Ufficiale: potrebbe toccare questa disciplina.\"}"
   },
   "tasso_alcolemico": {
    "arguments": {

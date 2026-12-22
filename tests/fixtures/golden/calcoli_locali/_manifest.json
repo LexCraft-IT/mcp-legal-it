@@ -1,5 +1,13 @@
 {
  "groups": {
+  "assegno_unico": {
+   "datasets": [
+    "assegno_unico"
+   ],
+   "tools": [
+    "assegno_unico"
+   ]
+  },
   "buoni_postali": {
    "datasets": [
     "buoni_postali"
@@ -67,6 +75,14 @@
    "tools": [
     "modello_notula",
     "preventivo_civile"
+   ]
+  },
+  "enasarco_limiti": {
+   "datasets": [
+    "enasarco_limiti"
+   ],
+   "tools": [
+    "fattura_enasarco"
    ]
   },
   "festivita": {
@@ -149,6 +165,14 @@
     "rivalutazione_monetaria"
    ]
   },
+  "inps_occasionali": {
+   "datasets": [
+    "inps_occasionali"
+   ],
+   "tools": [
+    "ricevuta_prestazione_occasionale"
+   ]
+  },
   "inps_parametri": {
    "datasets": [
     "inps_parametri"
@@ -164,6 +188,15 @@
    ],
    "tools": [
     "costo_lavoro"
+   ]
+  },
+  "inps_pensioni": {
+   "datasets": [
+    "inps_pensioni"
+   ],
+   "tools": [
+    "pensione_reversibilita",
+    "pignoramento_stipendio"
    ]
   },
   "irpef_scaglioni": {
@@ -199,7 +232,6 @@
    "tools": [
     "acconto_cedolare_secca",
     "acconto_irpef",
-    "assegno_unico",
     "attestazione_conformita",
     "atto_di_precetto",
     "aumenti_riduzioni_pena",
@@ -239,7 +271,6 @@
     "equo_indennizzo",
     "fascicolo_di_parte",
     "fattura_avvocato",
-    "fattura_enasarco",
     "fattura_professionista",
     "fine_pena",
     "genera_dpa",
@@ -262,8 +293,6 @@
     "note_trattazione_scritta",
     "offerta_conciliativa",
     "pena_concordata",
-    "pensione_reversibilita",
-    "pignoramento_stipendio",
     "prescrizione_reato",
     "procura_alle_liti",
     "pronti_termine",
@@ -272,7 +301,6 @@
     "relata_notifica_pec",
     "rendimento_bot",
     "rendimento_btp",
-    "ricevuta_prestazione_occasionale",
     "risarcimento_inail",
     "ritenuta_acconto",
     "scadenze_licenziamento",
@@ -409,7 +437,9 @@
   "analisi_base_giuridica": [
    "gdpr_basi_giuridiche"
   ],
-  "assegno_unico": [],
+  "assegno_unico": [
+   "assegno_unico"
+  ],
   "attestazione_conformita": [],
   "atto_di_precetto": [],
   "aumenti_riduzioni_pena": [],
@@ -523,7 +553,9 @@
   "equo_indennizzo": [],
   "fascicolo_di_parte": [],
   "fattura_avvocato": [],
-  "fattura_enasarco": [],
+  "fattura_enasarco": [
+   "enasarco_limiti"
+  ],
   "fattura_professionista": [],
   "fine_pena": [],
   "genera_dpa": [],
@@ -608,8 +640,12 @@
    "parametri_forensi"
   ],
   "pena_concordata": [],
-  "pensione_reversibilita": [],
-  "pignoramento_stipendio": [],
+  "pensione_reversibilita": [
+   "inps_pensioni"
+  ],
+  "pignoramento_stipendio": [
+   "inps_pensioni"
+  ],
   "prescrizione_diritti": [
    "festivita"
   ],
@@ -643,7 +679,9 @@
   "ricerca_codici_ateco": [
    "codici_ateco"
   ],
-  "ricevuta_prestazione_occasionale": [],
+  "ricevuta_prestazione_occasionale": [
+   "inps_occasionali"
+  ],
   "risarcimento_inail": [],
   "ritenuta_acconto": [],
   "rivalutazione_annuale_media": [

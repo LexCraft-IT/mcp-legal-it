@@ -164,7 +164,7 @@ def _usufrutto_fixtures(data_dir: Path, tasso_legale: float, tabella: float, ann
     _write(
         data_dir,
         "usufrutto_coefficienti.json",
-        {"tasso_legale": tabella, "anno_verifica": anno, "coefficienti": []},
+        {"anni": {str(anno): {"tasso_legale": tabella, "coefficienti": []}}},
     )
 
 
@@ -172,6 +172,26 @@ def test_usufrutto_valid_below_floor(data_dir):
     # Legal rate 1.6% is under the 2.5% floor: the 2.5% table stays valid.
     _usufrutto_fixtures(data_dir, tasso_legale=1.6, tabella=2.5, anno=2026)
     assert ud.check_usufrutto(date(2026, 7, 30)) is False
+
+
+def test_usufrutto_next_years_rate_does_not_flag_this_years_table(data_dir):
+    _usufrutto_fixtures(data_dir, tasso_legale=1.6, tabella=2.5, anno=2026)
+    _write(data_dir, "tassi_legali.json", {"tassi": [
+        {"dal": "2026-01-01", "al": "2026-12-31", "tasso": 1.6},
+        {"dal": "2027-01-01", "al": "2027-12-31", "tasso": 3.4}]})
+    assert ud.check_usufrutto(date(2026, 12, 30)) is False
+    assert ud.check_usufrutto(date(2027, 1, 1)) is True
+
+
+def test_usufrutto_next_years_row_does_not_flag_this_year(data_dir):
+    """The MEF decree is out in the last days of December: both rows are right."""
+    _write(data_dir, "tassi_legali.json", {"tassi": [
+        {"dal": "2026-01-01", "al": "2026-12-31", "tasso": 1.6},
+        {"dal": "2027-01-01", "al": "2027-12-31", "tasso": 3.4}]})
+    _write(data_dir, "usufrutto_coefficienti.json", {"anni": {
+        a: {"tasso_legale": t, "coefficienti": []} for a, t in (("2026", 2.5), ("2027", 3.4))}})
+    assert ud.check_usufrutto(date(2026, 12, 30)) is False
+    assert ud.check_usufrutto(date(2027, 2, 15)) is False
 
 
 def test_usufrutto_stale_when_rate_above_floor_diverges(data_dir):

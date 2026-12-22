@@ -2,9 +2,11 @@
 
 The D.P.R. 131/1986 applies until 31/12/2026; from 1 January 2027 the testo unico
 of D.Lgs. 123/2025 applies (art. 205, as amended by art. 4 co. 5 d.l. 200/2025).
-Up to that day every calculator that applies the D.P.R. keeps its figures and its
-declared grade and adds one fixed notice; from that day it refuses, whatever grade
-the caller accepts. The date is the calculation date read through `_clock`, so the
+Up to that day every calculator applies the D.P.R. and adds one fixed notice; from
+that day it applies the testo unico, cites it and says so. The figures do not change,
+except where they follow the legal rate: the usufrutto coefficients of the year, and
+the discount on a lease taxed for its whole term. A rule nobody implements still
+refuses, whatever grade the caller accepts. The date is the calculation date read through `_clock`, so the
 tests move it with `LEGAL_TODAY` on both sides of the boundary.
 
 The tools are called through the registered object (`.fn`), with every wrapper the
@@ -20,19 +22,22 @@ from datetime import date
 
 import pytest
 
-from mcp_legal_it.lib import _transizione
+from mcp_legal_it.lib import _data, _transizione
 from mcp_legal_it.lib._transizione import CAMPO_AVVISO, DPR_131_1986, ERRORE, transitoria
 
 from .mcp_harness import tool_body
 
+CORRETTIVO = (
+    "Un decreto legislativo correttivo dei decreti della delega fiscale è stato approvato "
+    "in esame definitivo dal Consiglio dei ministri il 3/12/2026 (comunicato n. 201) e al "
+    "22/12/2026 non risulta in Gazzetta Ufficiale: potrebbe toccare questa disciplina."
+)
 AVVISO = (
     "Calcolo secondo il D.P.R. 131/1986, applicabile fino al 31/12/2026. "
     "Dal 1° gennaio 2027 si applica il testo unico di cui al D.Lgs. 123/2025 "
     "(art. 205, come modificato dall'art. 4, comma 5, del d.l. 200/2025): "
     "per atti con effetti da quella data il calcolo va rifatto. "
-    "Uno schema di decreto legislativo correttivo dei testi unici, che riguarda anche "
-    "l'imposta di registro, è stato approvato in esame preliminare dal Consiglio dei "
-    "ministri il 13/10/2026: non ancora in vigore."
+    + CORRETTIVO
 )
 
 #: (module, tool, arguments, a key that only a computed answer carries)
@@ -47,7 +52,12 @@ TOOLS = [
      {"tipo_atto": "sentenza_condanna", "valore": 50000}, "imposta_registro"),
     ("diritto_societario", "costi_costituzione",
      {"tipo_societa": "srl"}, "voci_costo"),
+    ("proprieta_successioni", "imposte_successione",
+     {"valore_beni": 1500000, "parentela": "coniuge_linea_retta", "immobili": True}, "imposta_successione"),
 ]
+
+#: A rule that ends and whose successor no tool implements.
+NON_ATTUATA = _transizione.Disciplina("D.P.R. X", date(2026, 12, 31), "la regola Y")
 
 IDS = [t[1] for t in TOOLS]
 
@@ -71,20 +81,73 @@ def test_last_day_of_the_dpr_computes_with_the_notice(monkeypatch, module, name,
     result = _run(_registered(module, name), **kwargs)
     assert "errore" not in result
     assert computed in result
-    assert result[CAMPO_AVVISO] == AVVISO
+    atteso = AVVISO.replace("D.P.R. 131/1986", "D.Lgs. 346/1990") if name == "imposte_successione" else AVVISO
+    assert result[CAMPO_AVVISO] == atteso
+    assert "123/2025" not in result["riferimento_normativo"]
 
 
 @pytest.mark.parametrize("module,name,kwargs,computed", TOOLS, ids=IDS)
-def test_first_day_of_the_testo_unico_refuses(monkeypatch, module, name, kwargs, computed):
+def test_first_day_of_the_testo_unico_applies_it(monkeypatch, module, name, kwargs, computed):
+    if name == "calcolo_usufrutto":
+        pytest.skip("follows the coefficients of the year: see below")
+    monkeypatch.setenv("LEGAL_TODAY", "2026-12-31")
+    prima = _run(_registered(module, name), **kwargs)
     monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
-    result = _run(_registered(module, name), **kwargs)
-    assert result["errore"] == ERRORE
-    assert computed not in result
-    assert CAMPO_AVVISO not in result
-    assert result["data_calcolo"] == "2027-01-01"
-    assert result["disciplina"]["applicabile_fino_al"] == "2026-12-31"
-    assert result["precisione"]["effettiva"] == "nessuna"
-    assert "D.Lgs. 123/2025" in result["messaggio"]
+    dopo = _run(_registered(module, name), **kwargs)
+    assert dopo[CAMPO_AVVISO].startswith(
+        "Calcolo secondo il testo unico di cui al D.Lgs. 123/2025 (art. 205, come modificato dall'art. 4, "
+        "comma 5, del d.l. 200/2025), applicabile dal 1° gennaio 2027.")
+    assert dopo[CAMPO_AVVISO].endswith(CORRETTIVO)
+    testo = str({k: v for k, v in dopo.items() if k not in (CAMPO_AVVISO, "dati_applicati")})
+    assert "D.Lgs. 123/2025" in testo
+    for vecchia in ("131/1986", "346/1990", "347/1990", "642/1972", "28/2010", "633/1972"):
+        assert vecchia not in testo, vecchia
+    assert dopo[computed] == prima[computed] or name == "costi_costituzione"
+    if name == "costi_costituzione":
+        assert dopo["totale_stimato_min"] == prima["totale_stimato_min"]
+
+
+def test_the_lease_discount_follows_the_rate_of_2027(monkeypatch):
+    # 12.000 x 2% x 4 = 960; 3,40% / 2 x 4 = 6,8%: 65,28 less (nota I, art. 5 Tariffa I, allegato 1)
+    monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
+    r = _run(_registered("proprieta_successioni", "imposta_registro_locazioni"), canone_annuo=12000)
+    assert (r["sconto_intera_durata_pct"], r["opzione_intera_durata"]) == (6.8, 894.72)
+    assert "saggio legale della data del calcolo" in r[CAMPO_AVVISO]
+
+
+def test_a_sale_with_vat_cites_the_fixed_amounts(monkeypatch):
+    # art. 44 co. 1 and art. 12 Tariffa I; art. 79 co. 2; note to art. 1 of the tariffa in allegato 2: 200 each
+    monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
+    r = _run(_registered("proprieta_successioni", "imposte_compravendita"), prezzo=200000, da_costruttore=True)
+    assert (r["imposta_registro"], r["imposta_ipotecaria"], r["imposta_catastale"]) == (200, 200, 200)
+    rif = r["riferimento_normativo"]
+    assert "D.Lgs. 10/2026" in rif and "art. 44 co. 1" in rif and "633/1972" not in rif and "nota I" not in rif
+
+
+def test_the_usufrutto_follows_the_year_of_the_deed(monkeypatch):
+    fn = _registered("proprieta_successioni", "calcolo_usufrutto")
+    argomenti = {"valore_piena_proprieta": 100000, "eta_usufruttuario": 70}
+    # A deed or a succession of 2026, valued in 2027: the coefficients and the rule of 2026.
+    monkeypatch.setenv("LEGAL_TODAY", "2027-03-01")
+    r = _run(fn, **argomenti, anno=2026)
+    assert r["valore_usufrutto"] == 40000.0  # 100.000 x 2,5% x 16
+    assert r[CAMPO_AVVISO] == AVVISO and "avvisi_dati" not in r
+    assert _run(lambda **_: fn(100000, 70, 2026)) == r  # by position too
+    # 2027 asked before or after New Year: refused until the decree of the year is in the table.
+    if "2027" not in _data._read("usufrutto_coefficienti")["anni"]:
+        assert _run(fn, **argomenti, anno=2027)["errore"] == "dati_non_affidabili"
+        monkeypatch.setenv("LEGAL_TODAY", "2026-12-30")
+        assert _run(fn, **argomenti, anno=2027)["errore"] == "dati_non_affidabili"
+    assert "errore" in _run(fn, **argomenti, anno=2020)
+
+
+def test_from_2027_the_usufrutto_cites_the_testo_unico(monkeypatch):
+    prospetto = _data._read("usufrutto_coefficienti")
+    finto = {"anni": {**prospetto["anni"], "2027": prospetto["anni"]["2026"]}}
+    monkeypatch.setattr(_data, "load", lambda nome: finto)
+    monkeypatch.setenv("LEGAL_TODAY", "2027-03-01")
+    r = tool_body(_registered("proprieta_successioni", "calcolo_usufrutto"))(100000, 70)
+    assert r["anno_coefficienti"] == 2027 and r["riferimento_normativo"].startswith("D.Lgs. 123/2025, artt. 50 e 52")
 
 
 @pytest.mark.parametrize("module,name,kwargs,computed", TOOLS, ids=IDS)
@@ -100,16 +163,20 @@ def test_figures_are_the_same_as_without_the_guard(monkeypatch, module, name, kw
 
 def test_acceptance_cannot_buy_the_old_rule(monkeypatch):
     """`accetta_precisione` is about how well a table is known, not which law applies."""
+
+    @transitoria(NON_ATTUATA)
+    @_data.sourced("festivita")
+    def tool() -> dict:
+        """Precisione: ESATTO"""
+        return {"importo": 1}
+
     monkeypatch.setenv("LEGAL_TODAY", "2027-03-15")
-    fn = _registered("proprieta_successioni", "imposta_registro_locazioni")
-    result = _run(fn, canone_annuo=10000, accetta_precisione="STIMATO")
-    assert result["errore"] == ERRORE
-
-
-def test_the_declared_grade_stays_on_the_refusal(monkeypatch):
-    monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
-    result = _run(_registered("proprieta_successioni", "imposta_registro_locazioni"), canone_annuo=10000)
-    assert result["precisione"]["dichiarata"] == "ESATTO"
+    result = tool(accetta_precisione="STIMATO")
+    assert result["errore"] == ERRORE and "importo" not in result
+    assert result["data_calcolo"] == "2027-03-15"
+    assert result["disciplina"]["applicabile_fino_al"] == "2026-12-31"
+    assert result["precisione"] == {"dichiarata": "ESATTO", "effettiva": "nessuna",
+                                    "motivo": "il D.P.R. X non si applica alla data del calcolo"}
 
 
 def test_an_input_error_carries_no_notice(monkeypatch):
@@ -125,7 +192,7 @@ def test_schema_and_markers_survive_the_wrapper():
     fn = _registered("proprieta_successioni", "imposta_registro_locazioni")
     assert "accetta_precisione" in inspect.signature(fn).parameters
     assert fn.__sourced_datasets__ == ("tassi_legali",)
-    assert fn.__disciplina_transitoria__ is DPR_131_1986
+    assert fn.__disciplina_transitoria__ is _transizione.DPR_131_1986_LOCAZIONI
 
 
 def test_tool_body_reaches_the_arithmetic():
@@ -147,15 +214,6 @@ def test_notice_text_is_built_from_the_dates():
     assert _transizione._giorno_esteso(date(2027, 3, 15)) == "15 marzo 2027"
     bare = _transizione.Disciplina("D.P.R. X", date(2026, 12, 31), "la regola Y")
     assert bare.avviso.endswith("il calcolo va rifatto.")
-
-
-def test_the_pending_correttivo_is_named_on_the_notice_not_on_the_refusal(monkeypatch):
-    """LI-062: named until final, and only on an answer about today's rule."""
-    assert "esame preliminare" in DPR_131_1986.avviso
-    assert "non ancora in vigore" in DPR_131_1986.avviso
-    monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
-    refused = _run(_registered("atti_giudiziari", "tassazione_atti"), tipo_atto="ordinanza", valore=0)
-    assert "esame preliminare" not in refused["messaggio"]
 
 
 def test_string_answers_and_async_tools_are_covered(monkeypatch):
@@ -186,23 +244,30 @@ def test_the_refusal_is_stamped_in_meta_over_the_wire(monkeypatch):
     """A host that reads only `_meta` sees the refusal and its reason, not a table's."""
     import json
 
-    from fastmcp import Client
+    from fastmcp import Client, FastMCP
 
-    from mcp_legal_it.lib._ledger import PRECISION_KEY
-    from mcp_legal_it.server import mcp
+    from mcp_legal_it.lib._ledger import PRECISION_KEY, TableLedgerMiddleware
+
+    server = FastMCP("prova")
+    server.add_middleware(TableLedgerMiddleware())
+
+    @server.tool()
+    @transitoria(NON_ATTUATA)
+    @_data.sourced("festivita")
+    def calcolo() -> dict:
+        """Precisione: ESATTO"""
+        return {"importo": 1}
 
     async def run(day: str):
         monkeypatch.setenv("LEGAL_TODAY", day)
-        async with Client(mcp) as client:
-            return await client.call_tool(
-                "calcolo_usufrutto", {"valore_piena_proprieta": 100000, "eta_usufruttuario": 70}
-            )
+        async with Client(server) as client:
+            return await client.call_tool("calcolo", {})
 
     refused = asyncio.run(run("2027-01-01"))
     body = refused.structured_content or json.loads(refused.content[0].text)
     assert body["errore"] == ERRORE
     assert refused.meta[PRECISION_KEY] == body["precisione"]
-    assert "D.P.R. 131/1986" in refused.meta[PRECISION_KEY]["motivo"]
+    assert "D.P.R. X" in refused.meta[PRECISION_KEY]["motivo"]
 
     computed = asyncio.run(run("2026-12-31"))
     assert PRECISION_KEY not in (computed.meta or {})

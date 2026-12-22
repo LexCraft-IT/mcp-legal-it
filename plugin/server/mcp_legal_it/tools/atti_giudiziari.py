@@ -11,6 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from pathlib import Path
 
+from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 from mcp_legal_it.lib._data import sourced
@@ -367,17 +368,13 @@ def diritti_copia(
     return result
 
 
-#: Assegno sociale mensile usato per il minimo impignorabile delle pensioni (art. 545 co. 7
-#: c.p.c.: il doppio dell'assegno sociale, con un minimo di 1.000 euro). L'importo e' quello
-#: del 2026 (546,24 euro, circolare INPS n. 153 del 19/12/2025: 7.101,12 / 13 mensilita') e va
-#: aggiornato ogni anno sulla circolare INPS: il chiamante puo' passare il valore corrente con
-#: `assegno_sociale_mensile`.
-_ASSEGNO_SOCIALE_MENSILE = 546.24
-_ASSEGNO_SOCIALE_ANNO = 2026
+#: Art. 545 co. 7 c.p.c.: impignorabile il doppio dell'assegno sociale, con questo minimo. L'assegno
+#: sociale dell'anno sta in data/inps_pensioni.json; il chiamante puo' passare il proprio valore.
 _MINIMO_IMPIGNORABILE_PENSIONI = 1000.0
 
 
 @mcp.tool(tags={"calcolo", "credito", "giudiziario"})
+@sourced("inps_pensioni", alternativa="assegno_sociale_mensile")
 def pignoramento_stipendio(
     stipendio_netto_mensile: float,
     tipo_credito: str = "ordinario",
@@ -391,7 +388,7 @@ def pignoramento_stipendio(
     i crediti fiscali dell'agente della riscossione.
     Precisione: ESATTO per le quote di legge (1/5 ordinario, fino a 1/3 alimentare, scaglioni
     fiscali); INDICATIVO per le pensioni, perché il minimo impignorabile dipende dall'assegno
-    sociale dell'anno (incluso: 2026, circolare INPS 153/2025) — passare `assegno_sociale_mensile` aggiornato.
+    sociale dell'anno (in tabella: 2026, circolare INPS 153/2025); se quello dell'anno manca il calcolo è rifiutato.
 
     Args:
         stipendio_netto_mensile: Stipendio o pensione netta mensile in euro (€)
@@ -402,14 +399,24 @@ def pignoramento_stipendio(
         pensione: True se la somma è una pensione: la quota si calcola solo sulla parte che
                   eccede il minimo impignorabile (doppio dell'assegno sociale, minimo 1.000 euro)
         assegno_sociale_mensile: Importo mensile dell'assegno sociale dell'anno corrente (facoltativo;
-                  default il valore 2026 incluso nel server)
+                  default quello in tabella)
     """
     if stipendio_netto_mensile < 0:
         return {"errore": "stipendio_netto_mensile non può essere negativo"}
     if assegno_sociale_mensile is not None and assegno_sociale_mensile <= 0:
         return {"errore": "assegno_sociale_mensile deve essere positivo"}
 
-    minimo_vitale = assegno_sociale_mensile if assegno_sociale_mensile is not None else _ASSEGNO_SOCIALE_MENSILE
+    if assegno_sociale_mensile is not None:
+        anno_assegno, minimo_vitale = None, assegno_sociale_mensile
+    else:
+        anno_assegno, voce = _data.voce_annuale(
+            _data.load("inps_pensioni"), _data.anno_di_calcolo(None), "assegno_sociale_mensile"
+        )
+        minimo_vitale = voce["assegno_sociale_mensile"]
+        if not pensione or stipendio_netto_mensile <= _MINIMO_IMPIGNORABILE_PENSIONI:
+            # The quota on a salary does not depend on the assegno sociale; a pension within the
+            # statutory minimum is exempt whatever that amount is.
+            _data.tabella_non_usata()
     impignorabile_pensioni = max(2 * minimo_vitale, _MINIMO_IMPIGNORABILE_PENSIONI)
     # Calcolo in Decimal: la base e' portata ai centesimi, cosi' 15,05 * 1/10 = 1,505 non
     # dipende dall'errore binario (15,0499...) e si arrotonda per eccesso a 1,51.
@@ -463,8 +470,8 @@ def pignoramento_stipendio(
         "nota_pensioni": (
             f"Per le pensioni è impignorabile la parte fino al doppio dell'assegno sociale, con un "
             f"minimo di 1.000 euro (€{numero_it(impignorabile_pensioni)} con l'assegno sociale indicato); la "
-            f"quota si applica solo all'eccedenza (art. 545 co. 7 c.p.c.). Assegno sociale incluso: "
-            f"anno {_ASSEGNO_SOCIALE_ANNO} — aggiornarlo con `assegno_sociale_mensile`."
+            f"quota si applica solo all'eccedenza (art. 545 co. 7 c.p.c.). Assegno sociale: "
+            + (f"anno {anno_assegno}." if anno_assegno else "indicato dal chiamante.")
         ),
         "nota_conto_corrente": (
             "Somme accreditate su conto prima del pignoramento: pignorabili solo oltre il triplo "
@@ -473,10 +480,10 @@ def pignoramento_stipendio(
         "descrizione": descrizione,
         "riferimento_normativo": "Art. 545 c.p.c. (co. 7 nel testo dell'art. 21-bis DL 115/2022 conv. L. 142/2022); art. 72-ter DPR 602/1973",
     }
-    if pensione and assegno_sociale_mensile is None:
+    if anno_assegno and (pensione or anno_assegno != _clock.rome_day_unrecorded().year):
         result["avvertenza"] = (
-            f"Minimo impignorabile calcolato sull'assegno sociale {_ASSEGNO_SOCIALE_ANNO}: "
-            "per l'anno in corso passare `assegno_sociale_mensile` dalla circolare INPS."
+            f"Minimo impignorabile calcolato sull'assegno sociale {anno_assegno}: "
+            "per un altro anno passare `assegno_sociale_mensile` dalla circolare INPS."
         )
     return result
 
@@ -976,11 +983,12 @@ def tassazione_atti(
 ) -> dict:
     """Calcola l'imposta di registro dovuta su atti giudiziari, secondo il contenuto dell'atto.
     Vigenza: DPR 131/1986, Tariffa parte I art. 8 lett. a-g con Note I e II, art. 11, artt. 40 e 41 co. 2
-    (testo in vigore al 2026-09-29, fino al 31/12/2026: dal 1/1/2027 si applica il D.Lgs. 123/2025,
-    artt. 204-205 e 45 co. 2, da rileggere); misura fissa 200 euro (art. 26 co. 2 DL 104/2013);
+    (fino al 31/12/2026; dal 1/1/2027 testo unico D.Lgs. 123/2025, artt. 41, 44, 45 co. 2 e 191 co. 2 e allegato 1,
+    Tariffa parte I, artt. 1, 8 e 12: stesse aliquote e misure, letto il 2026-12-22); misura fissa 200 euro (art. 26 co. 2 DL 104/2013);
     art. 10 D.Lgs. 23/2011 (art. 1 Tariffa: 9%, 2% prima casa, minimo 1.000 euro);
     art. 46 co. 1 L. 374/1991 (cause fino a 1.033,00 euro: solo contributo unificato, circ. AdE 30/E/2022);
-    art. 17 co. 2 D.Lgs. 28/2010 (accordo di mediazione esente fino a 100.000 euro).
+    art. 17 co. 2 D.Lgs. 28/2010 (accordo di mediazione esente fino a 100.000 euro);
+    art. 9 co. 9 L. 488/1999 (verbali di conciliazione fino a 51.645,69 euro esenti; dal 1/1/2027 nota IV all'art. 8, 51.646).
     Precisione: INDICATIVO (imposte ipotecaria e catastale escluse; la misura applicata dall'ufficio a ordinanze
         di assegnazione e a condanne solo in parte soggette a IVA dipende dalla prassi; nessun arrotondamento
         all'euro per gli atti giudiziari dal 1/1/2025, art. 41 co. 1 come modificato dal D.Lgs. 139/2024)
@@ -1030,11 +1038,13 @@ def tassazione_atti(
             "aliquota_pct": round(aliquota * 100, 2) if aliquota else 0,
             "imposta_registro": imposta,
             "descrizione": descrizione,
-            "riferimento_normativo": (
+            "riferimento_normativo": DPR_131_1986.norma(
                 "DPR 131/1986, Tariffa parte I art. 8 (Note I e II), art. 41 co. 2; art. 26 co. 2 DL 104/2013; "
-                "art. 10 D.Lgs. 23/2011; art. 46 L. 374/1991; art. 17 D.Lgs. 28/2010"
+                "art. 10 D.Lgs. 23/2011; art. 46 L. 374/1991; art. 17 D.Lgs. 28/2010; art. 9 co. 9 L. 488/1999",
+                "D.Lgs. 123/2025, allegato 1, Tariffa parte I artt. 1, 8 (Note I, II e IV) e 12; artt. 44, 45 co. 2 "
+                "e 191 co. 2; art. 46 L. 374/1991",
             ),
-            "avvertenze": "Imposte ipotecaria e catastale escluse. Dal 1/1/2027 si applica il D.Lgs. 123/2025.",
+            "avvertenze": "Imposte ipotecaria e catastale escluse.",
         }
 
     # art. 46 co. 1 L. 374/1991: causes up to 1.033,00 euro pay only the contributo unificato
@@ -1045,7 +1055,14 @@ def tassazione_atti(
     if mediazione:
         base = max(valore - 100000.0, 0.0)
         if base == 0:
-            return _risultato(0.0, 0, "Esente: accordo di mediazione fino a 100.000 euro (art. 17 co. 2 D.Lgs. 28/2010)")
+            return _risultato(0.0, 0, "Esente: accordo di mediazione fino a 100.000 euro (" + DPR_131_1986.norma(
+                "art. 17 co. 2 D.Lgs. 28/2010", "art. 191 co. 2 D.Lgs. 123/2025") + ")")
+    elif tipo_atto == "verbale_conciliazione":
+        # A threshold on the value, not an allowance: above it the whole amount is taxed.
+        soglia = 51_645.69 if DPR_131_1986.applicabile(_clock.today()) else 51_646.0
+        if 0 < valore <= soglia:
+            return _risultato(0.0, 0, f"Esente: verbale di conciliazione fino a {numero_it(soglia)} euro (" + DPR_131_1986.norma(
+                "art. 9 co. 9 L. 488/1999", "nota IV art. 8 Tariffa I, D.Lgs. 123/2025") + ")")
 
     if decreto_sostitutivo and tipo_atto == "decreto_ingiuntivo":
         return _risultato(imposta_fissa, 0, "Misura fissa: decreto ingiuntivo in sostituzione ex art. 644 c.p.c. (Nota I art. 8)")
@@ -1053,7 +1070,7 @@ def tassazione_atti(
         return _risultato(imposta_fissa, 0, "Misura fissa: atto senza condanna, accertamento o trasferimento (art. 8 lett. d Tariffa I)")
     if contenuto == "condanna":
         if credito_soggetto_iva:
-            return _risultato(imposta_fissa, 0, "Misura fissa: condanna per corrispettivi soggetti a IVA (Nota II art. 8, art. 40 DPR 131/1986)")
+            return _risultato(imposta_fissa, 0, "Misura fissa: condanna per corrispettivi soggetti a IVA (Nota II art. 8, " + DPR_131_1986.norma("art. 40 DPR 131/1986", "art. 44 D.Lgs. 123/2025") + ")")
         aliquota, minimo = 0.03, imposta_fissa
         descrizione = "Imposta proporzionale 3% su condanna al pagamento (art. 8 lett. b Tariffa I)"
     elif contenuto == "accertamento":
@@ -1061,10 +1078,10 @@ def tassazione_atti(
         descrizione = "Imposta proporzionale 1% su accertamento di rapporti (art. 8 lett. c Tariffa I)"
     elif prima_casa:
         aliquota, minimo = 0.02, 1000.0
-        descrizione = "Imposta 2% su trasferimento prima casa, minimo 1.000 euro (art. 8 lett. a Tariffa I; art. 10 D.Lgs. 23/2011)"
+        descrizione = "Imposta 2% su trasferimento prima casa, minimo 1.000 euro (art. 8 lett. a Tariffa I; " + DPR_131_1986.norma("art. 10 D.Lgs. 23/2011", "art. 1 Tariffa I") + ")"
     else:
         aliquota, minimo = 0.09, 1000.0
-        descrizione = "Imposta 9% su trasferimento, minimo 1.000 euro (art. 8 lett. a Tariffa I; art. 10 D.Lgs. 23/2011)"
+        descrizione = "Imposta 9% su trasferimento, minimo 1.000 euro (art. 8 lett. a Tariffa I; " + DPR_131_1986.norma("art. 10 D.Lgs. 23/2011", "art. 1 Tariffa I") + ")"
     imposta = max(round(base * aliquota, 2), minimo)
     return _risultato(imposta, aliquota, descrizione)
 
