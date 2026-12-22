@@ -4,9 +4,10 @@
     "aggiornato_al": "2026-09-29",
     "copre_fino_a": "2026-12-31",
     "verifica": "manuale",
-    "nota": "rivalutati ogni anno dalla Fondazione: aggiungere una voce in `anni` e spostare copre_fino_a"
+    "nota": "rivalutati ogni anno dalla Fondazione"
   },
   "_descrizione": "Massimale provvigionale annuo e minimale contributivo annuo, per rapporto di agenzia.",
+  "_note": "Con i nuovi importi: aggiungere una voce in `anni` e spostare copre_fino_a.",
   "anni": {
     "2026": {
       "monocommittente": {

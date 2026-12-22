@@ -4,9 +4,10 @@
     "aggiornato_al": "2026-09-29",
     "copre_fino_a": "2026-12-31",
     "verifica": "manuale",
-    "nota": "importi rivalutati ogni 1° gennaio con la perequazione: aggiungere una voce in `anni` con la circolare INPS sul rinnovo delle pensioni e spostare copre_fino_a"
+    "nota": "importi rivalutati ogni 1° gennaio con la perequazione"
   },
   "_descrizione": "Trattamento minimo annuo (13 mensilità; Tabella F L. 335/1995) e assegno sociale mensile (art. 545 co. 7 c.p.c.).",
+  "_note": "Con la circolare INPS sul rinnovo delle pensioni: aggiungere una voce in `anni` con entrambi gli importi e spostare copre_fino_a.",
   "anni": {
     "2024": {
       "trattamento_minimo_annuo": 7781.93

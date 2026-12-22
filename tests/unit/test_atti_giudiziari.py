@@ -734,18 +734,30 @@ class TestTassazioneAtti:
         r = _call("tassazione_atti", tipo_atto="decreto_ingiuntivo", valore=20000)
         assert r["imposta_registro"] == pytest.approx(600.0, abs=0.01)
 
-    def test_verbale_conciliazione_ordinario(self):
-        r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=10000)
-        assert r["imposta_registro"] == pytest.approx(300.0, abs=0.01)
+    def test_verbale_conciliazione_soglia_di_esenzione(self):
+        # art. 9 co. 9 L. 488/1999: exempt up to 100 million lire (51.645,69 euro); above, the whole amount
+        r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=51645.69)
+        assert r["imposta_registro"] == 0 and "488/1999" in r["descrizione"]
+        r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=60000)
+        assert r["imposta_registro"] == pytest.approx(1800.0, abs=0.01)
+        # the exemption is for conciliation records only
+        assert _call("tassazione_atti", tipo_atto="ordinanza", valore=40000)["imposta_registro"] == 1200.0
+
+    def test_verbale_conciliazione_soglia_dal_2027(self, monkeypatch):
+        # nota IV, art. 8 Tariffa I, allegato 1 D.Lgs. 123/2025: «non superiore a euro 51.646»
+        monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
+        r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=51646)
+        assert r["imposta_registro"] == 0 and "nota IV" in r["descrizione"]
+        assert _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=51647)["imposta_registro"] > 0
 
     def test_verbale_conciliazione_prima_casa(self):
         r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=100000, prima_casa=True)
         assert r["aliquota_pct"] == 2.0
         assert r["imposta_registro"] == pytest.approx(2000.0, abs=0.01)
 
-    def test_verbale_conciliazione_prima_casa_minimo(self):
+    def test_trasferimento_prima_casa_minimo(self):
         # art. 8 lett. a Tariffa I + art. 10 co. 2 D.Lgs. 23/2011: 2% = 800 < minimo 1.000
-        r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=40000, prima_casa=True)
+        r = _call("tassazione_atti", tipo_atto="ordinanza", valore=40000, prima_casa=True)
         assert r["imposta_registro"] == 1000.0
 
     def test_ordinanza_senza_condanna_fissa(self):
@@ -791,7 +803,7 @@ class TestTassazioneAtti:
         r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=100000, contenuto="trasferimento")
         assert r["imposta_registro"] == pytest.approx(9000.0, abs=0.01)
         # minimum 1.000 (art. 10 co. 2): 9% x 5.000 = 450
-        r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=5000, contenuto="trasferimento")
+        r = _call("tassazione_atti", tipo_atto="ordinanza", valore=5000, contenuto="trasferimento")
         assert r["imposta_registro"] == 1000.0
 
     def test_accertamento_1pct(self):

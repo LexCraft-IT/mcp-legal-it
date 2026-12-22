@@ -11,14 +11,15 @@ coefficienti from the date of art. 205, which art. 4 co. 5 d.l. 200/2025 moved t
 Until that date the answer is right and keeps the grade the tool declares; it
 only has to say that the rule has an end date, because a model computing today
 for an act with effects next year would otherwise take the figure as final.
-From that date on the tool must not apply the old rule in silence. It refuses,
-and the refusal is not negotiable through `accetta_precisione`: a figure computed
+From that date on the tool must not apply the old rule in silence. A tool that
+implements the rule that follows (`Disciplina.raffronto`) computes under it and says
+so; one that does not refuses, and the refusal is not negotiable through `accetta_precisione`: a figure computed
 under a rule that no longer governs the date of the calculation is wrong, not
 imprecise -- the same line `_precision.py` draws for an expired table under a
 figure about today.
 
 The date is the calculation date, read through `_clock.today()`, so a pinned
-`LEGAL_TODAY` moves it. Reading it is a recorded consult on purpose: which rule
+`LEGAL_TODAY` moves it, unless the tool takes the year of the deed (`anno=`). Reading it is a recorded consult on purpose: which rule
 applies is a question about today, and that is what the consult means.
 
     @mcp.tool(tags={"calcolo", "proprieta"})
@@ -35,7 +36,7 @@ the audit see the tool unchanged.
 from __future__ import annotations
 
 import inspect
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from functools import wraps
 
@@ -62,6 +63,22 @@ class Disciplina:
     #: A pending change to the rule that follows, named until it is final; empty
     #: when there is none. Only what an official source states (LI-062).
     in_corso: str = ""
+    #: What an answer computed under the rule that follows says of the old one. Set only
+    #: when the tools implement that rule; empty, they refuse from its first day.
+    raffronto: str = ""
+
+    @property
+    def avviso_dopo(self) -> str:
+        """The fixed notice of an answer computed under the rule that follows."""
+        return (
+            f"Calcolo secondo {self.subentra}, applicabile dal "
+            f"{_giorno_esteso(self._primo_giorno_dopo)}. {self.raffronto}"
+            + (f" {self.in_corso}" if self.in_corso else "")
+        )
+
+    def norma(self, prima: str, dopo: str, giorno: date | None = None) -> str:
+        """The citation that applies on `giorno` (default: today)."""
+        return prima if self.applicabile(giorno or _clock.today()) else dopo
 
     @property
     def avviso(self) -> str:
@@ -122,9 +139,14 @@ def _giorno_esteso(giorno: date) -> str:
 #: 123/2025 abrogates its articles 1-50, 54-68, 77, 79-81, the tariffa, the tabella
 #: and the prospetto dei coefficienti from the date of art. 205 co. 1, which art. 4
 #: co. 5 d.l. 200/2025 set to 1 January 2027 (both read on Normattiva, 2 Nov 2026).
-#: `in_corso` is the Consiglio dei ministri press release n. 192 of 13 Oct 2026
-#: (governo.it): a correttivo of the testi unici, registro included, approved in
-#: preliminary examination. Drop it once that decree is final or abandoned.
+#: `in_corso` is the Consiglio dei ministri press release n. 201 of 3 Dec 2026
+#: (governo.it): a correttivo of the tax delegation decrees, approved in final
+#: examination and not in the Gazzetta on 22 Dec 2026. The release does not say which
+#: articles it touches. Read the decree against the tools when it is published, then
+#: drop the sentence.
+#: `raffronto`: rates and fixed amounts read on 22 Dec 2026 in the tariffa annexed to the
+#: testo unico (allegati 1 and 2, GU n. 186 of 12 Aug 2025, S.O. 29) and in its amendments
+#: (D.Lgs. 141/2026, GU n. 181 of 6 Aug 2026, S.O. 28), which change citations only.
 DPR_131_1986 = Disciplina(
     nome="D.P.R. 131/1986",
     ultimo_giorno=date(2026, 12, 31),
@@ -133,26 +155,66 @@ DPR_131_1986 = Disciplina(
         "comma 5, del d.l. 200/2025)"
     ),
     in_corso=(
-        "Uno schema di decreto legislativo correttivo dei testi unici, che riguarda anche "
-        "l'imposta di registro, è stato approvato in esame preliminare dal Consiglio dei "
-        "ministri il 13/10/2026: non ancora in vigore."
+        "Un decreto legislativo correttivo dei decreti della delega fiscale è stato approvato "
+        "in esame definitivo dal Consiglio dei ministri il 3/12/2026 (comunicato n. 201) e al "
+        "22/12/2026 non risulta in Gazzetta Ufficiale: potrebbe toccare questa disciplina."
+    ),
+    raffronto=(
+        "Per gli atti fino al 31/12/2026 si applica il D.P.R. 131/1986, con le stesse "
+        "aliquote e misure fisse."
+    ),
+)
+
+#: The usufrutto coefficients change with the legal rate: an act of a year is valued with the
+#: prospetto of that year (art. 50 co. 6 and art. 102 co. 2 of the testo unico).
+DPR_131_1986_USUFRUTTO = replace(
+    DPR_131_1986,
+    raffronto=(
+        "Per gli atti formati e le successioni aperte fino al 31/12/2026 valgono i coefficienti "
+        "di quell'anno: indicare `anno: 2026`."
+    ),
+)
+
+#: Same testo unico, same date: art. 204 co. 1 lett. l) and m) abrogates the articles on the
+#: inheritance tax and on the ipotecaria and catastale taxes. The rule is that of the day the
+#: succession opens, not of the day of the return.
+DLGS_346_1990 = replace(
+    DPR_131_1986,
+    nome="D.Lgs. 346/1990",
+    raffronto=(
+        "Per le successioni aperte fino al 31/12/2026 si applicano il D.Lgs. 346/1990 e il "
+        "D.Lgs. 347/1990, con le stesse aliquote, franchigie e misure fisse."
     ),
 )
 
 
-def _attach(result: object, disciplina: Disciplina) -> object:
+def _attach(result: object, avviso: str) -> object:
     """The notice on a computed answer; an input error carries none."""
     if isinstance(result, dict):
         if "errore" in result:
             return result
-        return {**result, CAMPO_AVVISO: disciplina.avviso}
+        return {**result, CAMPO_AVVISO: avviso}
     if isinstance(result, str):
-        return result + f"\n\n> **Disciplina applicata**: {disciplina.avviso}"
+        return result + f"\n\n> **Disciplina applicata**: {avviso}"
     return result
 
 
-def transitoria(disciplina: Disciplina):
-    """Mark a tool as applying a rule that stops on `disciplina.ultimo_giorno`."""
+def transitoria(disciplina: Disciplina, anno: str | None = None):
+    """Mark a tool as applying a rule that stops on `disciplina.ultimo_giorno`.
+
+    `anno` names the parameter with the year of the deed, when the tool has one: the rule
+    is then that year's, whatever day it is.
+    """
+
+    def _giorno(kwargs: dict) -> date:
+        valore = kwargs.get(anno) if anno else None
+        return date(min(max(valore, 1), 9999), 12, 31) if valore else _clock.today()
+
+    def _avviso(giorno: date) -> str | None:
+        """The notice for that day, or None when the tool has no rule to apply."""
+        if disciplina.applicabile(giorno):
+            return disciplina.avviso
+        return disciplina.avviso_dopo if disciplina.raffronto else None
 
     def decorate(fn):
         grado = _precision.declared(fn)
@@ -161,17 +223,19 @@ def transitoria(disciplina: Disciplina):
         if inspect.iscoroutinefunction(fn):
             @wraps(fn)
             async def wrapper(*args, **kwargs):
-                giorno = _clock.today()
-                if not disciplina.applicabile(giorno):
+                giorno = _giorno(kwargs)
+                avviso = _avviso(giorno)
+                if avviso is None:
                     return disciplina.rifiuto(giorno, dichiarata)
-                return _attach(await fn(*args, **kwargs), disciplina)
+                return _attach(await fn(*args, **kwargs), avviso)
         else:
             @wraps(fn)
             def wrapper(*args, **kwargs):
-                giorno = _clock.today()
-                if not disciplina.applicabile(giorno):
+                giorno = _giorno(kwargs)
+                avviso = _avviso(giorno)
+                if avviso is None:
                     return disciplina.rifiuto(giorno, dichiarata)
-                return _attach(fn(*args, **kwargs), disciplina)
+                return _attach(fn(*args, **kwargs), avviso)
 
         # `wraps` copies `__dict__`: `__signature__`, `__sourced_datasets__` and the
         # other markers travel with the wrapper, so the schema does not change. The

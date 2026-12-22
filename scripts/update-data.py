@@ -285,18 +285,21 @@ def check_usufrutto(today: date) -> bool:
     """
     path = DATA_DIR / "usufrutto_coefficienti.json"
     data = json.loads(path.read_text())
-    tasso_tabella = data["tasso_legale"]
-    anno_verifica = data["anno_verifica"]
+    anno_verifica = max(int(a) for a in data["anni"])
+    tasso_tabella = data["anni"][str(anno_verifica)]["tasso_legale"]
 
     legali = json.loads((DATA_DIR / "tassi_legali.json").read_text())["tassi"]
-    tasso_corrente = max(legali, key=lambda t: t["al"])["tasso"]
+    # Next year's rate enters the table in December: the one that counts is today's.
+    oggi = today.isoformat()
+    tasso_corrente = next((t["tasso"] for t in legali if t["dal"] <= oggi <= t["al"]),
+                          max(legali, key=lambda t: t["al"])["tasso"])
     tasso_richiesto = max(tasso_corrente, USUFRUTTO_FLOOR)
 
     rate_mismatch = tasso_tabella != tasso_richiesto
     behind = anno_verifica < today.year
     is_stale = rate_mismatch or (behind and today >= date(today.year, 2, 1))
 
-    print(f"\n{BOLD}Coefficienti usufrutto — DPR 131/1986 (pavimento 2,5%){RESET}")
+    print(f"\n{BOLD}Coefficienti usufrutto (pavimento 2,5%){RESET}")
     print(f"  Tabella basata su: {tasso_tabella}% (verificata {anno_verifica})")
     print(f"  Tasso legale     : {tasso_corrente}% → applicabile {tasso_richiesto}%")
 
@@ -306,7 +309,7 @@ def check_usufrutto(today: date) -> bool:
         else:
             print(stale(f"Conferma annuale {today.year} non recepita (decreto direttoriale MEF di fine dicembre)"))
         print(f"  Fonte : {USUFRUTTO_SOURCE}")
-        print(f"  Azione: aggiornare mcp_legal_it/data/usufrutto_coefficienti.json (coefficienti, tasso_legale, anno_verifica)")
+        print(f"  Azione: aggiornare mcp_legal_it/data/usufrutto_coefficienti.json (nuova voce in `anni` e copre_fino_a)")
         return True
     if behind:
         print(warn(f"Conferma annuale {today.year} da recepire — finestra di grazia fino al 1° febbraio"))

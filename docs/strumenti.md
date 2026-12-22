@@ -1356,7 +1356,7 @@ _Calcola il valore dell'usufrutto e della nuda proprietà in base all'età dell'
 
 **Quando usare**: per donazioni con riserva di usufrutto, successioni con usufrutto legale del coniuge, o per calcolare l'imposta sulla nuda proprietà.
 
-**Esempio**: `calcolo_usufrutto(valore_piena_proprieta=400000, eta_usufruttuario=70)` → usufrutto €80.000 (20%), nuda proprietà €320.000 (80%).
+**Esempio**: `calcolo_usufrutto(valore_piena_proprieta=400000, eta_usufruttuario=70)` → usufrutto €160.000 (40%), nuda proprietà €240.000 (60%), coefficienti 2026.
 
 ---
 

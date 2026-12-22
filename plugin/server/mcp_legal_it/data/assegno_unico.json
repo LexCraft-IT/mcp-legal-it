@@ -4,9 +4,10 @@
     "aggiornato_al": "2026-09-29",
     "copre_fino_a": "2026-12-31",
     "verifica": "manuale",
-    "nota": "importi e soglie rivalutati ogni anno (art. 4 c. 11 D.Lgs. 230/2021): aggiungere una voce in `anni` con la nuova circolare e spostare copre_fino_a"
+    "nota": "importi e soglie rivalutati ogni anno (art. 4 c. 11 D.Lgs. 230/2021)"
   },
   "_descrizione": "Assegno unico e universale: soglie ISEE e importi mensili, [pieno, minimo].",
+  "_note": "Con la nuova circolare: aggiungere una voce in `anni` e spostare copre_fino_a.",
   "anni": {
     "2026": {
       "isee_min": 17468.51,

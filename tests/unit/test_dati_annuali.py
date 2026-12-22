@@ -82,7 +82,8 @@ def test_every_yearly_tool_refuses_or_warns_once_its_table_has_ended():
 
 @pytest.mark.parametrize("tabella, chiave", [
     ("assegno_unico", "anni"), ("enasarco_limiti", "anni"), ("inps_occasionali", "anni"),
-    ("inps_pensioni", "anni"), ("inps_parametri", "anni"), ("irpef_scaglioni", "scaglioni_per_anno")])
+    ("inps_pensioni", "anni"), ("inps_parametri", "anni"), ("usufrutto_coefficienti", "anni"),
+    ("irpef_scaglioni", "scaglioni_per_anno")])
 def test_the_covered_period_is_the_last_year_of_the_table(tabella, chiave):
     """Moving `copre_fino_a` without adding the year would bring the old amounts back in silence."""
     anni = _data._read(tabella)[chiave]
@@ -95,7 +96,7 @@ def test_every_table_with_yearly_rows_is_checked_above():
     con_anni = {n for n in _data.all_datasets()
                 if isinstance(t := _data._read(n), dict) and ("anni" in t or "scaglioni_per_anno" in t)}
     assert con_anni == {"assegno_unico", "enasarco_limiti", "inps_occasionali", "inps_pensioni",
-                        "inps_parametri", "irpef_scaglioni"}
+                        "inps_parametri", "irpef_scaglioni", "usufrutto_coefficienti"}
 
 
 #: tool -> (table, year argument, other arguments, whether it refuses).
@@ -105,6 +106,8 @@ ANNO_INDICATO = {
                     {"retribuzione_annua_lorda": 30000, "anni_servizio": 5}, True),
     "assegno_unico": ("assegno_unico", "anno", {"isee": 20000, "n_figli": 1}, True),
     "pensione_reversibilita": ("inps_pensioni", "anno", ARGOMENTI["pensione_reversibilita"], True),
+    "calcolo_usufrutto": ("usufrutto_coefficienti", "anno",
+                          {"valore_piena_proprieta": 100000, "eta_usufruttuario": 70}, True),
     "fattura_enasarco": ("enasarco_limiti", "anno", {"provvigioni": 60000}, False),
     "ricevuta_prestazione_occasionale": (
         "inps_occasionali", "anno",
