@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.0.1] - 2026-12-30
+## [3.0.1] - 2026-12-22
 
 ### Fixed
 - **`tassazione_atti`: conciliation records up to 51.645,69 euro are exempt** (art. 9 co. 9 L. 488/1999; from
