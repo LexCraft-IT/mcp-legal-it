@@ -6,7 +6,7 @@ with fixtures captured from the real sources (ISTAT page HTML, ECB CSV).
 
 import importlib.util
 import json
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -262,6 +262,24 @@ def test_append_mora_new_semester():
     }
     assert len(data["tassi"]) == 3
     assert '"bce": 2.40, "mora": 10.40' in out
+
+
+def test_append_mora_checks_a_semester_entered_ahead():
+    with pytest.raises(ValueError, match="2.15"):
+        rd.append_mora(MORA_JSON, date(2026, 1, 1), date(2026, 6, 30), Decimal("2.40"))
+
+
+def test_append_mora_moves_the_covered_period_of_the_real_table():
+    path = rd.DATA_DIR / "tassi_mora.json"
+    al = date.fromisoformat(json.loads(path.read_text())["_vintage"]["copre_fino_a"])
+    dal, fine = rd.current_semester(al + timedelta(days=1))
+    data = json.loads(rd.append_mora(path.read_text(), dal, fine, Decimal("2.90")))
+    assert data["_vintage"]["copre_fino_a"] == data["tassi"][-1]["al"] == fine.isoformat()
+
+
+def test_the_covered_period_is_the_last_semester():
+    data = json.loads((rd.DATA_DIR / "tassi_mora.json").read_text())
+    assert data["_vintage"]["copre_fino_a"] == data["tassi"][-1]["al"]
 
 
 def test_append_mora_rejects_unknown_structure():

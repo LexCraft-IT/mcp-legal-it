@@ -23,8 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from 2027 an answer for a past year says so in `avvertenza`.
 - `calcolo_tfr` for a year before 2024 says that the brackets applied are not those of that year;
   `pensione_reversibilita` refuses a year before 2024 when the reduction depends on it.
+- `scripts/refresh_data.py` moves the end date of the default-interest table with the semester it adds, and
+  checks a semester entered ahead against the ECB instead of taking it for granted.
 
 ### Added
+- **Default interest of the first half of 2027: 10,90%** (ECB 2,90%, in force from 23 December 2026).
 - `assegno_unico` takes an optional `anno`.
 - `tests/unit/test_dati_annuali.py`: every tool reading a periodic table is called past its end and must refuse
   or warn; a yearly figure written in the code fails the suite.
