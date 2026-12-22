@@ -417,7 +417,7 @@ def ravvedimento_operoso(
     della lett. b) e' il termine della dichiarazione dell'anno della violazione (31 ottobre
     dell'anno successivo, art. 2 D.P.R. 322/1998, persone fisiche e societa' di persone) e gli
     interessi seguono il tasso di ogni anno; senza data la soglia e' approssimata a 365 giorni
-    e gli interessi usano l'ultimo tasso. Le violazioni anteriori al 01/09/2024 (base 30%,
+    e gli interessi usano il tasso legale di oggi. Le violazioni anteriori al 01/09/2024 (base 30%,
     riduzioni previgenti) non sono calcolate: con `data_scadenza` anteriore il tool rifiuta.
     Non calcola le riduzioni b-ter) e seguenti (dopo lo schema d'atto o la constatazione).
 
@@ -497,6 +497,9 @@ def ravvedimento_operoso(
     # Legal interest, day by day (art. 13, c. 2, D.Lgs. 472/1997)
     if scadenza is not None:
         tot_int, segmenti = _interessi_legali_giorno_per_giorno(imposta_dovuta, scadenza, pagamento)
+        if pagamento.isoformat() > _TASSI_LEGALI[-1]["al"]:
+            avvertenze.append(f"Il saggio legale successivo al {_TASSI_LEGALI[-1]['al']} non e' ancora in tabella: per quei "
+                              "giorni gli interessi usano l'ultimo noto e vanno ricalcolati")
         interessi = _round_cent(tot_int)
         tasso_legale = segmenti[-1]["tasso_pct"] if segmenti else _TASSI_LEGALI[-1]["tasso"]
     else:

@@ -2,6 +2,7 @@
  "acconto_cedolare_secca": {
   "imposta_anno_precedente": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -12,6 +13,7 @@
  "acconto_irpef": {
   "imposta_anno_precedente": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -20,6 +22,7 @@
   },
   "metodo": {
    "default": "storico",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -30,6 +33,7 @@
  "adeguamento_canone_locazione": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -38,6 +42,7 @@
   },
   "canone_annuo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -46,6 +51,7 @@
   },
   "data_adeguamento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -54,6 +60,7 @@
   },
   "data_stipula": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -62,6 +69,7 @@
   },
   "percentuale_istat": {
    "default": 75.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -72,6 +80,7 @@
  "analisi_base_giuridica": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -80,6 +89,7 @@
   },
   "contesto": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -88,6 +98,7 @@
   },
   "dati_particolari": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -96,6 +107,7 @@
   },
   "finalita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -104,6 +116,7 @@
   },
   "tipo_trattamento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -114,6 +127,7 @@
  "assegno_unico": {
   "eta_figli": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -122,6 +136,7 @@
   },
   "genitore_solo": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -130,6 +145,7 @@
   },
   "isee": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -138,6 +154,7 @@
   },
   "n_figli": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -148,6 +165,7 @@
  "attestazione_conformita": {
   "avvocato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -156,6 +174,7 @@
   },
   "estremi_originale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -164,6 +183,7 @@
   },
   "modalita": {
    "default": "estratto",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -172,6 +192,7 @@
   },
   "tipo_documento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -182,6 +203,7 @@
  "atto_di_precetto": {
   "creditore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -190,6 +212,7 @@
   },
   "debitore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -198,6 +221,7 @@
   },
   "importo_capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -206,6 +230,7 @@
   },
   "interessi": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -214,6 +239,7 @@
   },
   "spese": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -222,6 +248,7 @@
   },
   "titolo_esecutivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -232,6 +259,7 @@
  "aumenti_riduzioni_pena": {
   "aggravanti": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -240,6 +268,7 @@
   },
   "attenuanti": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -248,6 +277,7 @@
   },
   "pena_base_mesi": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -256,6 +286,7 @@
   },
   "recidiva": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -267,6 +298,7 @@
  "calcolo_ammortamento": {
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -275,6 +307,7 @@
   },
   "durata_mesi": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -283,6 +316,7 @@
   },
   "tasso_annuo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -291,6 +325,7 @@
   },
   "tipo": {
    "default": "francese",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -301,6 +336,7 @@
  "calcolo_devalutazione": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -309,6 +345,7 @@
   },
   "data_attuale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -317,6 +354,7 @@
   },
   "data_passata": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -325,6 +363,7 @@
   },
   "importo_attuale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -335,6 +374,7 @@
  "calcolo_eredita": {
   "eredi": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "object"
@@ -343,6 +383,7 @@
   },
   "massa_ereditaria": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -353,6 +394,7 @@
  "calcolo_eta_anagrafica": {
   "data_nascita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -361,6 +403,7 @@
   },
   "data_riferimento": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -371,6 +414,7 @@
  "calcolo_hash": {
   "testo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -381,6 +425,7 @@
  "calcolo_imu": {
   "aliquota_comunale": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -389,6 +434,7 @@
   },
   "categoria": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -397,6 +443,7 @@
   },
   "prima_casa": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -405,6 +452,7 @@
   },
   "rendita_catastale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -415,6 +463,7 @@
  "calcolo_inflazione": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -423,6 +472,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -431,6 +481,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -441,6 +492,7 @@
  "calcolo_irpef": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -449,6 +501,7 @@
   },
   "anno_fiscale": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -457,6 +510,7 @@
   },
   "deduzioni": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -465,6 +519,7 @@
   },
   "detrazioni_extra": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -473,6 +528,7 @@
   },
   "reddito_complessivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -481,6 +537,7 @@
   },
   "tipo_reddito": {
    "default": "dipendente",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -491,6 +548,7 @@
  "calcolo_maggior_danno": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -499,6 +557,7 @@
   },
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -507,6 +566,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -515,6 +575,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -525,6 +586,7 @@
  "calcolo_naspi": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -533,6 +595,7 @@
   },
   "eta_anni": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -541,6 +604,7 @@
   },
   "retribuzione_media_mensile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -549,6 +613,7 @@
   },
   "settimane_contributive": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -559,6 +624,7 @@
  "calcolo_notula_penale": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -567,6 +633,7 @@
   },
   "competenza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -575,6 +642,7 @@
   },
   "fasi": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -583,6 +651,7 @@
   },
   "livello": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -591,6 +660,7 @@
   },
   "spese_generali": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -601,6 +671,7 @@
  "calcolo_sanzione_gdpr": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -609,6 +680,7 @@
   },
   "fattori_aggravanti": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -617,6 +689,7 @@
   },
   "fattori_attenuanti": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -625,6 +698,7 @@
   },
   "fatturato_annuo": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -633,6 +707,7 @@
   },
   "gravita": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -641,6 +716,7 @@
   },
   "precedenti": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -649,6 +725,7 @@
   },
   "tipo_violazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -659,6 +736,7 @@
  "calcolo_superficie_commerciale": {
   "balconi": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -667,6 +745,7 @@
   },
   "balconi_terrazzi_comunicanti": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -675,6 +754,7 @@
   },
   "cantina": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -683,6 +763,7 @@
   },
   "cantina_comunicante": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -691,6 +772,7 @@
   },
   "garage": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -699,6 +781,7 @@
   },
   "garage_comunicante": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -707,6 +790,7 @@
   },
   "giardino": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -715,6 +799,7 @@
   },
   "superficie_calpestabile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -723,6 +808,7 @@
   },
   "terrazzi": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -733,6 +819,7 @@
  "calcolo_surroga_mutuo": {
   "debito_residuo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -741,6 +828,7 @@
   },
   "mesi_residui": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -749,6 +837,7 @@
   },
   "rata_attuale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -757,6 +846,7 @@
   },
   "tasso_attuale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -765,6 +855,7 @@
   },
   "tasso_nuovo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -775,6 +866,7 @@
  "calcolo_taeg": {
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -783,6 +875,7 @@
   },
   "importi_rate": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -791,6 +884,7 @@
   },
   "rate": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -799,6 +893,7 @@
   },
   "spese_iniziali": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -807,6 +902,7 @@
   },
   "spese_periodiche": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -817,6 +913,7 @@
  "calcolo_tempo_trascorso": {
   "data_fine": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -825,6 +922,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -835,6 +933,7 @@
  "calcolo_tfr": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -843,6 +942,7 @@
   },
   "anni_servizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -851,6 +951,7 @@
   },
   "anno_cessazione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "integer"
@@ -859,6 +960,7 @@
   },
   "imponibile_previdenziale": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -867,6 +969,7 @@
   },
   "retribuzione_annua_lorda": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -875,6 +978,7 @@
   },
   "rivalutazione_media_pct": {
    "default": 2.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -883,6 +987,7 @@
   },
   "tempo_determinato": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -893,6 +998,7 @@
  "calcolo_usufrutto": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -901,6 +1007,7 @@
   },
   "eta_usufruttuario": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -909,6 +1016,7 @@
   },
   "valore_piena_proprieta": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -919,6 +1027,7 @@
  "calcolo_valore_catastale": {
   "categoria": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -927,6 +1036,7 @@
   },
   "prima_casa": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -935,6 +1045,7 @@
   },
   "rendita_catastale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -943,6 +1054,7 @@
   },
   "tipo": {
    "default": "successione",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -953,6 +1065,7 @@
  "cedolare_secca": {
   "canone_annuo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -961,6 +1074,7 @@
   },
   "irpef_marginale": {
    "default": 38,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -969,6 +1083,7 @@
   },
   "tipo_contratto": {
    "default": "libero",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -979,6 +1094,7 @@
  "cerca_atti_anac": {
   "anno": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -987,6 +1103,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -995,6 +1112,7 @@
   },
   "pagina": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1003,6 +1121,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1011,6 +1130,7 @@
   },
   "tipologia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1021,6 +1141,7 @@
  "cerca_brocardi": {
   "reference": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1031,6 +1152,7 @@
  "cerca_codice_tributo": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -1039,6 +1161,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1049,6 +1172,7 @@
  "cerca_ddl": {
   "legislatura": {
    "default": 19,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1057,6 +1181,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1065,6 +1190,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1073,6 +1199,7 @@
   },
   "ramo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1081,6 +1208,7 @@
   },
   "solo_pendenti": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -1089,6 +1217,7 @@
   },
   "stato": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1099,6 +1228,7 @@
  "cerca_deliberazioni_corte_conti": {
   "anno": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1107,6 +1237,7 @@
   },
   "max_risultati": {
    "default": 5,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1115,6 +1246,7 @@
   },
   "numero": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1123,6 +1255,7 @@
   },
   "query": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1131,6 +1264,7 @@
   },
   "sezione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1141,6 +1275,7 @@
  "cerca_delibere_consob": {
   "argomento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1161,6 +1296,7 @@
   },
   "data_a": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1169,6 +1305,7 @@
   },
   "data_da": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1177,6 +1314,7 @@
   },
   "max_risultati": {
    "default": 20,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1185,6 +1323,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1193,6 +1332,7 @@
   },
   "tipologia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1212,6 +1352,7 @@
  "cerca_gazzetta_ufficiale": {
   "anno_a": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1220,6 +1361,7 @@
   },
   "anno_da": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1228,6 +1370,7 @@
   },
   "emettitore": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1236,6 +1379,7 @@
   },
   "materia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1244,6 +1388,7 @@
   },
   "max_risultati": {
    "default": 20,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1252,6 +1397,7 @@
   },
   "query": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1260,6 +1406,7 @@
   },
   "serie": {
    "default": "serie_generale",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1268,6 +1415,7 @@
   },
   "testo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1276,6 +1424,7 @@
   },
   "tipo_provvedimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1284,6 +1433,7 @@
   },
   "titolo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1294,6 +1444,7 @@
  "cerca_giurisprudenza": {
   "anno_a": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1302,6 +1453,7 @@
   },
   "anno_da": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1310,6 +1462,7 @@
   },
   "archivio": {
    "default": "tutti",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1318,6 +1471,7 @@
   },
   "campo": {
    "default": "tutto",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1326,6 +1480,7 @@
   },
   "materia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1334,6 +1489,7 @@
   },
   "max_risultati": {
    "default": 5,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1342,6 +1498,7 @@
   },
   "modalita": {
    "default": "cerca",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1350,6 +1507,7 @@
   },
   "ordinamento": {
    "default": "rilevanza",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1358,6 +1516,7 @@
   },
   "pagina": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1366,6 +1525,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1374,6 +1534,7 @@
   },
   "sezione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1382,6 +1543,7 @@
   },
   "solo_sezioni_unite": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -1390,6 +1552,7 @@
   },
   "tipo_provvedimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1400,6 +1563,7 @@
  "cerca_giurisprudenza_amministrativa": {
   "anno": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1408,6 +1572,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1416,6 +1581,7 @@
   },
   "numero": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1424,6 +1590,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1432,6 +1599,7 @@
   },
   "sede": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1440,6 +1608,7 @@
   },
   "tipo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1450,6 +1619,7 @@
  "cerca_giurisprudenza_cgue": {
   "anno_a": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1458,6 +1628,7 @@
   },
   "anno_da": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1466,6 +1637,7 @@
   },
   "corte": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1474,6 +1646,7 @@
   },
   "materia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1482,6 +1655,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1490,6 +1664,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1498,6 +1673,7 @@
   },
   "tipo_documento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1508,6 +1684,7 @@
  "cerca_giurisprudenza_tributaria": {
   "criterio": {
    "default": "tutti",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1516,6 +1693,7 @@
   },
   "data_a": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1524,6 +1702,7 @@
   },
   "data_da": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1532,6 +1711,7 @@
   },
   "ente": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1540,6 +1720,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1548,6 +1729,7 @@
   },
   "numero": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1556,6 +1738,7 @@
   },
   "ordinamento": {
    "default": "rilevanza",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1564,6 +1747,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1572,6 +1756,7 @@
   },
   "tipo_provvedimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1582,6 +1767,7 @@
  "cerca_giurisprudenza_unificata": {
   "anno_a": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1590,6 +1776,7 @@
   },
   "anno_da": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1598,6 +1785,7 @@
   },
   "fonti": {
    "default": "tutte",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1606,6 +1794,7 @@
   },
   "max_risultati": {
    "default": 5,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1614,6 +1803,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1622,6 +1812,7 @@
   },
   "tipo_provvedimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1632,6 +1823,7 @@
  "cerca_marchi": {
   "classi_nizza": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1640,6 +1832,7 @@
   },
   "max_risultati": {
    "default": 20,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1648,6 +1841,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1656,6 +1850,7 @@
   },
   "stato": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1664,6 +1859,7 @@
   },
   "uffici": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1674,6 +1870,7 @@
  "cerca_pronuncia_costituzionale": {
   "anno_a": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1682,6 +1879,7 @@
   },
   "anno_da": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1690,6 +1888,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1698,6 +1897,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1706,6 +1906,7 @@
   },
   "tipo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1716,6 +1917,7 @@
  "cerca_provvedimenti_garante": {
   "data_a": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1724,6 +1926,7 @@
   },
   "data_da": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1732,6 +1935,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1740,6 +1944,7 @@
   },
   "query": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1748,6 +1953,7 @@
   },
   "tipologia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1758,6 +1964,7 @@
  "cerca_ufficio_giudiziario": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -1766,6 +1973,7 @@
   },
   "comune": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1774,6 +1982,7 @@
   },
   "tipo": {
    "default": "tribunale",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1784,6 +1993,7 @@
  "cerdef_leggi_provvedimento": {
   "da_carattere": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -1792,6 +2002,7 @@
   },
   "guid": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1802,6 +2013,7 @@
  "cite_law": {
   "formato": {
    "default": "markdown",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1813,6 +2025,7 @@
   },
   "include_annotations": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -1821,6 +2034,7 @@
   },
   "reference": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1829,6 +2043,7 @@
   },
   "versione": {
    "default": "vigente",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1843,6 +2058,7 @@
  "codice_fiscale": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -1851,6 +2067,7 @@
   },
   "codice_catastale": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -1859,6 +2076,7 @@
   },
   "cognome": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1867,6 +2085,7 @@
   },
   "comune_nascita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1875,6 +2094,7 @@
   },
   "data_nascita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1883,6 +2103,7 @@
   },
   "nome": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1891,6 +2112,7 @@
   },
   "sesso": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1901,6 +2123,7 @@
  "codici_iscrizione_ruolo": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -1909,6 +2132,7 @@
   },
   "materia": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1919,6 +2143,7 @@
  "compenso_ctu": {
   "giorni_lavorativi": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "integer"
@@ -1927,6 +2152,7 @@
   },
   "ore_lavoro": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -1935,6 +2161,7 @@
   },
   "tipo_incarico": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -1943,6 +2170,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -1953,6 +2181,7 @@
  "compenso_curatore_fallimentare": {
   "attivo_realizzato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -1961,6 +2190,7 @@
   },
   "passivo_accertato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -1971,6 +2201,7 @@
  "compenso_delegati_vendite": {
   "prezzo_aggiudicazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -1979,6 +2210,7 @@
   },
   "tipo_vendita": {
    "default": "immobili",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1989,6 +2221,7 @@
  "compenso_mediatore_familiare": {
   "complessita": {
    "default": "media",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -1997,6 +2230,7 @@
   },
   "n_incontri": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2005,6 +2239,7 @@
   },
   "n_mediandi": {
    "default": 2,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2013,6 +2248,7 @@
   },
   "tariffa_incontro": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -2023,6 +2259,7 @@
  "compenso_occ": {
   "attivo": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -2031,6 +2268,7 @@
   },
   "importo_attribuito_creditori": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -2039,6 +2277,7 @@
   },
   "passivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2047,6 +2286,7 @@
   },
   "tipo": {
    "default": "ristrutturazione",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2057,6 +2297,7 @@
  "compenso_orario": {
   "arrotondamento": {
    "default": "mezz_ora",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2065,6 +2306,7 @@
   },
   "minuti": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2073,6 +2315,7 @@
   },
   "ore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2081,6 +2324,7 @@
   },
   "tariffa_oraria": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2091,6 +2335,7 @@
  "competenza_giudice": {
   "materia": {
    "default": "civile",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2099,6 +2344,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2109,6 +2355,7 @@
  "composizione_negoziata": {
   "attivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2117,6 +2364,7 @@
   },
   "debito_totale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2125,6 +2373,7 @@
   },
   "dipendenti": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2133,6 +2382,7 @@
   },
   "fatturato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2141,6 +2391,7 @@
   },
   "procedimento_regolazione_pendente": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -2149,6 +2400,7 @@
   },
   "rinuncia_domanda_ultimi_4_mesi": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -2157,6 +2409,7 @@
   },
   "tipo_impresa": {
    "default": "commerciale",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2167,6 +2420,7 @@
  "concordato_preventivo": {
   "creditori_chirografari": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2175,6 +2429,7 @@
   },
   "creditori_privilegiati": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2183,6 +2438,7 @@
   },
   "proposta_pct_chirografari": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2191,6 +2447,7 @@
   },
   "proposta_pct_privilegiati": {
    "default": 100.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -2199,6 +2456,7 @@
   },
   "tipo": {
    "default": "continuita",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2209,6 +2467,7 @@
  "confronto_investimenti": {
   "importo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2217,6 +2476,7 @@
   },
   "investimenti": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -2227,6 +2487,7 @@
  "conta_giorni": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2235,6 +2496,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2243,6 +2505,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2251,6 +2514,7 @@
   },
   "tipo": {
    "default": "calendario",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2261,6 +2525,7 @@
  "contributo_unificato": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2269,6 +2534,7 @@
   },
   "grado": {
    "default": "primo",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2277,6 +2543,7 @@
   },
   "reddito_oltre_soglia_lavoro": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -2285,6 +2552,7 @@
   },
   "tabella_contributo_unificato": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "object"
@@ -2293,6 +2561,7 @@
   },
   "tipo_procedimento": {
    "default": "cognizione",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2301,6 +2570,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2311,6 +2581,7 @@
  "conversione_pena": {
   "direzione": {
    "default": "detentiva_a_pecuniaria",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2319,6 +2590,7 @@
   },
   "importo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2327,6 +2599,7 @@
   },
   "tipo_pena": {
    "default": "reclusione",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2337,6 +2610,7 @@
  "copie_processo_tributario": {
   "n_pagine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2345,6 +2619,7 @@
   },
   "tipo": {
    "default": "semplice",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2353,6 +2628,7 @@
   },
   "urgente": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -2363,6 +2639,7 @@
  "costi_costituzione": {
   "tipo_societa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2373,6 +2650,7 @@
  "costo_lavoro": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2381,6 +2659,7 @@
   },
   "retribuzione_lorda_annua": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2389,6 +2668,7 @@
   },
   "tipo_contratto": {
    "default": "dipendente",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2399,6 +2679,7 @@
  "danno_biologico_macro": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2407,6 +2688,7 @@
   },
   "eta_vittima": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2415,6 +2697,7 @@
   },
   "percentuale_invalidita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2423,6 +2706,7 @@
   },
   "personalizzazione_pct": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -2433,6 +2717,7 @@
  "danno_biologico_micro": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2441,6 +2726,7 @@
   },
   "eta_vittima": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2449,6 +2735,7 @@
   },
   "giorni_itp25": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2457,6 +2744,7 @@
   },
   "giorni_itp50": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2465,6 +2753,7 @@
   },
   "giorni_itp75": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2473,6 +2762,7 @@
   },
   "giorni_itt": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2481,6 +2771,7 @@
   },
   "percentuale_invalidita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2489,6 +2780,7 @@
   },
   "personalizzazione_pct": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -2499,6 +2791,7 @@
  "danno_non_patrimoniale": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2507,6 +2800,7 @@
   },
   "danno_esistenziale_pct": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -2515,6 +2809,7 @@
   },
   "danno_morale_pct": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -2523,6 +2818,7 @@
   },
   "eta_vittima": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2531,6 +2827,7 @@
   },
   "giorni_itt": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2539,6 +2836,7 @@
   },
   "percentuale_invalidita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2547,6 +2845,7 @@
   },
   "spese_mediche": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -2555,6 +2854,7 @@
   },
   "tipo_danno": {
    "default": "biologico",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2565,6 +2865,7 @@
  "danno_parentale": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2573,6 +2874,7 @@
   },
   "personalizzazione_pct": {
    "default": 50,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -2581,6 +2883,7 @@
   },
   "superstite": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2589,6 +2892,7 @@
   },
   "tabella": {
    "default": "milano",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2597,6 +2901,7 @@
   },
   "vittima": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2607,6 +2912,7 @@
  "ddl_su_norma": {
   "legislatura": {
    "default": 19,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2615,6 +2921,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2623,6 +2930,7 @@
   },
   "riferimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2633,6 +2941,7 @@
  "decodifica_codice_fiscale": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2641,6 +2950,7 @@
   },
   "codice_fiscale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2649,6 +2959,7 @@
   },
   "mappa_comuni": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "object"
@@ -2659,6 +2970,7 @@
  "decreto_ingiuntivo": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2667,6 +2979,7 @@
   },
   "creditore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2675,6 +2988,7 @@
   },
   "debitore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2683,6 +2997,7 @@
   },
   "importo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2691,6 +3006,7 @@
   },
   "provvisoria_esecuzione": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -2699,6 +3015,7 @@
   },
   "reddito_oltre_soglia_lavoro": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -2707,6 +3024,7 @@
   },
   "tipo_credito": {
    "default": "ordinario",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2717,6 +3035,7 @@
  "decurtazione_punti_patente": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2725,6 +3044,7 @@
   },
   "tabella_violazioni": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "object"
@@ -2733,6 +3053,7 @@
   },
   "violazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2743,6 +3064,7 @@
  "detrazione_altri_familiari": {
   "n_familiari": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2751,6 +3073,7 @@
   },
   "reddito_complessivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2761,6 +3084,7 @@
  "detrazione_assegno_coniuge": {
   "reddito_complessivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2771,6 +3095,7 @@
  "detrazione_canone_locazione": {
   "canone_annuo": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -2779,6 +3104,7 @@
   },
   "reddito_complessivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2787,6 +3113,7 @@
   },
   "tipo_contratto": {
    "default": "libero",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2797,6 +3124,7 @@
  "detrazione_coniuge": {
   "reddito_complessivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2807,6 +3135,7 @@
  "detrazione_figli": {
   "n_figli_disabili": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2815,6 +3144,7 @@
   },
   "n_figli_over21": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2823,6 +3153,7 @@
   },
   "reddito_complessivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2833,6 +3164,7 @@
  "detrazione_lavoro_dipendente": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -2841,6 +3173,7 @@
   },
   "giorni_lavoro": {
    "default": 365,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2849,6 +3182,7 @@
   },
   "reddito_complessivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2857,6 +3191,7 @@
   },
   "tempo_determinato": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -2867,6 +3202,7 @@
  "detrazione_pensione": {
   "giorni": {
    "default": 365,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -2875,6 +3211,7 @@
   },
   "reddito_complessivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -2885,6 +3222,7 @@
  "dichiarazione_553_cpc": {
   "debitore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2893,6 +3231,7 @@
   },
   "procedura": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2901,6 +3240,7 @@
   },
   "terzo_pignorato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2909,6 +3249,7 @@
   },
   "tipo_rapporto": {
    "default": "conto_corrente",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2919,6 +3260,7 @@
  "diritti_copia": {
   "formato": {
    "default": "digitale",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2927,6 +3269,7 @@
   },
   "n_pagine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -2935,6 +3278,7 @@
   },
   "tipo": {
    "default": "semplice",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2943,6 +3287,7 @@
   },
   "urgente": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -2953,6 +3298,7 @@
  "download_law_pdf": {
   "reference": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2963,6 +3309,7 @@
  "elenco_misure_nazionali": {
   "direttiva": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2971,6 +3318,7 @@
   },
   "paese": {
    "default": "ITA",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -2981,6 +3329,7 @@
  "equo_indennizzo": {
   "categoria_tabella": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -2989,6 +3338,7 @@
   },
   "eta_evento": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "integer"
@@ -2997,6 +3347,7 @@
   },
   "pensione_privilegiata": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -3005,6 +3356,7 @@
   },
   "percentuale_invalidita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -3013,6 +3365,7 @@
   },
   "stipendio_annuo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -3023,6 +3376,7 @@
  "esporta_atto_docx": {
   "autore": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3031,6 +3385,7 @@
   },
   "testo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3039,6 +3394,7 @@
   },
   "titolo": {
    "default": "Atto",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3049,6 +3405,7 @@
  "fascicolo_di_parte": {
   "avvocato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3057,6 +3414,7 @@
   },
   "controparte": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3065,6 +3423,7 @@
   },
   "parte": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3073,6 +3432,7 @@
   },
   "rg_numero": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -3081,6 +3441,7 @@
   },
   "tribunale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3091,6 +3452,7 @@
  "fattura_avvocato": {
   "cpa": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -3099,6 +3461,7 @@
   },
   "imponibile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -3107,6 +3470,7 @@
   },
   "regime": {
    "default": "ordinario",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3117,6 +3481,7 @@
  "fattura_enasarco": {
   "agente_con_collaboratori": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -3125,6 +3490,7 @@
   },
   "anno": {
    "default": 2026,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -3133,6 +3499,7 @@
   },
   "provvigioni": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -3141,6 +3508,7 @@
   },
   "provvigioni_gia_fatturate_anno": {
    "default": 0.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -3149,6 +3517,7 @@
   },
   "tipo_agente": {
    "default": "monocommittente",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3159,6 +3528,7 @@
  "fattura_professionista": {
   "imponibile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -3167,6 +3537,7 @@
   },
   "regime": {
    "default": "ordinario",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3175,6 +3546,7 @@
   },
   "tipo": {
    "default": "ingegnere",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3185,6 +3557,7 @@
  "fetch_act_index": {
   "reference": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3195,6 +3568,7 @@
  "fetch_full_act": {
   "da_carattere": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -3203,6 +3577,7 @@
   },
   "reference": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3213,6 +3588,7 @@
  "fetch_law_annotations": {
   "act_number": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3221,6 +3597,7 @@
   },
   "act_type": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3229,6 +3606,7 @@
   },
   "article": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3237,6 +3615,7 @@
   },
   "date": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3247,6 +3626,7 @@
  "fetch_law_article": {
   "act_number": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3255,6 +3635,7 @@
   },
   "act_type": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3263,6 +3644,7 @@
   },
   "article": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3271,6 +3653,7 @@
   },
   "date": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3281,6 +3664,7 @@
  "fine_pena": {
   "data_inizio_pena": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3289,6 +3673,7 @@
   },
   "giorni_presofferto": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -3297,6 +3682,7 @@
   },
   "liberazione_anticipata": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -3305,6 +3691,7 @@
   },
   "pena_totale_mesi": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -3315,6 +3702,7 @@
  "genera_dpa": {
   "categorie_dati": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3323,6 +3711,7 @@
   },
   "categorie_interessati": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3331,6 +3720,7 @@
   },
   "durata": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3339,6 +3729,7 @@
   },
   "misure_sicurezza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3347,6 +3738,7 @@
   },
   "oggetto": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3355,6 +3747,7 @@
   },
   "responsabile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3363,6 +3756,7 @@
   },
   "sub_responsabili": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -3371,6 +3765,7 @@
   },
   "titolare": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3381,6 +3776,7 @@
  "genera_dpia": {
   "descrizione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3389,6 +3785,7 @@
   },
   "finalita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3397,6 +3794,7 @@
   },
   "misure_mitigazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3405,6 +3803,7 @@
   },
   "necessita_proporzionalita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3413,6 +3812,7 @@
   },
   "rischi": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3421,6 +3821,7 @@
   },
   "titolare": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3431,6 +3832,7 @@
  "genera_informativa_cookie": {
   "cookie_analytics": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -3439,6 +3841,7 @@
   },
   "cookie_profilazione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -3447,6 +3850,7 @@
   },
   "cookie_tecnici": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3455,6 +3859,7 @@
   },
   "sito_web": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3463,6 +3868,7 @@
   },
   "titolare": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3473,6 +3879,7 @@
  "genera_informativa_dipendenti": {
   "dpo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3481,6 +3888,7 @@
   },
   "geolocalizzazione": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -3489,6 +3897,7 @@
   },
   "strumenti_aziendali": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -3497,6 +3906,7 @@
   },
   "titolare": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3505,6 +3915,7 @@
   },
   "videosorveglianza": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -3515,6 +3926,7 @@
  "genera_informativa_privacy": {
   "basi_giuridiche": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3523,6 +3935,7 @@
   },
   "categorie_dati": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3531,6 +3944,7 @@
   },
   "conferimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3539,6 +3953,7 @@
   },
   "decisioni_automatizzate": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3547,6 +3962,7 @@
   },
   "destinatari": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3555,6 +3971,7 @@
   },
   "diritti_esercitabili": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -3563,6 +3980,7 @@
   },
   "dpo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3571,6 +3989,7 @@
   },
   "finalita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3579,6 +3998,7 @@
   },
   "fonte_dati": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3587,6 +4007,7 @@
   },
   "garanzia_trasferimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3595,6 +4016,7 @@
   },
   "legittimi_interessi": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3603,6 +4025,7 @@
   },
   "periodo_conservazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3611,6 +4034,7 @@
   },
   "tipo": {
    "default": "art13",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3619,6 +4043,7 @@
   },
   "titolare": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3627,6 +4052,7 @@
   },
   "trasferimento_extra_ue": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3637,6 +4063,7 @@
  "genera_informativa_videosorveglianza": {
   "aree_riprese": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3645,6 +4072,7 @@
   },
   "dpo": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -3653,6 +4081,7 @@
   },
   "finalita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3661,6 +4090,7 @@
   },
   "informativa_estesa_dove": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -3669,6 +4099,7 @@
   },
   "tempo_conservazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3677,6 +4108,7 @@
   },
   "titolare": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3687,6 +4119,7 @@
  "genera_modello_atto": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -3695,6 +4128,7 @@
   },
   "parametri": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "object"
@@ -3703,6 +4137,7 @@
   },
   "tipo_atto": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3713,6 +4148,7 @@
  "genera_notifica_data_breach": {
   "categorie_dati": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3721,6 +4157,7 @@
   },
   "conseguenze": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3729,6 +4166,7 @@
   },
   "data_scoperta": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3737,6 +4175,7 @@
   },
   "data_violazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3745,6 +4184,7 @@
   },
   "descrizione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3753,6 +4193,7 @@
   },
   "dpo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3761,6 +4202,7 @@
   },
   "misure_adottate": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3769,6 +4211,7 @@
   },
   "n_interessati": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -3777,6 +4220,7 @@
   },
   "n_registrazioni": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "integer"
@@ -3785,6 +4229,7 @@
   },
   "punto_contatto": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3793,6 +4238,7 @@
   },
   "titolare": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3803,6 +4249,7 @@
  "genera_procura_liti_docx": {
   "controparte": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3811,6 +4258,7 @@
   },
   "data_documento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3819,6 +4267,7 @@
   },
   "difensori": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3827,6 +4276,7 @@
   },
   "domicilio_studio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3835,6 +4285,7 @@
   },
   "fax": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3843,6 +4294,7 @@
   },
   "firmatario_cf": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3851,6 +4303,7 @@
   },
   "firmatario_nome": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3859,6 +4312,7 @@
   },
   "firmatario_qualifica": {
    "default": "legale rappresentante",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3867,6 +4321,7 @@
   },
   "luogo": {
    "default": "Milano",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3875,6 +4330,7 @@
   },
   "mandante_cf_piva": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3883,6 +4339,7 @@
   },
   "mandante_denominazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3891,6 +4348,7 @@
   },
   "mandante_ente": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "boolean"
@@ -3899,6 +4357,7 @@
   },
   "mandante_sede": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3907,6 +4366,7 @@
   },
   "pec": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3917,6 +4377,7 @@
  "genera_quotazione_docx": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -3925,6 +4386,7 @@
   },
   "accettazione_denominazione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3933,6 +4395,7 @@
   },
   "cliente_denominazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3941,6 +4404,7 @@
   },
   "cliente_indirizzo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3949,6 +4413,7 @@
   },
   "compenso_fase_introduttiva": {
    "default": 165.5,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -3957,6 +4422,7 @@
   },
   "compenso_fase_trattazione": {
    "default": 283.5,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -3965,6 +4431,7 @@
   },
   "contributo_unificato": {
    "default": -1,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -3973,6 +4440,7 @@
   },
   "data_documento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -3981,6 +4449,7 @@
   },
   "debitore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -3989,6 +4458,7 @@
   },
   "difensori": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -3997,6 +4467,7 @@
   },
   "livello": {
    "default": "minimi",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4005,6 +4476,7 @@
   },
   "luogo": {
    "default": "Milano",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4013,6 +4485,7 @@
   },
   "tipo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4021,6 +4494,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4031,6 +4505,7 @@
  "genera_registro_trattamenti": {
   "base_giuridica": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4039,6 +4514,7 @@
   },
   "categorie_dati": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -4047,6 +4523,7 @@
   },
   "categorie_interessati": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -4055,6 +4532,7 @@
   },
   "contatti_titolare": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4063,6 +4541,7 @@
   },
   "contitolare": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4071,6 +4550,7 @@
   },
   "destinatari": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -4079,6 +4559,7 @@
   },
   "dpo": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4087,6 +4568,7 @@
   },
   "finalita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4095,6 +4577,7 @@
   },
   "misure_sicurezza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -4103,6 +4586,7 @@
   },
   "rappresentante": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4111,6 +4595,7 @@
   },
   "termine_cancellazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4119,6 +4604,7 @@
   },
   "titolare": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4127,6 +4613,7 @@
   },
   "trasferimenti": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4135,6 +4622,7 @@
   },
   "trattamento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4145,6 +4633,7 @@
  "genera_report_fornitori": {
   "cliente": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4153,6 +4642,7 @@
   },
   "data_analisi": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4161,6 +4651,7 @@
   },
   "file_sorgente": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4169,6 +4660,7 @@
   },
   "fornitori": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -4177,6 +4669,7 @@
   },
   "nome_file": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4187,6 +4680,7 @@
  "get_eu_basis": {
   "atto": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4197,6 +4691,7 @@
  "get_italian_implementation": {
   "direttiva": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4207,6 +4702,7 @@
  "giurisprudenza_amm_su_norma": {
   "anno_da": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4215,6 +4711,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4223,6 +4720,7 @@
   },
   "riferimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4231,6 +4729,7 @@
   },
   "sede": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4241,6 +4740,7 @@
  "giurisprudenza_articolo": {
   "anno_a": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4249,6 +4749,7 @@
   },
   "anno_da": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4257,6 +4758,7 @@
   },
   "archivio": {
    "default": "tutti",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4265,6 +4767,7 @@
   },
   "max_risultati": {
    "default": 5,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4273,6 +4776,7 @@
   },
   "riferimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4283,6 +4787,7 @@
  "giurisprudenza_cgue_su_norma": {
   "anno_da": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4291,6 +4796,7 @@
   },
   "corte": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4299,6 +4805,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4307,6 +4814,7 @@
   },
   "riferimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4317,6 +4825,7 @@
  "giurisprudenza_su_norma": {
   "anno_a": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4325,6 +4834,7 @@
   },
   "anno_da": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4333,6 +4843,7 @@
   },
   "archivio": {
    "default": "tutti",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4341,6 +4852,7 @@
   },
   "max_risultati": {
    "default": 5,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4349,6 +4861,7 @@
   },
   "pagina": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4357,6 +4870,7 @@
   },
   "riferimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4365,6 +4879,7 @@
   },
   "solo_sezioni_unite": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -4375,6 +4890,7 @@
  "grado_parentela": {
   "relazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4385,6 +4901,7 @@
  "gratuito_patrocinio": {
   "ambito": {
    "default": "civile",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4393,6 +4910,7 @@
   },
   "diritti_personalita": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -4401,6 +4919,7 @@
   },
   "interessi_in_conflitto": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -4409,6 +4928,7 @@
   },
   "n_familiari_conviventi": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4417,6 +4937,7 @@
   },
   "redditi_familiari": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -4425,6 +4946,7 @@
   },
   "reddito_richiedente": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4433,6 +4955,7 @@
   },
   "vittima_violenza": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -4443,6 +4966,7 @@
  "imposta_registro_locazioni": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4451,6 +4975,7 @@
   },
   "canone_annuo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4459,6 +4984,7 @@
   },
   "durata_anni": {
    "default": 4,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -4467,6 +4993,7 @@
   },
   "prima_registrazione": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -4475,6 +5002,7 @@
   },
   "tipo_contratto": {
    "default": "libero",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4485,6 +5013,7 @@
  "imposte_compravendita": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4493,6 +5022,7 @@
   },
   "aliquote_registro": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "object"
@@ -4501,6 +5031,7 @@
   },
   "da_costruttore": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -4509,6 +5040,7 @@
   },
   "prezzo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4517,6 +5049,7 @@
   },
   "prima_casa": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -4525,6 +5058,7 @@
   },
   "rendita_catastale": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -4533,6 +5067,7 @@
   },
   "tipo_immobile": {
    "default": "abitazione",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4543,6 +5078,7 @@
  "imposte_successione": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4551,6 +5087,7 @@
   },
   "aliquote_franchigie": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -4559,6 +5096,7 @@
   },
   "immobili": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -4567,6 +5105,7 @@
   },
   "parentela": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4575,6 +5114,7 @@
   },
   "prima_casa": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -4583,6 +5123,7 @@
   },
   "valore_beni": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4593,6 +5134,7 @@
  "indennita_licenziamento": {
   "anni_servizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4601,6 +5143,7 @@
   },
   "dimensione_azienda": {
    "default": "grande",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4609,6 +5152,7 @@
   },
   "retribuzione_mensile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4617,6 +5161,7 @@
   },
   "tipo": {
    "default": "indennitario",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4627,6 +5172,7 @@
  "indennita_preavviso": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4635,6 +5181,7 @@
   },
   "anzianita_anni": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4643,6 +5190,7 @@
   },
   "ccnl": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4651,6 +5199,7 @@
   },
   "giorni_preavviso": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -4659,6 +5208,7 @@
   },
   "livello": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4667,6 +5217,7 @@
   },
   "retribuzione_mensile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4675,6 +5226,7 @@
   },
   "tipo": {
    "default": "licenziamento",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4685,6 +5237,7 @@
  "indice_documenti": {
   "documenti": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -4695,6 +5248,7 @@
  "inflazione_titoli_stato": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4703,6 +5257,7 @@
   },
   "capitale_investito": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4711,6 +5266,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4719,6 +5275,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4727,6 +5284,7 @@
   },
   "rendimento_lordo_annuo_pct": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4737,6 +5295,7 @@
  "interessi_acconti": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4745,6 +5304,7 @@
   },
   "acconti": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -4753,6 +5313,7 @@
   },
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4761,6 +5322,7 @@
   },
   "contratto_ante_2013": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "boolean"
@@ -4769,6 +5331,7 @@
   },
   "data_domanda": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4777,6 +5340,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4785,6 +5349,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4793,6 +5358,7 @@
   },
   "imputazione": {
    "default": "interessi",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4801,6 +5367,7 @@
   },
   "saggio": {
    "default": "legale",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4811,6 +5378,7 @@
  "interessi_corso_causa": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4819,6 +5387,7 @@
   },
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4827,6 +5396,7 @@
   },
   "data_citazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4835,6 +5405,7 @@
   },
   "data_pagamento": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4843,6 +5414,7 @@
   },
   "data_sentenza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4853,6 +5425,7 @@
  "interessi_legali": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4861,6 +5434,7 @@
   },
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4869,6 +5443,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4877,6 +5452,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4885,6 +5461,7 @@
   },
   "tipo": {
    "default": "semplici",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4895,6 +5472,7 @@
  "interessi_mora": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4903,6 +5481,7 @@
   },
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4911,6 +5490,7 @@
   },
   "contratto_ante_2013": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "boolean"
@@ -4919,6 +5499,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4927,6 +5508,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4937,6 +5519,7 @@
  "interessi_tasso_fisso": {
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4945,6 +5528,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4953,6 +5537,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -4961,6 +5546,7 @@
   },
   "tasso_annuo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4969,6 +5555,7 @@
   },
   "tipo": {
    "default": "semplici",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -4979,6 +5566,7 @@
  "interessi_vari_capitale_rivalutato": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -4987,6 +5575,7 @@
   },
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -4995,6 +5584,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5003,6 +5593,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5011,6 +5602,7 @@
   },
   "tasso_personalizzato": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -5021,6 +5613,7 @@
  "istanza_visibilita_fascicolo": {
   "avvocato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5029,6 +5622,7 @@
   },
   "motivo": {
    "default": "costituzione",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5037,6 +5631,7 @@
   },
   "parte": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5045,6 +5640,7 @@
   },
   "rg_numero": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5053,6 +5649,7 @@
   },
   "tribunale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5063,6 +5660,7 @@
  "iter_ddl": {
   "atto": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5071,6 +5669,7 @@
   },
   "legislatura": {
    "default": 19,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5081,6 +5680,7 @@
  "leggi_atto_anac": {
   "anno": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5089,6 +5689,7 @@
   },
   "numero": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5097,6 +5698,7 @@
   },
   "riferimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5105,6 +5707,7 @@
   },
   "tipologia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5115,6 +5718,7 @@
  "leggi_atto_gazzetta": {
   "codice_redazionale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5123,6 +5727,7 @@
   },
   "da_carattere": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5131,6 +5736,7 @@
   },
   "data_pubblicazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5139,6 +5745,7 @@
   },
   "serie": {
    "default": "serie_generale",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5147,6 +5754,7 @@
   },
   "solo_metadati": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -5157,6 +5765,7 @@
  "leggi_delibera_consob": {
   "da_carattere": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5165,6 +5774,7 @@
   },
   "numero": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5175,6 +5785,7 @@
  "leggi_deliberazione_corte_conti": {
   "anno": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5183,6 +5794,7 @@
   },
   "da_carattere": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5191,6 +5803,7 @@
   },
   "id_deliberazione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5199,6 +5812,7 @@
   },
   "numero": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5207,6 +5821,7 @@
   },
   "sezione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5217,6 +5832,7 @@
  "leggi_marchio": {
   "st13": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5227,6 +5843,7 @@
  "leggi_pronuncia_costituzionale": {
   "anno": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -5235,6 +5852,7 @@
   },
   "da_carattere": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5243,6 +5861,7 @@
   },
   "numero": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -5253,6 +5872,7 @@
  "leggi_provvedimento_amm": {
   "da_carattere": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5261,6 +5881,7 @@
   },
   "nome_file": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5269,6 +5890,7 @@
   },
   "nrg": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5277,6 +5899,7 @@
   },
   "sede": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5287,6 +5910,7 @@
  "leggi_provvedimento_garante": {
   "da_carattere": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5295,6 +5919,7 @@
   },
   "docweb_id": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -5305,6 +5930,7 @@
  "leggi_sentenza": {
   "anno": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -5313,6 +5939,7 @@
   },
   "archivio": {
    "default": "tutti",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5321,6 +5948,7 @@
   },
   "da_carattere": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5329,6 +5957,7 @@
   },
   "numero": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -5337,6 +5966,7 @@
   },
   "sezione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5347,6 +5977,7 @@
  "leggi_sentenza_cgue": {
   "cellar_uri": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5355,6 +5986,7 @@
   },
   "da_carattere": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5365,6 +5997,7 @@
  "lettera_adeguamento_canone": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -5373,6 +6006,7 @@
   },
   "canone_attuale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5381,6 +6015,7 @@
   },
   "conduttore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5389,6 +6024,7 @@
   },
   "data_adeguamento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5397,6 +6033,7 @@
   },
   "data_stipula": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5405,6 +6042,7 @@
   },
   "indirizzo_immobile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5413,6 +6051,7 @@
   },
   "locatore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5421,6 +6060,7 @@
   },
   "percentuale_istat": {
    "default": 75.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -5431,6 +6071,7 @@
  "lista_categorie_atti": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -5441,6 +6082,7 @@
  "mappa_orientamento": {
   "anno_da": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5449,6 +6091,7 @@
   },
   "archivio": {
    "default": "tutti",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5457,6 +6100,7 @@
   },
   "riferimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5467,6 +6111,7 @@
  "menomazioni_plurime": {
   "percentuali": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -5477,6 +6122,7 @@
  "modello_notula": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -5485,6 +6131,7 @@
   },
   "avvocato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5493,6 +6140,7 @@
   },
   "cliente": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5501,6 +6149,7 @@
   },
   "fasi": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -5509,6 +6158,7 @@
   },
   "livello": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5517,6 +6167,7 @@
   },
   "tipo_procedimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5525,6 +6176,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5535,6 +6187,7 @@
  "nota_precisazione_credito": {
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5543,6 +6196,7 @@
   },
   "creditore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5551,6 +6205,7 @@
   },
   "debitore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5559,6 +6214,7 @@
   },
   "interessi": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5567,6 +6223,7 @@
   },
   "procedura_esecutiva": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5575,6 +6232,7 @@
   },
   "spese_esecuzione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5583,6 +6241,7 @@
   },
   "spese_legali": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5593,6 +6252,7 @@
  "nota_spese": {
   "voci": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -5603,6 +6263,7 @@
  "note_iscrizione_ruolo": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -5611,6 +6272,7 @@
   },
   "convalida_sfratto": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -5619,6 +6281,7 @@
   },
   "reddito_oltre_soglia_lavoro": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -5627,6 +6290,7 @@
   },
   "tipo_procedimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5635,6 +6299,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -5645,6 +6310,7 @@
  "note_trattazione_scritta": {
   "avvocato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5653,6 +6319,7 @@
   },
   "conclusioni": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5661,6 +6328,7 @@
   },
   "data_provvedimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5669,6 +6337,7 @@
   },
   "data_udienza_sostituita": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5677,6 +6346,7 @@
   },
   "giudice": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5685,6 +6355,7 @@
   },
   "parte": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5693,6 +6364,7 @@
   },
   "rg_numero": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5701,6 +6373,7 @@
   },
   "termine_deposito": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5709,6 +6382,7 @@
   },
   "tribunale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5719,6 +6393,7 @@
  "offerta_conciliativa": {
   "anni_servizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5727,6 +6402,7 @@
   },
   "dimensione_azienda": {
    "default": "grande",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5735,6 +6411,7 @@
   },
   "retribuzione_mensile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5745,6 +6422,7 @@
  "orientamento_su_norma": {
   "anno_da": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5753,6 +6431,7 @@
   },
   "archivio": {
    "default": "tutti",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5761,6 +6440,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5769,6 +6449,7 @@
   },
   "riferimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5779,6 +6460,7 @@
  "orientamento_su_principio": {
   "anno_da": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5787,6 +6469,7 @@
   },
   "archivio": {
    "default": "tutti",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5795,6 +6478,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -5803,6 +6487,7 @@
   },
   "principio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5811,6 +6496,7 @@
   },
   "sezione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5821,6 +6507,7 @@
  "parcella_avvocato_civile": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -5829,6 +6516,7 @@
   },
   "fasi": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -5837,6 +6525,7 @@
   },
   "livello": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5845,6 +6534,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5855,6 +6545,7 @@
  "parcella_avvocato_penale": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -5863,6 +6554,7 @@
   },
   "competenza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -5871,6 +6563,7 @@
   },
   "fasi": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -5879,6 +6572,7 @@
   },
   "livello": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5889,6 +6583,7 @@
  "parcella_stragiudiziale": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -5897,6 +6592,7 @@
   },
   "livello": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5905,6 +6601,7 @@
   },
   "valore_pratica": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5915,6 +6612,7 @@
  "parcella_volontaria_giurisdizione": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -5923,6 +6621,7 @@
   },
   "fasi": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -5931,6 +6630,7 @@
   },
   "livello": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -5939,6 +6639,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5949,6 +6650,7 @@
  "pena_concordata": {
   "attenuanti_generiche": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -5957,6 +6659,7 @@
   },
   "diminuente_rito": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -5965,6 +6668,7 @@
   },
   "pena_base_mesi": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5975,6 +6679,7 @@
  "pensione_reversibilita": {
   "anno": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "integer"
@@ -5983,6 +6688,7 @@
   },
   "beneficiari": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "object"
@@ -5991,6 +6697,7 @@
   },
   "pensione_de_cuius": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -5999,6 +6706,7 @@
   },
   "reddito_beneficiario": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -6009,6 +6717,7 @@
  "pignoramento_stipendio": {
   "assegno_sociale_mensile": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -6017,6 +6726,7 @@
   },
   "pensione": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6025,6 +6735,7 @@
   },
   "stipendio_netto_mensile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6033,6 +6744,7 @@
   },
   "tipo_credito": {
    "default": "ordinario",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6043,6 +6755,7 @@
  "prescrizione_diritti": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6051,6 +6764,7 @@
   },
   "data_evento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6059,6 +6773,7 @@
   },
   "tipo_diritto": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6069,6 +6784,7 @@
  "prescrizione_reato": {
   "data_commissione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6077,6 +6793,7 @@
   },
   "data_impugnazione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6085,6 +6802,7 @@
   },
   "data_sentenza_appello": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6093,6 +6811,7 @@
   },
   "data_sentenza_primo_grado": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6101,6 +6820,7 @@
   },
   "interruzioni_giorni": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6109,6 +6829,7 @@
   },
   "pena_massima_anni": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6117,6 +6838,7 @@
   },
   "recidiva": {
    "default": "nessuna",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6125,6 +6847,7 @@
   },
   "sospensioni_giorni": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6133,6 +6856,7 @@
   },
   "tipo_reato": {
    "default": "delitto",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6143,6 +6867,7 @@
  "preventivo_civile": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6151,6 +6876,7 @@
   },
   "cpa": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6159,6 +6885,7 @@
   },
   "fasi": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -6167,6 +6894,7 @@
   },
   "iva": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6175,6 +6903,7 @@
   },
   "livello": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6183,6 +6912,7 @@
   },
   "spese_generali": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6191,6 +6921,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6201,6 +6932,7 @@
  "preventivo_stragiudiziale": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6209,6 +6941,7 @@
   },
   "cpa": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6217,6 +6950,7 @@
   },
   "iva": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6225,6 +6959,7 @@
   },
   "livello": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6233,6 +6968,7 @@
   },
   "spese_generali": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6241,6 +6977,7 @@
   },
   "valore_pratica": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6251,6 +6988,7 @@
  "preventivo_volontaria_giurisdizione": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6259,6 +6997,7 @@
   },
   "cpa": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6267,6 +7006,7 @@
   },
   "fasi": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -6275,6 +7015,7 @@
   },
   "iva": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6283,6 +7024,7 @@
   },
   "livello": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6291,6 +7033,7 @@
   },
   "spese_generali": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6299,6 +7042,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6309,6 +7053,7 @@
  "procura_alle_liti": {
   "avvocato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6317,6 +7062,7 @@
   },
   "cf_avvocato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6325,6 +7071,7 @@
   },
   "foro": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6333,6 +7080,7 @@
   },
   "oggetto_causa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6341,6 +7089,7 @@
   },
   "parte": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6349,6 +7098,7 @@
   },
   "tipo": {
    "default": "generale",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6359,6 +7109,7 @@
  "pronti_termine": {
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6367,6 +7118,7 @@
   },
   "giorni": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -6375,6 +7127,7 @@
   },
   "tasso_lordo_pct": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6383,6 +7136,7 @@
   },
   "tipo_sottostante": {
    "default": "titoli_stato",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6393,6 +7147,7 @@
  "pronunce_cost_su_norma": {
   "anno_a": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6401,6 +7156,7 @@
   },
   "anno_da": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6409,6 +7165,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6417,6 +7174,7 @@
   },
   "riferimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6427,6 +7185,7 @@
  "quorum_assembleari": {
   "capitale_presente": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -6435,6 +7194,7 @@
   },
   "capitale_totale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6443,6 +7203,7 @@
   },
   "convocazione": {
    "default": "prima",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6451,6 +7212,7 @@
   },
   "ricorso_mercato_capitale_rischio": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6459,6 +7221,7 @@
   },
   "tipo_delibera": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6467,6 +7230,7 @@
   },
   "tipo_societa": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6475,6 +7239,7 @@
   },
   "voti_favorevoli": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -6485,6 +7250,7 @@
  "rateizzazione_imposte": {
   "data_prima_rata": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6493,6 +7259,7 @@
   },
   "importo_totale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6501,6 +7268,7 @@
   },
   "n_rate": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -6509,6 +7277,7 @@
   },
   "tasso_interesse_annuo": {
    "default": 4.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -6519,6 +7288,7 @@
  "ravvedimento_operoso": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6527,6 +7297,7 @@
   },
   "data_scadenza": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6535,6 +7306,7 @@
   },
   "giorni_ritardo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -6543,6 +7315,7 @@
   },
   "imposta_dovuta": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6551,6 +7324,7 @@
   },
   "tipo": {
    "default": "omesso_versamento",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6561,6 +7335,7 @@
  "regime_forfettario": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6569,6 +7344,7 @@
   },
   "anni_attivita": {
    "default": 1,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6577,6 +7353,7 @@
   },
   "coefficiente_redditivita": {
    "default": 78,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -6585,6 +7362,7 @@
   },
   "contributi_inps": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -6593,6 +7371,7 @@
   },
   "ricavi": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6603,6 +7382,7 @@
  "relata_notifica_pec": {
   "atto_analogico": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6611,6 +7391,7 @@
   },
   "atto_notificato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6619,6 +7400,7 @@
   },
   "avvocato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6627,6 +7409,7 @@
   },
   "cf_avvocato": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6635,6 +7418,7 @@
   },
   "cf_parte": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6643,6 +7427,7 @@
   },
   "data_invio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6651,6 +7436,7 @@
   },
   "destinatario": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6659,6 +7445,7 @@
   },
   "elenco_pubblico": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6667,6 +7454,7 @@
   },
   "numero_ruolo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6675,6 +7463,7 @@
   },
   "parte_assistita": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6683,6 +7472,7 @@
   },
   "pec_destinatario": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6691,6 +7481,7 @@
   },
   "sezione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6699,6 +7490,7 @@
   },
   "ufficio_giudiziario": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6709,6 +7501,7 @@
  "rendimento_bot": {
   "commissione_pct": {
    "default": 0.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -6717,6 +7510,7 @@
   },
   "giorni_scadenza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -6725,6 +7519,7 @@
   },
   "prezzo_acquisto": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6733,6 +7528,7 @@
   },
   "valore_nominale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6743,6 +7539,7 @@
  "rendimento_btp": {
   "anni_scadenza": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6751,6 +7548,7 @@
   },
   "cedola_annua_pct": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6759,6 +7557,7 @@
   },
   "data_regolamento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6767,6 +7566,7 @@
   },
   "data_scadenza": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6775,6 +7575,7 @@
   },
   "frequenza_cedola": {
    "default": 2,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6783,6 +7584,7 @@
   },
   "prezzo_acquisto": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6791,6 +7593,7 @@
   },
   "valore_nominale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6801,6 +7604,7 @@
  "rendimento_buoni_postali": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6809,6 +7613,7 @@
   },
   "anni": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6817,6 +7622,7 @@
   },
   "eta_minore": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6825,6 +7631,7 @@
   },
   "importo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6833,6 +7640,7 @@
   },
   "serie": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6841,6 +7649,7 @@
   },
   "tipo": {
    "default": "ordinario",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6849,6 +7658,7 @@
   },
   "valore_portafoglio_buoni": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -6859,6 +7669,7 @@
  "ricerca_codici_ateco": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6867,6 +7678,7 @@
   },
   "keyword": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6877,6 +7689,7 @@
  "ricevuta_prestazione_occasionale": {
   "altra_previdenza_o_pensionato": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6885,6 +7698,7 @@
   },
   "anno": {
    "default": 2026,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -6893,6 +7707,7 @@
   },
   "committente": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6901,6 +7716,7 @@
   },
   "committente_sostituto_imposta": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -6909,6 +7725,7 @@
   },
   "compensi_occasionali_gia_percepiti_anno": {
    "default": 0.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -6917,6 +7734,7 @@
   },
   "compenso_lordo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6925,6 +7743,7 @@
   },
   "descrizione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6933,6 +7752,7 @@
   },
   "prestatore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -6943,6 +7763,7 @@
  "risarcimento_inail": {
   "percentuale_invalidita": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6951,6 +7772,7 @@
   },
   "retribuzione_annua": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6959,6 +7781,7 @@
   },
   "tipo": {
    "default": "permanente",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -6969,6 +7792,7 @@
  "ritenuta_acconto": {
   "aliquota": {
    "default": 20.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -6977,6 +7801,7 @@
   },
   "compenso_lordo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -6987,6 +7812,7 @@
  "rivalutazione_annuale_media": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -6995,6 +7821,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7003,6 +7830,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7011,6 +7839,7 @@
   },
   "importo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7021,6 +7850,7 @@
  "rivalutazione_mensile": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7029,6 +7859,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7037,6 +7868,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7045,6 +7877,7 @@
   },
   "importo_mensile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7055,6 +7888,7 @@
  "rivalutazione_monetaria": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7063,6 +7897,7 @@
   },
   "capitale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7071,6 +7906,7 @@
   },
   "con_interessi_legali": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7079,6 +7915,7 @@
   },
   "data_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7087,6 +7924,7 @@
   },
   "data_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7097,6 +7935,7 @@
  "rivalutazione_storica": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7105,6 +7944,7 @@
   },
   "anno_arrivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -7113,6 +7953,7 @@
   },
   "anno_partenza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -7121,6 +7962,7 @@
   },
   "importo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7131,6 +7973,7 @@
  "rivalutazione_tfr": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7139,6 +7982,7 @@
   },
   "anni_servizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -7147,6 +7991,7 @@
   },
   "anno_cessazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -7155,6 +8000,7 @@
   },
   "retribuzione_annua": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7165,6 +8011,7 @@
  "scadenza_processuale": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7173,6 +8020,7 @@
   },
   "data_evento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7181,6 +8029,7 @@
   },
   "giorni": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -7189,6 +8038,7 @@
   },
   "materia": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7197,6 +8047,7 @@
   },
   "sospensione_feriale": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7205,6 +8056,7 @@
   },
   "tipo": {
    "default": "calendario",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7215,6 +8067,7 @@
  "scadenze_impugnazioni": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7223,6 +8076,7 @@
   },
   "data_pubblicazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7231,6 +8085,7 @@
   },
   "materia": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7239,6 +8094,7 @@
   },
   "notificata": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7247,6 +8103,7 @@
   },
   "sospensione_feriale": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7255,6 +8112,7 @@
   },
   "tipo_impugnazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7265,6 +8123,7 @@
  "scadenze_licenziamento": {
   "data_impugnazione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7273,6 +8132,7 @@
   },
   "data_licenziamento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7281,6 +8141,7 @@
   },
   "data_rifiuto_conciliazione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7291,6 +8152,7 @@
  "scadenze_multe": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7299,6 +8161,7 @@
   },
   "data_notifica": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7307,6 +8170,7 @@
   },
   "tipo_ricorso": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7317,6 +8181,7 @@
  "scadenze_societarie": {
   "bilancio_differito": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7325,6 +8190,7 @@
   },
   "data_chiusura_esercizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7335,6 +8201,7 @@
  "scarica_pdf_gazzetta": {
   "data_pubblicazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7343,6 +8210,7 @@
   },
   "numero_gazzetta": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7351,6 +8219,7 @@
   },
   "serie": {
    "default": "serie_generale",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7361,6 +8230,7 @@
  "scorporo_iva": {
   "aliquota": {
    "default": 22,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -7369,6 +8239,7 @@
   },
   "importo_ivato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7379,6 +8250,7 @@
  "sfratto_morosita": {
   "canone_mensile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7387,6 +8259,7 @@
   },
   "conduttore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7395,6 +8268,7 @@
   },
   "data_contratto": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7403,6 +8277,7 @@
   },
   "immobile": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7411,6 +8286,7 @@
   },
   "locatore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7419,6 +8295,7 @@
   },
   "mensilita_insolute": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -7429,6 +8306,7 @@
  "soglie_organo_controllo_srl": {
   "attivo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7437,6 +8315,7 @@
   },
   "attivo_precedente": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -7445,6 +8324,7 @@
   },
   "bilancio_consolidato": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7453,6 +8333,7 @@
   },
   "controlla_societa_revisione": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7461,6 +8342,7 @@
   },
   "dipendenti": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -7469,6 +8351,7 @@
   },
   "dipendenti_precedente": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "integer"
@@ -7477,6 +8360,7 @@
   },
   "ricavi": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7485,6 +8369,7 @@
   },
   "ricavi_precedente": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -7495,6 +8380,7 @@
  "sollecito_pagamento": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7503,6 +8389,7 @@
   },
   "creditore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7511,6 +8398,7 @@
   },
   "data_contratto": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7519,6 +8407,7 @@
   },
   "data_scadenza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7527,6 +8416,7 @@
   },
   "data_sollecito": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7535,6 +8425,7 @@
   },
   "debitore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7543,6 +8434,7 @@
   },
   "importo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7551,6 +8443,7 @@
   },
   "tasso_mora": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -7561,6 +8454,7 @@
  "sommario_gazzetta": {
   "data_pubblicazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7569,6 +8463,7 @@
   },
   "numero_gazzetta": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7577,6 +8472,7 @@
   },
   "serie": {
    "default": "serie_generale",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7587,6 +8483,7 @@
  "spese_condominiali": {
   "immobile_locato": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7595,6 +8492,7 @@
   },
   "importo_totale": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7603,6 +8501,7 @@
   },
   "millesimi_proprietario": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7611,6 +8510,7 @@
   },
   "piani_edificio": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "integer"
@@ -7619,6 +8519,7 @@
   },
   "piano": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -7627,6 +8528,7 @@
   },
   "somma_altezze_edificio": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -7635,6 +8537,7 @@
   },
   "tipo_spesa": {
    "default": "ordinaria",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7645,6 +8548,7 @@
  "spese_mediazione": {
   "esito": {
    "default": "positivo",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7653,6 +8557,7 @@
   },
   "importo_tabella": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7661,6 +8566,7 @@
   },
   "mediazione_obbligatoria": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7669,6 +8575,7 @@
   },
   "momento": {
    "default": "primo_incontro",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7677,6 +8584,7 @@
   },
   "valore_controversia": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7687,6 +8595,7 @@
  "spese_trasferta_avvocati": {
   "costo_albergo": {
    "default": 0.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -7695,6 +8604,7 @@
   },
   "km_distanza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7703,6 +8613,7 @@
   },
   "mezzo": {
    "default": "auto",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7711,6 +8622,7 @@
   },
   "ore_assenza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7719,6 +8631,7 @@
   },
   "pedaggi_parcheggi": {
    "default": 0.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -7727,6 +8640,7 @@
   },
   "pernottamento": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7735,6 +8649,7 @@
   },
   "prezzo_carburante_litro": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -7746,6 +8661,7 @@
  "storia_norma": {
   "al": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7754,6 +8670,7 @@
   },
   "dal": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7762,6 +8679,7 @@
   },
   "formato": {
    "default": "testo",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7773,6 +8691,7 @@
   },
   "max_versioni": {
    "default": 20,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -7781,6 +8700,7 @@
   },
   "riferimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7791,6 +8711,7 @@
  "tariffe_mediazione": {
   "importo_tabella": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7799,6 +8720,7 @@
   },
   "mediazione_obbligatoria": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7807,6 +8729,7 @@
   },
   "valore_controversia": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7817,6 +8740,7 @@
  "tassazione_atti": {
   "contenuto": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -7825,6 +8749,7 @@
   },
   "credito_soggetto_iva": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7833,6 +8758,7 @@
   },
   "decreto_sostitutivo": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7841,6 +8767,7 @@
   },
   "mediazione": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7849,6 +8776,7 @@
   },
   "prima_casa": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7857,6 +8785,7 @@
   },
   "tipo_atto": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7865,6 +8794,7 @@
   },
   "valore": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7873,6 +8803,7 @@
   },
   "valore_causa": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -7883,6 +8814,7 @@
  "tasso_alcolemico": {
   "ore_trascorse": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7891,6 +8823,7 @@
   },
   "peso_kg": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7899,6 +8832,7 @@
   },
   "sesso": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7907,6 +8841,7 @@
   },
   "stomaco_pieno": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7915,6 +8850,7 @@
   },
   "unita_alcoliche": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -7925,6 +8861,7 @@
  "termini_183_190_cpc": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7933,6 +8870,7 @@
   },
   "data_udienza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -7941,6 +8879,7 @@
   },
   "materia": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7949,6 +8888,7 @@
   },
   "sospensione_feriale": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -7959,6 +8899,7 @@
  "termini_deposito_atti_appello": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7967,6 +8908,7 @@
   },
   "data_notifica_citazione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7975,6 +8917,7 @@
   },
   "data_notifica_sentenza": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7983,6 +8926,7 @@
   },
   "data_pubblicazione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7991,6 +8935,7 @@
   },
   "data_udienza": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -7999,6 +8944,7 @@
   },
   "materia": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8007,6 +8953,7 @@
   },
   "sospensione_feriale": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8017,6 +8964,7 @@
  "termini_deposito_ctu": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8025,6 +8973,7 @@
   },
   "data_conferimento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8033,6 +8982,7 @@
   },
   "giorni_osservazioni": {
    "default": 15,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8041,6 +8991,7 @@
   },
   "giorni_replica": {
    "default": 15,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8049,6 +9000,7 @@
   },
   "giorni_termine": {
    "default": 60,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8057,6 +9009,7 @@
   },
   "materia": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8065,6 +9018,7 @@
   },
   "sospensione_feriale": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8075,6 +9029,7 @@
  "termini_esecuzioni": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8083,6 +9038,7 @@
   },
   "data_notifica_titolo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8091,6 +9047,7 @@
   },
   "termine_precetto_giorni": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "integer"
@@ -8099,6 +9056,7 @@
   },
   "tipo": {
    "default": "pignoramento_mobiliare",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8109,6 +9067,7 @@
  "termini_memorie_repliche": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8117,6 +9076,7 @@
   },
   "data_udienza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8125,6 +9085,7 @@
   },
   "materia": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8133,6 +9094,7 @@
   },
   "sospensione_feriale": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8143,6 +9105,7 @@
  "termini_procedimento_semplificato": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8151,6 +9114,7 @@
   },
   "data_udienza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8159,6 +9123,7 @@
   },
   "giorni_memoria": {
    "default": 20,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8167,6 +9132,7 @@
   },
   "giorni_replica": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8175,6 +9141,7 @@
   },
   "materia": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8183,6 +9150,7 @@
   },
   "sospensione_feriale": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8193,6 +9161,7 @@
  "termini_processuali_civili": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8201,6 +9170,7 @@
   },
   "data_udienza": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8209,6 +9179,7 @@
   },
   "giorni": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "integer"
@@ -8217,6 +9188,7 @@
   },
   "materia": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8225,6 +9197,7 @@
   },
   "sospensione_feriale": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8233,6 +9206,7 @@
   },
   "tipo_termine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8243,6 +9217,7 @@
  "termini_separazione_divorzio": {
   "data_evento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8251,6 +9226,7 @@
   },
   "tipo": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8261,6 +9237,7 @@
  "test_crisi_impresa": {
   "contributi_inps_anno_precedente": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8269,6 +9246,7 @@
   },
   "debiti_fornitori_non_scaduti": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8277,6 +9255,7 @@
   },
   "debiti_fornitori_scaduti_90gg": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8285,6 +9264,7 @@
   },
   "debiti_vs_attivo_pct": {
    "default": 0.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -8293,6 +9273,7 @@
   },
   "debito_ader": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8301,6 +9282,7 @@
   },
   "debito_inail": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8309,6 +9291,7 @@
   },
   "debito_inps": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8317,6 +9300,7 @@
   },
   "debito_iva_ade": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8325,6 +9309,7 @@
   },
   "dscr": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8333,6 +9318,7 @@
   },
   "esposizioni_scadute_pct": {
    "default": 0.0,
+   "null": false,
    "required": false,
    "types": [
     "number"
@@ -8341,6 +9327,7 @@
   },
   "forma_giuridica": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8349,6 +9336,7 @@
   },
   "giorni_ritardo_ade": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8357,6 +9345,7 @@
   },
   "giorni_ritardo_ader": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8365,6 +9354,7 @@
   },
   "giorni_ritardo_inail": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8373,6 +9363,7 @@
   },
   "giorni_ritardo_inps": {
    "default": 0,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8381,6 +9372,7 @@
   },
   "impresa_con_lavoratori": {
    "default": true,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8389,6 +9381,7 @@
   },
   "monte_retribuzioni_mensile": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8397,6 +9390,7 @@
   },
   "retribuzioni_scadute_30gg": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8405,6 +9399,7 @@
   },
   "volume_affari_anno_precedente": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "number"
@@ -8415,6 +9410,7 @@
  "testimonianza_scritta": {
   "capitoli_prova": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -8423,6 +9419,7 @@
   },
   "ordinanza_ammissione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8431,6 +9428,7 @@
   },
   "procedimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8439,6 +9437,7 @@
   },
   "teste": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8449,6 +9448,7 @@
  "ultime_deliberazioni_corte_conti": {
   "max_risultati": {
    "default": 5,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8457,6 +9457,7 @@
   },
   "sezione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8467,6 +9468,7 @@
  "ultime_delibere_consob": {
   "argomento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8487,6 +9489,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8495,6 +9498,7 @@
   },
   "tipologia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8514,6 +9518,7 @@
  "ultime_gazzette": {
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8522,6 +9527,7 @@
   },
   "serie": {
    "default": "serie_generale",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8532,6 +9538,7 @@
  "ultime_pronunce": {
   "archivio": {
    "default": "tutti",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8540,6 +9547,7 @@
   },
   "materia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8548,6 +9556,7 @@
   },
   "max_risultati": {
    "default": 5,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8556,6 +9565,7 @@
   },
   "sezione": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8564,6 +9574,7 @@
   },
   "solo_sezioni_unite": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8572,6 +9583,7 @@
   },
   "tipo_provvedimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8582,6 +9594,7 @@
  "ultime_pronunce_cost": {
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8590,6 +9603,7 @@
   },
   "tipo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8600,6 +9614,7 @@
  "ultime_sentenze_cgue": {
   "corte": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8608,6 +9623,7 @@
   },
   "materia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8616,6 +9632,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8624,6 +9641,7 @@
   },
   "tipo_documento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8634,6 +9652,7 @@
  "ultime_sentenze_tributarie": {
   "ente": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8642,6 +9661,7 @@
   },
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8650,6 +9670,7 @@
   },
   "tipo_provvedimento": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8660,6 +9681,7 @@
  "ultimi_atti_anac": {
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8668,6 +9690,7 @@
   },
   "tipologia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8678,6 +9701,7 @@
  "ultimi_provvedimenti_amm": {
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8686,6 +9710,7 @@
   },
   "sede": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8694,6 +9719,7 @@
   },
   "tipo": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8704,6 +9730,7 @@
  "ultimi_provvedimenti_garante": {
   "max_risultati": {
    "default": 10,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8712,6 +9739,7 @@
   },
   "tipologia": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8722,6 +9750,7 @@
  "valutazione_data_breach": {
   "categorie_dati": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "array"
@@ -8730,6 +9759,7 @@
   },
   "dati_particolari": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8738,6 +9768,7 @@
   },
   "impatto": {
    "default": "medio",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8746,6 +9777,7 @@
   },
   "misure_protezione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "array"
@@ -8754,6 +9786,7 @@
   },
   "n_interessati": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -8762,6 +9795,7 @@
   },
   "tipo_violazione": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8772,6 +9806,7 @@
  "variazioni_istat": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8780,6 +9815,7 @@
   },
   "anno_fine": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -8788,6 +9824,7 @@
   },
   "anno_inizio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "integer"
@@ -8798,6 +9835,7 @@
  "verbale_mensile": {
   "months": {
    "default": 6,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8808,6 +9846,7 @@
  "verifica_anteriorita_marchio": {
   "classi_nizza": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8816,6 +9855,7 @@
   },
   "max_risultati": {
    "default": 50,
+   "null": false,
    "required": false,
    "types": [
     "integer"
@@ -8824,6 +9864,7 @@
   },
   "nome": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8832,6 +9873,7 @@
   },
   "uffici": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8842,6 +9884,7 @@
  "verifica_citazioni": {
   "archivio": {
    "default": "tutti",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8850,6 +9893,7 @@
   },
   "citazioni": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8858,6 +9902,7 @@
   },
   "formato": {
    "default": "markdown",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8871,6 +9916,7 @@
  "verifica_dpa_fornitore": {
   "dominio": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8879,6 +9925,7 @@
   },
   "nome_fornitore": {
    "default": "",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -8889,6 +9936,7 @@
  "verifica_iban": {
   "iban": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8899,6 +9947,7 @@
  "verifica_mediazione_obbligatoria": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8907,6 +9956,7 @@
   },
   "materia": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -8917,6 +9967,7 @@
  "verifica_necessita_dpia": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -8925,6 +9976,7 @@
   },
   "dati_biometrici": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8933,6 +9985,7 @@
   },
   "dati_genetici": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8941,6 +9994,7 @@
   },
   "dati_sensibili": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8949,6 +10003,7 @@
   },
   "impedimento_diritto": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8957,6 +10012,7 @@
   },
   "incrocio_dataset": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8965,6 +10021,7 @@
   },
   "larga_scala": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8973,6 +10030,7 @@
   },
   "monitoraggio_sistematico": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8981,6 +10039,7 @@
   },
   "nuove_tecnologie": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8989,6 +10048,7 @@
   },
   "profilazione": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -8997,6 +10057,7 @@
   },
   "rapporto_di_lavoro": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -9005,6 +10066,7 @@
   },
   "soggetti_vulnerabili": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -9013,6 +10075,7 @@
   },
   "tipo_trattamento": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -9021,6 +10084,7 @@
   },
   "trasferimento_extra_ue": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -9029,6 +10093,7 @@
   },
   "valutazione_scoring": {
    "default": false,
+   "null": false,
    "required": false,
    "types": [
     "boolean"
@@ -9039,6 +10104,7 @@
  "verifica_partita_iva": {
   "partita_iva": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -9049,6 +10115,7 @@
  "verifica_partita_iva_vies": {
   "codice_paese": {
    "default": "IT",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -9057,6 +10124,7 @@
   },
   "partita_iva": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "string"
@@ -9067,6 +10135,7 @@
  "verifica_usura": {
   "accetta_precisione": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"
@@ -9075,6 +10144,7 @@
   },
   "tasso_applicato": {
    "default": null,
+   "null": false,
    "required": true,
    "types": [
     "number"
@@ -9083,6 +10153,7 @@
   },
   "tipo_operazione": {
    "default": "mutuo_prima_casa",
+   "null": false,
    "required": false,
    "types": [
     "string"
@@ -9091,6 +10162,7 @@
   },
   "trimestre": {
    "default": null,
+   "null": true,
    "required": false,
    "types": [
     "string"

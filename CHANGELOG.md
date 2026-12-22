@@ -1073,7 +1073,8 @@ described in those sections, not repeated here. Upgrading from 2.x:
 ### Fixed
 - **Days past the last known legal or ECB rate are never counted as zero in silence.** `interessi_legali`,
   `interessi_acconti` and `interessi_corso_causa` say that the total is partial. `ravvedimento_operoso`
-  without dates uses the rate in force today, not the last row of the table.
+  without dates uses the rate in force today, not the last row of the table, and says when a period runs
+  past it. The `legal://riferimenti/interessi-legali` page tells the rate in force from the one already fixed.
 - **`competenza_giudice` sent servitude causes to the giudice di pace at any value (#178).** That matter
   (art. 7 co. 3 n. 3-novies c.p.c.) is added by art. 27 D.Lgs. 116/2017, in force from 31/10/2027 (art. 32
   co. 3, read again on 22 December 2026). Until then: tribunale at any value, with a note on the change. The

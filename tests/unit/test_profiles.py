@@ -152,6 +152,23 @@ def test_legal_tools_without_a_known_name_refuses_to_start(tmp_path):
     assert out.returncode != 0 and "LEGAL_TOOLS" in out.stderr
 
 
+def test_legal_tools_replaces_even_an_unknown_profile_and_says_so(tmp_path):
+    codice = ("import asyncio, json\nfrom mcp_legal_it.tools import varie\n"
+              "f = getattr(varie.stato_server, 'fn', varie.stato_server)\nprint(json.dumps(asyncio.run(f())))")
+    env = {**os.environ, "LEGAL_TOOLS": "stato_server,interessi_legali", "LEGAL_PROFILE": "nope", "HOME": str(tmp_path),
+           "USERPROFILE": str(tmp_path), "LEGAL_CACHE": "off", "PYTHONIOENCODING": "utf-8"}
+    out = subprocess.run([sys.executable, "-c", codice], cwd=REPO, env=env, capture_output=True, text=True,
+                         encoding="utf-8")
+    assert out.returncode == 0, out.stderr
+    stato = json.loads(out.stdout.strip().splitlines()[-1])
+    assert "LEGAL_TOOLS" in stato["profilo"] and stato["tools_attivi"] == 2
+
+
+def test_legal_tools_with_only_hidden_tools_refuses_to_start(tmp_path):
+    out = _con_strumenti("cerca_brocardi", tmp_path)
+    assert out.returncode != 0 and "LEGAL_TOOLS" in out.stderr
+
+
 def test_legal_tools_never_brings_brocardi_back(tmp_path):
     out = _con_strumenti("cerca_brocardi,interessi_legali", tmp_path)
     assert json.loads(out.stdout.strip().splitlines()[-1])["tools"] == ["interessi_legali"]

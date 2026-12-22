@@ -33,7 +33,8 @@ def _superficie() -> dict:
         schema = t.parameters or {}
         obbligatori = set(schema.get("required", []))
         out[t.name] = {nome: {"required": nome in obbligatori, "types": _tipi(v), "default": v.get("default"),
-                              "values": v.get("enum")}
+                              "values": v.get("enum"),
+                              "null": any(r.get("type") == "null" for r in v.get("anyOf") or [])}
                        for nome, v in schema.get("properties", {}).items()}
     return out
 
@@ -49,6 +50,8 @@ def _rotture(promessa: dict, oggi: dict) -> list[str]:
             if q is None:
                 out.append(f"{tool}({nome}): removed or renamed")
                 continue
+            if p.get("null") and not q.get("null"):
+                out.append(f"{tool}({nome}): None no longer accepted")
             if q["required"] and not p["required"]:
                 out.append(f"{tool}({nome}): now required")
             if not set(p["types"]) <= set(q["types"]):
@@ -74,10 +77,10 @@ def test_no_tool_or_argument_breaks_within_3x():
 
 
 def test_the_check_sees_each_kind_of_break():
-    arg = {"required": False, "types": ["string"], "default": "a", "values": ["a", "b"]}
+    arg = {"required": False, "types": ["string"], "default": "a", "values": ["a", "b"], "null": True}
     base = {"t": {"x": arg}}
     assert _rotture(base, {"t": {"x": arg, "y": {**arg, "values": None}}}) == []
     assert _rotture(base, {}) and _rotture(base, {"t": {}})
-    for cambio in ({"required": True}, {"types": ["integer"]}, {"default": "b"}, {"values": ["a"]}):
+    for cambio in ({"required": True}, {"types": ["integer"]}, {"default": "b"}, {"values": ["a"]}, {"null": False}):
         assert _rotture(base, {"t": {"x": {**arg, **cambio}}}), cambio
     assert _rotture(base, {"t": {"x": arg, "y": {**arg, "required": True}}})

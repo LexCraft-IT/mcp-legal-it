@@ -12,7 +12,7 @@ from fastmcp.exceptions import NotFoundError
 from fastmcp.server.middleware import Middleware
 from fastmcp.server.transforms import Transform
 
-from mcp_legal_it._profilo import profilo_richiesto, strumenti_richiesti
+from mcp_legal_it._profilo import ProfiloSconosciuto, profilo_richiesto, strumenti_richiesti
 from mcp_legal_it.cli_version import package_version
 
 mcp = FastMCP(
@@ -190,10 +190,10 @@ _PROFILES: dict[str, set[str]] = {
 
 _PROMPTS_AND_RESOURCES = {"prompt", "resource", "template"}
 
-_profile = profilo_richiesto(_PROFILES)
 # LEGAL_TOOLS: exactly these tools, by name, for a host whose user picks them one by one.
-# It replaces the profile; the switches below still only narrow it.
+# It replaces the profile, which is then not even read; the switches below still only narrow it.
 _strumenti = strumenti_richiesti(READ_ONLY | WRITES_FILES)
+_profile = "full" if _strumenti is not None else profilo_richiesto(_PROFILES)
 if _strumenti is not None:
     if _strumenti[1]:
         print(f"mcp-legal-it: LEGAL_TOOLS: strumenti sconosciuti, ignorati: {', '.join(sorted(_strumenti[1]))}",
@@ -327,7 +327,11 @@ def _instructions_for(available: set[str], text: str = _STOCK_INSTRUCTIONS) -> s
 # disponibile)» line stays as the import found it. crea_server() computes its own.
 # Whatever hid the tools (#189): LEGAL_PROFILE and LEGAL_PREVIGENTE narrow the listing too, also
 # with Brocardi on. A reduced profile is said, because the lines that name no tool stay.
-mcp.instructions = _instructions_for(_visible_tool_names(mcp))
+_visibili = _visible_tool_names(mcp)
+if _strumenti is not None and not _visibili:
+    raise ProfiloSconosciuto("LEGAL_TOOLS nomina solo strumenti spenti da LEGAL_BROCARDI o LEGAL_PREVIGENTE: "
+                             "il server non parte, perché non ne esporrebbe nessuno.")
+mcp.instructions = _instructions_for(_visibili)
 if _strumenti is not None or _profile != "full":
     _scelti = "alcuni tool, scelti per nome" if _strumenti is not None else f"solo i tool del profilo «{_profile}»"
     mcp.instructions += (

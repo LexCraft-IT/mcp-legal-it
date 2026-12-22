@@ -8,6 +8,7 @@ so they stay aligned with the datasets watched by scripts/update-data.py.
 import json
 from pathlib import Path
 
+from mcp_legal_it.lib import _clock
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 
@@ -305,8 +306,20 @@ def _render_interessi_legali() -> str:
     legali_rows = [
         f"| {_data_it(t['dal'])} | {_data_it(t['al'])} | {_pct(t['tasso'])}% |" for t in legali
     ]
-    ultimo = max(legali, key=lambda t: t["al"])
-    fonte_ultimo = ultimo.get("fonte", "DM MEF di dicembre")
+    # From mid December the table already holds next year's rate: the one in force is today's row.
+    oggi = _clock.today().isoformat()
+    vigente = next((t for t in legali if t["dal"] <= oggi <= t["al"]), None)
+    futuri = [t for t in legali if t["dal"] > oggi]
+
+    def _riga(etichetta: str, t: dict) -> str:
+        return f"{etichetta}: {_pct(t['tasso'])}% (dal {_data_it(t['dal'])} — {t.get('fonte', 'DM MEF di dicembre')})"
+
+    if vigente is not None:
+        in_vigore = _riga("Tasso vigente", vigente)
+    else:
+        in_vigore = (f"Tasso vigente: non in tabella (ultimo noto {_pct(legali[-1]['tasso'])}% fino al "
+                     f"{_data_it(legali[-1]['al'])}): verificare il DM MEF")
+    in_vigore = "\n".join([in_vigore, *(_riga("Tasso già fissato", t) for t in futuri)])
 
     mora_rows = [
         f"| {'I' if t['dal'][5:7] == '01' else 'II'} sem. {t['dal'][0:4]} "
@@ -317,7 +330,7 @@ def _render_interessi_legali() -> str:
     nl = "\n"
     return f"""INTERESSI LEGALI — STORICO TASSI (art. 1284 c.c.)
 Decreto ministeriale annuale del Ministero dell'Economia e delle Finanze
-Tasso vigente: {_pct(ultimo["tasso"])}% (dal {_data_it(ultimo["dal"])} — {fonte_ultimo})
+{in_vigore}
 Tabelle generate da mcp_legal_it/data/tassi_legali.json e tassi_mora.json
 
 ═══════════════════════════════════════════════════════════

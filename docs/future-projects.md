@@ -68,15 +68,14 @@ labels and the parameter descriptions were already fixed by #205; the totals do 
 
 ## Requests from downstream applications
 
-An application that starts this server locally and offers its calculators asked for:
+An application that starts this server locally and offers its calculators asked for the following. 3.0.0 already
+has the list of tools by name (`LEGAL_TOOLS`), names and arguments fixed for the whole 3.x series, and the folder
+of the generated documents (`MCP_OUTPUT_DIR`); the tag to pin is `v3.0.0`. Still to do:
 
-1. A stable profile with the calculators only, without the sources the application already has and without
-   Brocardi. `LEGAL_PROFILE=calcoli` (3.x) is the starting point.
-2. A list of tool names to expose, passed by an environment variable.
-3. Tool names and arguments stable between minor versions, with removals announced in a major.
-4. Checking a list of citations without the network.
-5. Network modules imported only when a tool needs them.
-6. A stated tag to pin (`server.json` on `main` still says 2.14.1; on `develop` it follows the package).
-7. Latin article suffixes from 21 to 50 («vicessemel» … «quinquagies») in
+1. Network modules imported only when a tool needs them, so that httpx, bs4 and lxml need not ship with the
+   calculators alone.
+2. A profile of its own, if `LEGAL_PROFILE=calcoli` or `LEGAL_TOOLS` turn out not to be enough.
+3. Checking a list of citations without the network.
+4. Latin article suffixes from 21 to 50 («vicessemel» … «quinquagies») in
    `lib/visualex/article_suffixes.py`, kept equal to the core's table.
-8. `iter_ddl` on bills of the Camera while its SPARQL endpoint is suspended (announced until 25 January 2027).
+5. `iter_ddl` on bills of the Camera while its SPARQL endpoint is suspended (announced until 25 January 2027).
