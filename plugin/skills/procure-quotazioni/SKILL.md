@@ -48,7 +48,7 @@ Chiudi con una tabella riepilogativa (cliente, debitore, valore, fase, livello, 
 
 | Documento | Contenuto |
 |-----------|-----------|
-| Procura alle liti | Art. 83, co. 3, c.p.c.; dichiarazioni mediazione/negoziazione/privacy; una pagina; firma mandante + autentica difensori |
+| Procura alle liti | Art. 83, co. 3, c.p.c.; dichiarazioni mediazione/negoziazione/privacy; una o due pagine; firma mandante + autentica difensori |
 | Quotazione | Lettera al cliente con prospetto D.M. 55/2014, oneri accessori (CU, marca), imposta di registro, firme difensori, accettazione cliente |
 
 ## Risorse

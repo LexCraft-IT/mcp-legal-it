@@ -113,6 +113,25 @@ def _genere(cf: str = "") -> str:
     return "M"
 
 
+#: Names that say the mandante is a company or another body, never a natural person.
+_FORMA_ENTE = re.compile(
+    r"(?<!\w)(?:s\.?\s?r\.?\s?l\.?(?:\s?s\.?)?|s\.?\s?p\.?\s?a\.?|s\.?\s?a\.?\s?p\.?\s?a\.?|s\.?\s?n\.?\s?c\.?|s\.?\s?a\.?\s?s\.?"
+    r"|s\.?\s?t\.?\s?p\.?|s\.?\s?t\.?\s?a\.?|s\.?\s?s\.?|soc\.?\s?coop\.?|società|cooperativa|consorzio|associazione|fondazione"
+    r"|condominio|comune di|provincia di|regione|ente)(?!\w)", re.IGNORECASE)
+
+
+def _mandante_ente(denominazione: str, cf_piva: str) -> "bool | None":
+    """Whether the mandante is a company or body, from the data given; None when they do not say.
+
+    The codice fiscale of a natural person says no (also for an impresa individuale); a legal form
+    in the name says yes. Neither, or both, is not certain: eleven digits alone may be the partita
+    IVA of a person.
+    """
+    persona = any(_CF_PERSONA_FISICA.match(t) for t in re.split(r"[^A-Z0-9]+", (cf_piva or "").upper()))
+    ente = bool(_FORMA_ENTE.search(denominazione or ""))
+    return None if persona == ente else ente
+
+
 def _forme_difensori(difensori: list[dict]) -> dict:
     return _FORME_DIFENSORI[1 if len(difensori) == 1 else 2]
 
@@ -221,21 +240,23 @@ def genera_procura_liti_docx(
     fax: str = "",
     luogo: str = "Milano",
     data_documento: str = "",
+    mandante_ente: bool | None = None,
 ) -> str:
-    """Genera la procura alle liti ex art. 83, co. 3, c.p.c. in DOCX pronto-firma (una pagina).
+    """Genera la procura alle liti ex art. 83, co. 3, c.p.c. in DOCX pronto-firma (una o due pagine).
 
     Produce il modello completo usato nel recupero crediti seriale: conferimento a uno o
     piu' difensori (congiuntamente e disgiuntamente), elezione di domicilio, dichiarazioni
     su mediazione (art. 4 D.Lgs. 28/2010), negoziazione assistita (D.L. 132/2014),
     preventivo e polizza, dichiarazione privacy (art. 13 GDPR; basi art. 6, par. 1, lett. b),
-    art. 9, par. 2, lett. f), e art. 2-octies, co. 3, lett. e), D.Lgs. 196/2003: nessun consenso),
+    e lett. f) per chi firma per una societa' o un ente; art. 9, par. 2, lett. f); art. 2-octies D.Lgs. 196/2003:
+    nessun consenso),
     apposizione in calce ex art. 18 D.M. 44/2011, blocco firma del mandante e autentica dei difensori.
     ATTENZIONE: la procura dichiara che l'informativa privacy completa (art. 13 GDPR) e' stata
     consegnata separatamente: va consegnata davvero al cliente, prima o insieme alla firma; dirlo
     sempre all'utente. La procura non la sostituisce (genera_informativa_privacy() ne prepara una).
     Il testo concorda in numero con i difensori e in genere con il firmatario, ricavato dal suo
     codice fiscale (in mancanza resta il maschile). Formattazione: Times New Roman 11,
-    impaginata su una sola pagina. Usare quando serve la procura in Word da far firmare;
+    la firma non resta mai sola sulla seconda pagina. Usare quando serve la procura in Word da far firmare;
     per un semplice testo base usare invece procura_alle_liti().
     Vigenza: art. 83 c.p.c.; art. 18, co. 5, D.M. 44/2011. Precisione: ESATTO (testo modello).
 
@@ -253,6 +274,9 @@ def genera_procura_liti_docx(
         fax: Numero fax dello studio (opzionale)
         luogo: Luogo di sottoscrizione (default Milano)
         data_documento: Data in formato GG/MM/AAAA (convertita in forma estesa) o testo libero; vuota = data odierna
+        mandante_ente: True se il mandante e' una societa' o un ente, False se e' una persona fisica (anche impresa
+            individuale); se omesso si ricava da mandante_cf_piva e dalla forma giuridica nella denominazione, e
+            quando non e' certo lo strumento lo chiede
     """
     try:
         from docx import Document
@@ -271,14 +295,19 @@ def genera_procura_liti_docx(
         if not isinstance(d, dict) or not d.get("nome"):
             return "Errore: ogni difensore deve essere un oggetto {'nome': ..., 'cf': ...}."
 
+    if mandante_ente is None:
+        mandante_ente = _mandante_ente(mandante_denominazione, mandante_cf_piva)
+        if mandante_ente is None:
+            return ("Errore: dai dati non è certo se il mandante sia una società o un ente oppure una persona fisica "
+                    "(cambia la clausola privacy): passare mandante_ente=true o mandante_ente=false.")
+
     doc = Document()
     stile = doc.styles["Normal"]
     stile.font.name = "Times New Roman"
     stile.font.size = Pt(11)
     for sezione in doc.sections:
-        # Tight on purpose: the GDPR clause must not push the autentica to a second page.
-        sezione.top_margin = Cm(1.3)
-        sezione.bottom_margin = Cm(1.0)
+        sezione.top_margin = Cm(2.0)
+        sezione.bottom_margin = Cm(1.5)
         sezione.left_margin = Cm(2.0)
         sezione.right_margin = Cm(2.0)
 
@@ -303,11 +332,16 @@ def genera_procura_liti_docx(
     forme = _forme_difensori(difensori)
     firmatario = _FORME_FIRMATARIO[_genere(firmatario_cf)]
 
-    par(
-        f"{firmatario['sottoscritto']} {firmatario_nome} (Cod. Fisc. {firmatario_cf}), nella sua qualità di "
-        f"{firmatario_qualifica} di {mandante_denominazione}, con sede legale in {mandante_sede}, "
-        f"Cod. Fisc. e Partita IVA {mandante_cf_piva},"
-    )
+    nome = " ".join(firmatario_nome.split()).casefold()
+    if not mandante_ente and " ".join(mandante_denominazione.split()).casefold() == nome:
+        # A natural person signing for themselves represents nobody and has no registered office.
+        par(f"{firmatario['sottoscritto']} {firmatario_nome} (Cod. Fisc. {firmatario_cf}), residente in {mandante_sede},")
+    else:
+        par(
+            f"{firmatario['sottoscritto']} {firmatario_nome} (Cod. Fisc. {firmatario_cf}), nella sua qualità di "
+            f"{firmatario_qualifica} di {mandante_denominazione}, con sede legale in {mandante_sede}, "
+            f"Cod. Fisc. e Partita IVA {mandante_cf_piva},"
+        )
     par("CONFERISCE PROCURA AD LITEM", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
 
     elenco = " e ".join(
@@ -343,10 +377,11 @@ def genera_procura_liti_docx(
         f"di essere {edotto} circa i rischi del contenzioso e il grado di complessità dell’incarico che con la presente conferisce, delle caratteristiche e dell’importanza dell’incarico, delle attività da espletare, delle iniziative da intraprendere, delle ipotesi di soluzione e della prevedibile durata del processo;",
         "di avere ricevuto tutte le informazioni utili circa gli oneri ipotizzabili dal momento del conferimento sino alla conclusione dell’incarico, nonché di aver ricevuto ed accettato un preventivo scritto relativo alla prevedibile misura dei costi della prestazione, con distinzione analitica delle voci di costo tra oneri, anche fiscali e previdenziali, spese, anche forfettarie, e compenso professionale;",
         f"di essere {edotto} degli estremi della polizza assicurativa professionale {forme['polizza']} e della facoltà di recedere dall’incarico professionale costituendo giusta causa il mancato pagamento degli oneri così come convenuti e formalizzati nelle proforma da trasmettersi;",
-        # GDPR wording (additions asked by the owner on 22 December 2026): art. 6(1)(b); art. 9(2)(f) for the
-        # categorie particolari; art. 2-octies, co. 3, lett. e), D.Lgs. 196/2003 for judicial data
-        # (art. 10). No consent is asked for or given. The full notice is a separate document.
-        f"di essere {informato}, ai sensi dell’art. 13 del Regolamento (UE) 2016/679 e come da informativa consegnata separatamente, che i dati personali conferiti, ivi comprese le eventuali categorie particolari di dati di cui all’art. 9 e gli eventuali dati relativi a condanne penali e reati di cui all’art. 10 del Regolamento, saranno trattati per le sole finalità inerenti al presente mandato, sulla base dell’art. 6, par. 1, lett. b), per le categorie particolari, dell’art. 9, par. 2, lett. f), del Regolamento medesimo e, per i dati relativi a condanne penali e reati, dell’art. 2-octies, comma 3, lett. e), del D.Lgs. n. 196/2003, nel rispetto dello stesso decreto, come modificato dal D.Lgs. n. 101/2018.",
+        # GDPR wording approved by the owner on 22 December 2026: art. 6(1)(b), and (f) for who signs
+        # for a company or body, not a party to the contract; art. 9(2)(f) for the categorie
+        # particolari; art. 2-octies D.Lgs. 196/2003 as the limit for judicial data (art. 10). No
+        # consent is asked for or given. The full notice is a separate document.
+        f"di essere {informato}, ai sensi dell’art. 13 del Regolamento (UE) 2016/679 e come da informativa consegnata separatamente, che i dati personali conferiti, ivi comprese le eventuali categorie particolari di dati di cui all’art. 9 e gli eventuali dati relativi a condanne penali e reati di cui all’art. 10 del Regolamento, saranno trattati per le sole finalità inerenti al presente mandato, sulla base dell’art. 6, par. 1, lett. b), {'e, per i dati di chi sottoscrive, lett. f), ' if mandante_ente else ''}e, per le categorie particolari, dell’art. 9, par. 2, lett. f), del Regolamento medesimo, nonché, per i dati relativi a condanne penali e reati, nei limiti di cui all’art. 2-octies del D.Lgs. n. 196/2003 e successive modificazioni.",
     ]
     for voce in dichiarazioni:
         par("-  " + voce, hang=True)
@@ -361,6 +396,13 @@ def genera_procura_liti_docx(
     par("È vera e autentica", align=WD_ALIGN_PARAGRAPH.LEFT)
     for d in difensori:
         par(f"Avv. {d['nome']}\t\t_________________________________", align=WD_ALIGN_PARAGRAPH.LEFT)
+    # The signatures never stand alone on the second page: from the last declaration to the last
+    # autentica the paragraphs stay together.
+    finali = doc.paragraphs[-(len(difensori) + 6):]
+    for p in finali:
+        p.paragraph_format.keep_together = True
+    for p in finali[:-1]:
+        p.paragraph_format.keep_with_next = True
 
     controparte_breve = controparte.split(",")[0].strip()
     return _salva(doc, f"procura_{mandante_denominazione}_{controparte_breve}")

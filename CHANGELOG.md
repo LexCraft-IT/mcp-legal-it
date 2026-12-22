@@ -1058,9 +1058,12 @@ described in those sections, not repeated here. Upgrading from 2.x:
   difensori»): it now agrees in number, always as «difensore» / «difensori», and in gender with the
   firmatario («La sottoscritta … stata informata»), read from the codice fiscale. The privacy
   declaration no longer cites «dati personali, anche sensibili» with an «autorizzando» consent: it is
-  an art. 13 GDPR statement resting on art. 6, par. 1, lett. b), art. 9, par. 2, lett. f) for the
-  categorie particolari and art. 2-octies, co. 3, lett. e), D.Lgs. 196/2003 for data on criminal
-  convictions (art. 10 GDPR). It refers to the full notice «consegnata separatamente», and the tool and
+  an art. 13 GDPR statement resting on art. 6, par. 1, lett. b) (and lett. f) for who signs for a
+  company or body), art. 9, par. 2, lett. f) for the categorie particolari, and art. 2-octies D.Lgs.
+  196/2003 as the limit for data on criminal convictions (art. 10 GDPR). Company or natural person is
+  read from the data given; when it is not certain the tool asks for `mandante_ente`. A person who signs
+  for themselves is «residente in», not the «legale rappresentante» of themselves. The procura may take
+  two pages; the signatures never stand alone on the second. The clause refers to the full notice «consegnata separatamente», and the tool and
   the skill say that the notice must really be handed over. The mediation and negoziazione assistita
   notices stay (art. 4, co. 3, D.Lgs. 28/2010; art. 2, co. 7, D.L. 132/2014).
 - **CeRDEF answers again (#217).** `def.finanze.it` sends only its leaf certificate, without the

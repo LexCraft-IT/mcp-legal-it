@@ -483,8 +483,8 @@ def test_procura_errori_senza_difensori_e_senza_controparte(out_dir):
     assert not out_dir.exists() or not any(out_dir.iterdir())
 
 
-def test_procura_una_sola_pagina(out_dir, tmp_path):
-    """The docstring promises a one-page procura: DOCX -> PDF with LibreOffice, pages via pdfinfo."""
+def test_procura_la_firma_non_resta_sola_sulla_seconda_pagina(out_dir, tmp_path):
+    """At most two pages, and a second page opens before the signatures: DOCX -> PDF with LibreOffice."""
     soffice, pdfinfo = shutil.which("soffice"), shutil.which("pdfinfo")
     if not soffice or not pdfinfo:
         pytest.skip("LibreOffice (soffice) o pdfinfo non disponibili: conteggio pagine non eseguibile")
@@ -499,7 +499,11 @@ def test_procura_una_sola_pagina(out_dir, tmp_path):
         pdf = pdf_dir / (percorso.stem + ".pdf")
         info = subprocess.run([pdfinfo, str(pdf)], check=True, capture_output=True, text=True).stdout
         pagine = int(re.search(r"^Pages:\s+(\d+)", info, re.M).group(1))
-        assert pagine == 1, f"{percorso.name}: {pagine} pagine"
+        assert pagine <= 2, f"{percorso.name}: {pagine} pagine"
+        if pagine == 2:
+            seconda = subprocess.run(["pdftotext", "-f", "2", "-l", "2", str(pdf), "-"], check=True,
+                                     capture_output=True, text=True, encoding="utf-8").stdout
+            assert "La presente procura alle liti" in seconda and "di essere stat" in seconda, seconda
 
 
 def test_procura_art_83_co_3_cpc_autentica_del_difensore(out_dir):
@@ -667,10 +671,9 @@ def test_procura_privacy_basi_giuridiche_gdpr_senza_consenso(out_dir):
         "ai sensi dell’art. 13 del Regolamento (UE) 2016/679 e come da informativa consegnata separatamente",
         "categorie particolari di dati di cui all’art. 9 e gli eventuali dati relativi a condanne penali e reati "
         "di cui all’art. 10 del Regolamento",
-        "dell’art. 2-octies, comma 3, lett. e), del D.Lgs. n. 196/2003",
+        "nei limiti di cui all’art. 2-octies del D.Lgs. n. 196/2003 e successive modificazioni.",
         "sulla base dell’art. 6, par. 1, lett. b)",
         "dell’art. 9, par. 2, lett. f), del Regolamento medesimo",
-        "nel rispetto dello stesso decreto, come modificato dal D.Lgs. n. 101/2018",
     )
     assert not mancanti, mancanti
     assert "sensibili" not in testo and "autorizzando" not in testo

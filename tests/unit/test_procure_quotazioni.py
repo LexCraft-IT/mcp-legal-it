@@ -11,6 +11,8 @@ opposizione a valori medi su € 55.898,69 → € 22.534,57; esecuzione forzata
 import importlib
 import os
 
+import pytest
+
 _mod = importlib.import_module("mcp_legal_it.tools.procure_quotazioni")
 
 
@@ -153,12 +155,42 @@ class TestGeneraProcuraLitiDocx:
                 in testo)
         assert "categorie particolari di dati di cui all’art. 9 e gli eventuali dati relativi a condanne" in testo
         assert "reati di cui all’art. 10 del Regolamento" in testo
-        assert "dell’art. 2-octies, comma 3, lett. e), del D.Lgs. n. 196/2003" in testo
+        assert "nei limiti di cui all’art. 2-octies del D.Lgs. n. 196/2003 e successive modificazioni." in testo
         assert "art. 6, par. 1, lett. b)" in testo
         assert "art. 9, par. 2, lett. f)" in testo
-        assert "nel rispetto dello stesso decreto, come modificato dal D.Lgs. n. 101/2018" in testo
         for vecchio in ("sensibili", "autorizzando", "consenso"):
             assert vecchio not in testo, vecchio
+
+    def test_societa_e_persona_fisica(self):
+        societa = _leggi_docx(_call("genera_procura_liti_docx", **_PROCURA_KWARGS))
+        assert ("sulla base dell’art. 6, par. 1, lett. b), e, per i dati di chi sottoscrive, lett. f), e, per le "
+                "categorie particolari, dell’art. 9, par. 2, lett. f), del Regolamento medesimo, nonché, per i dati "
+                "relativi a condanne penali e reati, nei limiti di cui all’art. 2-octies") in societa
+        persona = {**_PROCURA_KWARGS, "mandante_denominazione": "Anna  Rossi", "firmatario_nome": "Anna Rossi",
+                   "mandante_cf_piva": "RSSNNA70A41F205X", "firmatario_cf": "RSSNNA70A41F205X",
+                   "mandante_sede": "via Roma n. 1, 20100 Milano (MI)"}
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **persona))
+        assert "La sottoscritta Anna Rossi (Cod. Fisc. RSSNNA70A41F205X), residente in via Roma n. 1" in testo
+        assert "nella sua qualità di" not in testo and "chi sottoscrive" not in testo
+        assert "sulla base dell’art. 6, par. 1, lett. b), e, per le categorie particolari, dell’art. 9" in testo
+        assert "[" not in testo and "[" not in societa
+
+    @pytest.mark.parametrize("nome, cf, atteso", [
+        ("Esempio S.r.l.", "01234567890", True), ("ESEMPIO SPA", "01234567890", True),
+        ("Condominio di via Roma 1", "97012345678", True), ("Alfa Soc. Coop. a r.l.", "01234567890", True),
+        ("Mario Rossi", "RSSMRA70A01F205X", False),
+        ("Officina Rossi di Mario Rossi", "C.F. RSSMRA70A01F205X, P.IVA 01234567890", False),
+        ("Officina Rossi", "01234567890", None), ("Rossi S.r.l.", "RSSMRA70A01F205X", None),
+        ("Sara Spagnoli", "01234567890", None),
+    ])
+    def test_mandante_ente_solo_se_certo(self, nome, cf, atteso):
+        assert _mod._mandante_ente(nome, cf) is atteso
+
+    def test_dato_incerto_si_chiede(self):
+        dubbio = {**_PROCURA_KWARGS, "mandante_denominazione": "Officina Rossi", "mandante_cf_piva": "01234567890"}
+        assert "mandante_ente" in _call("genera_procura_liti_docx", **dubbio)
+        assert "chi sottoscrive" not in _leggi_docx(_call("genera_procura_liti_docx", mandante_ente=False, **dubbio))
+        assert "chi sottoscrive" in _leggi_docx(_call("genera_procura_liti_docx", mandante_ente=True, **dubbio))
 
     def test_la_descrizione_dice_di_consegnare_davvero_l_informativa(self):
         fn = getattr(_mod.genera_procura_liti_docx, "fn", _mod.genera_procura_liti_docx)

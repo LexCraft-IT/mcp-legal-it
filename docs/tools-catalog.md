@@ -620,7 +620,7 @@ descrizione di ogni tool.
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
-| `genera_procura_liti_docx` | `genera_procura_liti_docx(mandante_denominazione: str, mandante_sede: str, mandante_cf_piva: str, firmatario_nome: str, firmatario_cf: str, controparte: str, difensori: list[dict], domicilio_studio: str, pec: str, firmatario_qualifica: str = 'legale rappresentante', fax: str = '', luogo: str = 'Milano', data_documento: str = '')` | Genera la procura alle liti ex art. 83, co. 3, c.p.c. in DOCX pronto-firma (una pagina). |
+| `genera_procura_liti_docx` | `genera_procura_liti_docx(mandante_denominazione: str, mandante_sede: str, mandante_cf_piva: str, firmatario_nome: str, firmatario_cf: str, controparte: str, difensori: list[dict], domicilio_studio: str, pec: str, firmatario_qualifica: str = 'legale rappresentante', fax: str = '', luogo: str = 'Milano', data_documento: str = '', mandante_ente: bool | None = None)` | Genera la procura alle liti ex art. 83, co. 3, c.p.c. in DOCX pronto-firma (una o due pagine). |
 | `genera_quotazione_docx` | `genera_quotazione_docx(tipo: str, valore_causa: float, debitore: str, cliente_denominazione: str, cliente_indirizzo: str, difensori: list[str], livello: str = 'minimi', accettazione_denominazione: str = '', luogo: str = 'Milano', data_documento: str = '', contributo_unificato: float = -1, compenso_fase_introduttiva: float = 166, compenso_fase_trattazione: float = 284)` | Genera la lettera di quotazione compensi (D.M. 55/2014 agg. D.M. 147/2022) in DOCX. |
 
 ---
