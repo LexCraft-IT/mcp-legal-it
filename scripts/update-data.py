@@ -285,7 +285,9 @@ def check_usufrutto(today: date) -> bool:
     """
     path = DATA_DIR / "usufrutto_coefficienti.json"
     data = json.loads(path.read_text())
-    anno_verifica = max(int(a) for a in data["anni"])
+    # The decree of late December brings next year's row early: judge the row of the current year.
+    anni = sorted(int(a) for a in data["anni"])
+    anno_verifica = max((a for a in anni if a <= today.year), default=anni[0])
     tasso_tabella = data["anni"][str(anno_verifica)]["tasso_legale"]
 
     legali = json.loads((DATA_DIR / "tassi_legali.json").read_text())["tassi"]

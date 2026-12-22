@@ -12,6 +12,7 @@ from mcp_legal_it.lib._data import sourced
 from mcp_legal_it.lib._transizione import (
     DLGS_346_1990,
     DPR_131_1986,
+    DPR_131_1986_LOCAZIONI,
     DPR_131_1986_USUFRUTTO,
     transitoria,
 )
@@ -446,8 +447,11 @@ def imposte_compravendita(
         **imposte,
         "riferimento_normativo": DPR_131_1986.norma(
             "DPR 131/1986 — TU Imposta di registro",
-            "D.Lgs. 123/2025, allegato 1, Tariffa parte I, art. 1 e nota I"
-            + (" — D.Lgs. 10/2026 (IVA)" if da_costruttore else ""),
+            # A sale with VAT pays the three fixed amounts, not the rates of art. 1 Tariffa I.
+            "D.Lgs. 10/2026 (IVA); D.Lgs. 123/2025, art. 44 co. 1 e allegato 1, Tariffa parte I, art. 12 (registro); "
+            "art. 79 co. 2 (catastale); allegato 2, Tariffa art. 1, nota (ipotecaria)"
+            if da_costruttore
+            else "D.Lgs. 123/2025, allegato 1, Tariffa parte I, art. 1 e nota I",
         ),
     }
 
@@ -901,7 +905,7 @@ def cedolare_secca(
 
 
 @mcp.tool(tags={"calcolo", "proprieta"})
-@transitoria(DPR_131_1986)
+@transitoria(DPR_131_1986_LOCAZIONI)
 @sourced("tassi_legali")
 def imposta_registro_locazioni(
     canone_annuo: float,

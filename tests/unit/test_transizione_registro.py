@@ -112,6 +112,16 @@ def test_the_lease_discount_follows_the_rate_of_2027(monkeypatch):
     monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
     r = _run(_registered("proprieta_successioni", "imposta_registro_locazioni"), canone_annuo=12000)
     assert (r["sconto_intera_durata_pct"], r["opzione_intera_durata"]) == (6.8, 894.72)
+    assert "saggio legale della data del calcolo" in r[CAMPO_AVVISO]
+
+
+def test_a_sale_with_vat_cites_the_fixed_amounts(monkeypatch):
+    # art. 44 co. 1 and art. 12 Tariffa I; art. 79 co. 2; note to art. 1 of the tariffa in allegato 2: 200 each
+    monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
+    r = _run(_registered("proprieta_successioni", "imposte_compravendita"), prezzo=200000, da_costruttore=True)
+    assert (r["imposta_registro"], r["imposta_ipotecaria"], r["imposta_catastale"]) == (200, 200, 200)
+    rif = r["riferimento_normativo"]
+    assert "D.Lgs. 10/2026" in rif and "art. 44 co. 1" in rif and "633/1972" not in rif and "nota I" not in rif
 
 
 def test_the_usufrutto_follows_the_year_of_the_deed(monkeypatch):
@@ -122,6 +132,7 @@ def test_the_usufrutto_follows_the_year_of_the_deed(monkeypatch):
     r = _run(fn, **argomenti, anno=2026)
     assert r["valore_usufrutto"] == 40000.0  # 100.000 x 2,5% x 16
     assert r[CAMPO_AVVISO] == AVVISO and "avvisi_dati" not in r
+    assert _run(lambda **_: fn(100000, 70, 2026)) == r  # by position too
     # 2027 asked before or after New Year: refused until the decree of the year is in the table.
     if "2027" not in _data._read("usufrutto_coefficienti")["anni"]:
         assert _run(fn, **argomenti, anno=2027)["errore"] == "dati_non_affidabili"
@@ -181,7 +192,7 @@ def test_schema_and_markers_survive_the_wrapper():
     fn = _registered("proprieta_successioni", "imposta_registro_locazioni")
     assert "accetta_precisione" in inspect.signature(fn).parameters
     assert fn.__sourced_datasets__ == ("tassi_legali",)
-    assert fn.__disciplina_transitoria__ is DPR_131_1986
+    assert fn.__disciplina_transitoria__ is _transizione.DPR_131_1986_LOCAZIONI
 
 
 def test_tool_body_reaches_the_arithmetic():

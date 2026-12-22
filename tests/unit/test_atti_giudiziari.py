@@ -734,12 +734,15 @@ class TestTassazioneAtti:
         r = _call("tassazione_atti", tipo_atto="decreto_ingiuntivo", valore=20000)
         assert r["imposta_registro"] == pytest.approx(600.0, abs=0.01)
 
-    def test_verbale_conciliazione_soglia_di_esenzione(self):
+    def test_verbale_conciliazione_soglia_di_esenzione(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_TODAY", "2026-12-15")
         # art. 9 co. 9 L. 488/1999: exempt up to 100 million lire (51.645,69 euro); above, the whole amount
         r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=51645.69)
         assert r["imposta_registro"] == 0 and "488/1999" in r["descrizione"]
-        r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=60000)
-        assert r["imposta_registro"] == pytest.approx(1800.0, abs=0.01)
+        r = _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=51645.90)
+        assert r["imposta_registro"] == pytest.approx(1549.38, abs=0.01)
+        # no value declared: the exemption by value cannot be granted
+        assert _call("tassazione_atti", tipo_atto="verbale_conciliazione", valore=0)["imposta_registro"] == 200.0
         # the exemption is for conciliation records only
         assert _call("tassazione_atti", tipo_atto="ordinanza", valore=40000)["imposta_registro"] == 1200.0
 

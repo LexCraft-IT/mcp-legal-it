@@ -165,6 +165,16 @@ DPR_131_1986 = Disciplina(
     ),
 )
 
+#: The reduction for a lease taxed for its whole term follows the legal rate.
+DPR_131_1986_LOCAZIONI = replace(
+    DPR_131_1986,
+    raffronto=(
+        "Per gli atti fino al 31/12/2026 si applica il D.P.R. 131/1986, con le stesse aliquote e "
+        "misure fisse. La riduzione per il pagamento dell'intera durata usa invece il saggio legale "
+        "della data del calcolo, diverso da quello del 2026."
+    ),
+)
+
 #: The usufrutto coefficients change with the legal rate: an act of a year is valued with the
 #: prospetto of that year (art. 50 co. 6 and art. 102 co. 2 of the testo unico).
 DPR_131_1986_USUFRUTTO = replace(
@@ -199,6 +209,11 @@ def _attach(result: object, avviso: str) -> object:
     return result
 
 
+def _argomenti(fn, args: tuple, kwargs: dict) -> dict:
+    """The arguments by name, however they were passed."""
+    return inspect.signature(fn).bind_partial(*args, **kwargs).arguments
+
+
 def transitoria(disciplina: Disciplina, anno: str | None = None):
     """Mark a tool as applying a rule that stops on `disciplina.ultimo_giorno`.
 
@@ -206,8 +221,8 @@ def transitoria(disciplina: Disciplina, anno: str | None = None):
     is then that year's, whatever day it is.
     """
 
-    def _giorno(kwargs: dict) -> date:
-        valore = kwargs.get(anno) if anno else None
+    def _giorno(fn, args: tuple, kwargs: dict) -> date:
+        valore = _argomenti(fn, args, kwargs).get(anno) if anno else None
         return date(min(max(valore, 1), 9999), 12, 31) if valore else _clock.today()
 
     def _avviso(giorno: date) -> str | None:
@@ -223,7 +238,7 @@ def transitoria(disciplina: Disciplina, anno: str | None = None):
         if inspect.iscoroutinefunction(fn):
             @wraps(fn)
             async def wrapper(*args, **kwargs):
-                giorno = _giorno(kwargs)
+                giorno = _giorno(fn, args, kwargs)
                 avviso = _avviso(giorno)
                 if avviso is None:
                     return disciplina.rifiuto(giorno, dichiarata)
@@ -231,7 +246,7 @@ def transitoria(disciplina: Disciplina, anno: str | None = None):
         else:
             @wraps(fn)
             def wrapper(*args, **kwargs):
-                giorno = _giorno(kwargs)
+                giorno = _giorno(fn, args, kwargs)
                 avviso = _avviso(giorno)
                 if avviso is None:
                     return disciplina.rifiuto(giorno, dichiarata)

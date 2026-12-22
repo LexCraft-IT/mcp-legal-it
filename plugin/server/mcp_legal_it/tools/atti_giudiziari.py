@@ -1060,7 +1060,7 @@ def tassazione_atti(
     elif tipo_atto == "verbale_conciliazione":
         # A threshold on the value, not an allowance: above it the whole amount is taxed.
         soglia = 51_645.69 if DPR_131_1986.applicabile(_clock.today()) else 51_646.0
-        if valore <= soglia:
+        if 0 < valore <= soglia:
             return _risultato(0.0, 0, f"Esente: verbale di conciliazione fino a {numero_it(soglia)} euro (" + DPR_131_1986.norma(
                 "art. 9 co. 9 L. 488/1999", "nota IV art. 8 Tariffa I, D.Lgs. 123/2025") + ")")
 
