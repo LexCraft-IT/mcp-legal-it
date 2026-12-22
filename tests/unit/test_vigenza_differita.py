@@ -295,6 +295,18 @@ class TestSenzaRinvio:
         r = await scraper._rinvio_export(_nv7(), {"text": testo, "source": "normattiva-akn", "url": "u"})
         assert r["rinvio"]["data"] == "2027-10-31" and r["rinvio"]["caso"] is None
 
+    async def test_an_old_spent_deferral_on_the_export_is_history(self, monkeypatch):
+        # art. 10 TUIR: a chain of 2000-2001 whose provision states no date any more
+        async def letta(s, oggi):
+            return None if s is None else vd.riaperto(s, None, set())
+
+        monkeypatch.setattr(scraper, "rinvio_dalla_disposizione", letta)
+        testo = "Art. 10." + "".join(
+            f"\n-----\nAGGIORNAMENTO ({n})\n Il D.Lgs. 18 febbraio 2000, n. 47, ha disposto (con l'art. 19, comma 1) che "
+            f"\"Le disposizioni entrano in vigore il 1 gennaio {a}\"." for n, a in ((1, 2000), (2, 2001)))
+        esito = {"text": testo, "source": "normattiva-akn", "url": "u"}
+        assert await scraper._rinvio_export(_nv7(), esito) == esito
+
     async def test_a_text_at_a_date_with_the_table_unread_speaks_of_that_day(self, monkeypatch):
         tabella = _tabella("7")
         tabella["righe"][10].append({"progressivo": 9, "data_gu": "2024-11-11", "atti": [

@@ -7,6 +7,11 @@ State last checked on 17 November 2026, on `develop` at `353325a`. Sections 1,
 5 and 6 updated on 18 November 2026 with decision LI-086, on `develop` at
 `e109b44`.
 
+> **22 December 2026: go for the GA.** The owner decided to release everything in 3.0.0 as stable, with no
+> further beta and no 2.17.5. Consequences on what follows: the last 2.x release is 2.17.4, `support/2.x` starts
+> from `v2.17.4`, and there is no upgrade notice on 2.x. #193 was closed by #194. The boxes below keep the
+> state of November; what was run for the GA is in the release PR.
+
 ## 1. Decisions to close first
 
 These need the project owner. Each one either changes code before the GA or

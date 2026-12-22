@@ -119,11 +119,19 @@ _FORMA_IN_CODA = re.compile(
     r"|società\s+(?:cooperativa|semplice|consortile)(?:\s+a\s+r\.?\s?l\.?|\s+per\s+azioni)?"
     r"|società\s+(?:per\s+azioni|a\s+responsabilità\s+limitata))"
     r"(?:\s*[-,(]?\s*(?:in\s+liquidazione|in\s+concordato\s+preventivo|unipersonale|a\s+socio\s+unico|con\s+socio\s+unico"
-    r"|società\s+benefit|s\.?\s?t\.?\s?[ap]\.?)\s*\)?)*\s*$", re.IGNORECASE)
+    r"|società\s+benefit|s\.?\s?t\.?\s?[ap]\.?)\s*\)?){0,4}\s*$", re.IGNORECASE)
 #: A word that opens the name of a body: «Condominio di via Roma 1», «Comune di Milano».
 _ENTE_IN_TESTA = re.compile(
     r"^\s*(?:condominio|supercondominio|comune\s+di|provincia\s+di|regione|fondazione|associazione|consorzio"
     r"|cooperativa|società\s+cooperativa)\s+\S", re.IGNORECASE)
+
+
+#: Next to a personal code, signs that the code may be the legal representative's: a legal form
+#: anywhere in the name («Alfa S.n.c. di Rossi Mario & C.»), or «l.r.» written beside it.
+_FORMA_NEL_NOME = re.compile(
+    r"(?<!\w)(?:s\.?r\.?l|s\.?p\.?a|s\.?n\.?c|s\.?a\.?s|s\.?c\.?a?\.?r\.?l|associat[aeio]|associazione|società|banca"
+    r"|parrocchia|ente|istituto|fondazione|consorzio|cooperativa)(?!\w)", re.IGNORECASE)
+_RAPPRESENTANTE = re.compile(r"\bl\.?\s?r\.?(?!\w)|rappr|amministrat|president", re.IGNORECASE)
 
 
 def _codici_persona(testo: str) -> list[str]:
@@ -148,7 +156,7 @@ def _mandante_ente(denominazione: str, cf_piva: str) -> "bool | None":
     nome = denominazione or ""
     persona = bool(_codici_persona(cf_piva))
     ente = bool(_FORMA_IN_CODA.search(nome) or _ENTE_IN_TESTA.search(nome))
-    if persona and re.search(r"\b(?:associat[aeio]|associazione|società)\b", nome, re.IGNORECASE):
+    if persona and (_FORMA_NEL_NOME.search(nome) or _RAPPRESENTANTE.search(cf_piva or "")):
         return None
     return None if persona == ente else ente
 

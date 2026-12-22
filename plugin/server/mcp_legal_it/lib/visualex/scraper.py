@@ -1560,6 +1560,10 @@ async def _rinvio_export(nv: NormaVisitata, result: dict) -> dict:
     r = vigenza_differita.rinvio(note, oggi)
     if r is None:
         r = await rinvio_dalla_disposizione(vigenza_differita.rinvio_scaduto(note, oggi), oggi)
+        if r is not None and r["data"] is None and int(oggi[:4]) - int(r["data_nota"][:4]) > 2:
+            # The provision says no date and the note's is years old (art. 10 TUIR: 2001): history.
+            # The page checks the table of updates here; the export has none to check.
+            return result
     return result if r is None else {**result, "rinvio": {**r, "caso": None}}
 
 

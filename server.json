@@ -16,6 +16,11 @@
       "isRequired": false
     },
     {
+      "name": "LEGAL_TOOLS",
+      "description": "Comma-separated tool names: only these are exposed, in place of the profile. Unknown names are ignored and reported on stderr; the server refuses to start when none is known.",
+      "isRequired": false
+    },
+    {
       "name": "LEGAL_CACHE",
       "description": "Set to 'off' to keep the server entirely off disk: the cache directory is then never read nor created.",
       "isRequired": false

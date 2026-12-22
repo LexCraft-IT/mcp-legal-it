@@ -567,6 +567,7 @@ Il plugin include hook che garantiscono l'accuratezza delle citazioni normative:
 | `MCP_HOST` | `0.0.0.0` | Bind address (solo http/sse) |
 | `MCP_PORT` | `8000` | Porta (solo http/sse) |
 | `LEGAL_PROFILE` | `full` | Profilo tool da caricare (un nome sconosciuto blocca l'avvio) |
+| `LEGAL_TOOLS` | *(tutti)* | Elenco di nomi separati da virgola: il server espone solo quegli strumenti, al posto del profilo. Un nome sconosciuto è ignorato e segnalato su stderr; se nessuno è valido il server non parte |
 | `LEGAL_PREVIGENTE` | `on` | `off` nasconde i tool a normativa previgente (tag `previgente`) |
 | `LEGAL_BROCARDI` | *(spento)* | `on` (anche `1`, `true`, `yes`) accende Brocardi; `off` (anche `0`, `false`, `no`) lo spegne anche per il codice; un altro valore vale come spento. Vedi [Brocardi (spento per default)](#brocardi-spento-per-default) |
 | `MCP_CACHE_DIR` | `~/.cache/mcp-legal-it` | Directory delle cache su disco: percorso assoluto (`~` ammesso); un percorso relativo è ignorato |

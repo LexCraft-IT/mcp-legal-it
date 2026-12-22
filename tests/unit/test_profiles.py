@@ -130,3 +130,28 @@ def test_instructions_name_only_the_tools_of_the_profile(brocardi, tmp_path):
     out = subprocess.run([sys.executable, "-c", codice], cwd=REPO, env=env, capture_output=True, text=True,
                          encoding="utf-8", check=True)
     assert json.loads(out.stdout.strip().splitlines()[-1]) == [[], True]
+
+
+def _con_strumenti(valore: str, home: Path, **extra) -> subprocess.CompletedProcess:
+    env = {**os.environ, "LEGAL_TOOLS": valore, "HOME": str(home), "USERPROFILE": str(home), "LEGAL_CACHE": "off", **extra}
+    return subprocess.run([sys.executable, "-c", SNIPPET], cwd=REPO, env=env, capture_output=True, text=True,
+                          encoding="utf-8")
+
+
+def test_legal_tools_exposes_exactly_the_named_tools(tmp_path):
+    out = _con_strumenti("interessi_legali, codice_fiscale,non_esiste", tmp_path, LEGAL_PROFILE="penale")
+    assert out.returncode == 0, out.stderr
+    superficie = json.loads(out.stdout.strip().splitlines()[-1])
+    assert superficie["tools"] == ["codice_fiscale", "interessi_legali"]
+    assert superficie["prompts"] == 23
+    assert "non_esiste" in out.stderr
+
+
+def test_legal_tools_without_a_known_name_refuses_to_start(tmp_path):
+    out = _con_strumenti("non_esiste", tmp_path)
+    assert out.returncode != 0 and "LEGAL_TOOLS" in out.stderr
+
+
+def test_legal_tools_never_brings_brocardi_back(tmp_path):
+    out = _con_strumenti("cerca_brocardi,interessi_legali", tmp_path)
+    assert json.loads(out.stdout.strip().splitlines()[-1])["tools"] == ["interessi_legali"]

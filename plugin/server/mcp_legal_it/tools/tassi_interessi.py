@@ -50,6 +50,15 @@ def _get_rate_period(d: date) -> tuple[float, date]:
     return last["tasso"], _parse_date(last["al"])
 
 
+def _oltre_tabella(tassi: list[dict], dt_fine: date, quale: str) -> "str | None":
+    """The notice owed when *dt_fine* falls past the last known rate: those days bear no interest here."""
+    ultimo = _parse_date(tassi[-1]["al"])
+    if dt_fine <= ultimo:
+        return None
+    return (f"Il {quale} successivo al {ultimo.strftime('%d/%m/%Y')} non e' ancora in tabella: gli interessi oltre "
+            "tale data non sono calcolati, quindi il totale e' parziale.")
+
+
 def _calc_interessi_periodo(capitale: float, dt_inizio: date, dt_fine: date) -> float:
     """Compute total legal interest between two dates (dies a quo, 365-day year).
 
@@ -204,6 +213,7 @@ def interessi_legali(
         "totale_interessi": round(totale_interessi, 2),
         "montante": round(capitale + totale_interessi, 2),
         "periodi": periodi,
+        **({"avvertenza": oltre} if (oltre := _oltre_tabella(_TASSI_LEGALI, dt_fine, "saggio legale")) else {}),
     }
 
 
@@ -681,6 +691,8 @@ def interessi_acconti(
         interessi_residui = totale_interessi
 
     avvertenze = []
+    if not co4 and saggio != "mora_commerciale" and (oltre := _oltre_tabella(_TASSI_LEGALI, dt_fine, "saggio legale")):
+        avvertenze.append(oltre)
     if saggio == "1284_co4" and not co4:
         avvertenze.append("Domanda anteriore all'11/12/2014: l'art. 1284 co. 4 c.c. non si applica (art. 17 co. 2 "
                           "DL 132/2014); applicato il saggio legale per tutto il periodo.")
@@ -806,6 +818,7 @@ def _corso_causa_saggio_legale(capitale, data_citazione, data_sentenza, data_pag
         "tasso_applicato": "saggio legale (art. 1284 co. 1 c.c.): domanda anteriore all'11/12/2014",
         "riferimento_normativo": "Art. 1284 c.c.; art. 17 co. 2 DL 132/2014 conv. L. 162/2014",
         "periodi": periodi,
+        **({"avvertenza": oltre} if (oltre := _oltre_tabella(_TASSI_LEGALI, max(dt_s, dt_p), "saggio legale")) else {}),
     }
 
 
@@ -884,6 +897,8 @@ def interessi_corso_causa(
         "tasso_applicato": "mora D.Lgs. 231/2002 (art. 1284 co. 4 c.c.)",
         "riferimento_normativo": "Art. 1284, co. 4 c.c. (L. 162/2014) — tasso mora D.Lgs. 231/2002 BCE+8pp",
         "periodi": periodi,
+        **({"avvertenza": oltre} if (oltre := _oltre_tabella(_TASSI_MORA, max(dt_sentenza, dt_pagamento), "tasso BCE"))
+           else {}),
     }
 
 

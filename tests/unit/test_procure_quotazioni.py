@@ -190,6 +190,9 @@ class TestGeneraProcuraLitiDocx:
         ("Alfa S.c.a r.l.", "01234567890", True), ("Comune di Milano", "01199250158", True),
         # the legal representative's code in the field
         ("Alfa S.c.a.r.l.", "01234567890 - l.r. RSSMRA70A01F205X", None),
+        ("Alfa S.n.c. di Rossi Mario & C.", "01234567890 - l.r. RSSMRA70A01F205X", None),
+        ("Alfa S.r.l. di Mario Rossi", "RSSMRA70A01F205X", None), ("Banca Esempio", "01234567890 RSSMRA70A01F205X", None),
+        ("Gamma", "01234567890, legale rappresentante RSSMRA70A01F205X", None),
         ("Studio Legale Associato Rossi e Verdi", "01234567890, legale rappresentante RSSMRA70A01F205X", None),
     ])
     def test_mandante_ente_solo_se_certo(self, nome, cf, atteso):
@@ -201,6 +204,13 @@ class TestGeneraProcuraLitiDocx:
         testo = _leggi_docx(_call("genera_procura_liti_docx", **kwargs))
         assert "residente in" in testo and "Partita IVA 01234567890," in testo
         assert "legale rappresentante di Rossi Mario" not in testo
+
+    def test_a_long_name_is_read_in_linear_time(self):
+        import time
+
+        inizio = time.monotonic()
+        _mod._mandante_ente("Alfa S.r.l." + " in liquidazione" * 200 + " x", "01234567890")
+        assert time.monotonic() - inizio < 1
 
     def test_dato_incerto_si_chiede(self):
         dubbio = {**_PROCURA_KWARGS, "mandante_denominazione": "Officina Rossi", "mandante_cf_piva": "01234567890"}

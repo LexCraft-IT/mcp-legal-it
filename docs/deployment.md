@@ -255,6 +255,7 @@ curl -s -X POST http://localhost:8000/mcp -H 'Content-Type: application/json' \
 | `MCP_PORT` | `8000` | Porta — solo `http`/`sse` |
 | `MCP_PATH` | `/mcp` | Path dell'endpoint Streamable HTTP |
 | `LEGAL_PROFILE` | `full` | Profilo tool: vedi tabella sopra |
+| `LEGAL_TOOLS` | *(tutti)* | Elenco di nomi separati da virgola: il server espone solo quegli strumenti, al posto del profilo. Un nome sconosciuto è ignorato e segnalato su stderr; se nessuno è valido il server non parte |
 | `LEGAL_PREVIGENTE` | *(attivo)* | `off`: nasconde i tool a normativa previgente (tag `previgente`) |
 | `LEGAL_BROCARDI` | *(spento)* | Brocardi.it, l'unica fonte privata, è spenta per default: nessuna richiesta a brocardi.it, `cerca_brocardi` e `fetch_law_annotations` non esposti (233 tool), i tool misti rispondono senza Brocardi e lo dicono in una riga. `on` (anche `1`, `true`, `yes`) la accende (235 tool); `off` (anche `0`, `false`, `no`) la spegne anche per il codice (`crea_server(brocardi=True)` solleva `ValueError`); qualunque altro valore vale come `off` e il server lo segnala all'avvio su stderr e in `stato_server`. Vedi [tool-tags.md](tool-tags.md) |
 | `MCP_CACHE_DIR` | `~/.cache/mcp-legal-it` | Directory delle cache su disco (atti AKN, URL Brocardi, massime Consulta, determinazioni DPA, verbale) |

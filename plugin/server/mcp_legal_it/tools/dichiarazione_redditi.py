@@ -467,7 +467,7 @@ def ravvedimento_operoso(
         oltre_termine = giorni_ritardo > 365
         avvertenze.append(
             "Senza data_scadenza la soglia della lett. b) e' approssimata a 365 giorni e gli "
-            "interessi usano l'ultimo tasso legale: indicare data_scadenza per il calcolo esatto"
+            "interessi usano il tasso legale di oggi: indicare data_scadenza per il calcolo esatto"
         )
 
     # Reduced sanction (art. 13 D.Lgs. 472/1997), kept as an exact fraction of the tax
@@ -501,7 +501,10 @@ def ravvedimento_operoso(
         tasso_legale = segmenti[-1]["tasso_pct"] if segmenti else _TASSI_LEGALI[-1]["tasso"]
     else:
         segmenti = None
-        tasso_legale = _TASSI_LEGALI[-1]["tasso"]  # last known rate
+        # No dates: the rate in force today, never the table's last row, which from mid December
+        # is already next year's (3,40% of 2027, published on 15 December 2026).
+        oggi = _clock.today().isoformat()
+        tasso_legale = next((r["tasso"] for r in _TASSI_LEGALI if r["dal"] <= oggi <= r["al"]), _TASSI_LEGALI[-1]["tasso"])
         interessi = _round_cent(
             Fraction(str(imposta_dovuta)) * Fraction(str(tasso_legale)) / 100 * giorni_ritardo / 365
         )

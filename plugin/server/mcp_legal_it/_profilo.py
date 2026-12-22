@@ -12,7 +12,25 @@ from collections.abc import Iterable
 
 
 class ProfiloSconosciuto(ValueError):
-    """LEGAL_PROFILE names no profile."""
+    """LEGAL_PROFILE names no profile, or LEGAL_TOOLS no tool."""
+
+
+def strumenti_richiesti(noti: Iterable[str]) -> "tuple[set[str], set[str]] | None":
+    """``(names, unknown)`` of LEGAL_TOOLS, a comma-separated list of the tools to expose; None when unset.
+
+    A host that keeps its user's choice by name must still start after an update: a name this
+    version does not have is left out and reported. A list with no known name refuses to start,
+    since the alternative would be every tool, those that go online included.
+    """
+    valore = os.environ.get("LEGAL_TOOLS")
+    if valore is None or not valore.strip():
+        return None
+    chiesti = {n.strip() for n in valore.split(",") if n.strip()}
+    nomi = chiesti & set(noti)
+    if not nomi:
+        raise ProfiloSconosciuto("LEGAL_TOOLS non nomina nessuno strumento di questa versione: il server non parte, "
+                                 "perché altrimenti li esporrebbe tutti.")
+    return nomi, chiesti - nomi
 
 
 def profilo_richiesto(profili: Iterable[str]) -> str:

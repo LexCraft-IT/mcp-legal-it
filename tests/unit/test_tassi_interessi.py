@@ -510,6 +510,23 @@ class TestVerificaUsura:
 # ---------------------------------------------------------------------------
 
 
+class TestSaggioLegale2027:
+    """DM MEF 14 December 2026 (GU n. 291 of 15 December 2026, 26A06595): 3,40% from 1 January 2027."""
+
+    def test_the_rate_changes_on_1_january(self):
+        r = _call("interessi_legali", capitale=10000, data_inizio="2026-12-01", data_fine="2027-01-31")
+        assert [(p["tasso_pct"], p["giorni"]) for p in r["periodi"]] == [(1.6, 30), (3.4, 31)]
+        assert r["totale_interessi"] == pytest.approx(10000 * (0.016 * 30 + 0.034 * 31) / 365, abs=0.01)
+        assert "avvertenza" not in r
+
+    def test_days_past_the_table_are_never_silent(self):
+        dati = dict(capitale=10000, data_inizio="2027-12-01", data_fine="2098-02-01")
+        assert "parziale" in _call("interessi_legali", **dati)["avvertenza"]
+        assert "parziale" in _call("interessi_acconti", acconti=[], **dati)["avvertenze"][0]
+        assert "parziale" in _call("interessi_corso_causa", capitale=10000, data_citazione="2026-01-01",
+                                   data_sentenza="2098-01-01")["avvertenza"]
+
+
 class TestInteressiAccontiSaggio:
     """#202: the art. 1284 co. 4 and D.Lgs. 231/2002 rates with part payments."""
 
