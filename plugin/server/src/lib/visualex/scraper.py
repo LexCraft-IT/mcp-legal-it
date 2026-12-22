@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag, XMLParsedAsHTMLWarning
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
+from .. import _clock
 from .._http import note_source
 from .akn_parser import annex_id_of, normalize_article_key
 from .models import Norma, NormaVisitata, names_an_annex, split_annex
@@ -314,9 +315,45 @@ async def with_full_date(norma: Norma) -> Norma:
 async def fetch_article(nv: NormaVisitata) -> dict:
     """:func:`_fetch_article`, refused when a page read is another act's (:func:`controlla_intestazione`)."""
     try:
-        return await _fetch_article(nv)
+        return await _con_rinvio(nv, await _fetch_article(nv))
     except AttoNonVerificato as exc:
         return {"text": "", "url": "", "source": "normattiva", "esito": CHECK_UNAVAILABLE, "error": str(exc)}
+
+
+async def _con_rinvio(nv: NormaVisitata, result: dict) -> dict:
+    """*result* with the deferred entry into force its update notes state (#172), under ``rinvio``.
+
+    Normattiva serves as in force the version of art. 7 c.p.c. (and of some twenty articles of the
+    codes) that carries the giudice di pace reform, which art. 32, comma 3 d.lgs. 116/2017 defers
+    to 31 October 2027. Only the notes in the text say so, and for art. 765 c.p.c. they stop at a
+    date already past: the provision is then read. The text is not replaced: on this line which
+    version is in force cannot be read, so the reader is told, before the text, not to trust it.
+    """
+    from . import vigenza_differita as vd
+
+    if (not result.get("text") or result.get("error") or not nv.numero_articolo
+            or not str(result.get("source", "")).startswith("normattiva")):
+        return result
+    note, oggi = vd.note_nel_testo(result["text"]), _clock.today().isoformat()
+    r = vd.rinvio(note, oggi)
+    if r is None and (s := vd.rinvio_scaduto(note, oggi)) is not None:
+        stato, data = await _stato_disposizione(s, oggi)
+        if stato != "in_vigore":
+            r = vd.riaperto(s, data, set())
+    return result if r is None else {**result, "rinvio": {**r, "caso": None}}
+
+
+async def _stato_disposizione(s: dict, oggi: str) -> "tuple[str, str | None]":
+    """What the provision that sets the date says today (``vigenza_differita.stato_disposizione``)."""
+    from . import vigenza_differita as vd
+    from .akn_fetch import fetch_act_akn
+
+    articolo, comma = vd.articolo_e_comma(s["disposizione"])
+    tipo, giorno, numero = s["atto"]
+    act = None if not articolo or _akn_disabled() else await fetch_act_akn(
+        Norma(tipo_atto=tipo, data=giorno, numero_atto=numero))
+    testo = _akn_article(act, articolo, None) if act is not None else None
+    return vd.stato_disposizione(testo, comma, oggi, s.get("articolo")) if testo else ("ignoto", None)
 
 
 async def _fetch_article(nv: NormaVisitata) -> dict:

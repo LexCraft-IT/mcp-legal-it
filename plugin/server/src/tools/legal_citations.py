@@ -7,14 +7,15 @@ import difflib
 import json
 import os
 import re
-import tempfile
 import time
 from typing import Literal
 
 import httpx
 
+from src.lib._output import CARTELLA_SCELTA, OUTPUT_DIR, ensure_private_dir
 from src.server import mcp
 from src.lib import _clock
+from src.lib.visualex.vigenza_differita import avviso as avviso_rinvio
 from src.lib.visualex import (
     Norma,
     NormaVisitata,
@@ -357,6 +358,9 @@ def _format_result(article_result: dict, annotations_result: dict | None = None)
 
     if text:
         parts.append(f"**Fonte**: {source.title()} — {url}\n")
+        if article_result.get("rinvio"):
+            # Amendments whose entry into force a later act deferred (#172): said before the text.
+            parts.append(f"**Attenzione**: {avviso_rinvio(article_result['rinvio'])}.\n")
         if article_result.get("allegato"):
             parts.append(f"**Testo tratto da: {article_result['allegato']}** dell'atto, non dal suo articolato.\n")
         parts.append(text)
@@ -434,7 +438,7 @@ async def _cite_law_lookup(reference: str) -> tuple[dict, str | None]:
         "formato": "json", "riferimento": reference, "articolo": "",
         "atto": {"tipo_atto": "", "data": "", "numero_atto": "", "descrizione": ""},
         "url": "", "urn": None, "fonte": "", "allegato": None, "testo": "", "errore": None,
-        "data_consultazione": today,
+        "data_consultazione": today, "avvisi": [],
     }
     article, act_name = _parse_reference(reference)
     if not act_name:
@@ -476,6 +480,8 @@ async def _cite_law_lookup(reference: str) -> tuple[dict, str | None]:
     base["fonte"] = result.get("source", "") or ""
     base["allegato"] = result.get("allegato") or None
     base["testo"] = result.get("text", "") or ""
+    if result.get("rinvio") and base["testo"]:
+        base["avvisi"].append(avviso_rinvio(result["rinvio"]))
     if result.get("error"):
         base["errore"] = result["error"]
     elif not base["testo"]:
@@ -592,7 +598,8 @@ async def cite_law(
                              massime giurisprudenziali). Default False.
         formato: "markdown" (default) oppure "json": oggetto con riferimento, articolo,
                  atto{tipo_atto, data, numero_atto, descrizione}, url, urn, fonte, allegato,
-                 testo, errore, data_consultazione. "allegato" è il nome dell'allegato da cui
+                 testo, errore, data_consultazione, avvisi (elenco: per esempio modifiche
+                 presenti nel testo ma non ancora in vigore, da riferire sempre). "allegato" è il nome dell'allegato da cui
                  proviene il testo ("Allegato I.7"), null se è il corpo dell'atto; per un
                  allegato "urn" è quello dell'atto. "urn" è l'estremo URN Normattiva quando la
                  fonte è Normattiva, altrimenti null; se l'atto è citato con il solo anno
@@ -830,12 +837,14 @@ async def fetch_full_act(reference: str) -> str:
 # PDF generation helpers
 # ---------------------------------------------------------------------------
 
-_PDF_OUTPUT_DIR = os.path.join(tempfile.gettempdir(), "mcp-legal-it")
+_PDF_OUTPUT_DIR = OUTPUT_DIR
 _PDF_MAX_AGE_SECONDS = 3600  # 1 hour
 
 
 def _cleanup_old_pdfs() -> None:
-    """Delete PDF files older than 1 hour from the temp dir."""
+    """Delete PDF files older than 1 hour from the temp dir, never from a folder the user chose."""
+    if CARTELLA_SCELTA:
+        return
     if not os.path.isdir(_PDF_OUTPUT_DIR):
         return
     now = time.time()
@@ -916,7 +925,7 @@ async def _download_law_pdf_impl(reference: str) -> str:
         numero_atto=act_info.get("numero_atto", ""),
     )
 
-    os.makedirs(_PDF_OUTPUT_DIR, exist_ok=True)
+    ensure_private_dir(_PDF_OUTPUT_DIR)
     filename = _safe_filename(act_name) + ".pdf"
     filepath = os.path.join(_PDF_OUTPUT_DIR, filename)
 

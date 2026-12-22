@@ -32,8 +32,10 @@ def competenza_giudice(
     imposte e tasse, stato e capacità, querela di falso, esecuzione forzata, valore
     indeterminabile) sono assegnate indipendentemente dal valore; le materie non riconosciute
     sono rifiutate. Le soglie di 30.000 e 50.000 euro del D.Lgs. 116/2017 si applicano dal
-    31/10/2027 (art. 32 co. 3): fino ad allora restano 10.000 e 25.000.
-    Vigenza: Artt. 7-17 c.p.c. — soglie aggiornate post-Cartabia (D.Lgs. 149/2022), testo letto su Normattiva al 2026-09-29.
+    31/10/2027 (art. 32 co. 3): fino ad allora restano 10.000 e 25.000. Lo stesso vale per le
+    materie che l'art. 27 D.Lgs. 116/2017 aggiunge all'art. 7 co. 3 (servitù prediali, condominio
+    negli edifici e le altre dei nn. 3-ter–3-undecies): oggi si applica il co. 3 nel testo anteriore.
+    Vigenza: Artt. 7-17 c.p.c. — soglie aggiornate post-Cartabia (D.Lgs. 149/2022), testo letto su Normattiva al 2026-09-29; art. 7 co. 3 riletto al 2026-11-16 (versione anteriore all'art. 27 D.Lgs. 116/2017).
     Precisione: INDICATIVO per materie di confine; verificare con giurisprudenza di merito.
     Chaining: → verifica_mediazione_obbligatoria() per verificare se serve il tentativo di mediazione
 
@@ -48,7 +50,7 @@ def competenza_giudice(
     if valore_causa < 0:
         raise ValueError("valore_causa non può essere negativo")
 
-    materia_norm = materia.lower().strip().replace(" ", "_")
+    materia_norm = _normalizza_materia(materia)
 
     def _risposta(giudice, articolo, note, riservata, soglia=None):
         return {
@@ -79,15 +81,18 @@ def competenza_giudice(
         "valore_indeterminabile": ("Tribunale", _art9_co2, "Cause di valore indeterminabile: competenza esclusiva del Tribunale"),
         "usucapione": ("Tribunale", "Artt. 7 co. 1 e 9 co. 1 c.p.c.", "Usucapione e cause su immobili o diritti reali immobiliari: non sono cause su beni mobili, competenza residuale del Tribunale. Dal 31/10/2027 (art. 32 co. 3 D.Lgs. 116/2017) il Giudice di Pace è competente per l'usucapione fino a 30.000 euro (art. 7 co. 4)"),
         "immobili": ("Tribunale", "Artt. 7 co. 1 e 9 co. 1 c.p.c.", "Cause su immobili: non sono cause su beni mobili (art. 7 co. 1), competenza residuale del Tribunale"),
+        "servitu": ("Tribunale", "Artt. 7 co. 1 e 9 co. 1 c.p.c.", "Servitù prediali: diritti reali su immobili, non cause su beni mobili (art. 7 co. 1), competenza residuale del Tribunale indipendentemente dal valore. Dal 31/10/2027 (art. 32 co. 3 D.Lgs. 116/2017) le cause sull'esercizio delle servitù prediali passano al Giudice di Pace qualunque ne sia il valore (art. 7 co. 3 n. 3-novies)"),
         "crisi_impresa": ("Tribunale del circondario in cui il debitore ha il centro degli interessi principali (COMI)", "Art. 27 co. 2 D.Lgs. 14/2019 (CCII)", "Liquidazione giudiziale e crisi d'impresa: tribunale del COMI; il tribunale sede della sezione specializzata in materia di imprese solo per imprese assoggettabili ad amministrazione straordinaria e gruppi di imprese di rilevante dimensione (art. 27 co. 1 CCII)"),
     }
     _riservate_tribunale["fallimento"] = _riservate_tribunale["crisi_impresa"]
 
-    # Materie del Giudice di Pace qualunque ne sia il valore (art. 7 co. 3 c.p.c.)
+    # Materie del Giudice di Pace qualunque ne sia il valore: art. 7 co. 3 c.p.c. nel testo
+    # anteriore all'art. 27 D.Lgs. 116/2017 (nn. 1, 2, 3, 3-bis). I nn. 3-ter–3-undecies
+    # (servitù, enfiteusi, acque...) e i nn. 1-2 riscritti entrano in vigore il 31/10/2027
+    # (art. 32 co. 3): Normattiva li mostra già, non vanno aggiunti qui prima di allora.
     _gdp_qualunque_valore = {
-        "apposizione_termini": "Cause relative ad apposizione di termini (n. 1)",
+        "apposizione_termini": "Cause relative ad apposizione di termini e osservanza delle distanze per il piantamento di alberi e siepi (n. 1)",
         "immissioni": "Immissioni di fumo, calore, rumori tra proprietari o detentori di immobili ad uso abitativo (n. 3)",
-        "servitu": "Cause in materia di esercizio delle servitù prediali (n. 3-novies)",
     }
 
     if materia_norm in _riservate_tribunale:
@@ -101,10 +106,10 @@ def competenza_giudice(
         # Servizi condominiali: GdP qualunque valore (art. 7 co. 3 n. 2); crediti: art. 7 co. 1.
         if valore_causa <= 10_000.0:
             return _risposta("Giudice di Pace", "Art. 7 co. 1 e co. 3 n. 2 c.p.c.",
-                             "Cause condominiali: GdP per i crediti fino a 10.000 euro (art. 7 co. 1) e, qualunque ne sia il valore, per le cause sui servizi condominiali (art. 7 co. 3 n. 2)",
+                             "Cause condominiali: GdP per i crediti fino a 10.000 euro (art. 7 co. 1) e, qualunque ne sia il valore, per le cause relative alla misura e alle modalità d'uso dei servizi di condominio (art. 7 co. 3 n. 2)",
                              False, 10_000.0)
         return _risposta("Tribunale", "Art. 9 co. 1 c.p.c.",
-                         "Oltre 10.000 euro: Tribunale, salvo le cause in materia di condominio negli edifici che l'art. 7 co. 3 n. 2 c.p.c. assegna al GdP qualunque ne sia il valore (verificare l'oggetto)",
+                         "Oltre 10.000 euro: Tribunale, salvo le cause relative alla misura e alle modalità d'uso dei servizi di condominio, che l'art. 7 co. 3 n. 2 c.p.c. assegna al GdP qualunque ne sia il valore (verificare l'oggetto). Dal 31/10/2027 (art. 32 co. 3 D.Lgs. 116/2017) il n. 2 comprende tutte le cause in materia di condominio negli edifici",
                          False, 10_000.0)
 
     _note_valide = {"civile", "mobili", "circolazione_stradale"}

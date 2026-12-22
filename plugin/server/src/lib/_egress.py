@@ -49,6 +49,7 @@ ALLOWED_HOSTS: dict[str, str] = {
 #: Hosts contacted only by maintenance scripts under `scripts/`, never by the
 #: running server. They refresh the shipped data tables from official sources.
 CI_ONLY_HOSTS: dict[str, str] = {
+    "pypi.org": "PyPI — ultima versione di un pacchetto con un'eccezione pip-audit (scripts/audit_exceptions.py)",
     "data-api.ecb.europa.eu": "BCE Data Portal — serie MRO per i tassi di mora",
     "www.istat.it": "ISTAT — indici FOI per le rivalutazioni",
     "www.bancaditalia.it": "Banca d'Italia — TEGM (indicato come fonte, non scaricato)",

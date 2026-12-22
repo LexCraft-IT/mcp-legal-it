@@ -91,6 +91,7 @@ Girano in CI, mai nel server:
 
 | Host | Uso |
 |------|-----|
+| `pypi.org` | ultima versione di un pacchetto con un'eccezione temporanea nel controllo delle vulnerabilità (`scripts/audit_exceptions.py`) |
 | `data-api.ecb.europa.eu` | serie BCE MRO per i tassi di mora (`scripts/refresh_data.py`) |
 | `www.istat.it` | indici FOI per le rivalutazioni |
 | `www.bancaditalia.it` | TEGM — indicato come fonte da consultare, non scaricato |

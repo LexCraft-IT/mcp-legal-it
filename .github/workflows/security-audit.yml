@@ -31,10 +31,17 @@ jobs:
 
       # Audits the project's resolved dependency tree — i.e. what `pip install .`
       # actually produces, which is what users get.
+      - name: Read the exceptions still open
+        id: eccezioni
+        run: |
+          ids=$(python scripts/audit_exceptions.py)
+          { echo "ids<<EOF"; echo "$ids"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+
       - name: Audit resolved dependencies
         uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266  # v1.1.0
         with:
           inputs: .
+          ignore-vulns: ${{ steps.eccezioni.outputs.ids }}
 
   # The plugin does not resolve anything at install time: `uv run --frozen`
   # installs exactly the versions in plugin/server/uv.lock, which only move when
@@ -53,7 +60,11 @@ jobs:
         run: pipx run uv export --frozen --project plugin/server --format requirements-txt --no-hashes > plugin-locked.txt
 
       - name: Audit the pinned versions
-        run: pipx run pip-audit -r plugin-locked.txt --no-deps --disable-pip
+        run: |
+          ids=$(python scripts/audit_exceptions.py)
+          args=()
+          for id in $ids; do args+=(--ignore-vuln "$id"); done
+          pipx run pip-audit -r plugin-locked.txt --no-deps --disable-pip "${args[@]}"
 
   report:
     name: Open issue on scheduled failure

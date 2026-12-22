@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.17.5] - 2026-12-22
+
+### Fixed
+- **Art. 7 c.p.c. and the other articles of the giudice di pace reform were shown as in force (#172, #177).**
+  Normattiva serves as current the text of art. 27 D.Lgs. 116/2017 (30.000 and 50.000 euro, new matters),
+  which art. 32 co. 3 defers to 31 October 2027. `cite_law` and `fetch_law_article` now say so before the
+  text, and `formato="json"` carries it in the new `avvisi` list; the text itself is Normattiva's. Where
+  the notes stop at a past date (art. 765 c.p.c.) the deferring provision is read. 3.0 serves the version in
+  force instead.
+- **`competenza_giudice` sent servitude causes to the giudice di pace at any value (#178).** That matter enters
+  art. 7 co. 3 c.p.c. on 31 October 2027. Until then: tribunale at any value. The `condominio` note cites
+  the n. 2 in force. Accents are accepted («servitù»).
+- **`genera_procura_liti_docx`: privacy clause and agreement (#171).** The clause no longer asks consent for
+  «dati personali, anche sensibili»: it is an art. 13 GDPR statement with its legal bases, and refers to the
+  full notice, which must really be handed over. The text agrees in number with the defenders and in
+  gender with the signer. Company or natural person is read from the data, or asked (`mandante_ente`).
+  The procura may take two pages; the signatures never stand alone on the second.
+- **Generated documents go to a folder private to the user (0700).** `esporta_atto_docx` wrote to a fixed
+  `/tmp/mcp-legal-it`, readable by the other users of the machine. `MCP_OUTPUT_DIR` chooses another folder.
+
 ## [2.17.4] - 2026-12-15
 
 ### Fixed

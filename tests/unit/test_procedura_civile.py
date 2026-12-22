@@ -58,11 +58,21 @@ class TestCompetenzaGiudice:
 
     def test_condominio_non_riservato_al_tribunale(self):
         # Art. 9 c.p.c. non menziona il condominio; art. 7 co. 1 (mobili fino a 10.000 euro)
-        # e co. 3 n. 2 (cause in materia di condominio, qualunque valore): 500 euro -> GdP.
+        # e co. 3 n. 2 vigente (misura e modalità d'uso dei servizi di condominio, qualunque
+        # valore): 500 euro -> GdP.
         result = _call("competenza_giudice", valore_causa=500.0, materia="condominio")
         assert result["giudice_competente"] == "Giudice di Pace"
         assert result["materia_riservata"] is False
         assert _call("competenza_giudice", valore_causa=20_000.0, materia="condominio")["giudice_competente"] == "Tribunale"
+
+    def test_condominio_nota_sul_n_2_vigente_non_sul_testo_2027(self):
+        # Art. 7 co. 3 n. 2 c.p.c. vigente: «misura ed ... modalità d'uso dei servizi di condominio
+        # di case». «Condominio negli edifici» è il n. 2 riscritto dall'art. 27 D.Lgs. 116/2017,
+        # in vigore dal 31/10/2027 (art. 32 co. 3): la nota lo può citare solo come futuro (#178).
+        note = _call("competenza_giudice", valore_causa=20_000.0, materia="condominio")["note"]
+        assert "modalità d'uso dei servizi di condominio" in note
+        assert "Dal 31/10/2027" in note
+        assert note.index("condominio negli edifici") > note.index("Dal 31/10/2027")
 
     def test_materie_esclusive_art_9_co_2_e_immobili_tribunale(self):
         # Art. 9 co. 2 c.p.c. (letto su Normattiva): querela di falso, imposte e tasse, esecuzione forzata.
@@ -70,8 +80,28 @@ class TestCompetenzaGiudice:
             assert _call("competenza_giudice", valore_causa=1_000.0, materia=m)["giudice_competente"] == "Tribunale", m
 
     def test_art_7_co_3_gdp_qualunque_valore(self):
-        r = _call("competenza_giudice", valore_causa=500_000.0, materia="servitu")
-        assert r["giudice_competente"] == "Giudice di Pace"
+        # Art. 7 co. 3 nn. 1 e 3 c.p.c. vigenti: apposizione di termini, immissioni.
+        for m in ("apposizione_termini", "immissioni"):
+            r = _call("competenza_giudice", valore_causa=500_000.0, materia=m)
+            assert r["giudice_competente"] == "Giudice di Pace", m
+            assert r["materia_riservata"] is True, m
+
+    def test_servitu_al_tribunale_fino_al_31_10_2027(self):
+        # Il n. 3-novies (servitù prediali, GdP qualunque valore) è aggiunto dall'art. 27
+        # D.Lgs. 116/2017, in vigore dal 31/10/2027 (art. 32 co. 3). Oggi la servitù è un
+        # diritto reale immobiliare: competenza residuale del Tribunale (artt. 7 co. 1 e 9 co. 1) (#178).
+        for valore in (500.0, 500_000.0):
+            r = _call("competenza_giudice", valore_causa=valore, materia="servitu")
+            assert r["giudice_competente"] == "Tribunale", valore
+            assert "9 co. 1" in r["articolo"]
+            assert "Dal 31/10/2027" in r["note"] and "3-novies" in r["note"]
+
+    def test_materia_con_accenti_e_spazi(self):
+        # «Servitù», «stato_capacità» erano rifiutate come materie sconosciute (accento non tolto).
+        assert _call("competenza_giudice", valore_causa=1_000.0, materia="Servitù")["giudice_competente"] == "Tribunale"
+        assert _call("competenza_giudice", valore_causa=1_000.0, materia="stato_capacità")["materia_riservata"] is True
+        assert _call("competenza_giudice", valore_causa=1_000.0, materia="querela di falso")["materia_riservata"] is True
+        assert _call("competenza_giudice", valore_causa=1_000.0, materia=" Circolazione stradale ")["articolo"] == "Art. 7 co. 2 c.p.c."
 
     def test_materia_non_riconosciuta_rifiutata(self):
         with pytest.raises(ValueError):

@@ -523,6 +523,7 @@ Il plugin include hook che garantiscono l'accuratezza delle citazioni normative:
 | `LEGAL_PROFILE` | `full` | Profilo tool da caricare |
 | `LEGAL_PREVIGENTE` | `on` | `off` nasconde i tool a normativa previgente (tag `previgente`) |
 | `MCP_CACHE_DIR` | — | Directory cache Brocardi |
+| `MCP_OUTPUT_DIR` | `<temp>/mcp-legal-it` | Cartella dei documenti generati: creata privata; se esiste già, i permessi sono ristretti al solo utente (0700), quindi indicarne una dedicata |
 
 ### Profili disponibili
 
