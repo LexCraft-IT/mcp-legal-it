@@ -130,7 +130,7 @@ TOOL_TABLES: dict[str, tuple[str, ...]] = {
     "imposte_successione": ("imposte_successione",),
     "indennita_preavviso": ("preavviso_ccnl",),
     "inflazione_titoli_stato": ("indici_foi",),
-    "interessi_acconti": ("tassi_legali",),
+    "interessi_acconti": ("tassi_legali", "tassi_mora"),
     "interessi_corso_causa": ("tassi_legali", "tassi_mora"),
     "interessi_legali": ("tassi_legali",),
     "interessi_mora": ("tassi_mora",),

@@ -1170,13 +1170,12 @@ class TestCerdefTls:
         assert "verify=False" not in source
 
     @pytest.mark.live
-    def test_def_finanze_chain_needs_the_intermediate(self):
+    def test_def_finanze_is_reached_with_the_shipped_intermediate(self):
         import httpx
 
         from mcp_legal_it.lib.cerdef._tls import ssl_context
 
         url = "https://def.finanze.it/DocTribFrontend/"
         assert httpx.get(url, verify=ssl_context(), timeout=30).status_code < 500
-        # If this starts passing, the server sends its chain again and the pin can go.
-        with pytest.raises(httpx.ConnectError):
-            httpx.get(url, timeout=30)
+        # On 22 December 2026 the server sent its intermediate again. The pinned one stays: it
+        # costs nothing and covers the day the server forgets it once more.

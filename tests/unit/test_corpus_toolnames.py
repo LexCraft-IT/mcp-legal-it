@@ -42,3 +42,16 @@ def test_file_paths_are_never_prefixed():
     text = "Vedi `data/contributo_unificato.json` per gli scaglioni.\n"
     assert tn.add_prefixes(text, ["contributo_unificato"]) == text
     assert tn.find_bare_tools(text, ["contributo_unificato"]) == []
+
+def test_parameter_values_equal_to_a_tool_name_stay_as_written():
+    # #200: modello_notula refuses tipo_procedimento="legal-it:decreto_ingiuntivo"
+    tools = ["decreto_ingiuntivo", "modello_notula"]
+    text = ("Chiama `modello_notula(tipo_procedimento=\"decreto_ingiuntivo\")`, "
+            "tipo='decreto_ingiuntivo', tipo=decreto_ingiuntivo, poi decreto_ingiuntivo(importo).\n")
+    assert tn.add_prefixes(text, tools) == (
+        "Chiama `legal-it:modello_notula(tipo_procedimento=\"decreto_ingiuntivo\")`, "
+        "tipo='decreto_ingiuntivo', tipo=decreto_ingiuntivo, poi legal-it:decreto_ingiuntivo(importo).\n")
+    assert tn.find_bare_tools('tipo="decreto_ingiuntivo"', tools) == []
+
+def test_a_call_passed_as_an_argument_is_a_reference():
+    assert tn.add_prefixes("capitale=interessi_legali(x)\n", VOCAB) == "capitale=legal-it:interessi_legali(x)\n"

@@ -71,13 +71,17 @@ ARTICOLATO_IN_ALLEGATO: dict[str, str] = {
     "regio.decreto:1931-06-18;773": "1",  # TULPS
     "decreto.legislativo:1990-10-31;346": "1",  # TU imposta successioni e donazioni
     "regio.decreto:1942-03-16;267": "1",  # legge fallimentare
+    # The decree only replaces the codice di commercio's rules with the annexed ones (read on
+    # Normattiva, 22 December 2026, #209). Normattiva dates the first 5 December 1933.
+    "regio.decreto:1933-12-05;1669": "1",  # legge cambiaria
+    "regio.decreto:1933-12-21;1736": "1",  # legge assegni
 }
 _ALLEGATO_PER_ATTO = {
     (u.split(":")[0], u.split(":")[1][:4], u.split(";")[1]): a for u, a in ARTICOLATO_IN_ALLEGATO.items()
 }
 
 
-# From VisuaLex's table (tools/map.py at f47ac1b6), unchanged: the acts whose text is an annex of the
+# From VisuaLex's table (tools/map.py at f47ac1b6), plus the two decrees of 1933 (#209): the acts whose text is an annex of the
 # decree and that VisuaLex keys by that annex, like a code by its default one. norma_data takes its
 # allegato from ARTICOLATO_IN_ALLEGATO above (test_akn_merge checks the two hold the same acts).
 ANNEXED_ACTS = {
@@ -88,6 +92,8 @@ ANNEXED_ACTS = {
     "regio.decreto:1942-03-16;267": "1",
     "decreto.del.presidente.della.repubblica:1988-09-22;448": "1",
     "decreto.legislativo:1990-10-31;346": "1",
+    "regio.decreto:1933-12-05;1669": "1",
+    "regio.decreto:1933-12-21;1736": "1",
 }
 
 
@@ -846,6 +852,11 @@ _ATTI_DENOMINATI_SPEC: list[tuple[str, str, str, list[str]]] = [
     # --- Impresa, crisi, societario -----------------------------------------
     ("regio decreto", "1942-03-16", "267", [
         "legge fallimentare", "l. fall.", "legge fall.", "l.f."]),
+    ("regio decreto", "1933-12-05", "1669", [
+        "legge cambiaria", "l. camb.", "legge camb.", "legge sulla cambiale", "legge cambiale"]),
+    ("regio decreto", "1933-12-21", "1736", [
+        "legge assegni", "legge sull'assegno", "legge sugli assegni", "legge assegno", "l. ass.",
+        "legge sull'assegno bancario"]),
     ("decreto legislativo", "2001-06-08", "231", [
         "disciplina della responsabilità amministrativa delle persone giuridiche",
         "responsabilità amministrativa degli enti", "decreto 231", "d.lgs 231"]),

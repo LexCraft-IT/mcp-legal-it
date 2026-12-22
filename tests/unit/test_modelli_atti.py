@@ -423,13 +423,12 @@ class TestCatalogoNormeVigenti:
         assert "decreto_ingiuntivo_fatture" in avv
         assert "senza che sia necessaria la costituzione in mora (art. 4 co. 1 D.Lgs. 231/2002)" in avv
 
-    def test_precetto_avverte_che_interessi_acconti_applica_il_saggio_legale(self):
-        # #202: interessi_acconti has no rate choice; the precetto model says so and names the tool
-        # for the art. 1284 co. 4 rate
+    def test_precetto_avverte_quale_saggio_usa_interessi_acconti(self):
+        # #202: legal rate by default; the art. 1284 co. 4 rate only when the title grants it
         avv = [a for a in _CATALOGO["atto_di_precetto"]["avvertenze"] if a.startswith("interessi_acconti")]
         assert len(avv) == 1
-        assert "art. 1284 co. 1 c.c." in avv[0] and "art. 1284 co. 4 c.c." in avv[0]
-        assert "interessi_corso_causa" in avv[0] and "non gestisce acconti" in avv[0]
+        assert "art. 1284 co. 1 c.c." in avv[0] and "solo se il titolo riconosce" in avv[0]
+        assert "saggio='1284_co4'" in avv[0] and "data_domanda" in avv[0]
 
 
 # ---------------------------------------------------------------------------

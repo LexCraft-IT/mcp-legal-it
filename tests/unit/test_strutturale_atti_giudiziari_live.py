@@ -424,9 +424,10 @@ def test_precetto_art_480_co3_giudice_competente_per_esecuzione():
 
 def test_decreto_ingiuntivo_giudice_competente_e_contributo():
     """GdP up to 10.000 euro (art. 7 co. 1, D.Lgs. 116/2017 deferred to 31/10/2027); CU halved."""
-    _norma("art. 7 c.p.c.",
-           "beni mobili di valore non superiore a diecimila euro",
-           "le disposizioni dell'articolo 27 entrano in vigore il 31 ottobre 2027")
+    # Art. 7 is the text in force: since #173 cite_law serves the version before the deferred one,
+    # whose notes do not carry the deferral (#207). The date is read where the law sets it.
+    _norma("art. 7 c.p.c.", "beni mobili di valore non superiore a diecimila euro")
+    _norma("art. 32 d.lgs. 116/2017", "le disposizioni dell'articolo 27 entrano in vigore il", "31 ottobre 2027")
     _norma("art. 413 c.p.c.", "in primo grado di competenza del tribunale in funzione di giudice del lavoro")
     _norma("art. 13 DPR 115/2002",
            "euro 98 per i processi di valore superiore a euro 1.100 e fino a euro 5.200",

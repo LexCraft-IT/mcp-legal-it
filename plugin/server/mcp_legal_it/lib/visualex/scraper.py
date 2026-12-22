@@ -580,7 +580,7 @@ async def fetch_article(nv: NormaVisitata, *, canale: str = "html") -> dict:
     anywhere along the reading is a refusal, never that act's text.
     """
     try:
-        return await _fetch_article(nv, canale=canale)
+        return _rinvio_export(nv, await _fetch_article(nv, canale=canale))
     except AttoNonVerificato as exc:
         return _rifiuto_lettura(nv, exc)
 
@@ -1542,11 +1542,29 @@ async def rinvio_dalla_disposizione(s: "dict | None", oggi: str) -> "dict | None
     return vigenza_differita.riaperto(s, data, atti)
 
 
+def _rinvio_export(nv: NormaVisitata, result: dict) -> dict:
+    """*result* from the Akoma Ntoso export, with the deferral its notes state (#177, no request).
+
+    The export has no record of its notes, but leaves them in the text («AGGIORNAMENTO (183)»).
+    Which version it served is not checked against the table of updates: ``rinvio`` with
+    ``caso`` None, so the reader is told the text may already carry the deferred amendments.
+    """
+    from . import vigenza_differita
+
+    if (not result.get("text") or result.get("source") != "normattiva-akn" or result.get("error")
+            or result.get("rinvio") or (nv.suffisso_versione() and not nv.data_versione) or not nv.numero_articolo):
+        return result
+    r = vigenza_differita.rinvio(vigenza_differita.note_nel_testo(result["text"]),
+                                 nv.data_versione or _clock.today().isoformat())
+    return result if r is None else {**result, "rinvio": {**r, "caso": None}}
+
+
 async def _rinvio_differito(nv: NormaVisitata, result: dict) -> dict:
     """*result*, read against an entry into force its notes defer past today (#172, #177).
 
-    The text in force today only (no date, no original, no coming version asked for), and a
-    page Normattiva served. When the page's notes put a provision's entry into force after
+    The text in force today, or on the day asked for (``data_versione``: the day takes today's
+    place, and the versions that start after it are left out), never the original; and a page
+    Normattiva served. When the page's notes put a provision's entry into force after
     today (``vigenza_differita.rinvio``), or the notes stopped at a date already past that the
     provision has moved again (:func:`rinvio_dalla_disposizione`), the article's table of
     updates says whether the text already carries those amendments (``vigenza_differita.caso``):
@@ -1558,21 +1576,23 @@ async def _rinvio_differito(nv: NormaVisitata, result: dict) -> dict:
     from . import aggiornamenti, vigenza_differita
 
     if (not result.get("text") or result.get("source") != "normattiva" or result.get("error")
-            or nv.suffisso_versione() or not nv.numero_articolo):
+            or (nv.suffisso_versione() and not nv.data_versione) or not nv.numero_articolo):
         return result
     pagina = pagine_normattiva.leggi(result.get("url") or "")
     note = ((pagina or {}).get("note") or {}).get("note")
     note = note if isinstance(note, list) else None
-    oggi = _clock.today().isoformat()
+    oggi = nv.data_versione or _clock.today().isoformat()
     r = vigenza_differita.rinvio(note, oggi)
     if r is None:
         r = await rinvio_dalla_disposizione(vigenza_differita.rinvio_scaduto(note, oggi), oggi)
         if r is None:
             return result
+    if nv.data_versione:
+        r = {**r, "giorno": nv.data_versione}
     url = re.sub(r"!vig=[^~!@?&]*$", "", result["url"])
     try:
         letta = await aggiornamenti.leggi_aggiornamenti(url, nv.numero_articolo, dal=r["atto"][1], al=None,
-                                                        max_versioni=20, oggi=oggi)
+                                                        max_versioni=20, oggi=_clock.today().isoformat())
     except (httpx.HTTPError, AttoNonVerificato):
         letta = {"esito": "errore_fonte"}
     if letta.get("esito") != "trovato" or letta.get("mancanti") or letta.get("oltre_tetto"):
@@ -1580,6 +1600,10 @@ async def _rinvio_differito(nv: NormaVisitata, result: dict) -> dict:
         # latest version would hide the deferral, a missing previous one would fake a case B.
         return {**result, "rinvio": {**r, "caso": None}}
     versioni, righe = letta.get("versioni") or {}, letta.get("righe") or {}
+    if nv.data_versione:
+        versioni, righe = vigenza_differita.alla_data(versioni, righe, nv.data_versione)
+        if not versioni:
+            return result
     if r.get("data") is None:
         # The provision's date not known: said whenever a version carries the deferred act.
         if not vigenza_differita.porta_atto_rinviato(r, righe):

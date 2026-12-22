@@ -26,6 +26,11 @@
       "isRequired": false
     },
     {
+      "name": "MCP_OUTPUT_DIR",
+      "description": "Folder of the generated documents (default <tempdir>/mcp-legal-it). Created private to the user; an existing one is tightened to 0700, so use a dedicated folder.",
+      "isRequired": false
+    },
+    {
       "name": "LEGAL_TODAY",
       "description": "Pins today's date (ISO) so every 'as of today' answer is reproducible.",
       "isRequired": false

@@ -316,8 +316,14 @@ def _instructions_for(available: set[str], text: str = _STOCK_INSTRUCTIONS) -> s
 # Taken once, at import: the stock server's instructions follow the environment (and a
 # set_default() made before the import), not a later set_default(), so the «DOTTRINA (se
 # disponibile)» line stays as the import found it. crea_server() computes its own.
-if not _brocardi_switch.enabled():
-    mcp.instructions = _instructions_for(_visible_tool_names(mcp))
+# Whatever hid the tools (#189): LEGAL_PROFILE and LEGAL_PREVIGENTE narrow the listing too, also
+# with Brocardi on. A reduced profile is said, because the lines that name no tool stay.
+mcp.instructions = _instructions_for(_visible_tool_names(mcp))
+if _profile != "full":
+    mcp.instructions += (
+        f"\nPROFILO: questa installazione espone solo i tool del profilo «{_profile}»; per le altre materie "
+        "elencate sopra lo strumento può mancare: dirlo, non cercarlo.\n"
+    )
 
 
 # ---------------------------------------------------------------------------

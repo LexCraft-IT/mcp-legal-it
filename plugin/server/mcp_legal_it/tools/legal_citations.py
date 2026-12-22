@@ -14,7 +14,7 @@ from typing import Literal
 
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib import _clock, _sources
-from mcp_legal_it.lib._output import OUTPUT_DIR, ensure_private_dir
+from mcp_legal_it.lib._output import CARTELLA_SCELTA, OUTPUT_DIR, ensure_private_dir
 from mcp_legal_it.lib._paging import invalid_start, page
 from mcp_legal_it.lib.visualex import Norma, NormaVisitata
 from mcp_legal_it.lib.visualex.models import intervallo_articoli, split_annex
@@ -777,7 +777,9 @@ _PDF_MAX_AGE_SECONDS = 3600  # 1 hour
 
 
 def _cleanup_old_pdfs() -> None:
-    """Delete PDF files older than 1 hour from the temp dir."""
+    """Delete PDF files older than 1 hour from the temp dir, never from a folder the user chose."""
+    if CARTELLA_SCELTA:
+        return
     if not os.path.isdir(_PDF_OUTPUT_DIR):
         return
     now = time.time()

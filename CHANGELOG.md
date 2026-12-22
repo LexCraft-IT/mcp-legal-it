@@ -15,6 +15,16 @@ described in those sections, not repeated here. Upgrading from 2.x:
 [`docs/migration/2.x-to-3.0.md`](docs/migration/2.x-to-3.0.md).
 
 ### Added
+- **`interessi_acconti` chooses the rate (#202).** `saggio="1284_co4"` applies the legal rate up to
+  `data_domanda` and the art. 1284 co. 4 c.c. rate from the day after, with the art. 1194 c.c. imputation
+  of the part payments running across both; `saggio="mora_commerciale"` applies D.Lgs. 231/2002. The
+  default is unchanged. The precetto model says when the co. 4 rate may be used: only if the title grants it.
+- **`MCP_OUTPUT_DIR` chooses the folder of the generated documents.** Created private to the user; an
+  existing one is tightened to 0700. PDFs in a chosen folder are never cleaned up.
+- **«legge cambiaria» and «legge assegni» (#209).** Both names («l. camb.», «l. ass.», «legge sull'assegno»…)
+  and «r.d. 1669/1933», «r.d. 1736/1933» now reach the annexed law, not the two articles of the decree.
+  Normattiva dates the first 5 December 1933.
+- **`docs/future-projects.md`** collects the work put off (#196, #197, what is left of #177).
 - **Daily new-version notice in the `.mcpb` (LI-096).** Who installs the Claude Desktop extension
   by hand now learns when a newer stable release is out. With `LEGAL_UPDATE_CHECK=on` the server
   asks GitHub (`api.github.com`, `releases/latest`) at most once a day, with a generic User-Agent
@@ -1053,6 +1063,18 @@ described in those sections, not repeated here. Upgrading from 2.x:
   server runs without the disk cache.
 
 ### Fixed
+- **`competenza_giudice` sent servitude causes to the giudice di pace at any value (#178).** That matter
+  (art. 7 co. 3 n. 3-novies c.p.c.) is added by art. 27 D.Lgs. 116/2017, in force from 31/10/2027 (art. 32
+  co. 3, read again on 22 December 2026). Until then: tribunale at any value, with a note on the change. The
+  `condominio` note cites the n. 2 in force. Accents are accepted («servitù», «stato_capacità»).
+- **Deferred entries into force, for a text at a date and on the export (#177).** Art. 7 c.p.c. asked at
+  1 January 2026 is the version then in force, with the notice; the Akoma Ntoso export carries the notice. A
+  comma that cites an act by its date, or lists several articles, no longer hides the deferral's date.
+- **The live check of the art. 7 c.p.c. deferral reads art. 32 D.Lgs. 116/2017 (#207)**: the date stands,
+  the giudice di pace thresholds are right.
+- **Server instructions follow `LEGAL_PROFILE` with Brocardi on too (#189)**, and a reduced profile says so.
+- **Skills: a parameter value equal to a tool name is not prefixed (#200)**, as in
+  `tipo_procedimento="decreto_ingiuntivo"`.
 - **CeRDEF answers again (#217).** `def.finanze.it` sends only its leaf certificate, without the
   *Sectigo Public Server Authentication CA OV R36* intermediate: Python cannot build the chain and
   every CeRDEF tool failed with `CERTIFICATE_VERIFY_FAILED`. The public intermediate (to 2036,
