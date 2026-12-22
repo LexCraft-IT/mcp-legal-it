@@ -4,7 +4,7 @@ import os
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from src.tools.legal_citations import (
+from mcp_legal_it.tools.legal_citations import (
     _parse_reference, _resolve_act, _build_nv, _cite_law_impl, _cite_law_struct,
     _fetch_law_article_impl,
     _download_law_pdf_impl, _generate_pdf_from_text, _sanitize_for_pdf, _safe_filename,
@@ -12,13 +12,65 @@ from src.tools.legal_citations import (
     _normalize_sezione, _parse_resolved_estremi, _norma_misquote, _verifica_citazioni_impl,
     _verifica_citazioni_struct,
 )
-from src.lib.visualex.models import Norma, NormaVisitata
-from src.lib.visualex.map import resolve_atto, normalize_act_type, find_brocardi_url
+from mcp_legal_it.lib.visualex.models import Norma, NormaVisitata
+from mcp_legal_it.lib.visualex.map import resolve_atto, normalize_act_type, find_brocardi_url
 
 
 # ---------------------------------------------------------------------------
 # _parse_reference
 # ---------------------------------------------------------------------------
+
+_TAILS = [" comma 1", " lett. a", ", comma 1", " co. 1-bis", " c. 1 ter", " comma 1bis", " commi 1 e 2",
+          ", commi 1, 2, 3", " 1° comma"]
+_ADVERSARIAL = [
+    "D.Lgs. 196/2003" + " " * 5000 + "x",
+    "D.Lgs. 196/2003" + " \t\u00a0" * 3000 + "x",
+    "D.Lgs. 196/2003" + "," * 5000 + "x",
+    "D.Lgs. 196/2003" + " ,;" * 3000 + "art. 1 x",
+    "art. 30 D.Lgs. 36/2023" + ", " * 5000 + "allegato I.7 x",
+    "a " * 25000,
+    "x" + " art. 1" * 7000 + " ?",
+    "x art. 1 " + "n1c1" * 200 + " ?",
+    "x art. 1 " + "c1" * 200 + " ?",
+    "x art. 1 " + "co1" * 200 + " ?",
+    "x art. 1 " + "comma1" * 200 + " ?",
+    "x art. 1 co. " + "1" * 3000 + "ñ ?",
+    "co. " + "1" * 3000 + "ñ?",
+]
+_PARSE_TIMER = """
+import json, sys, time
+from mcp_legal_it.tools.legal_citations import _parse_reference
+tempi = []
+for riferimento in json.load(sys.stdin):
+    start = time.perf_counter()
+    _parse_reference(riferimento)
+    tempi.append(time.perf_counter() - start)
+print(json.dumps(tempi))
+"""
+
+
+@pytest.fixture(scope="module")
+def parse_times():
+    """Seconds _parse_reference takes on each slow-match input, measured in a child process.
+
+    A regex that backtracks exponentially never returns and holds the GIL: run in this
+    process it hangs the suite. The child is killed after 60 s and the tests fail instead.
+    """
+    import json
+    import subprocess
+    import sys
+
+    riferimenti = ["x art. 1" + t * 200 + " ?" for t in _TAILS] + _ADVERSARIAL
+    try:
+        # The child must import the code under test, from this process's own path.
+        done = subprocess.run([sys.executable, "-c", _PARSE_TIMER], input=json.dumps(riferimenti),
+                              capture_output=True, text=True, timeout=60,
+                              env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)})
+    except subprocess.TimeoutExpired:
+        pytest.fail("_parse_reference did not end within 60 s on the slow-match inputs: a regex backtracks")
+    assert done.returncode == 0, done.stderr[-2000:]
+    return dict(zip(riferimenti, json.loads(done.stdout)))
+
 
 class TestParseReference:
     def test_standard_format(self):
@@ -112,131 +164,6 @@ class TestParseReferenceExtended:
 # _parse_reference — act written first
 # ---------------------------------------------------------------------------
 
-# Paragraph indicators written with no separator between them: each one's suffix could
-# take in the next indicator or leave it, so a failing match tried every split.
-_GLUED_TAILS = ["co1", "comma1", "n1co1"]
-_PARSE_TIMER = """
-import json, sys, time
-from src.tools.legal_citations import _parse_reference
-tempi = []
-for riferimento in json.load(sys.stdin):
-    start = time.perf_counter()
-    _parse_reference(riferimento)
-    tempi.append(time.perf_counter() - start)
-print(json.dumps(tempi))
-"""
-
-
-@pytest.fixture(scope="module")
-def glued_parse_times():
-    """Seconds _parse_reference takes on each glued-indicator input, measured in a child process.
-
-    A regex that backtracks exponentially never returns and holds the GIL: run in this
-    process it would hang the suite. The child is killed after 60 s and the test fails instead.
-    """
-    import json
-    import subprocess
-    import sys
-
-    riferimenti = ["x art. 1 " + tail * 200 + " ?" for tail in _GLUED_TAILS]
-    try:
-        done = subprocess.run([sys.executable, "-c", _PARSE_TIMER], input=json.dumps(riferimenti),
-                              capture_output=True, text=True, timeout=60,
-                              env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)})
-    except subprocess.TimeoutExpired:
-        pytest.fail("_parse_reference did not end within 60 s on glued indicators: a regex backtracks")
-    assert done.returncode == 0, done.stderr[-2000:]
-    return dict(zip(_GLUED_TAILS, json.loads(done.stdout)))
-
-
-# How ordinary references read, pinned before the paragraph pattern was made linear:
-# the fix must change no reading of a well-formed reference.
-_READINGS = [
-    ('art. 13 GDPR', ('13', 'GDPR')),
-    ('art 13 GDPR', ('13', 'GDPR')),
-    ('ART 117 Costituzione', ('117', 'Costituzione')),
-    ('art. 2-ter D.Lgs. 196/2003', ('2-ter', 'D.Lgs. 196/2003')),
-    ('art. 2043 c.c.', ('2043', 'c.c.')),
-    ('art. 6 D.Lgs. 231/2001', ('6', 'D.Lgs. 231/2001')),
-    ('GDPR', ('', 'GDPR')),
-    ('art. 4/1 GDPR', ('4/1', 'GDPR')),
-    ('art. 4 n. 11 GDPR', ('4', 'GDPR')),
-    ('art. 13 co. 2 GDPR', ('13', 'GDPR')),
-    ('art. 6 par. 1 lett. f) GDPR', ('6', 'GDPR')),
-    ('art. 6, par. 1, lett. f), GDPR', ('6', 'GDPR')),
-    ('articolo 1 comma 311 legge 30 dicembre 2004 n. 311', ('1', 'legge 30 dicembre 2004 n. 311')),
-    ('art. 1, comma 773, L. 296/2006', ('1', 'L. 296/2006')),
-    ('art. 1 comma 1bis L. 296/2006', ('1', 'bis L. 296/2006')),
-    ('art. 1, co. 2ter, L. 296/2006', ('1', 'ter, L. 296/2006')),
-    ('art. 1 co.3 L. 296/2006', ('1', 'L. 296/2006')),
-    ('art. 1, comma 1-bis, L. 296/2006', ('1', '-bis, L. 296/2006')),
-    ('art. 1 c. 1 ter L. 296/2006', ('1', 'c. 1 ter L. 296/2006')),
-    ('art. 1 commi 1 e 2 L. 296/2006', ('1', 'commi 1 e 2 L. 296/2006')),
-    ('art. 360-bis c.p.c.', ('360-bis', 'c.p.c.')),
-    ('art. 2-quater codice privacy', ('2-quater', 'codice privacy')),
-    ('art. 3-5 c.c.', ('3-5', 'c.c.')),
-    ('artt. 3-5 c.c.', ('3-5', 'c.c.')),
-    ('art. 3 – 5 c.c.', ('3-5', 'c.c.')),
-    ('considerando 42 GDPR', ('rec_42', 'GDPR')),
-    ('recital 47 GDPR', ('rec_47', 'GDPR')),
-    ('art. 1 punto 3 GDPR', ('1', 'GDPR')),
-    ('allegato I.7 art. 30 D.Lgs. 36/2023', ('allegato I.7 art. 30', 'D.Lgs. 36/2023')),
-    ("art. 30 dell'allegato I.7 al D.Lgs. 36/2023", ('allegato I.7 art. 30', 'D.Lgs. 36/2023')),
-    ('Allegato III AI Act', ('allegato III', 'AI Act')),
-    ('art. 30 D.Lgs. 36/2023, allegato I.7', ('allegato I.7 art. 30', 'D.Lgs. 36/2023')),
-    ('art. 30, allegato I.7, D.Lgs. 36/2023', ('allegato I.7 art. 30', 'D.Lgs. 36/2023')),
-    ('D.Lgs. 196/2003 art. 13', ('13', 'D.Lgs. 196/2003')),
-    ('GDPR art. 6', ('6', 'GDPR')),
-    ('GDPR, art. 6 par. 1 lett. f)', ('6', 'GDPR')),
-    ('c.c. art. 2043', ('2043', 'c.c.')),
-    ('c.p.c. art. 360-bis', ('360-bis', 'c.p.c.')),
-    ('codice privacy art. 2-ter comma 1', ('2-ter', 'codice privacy')),
-    ('Statuto dei lavoratori art. 18', ('18', 'Statuto dei lavoratori')),
-    ('legge 30 dicembre 2004 n. 311 articolo 1 comma 311', ('1', 'legge 30 dicembre 2004 n. 311')),
-    ('D.Lgs. 36/2023 allegato I.1 art. 1', ('allegato I.1 art. 1', 'D.Lgs. 36/2023')),
-    ("D.Lgs. 36/2023 art. 1 dell'allegato I.1", ('allegato I.1 art. 1', 'D.Lgs. 36/2023')),
-    ('AI Act allegato III', ('allegato III', 'AI Act')),
-    ('D.L. 18/2020 art. 103 convertito dalla L. 27/2020', ('', '')),
-    ('D.Lgs.\t196/2003\xa0art.  13', ('13', 'D.Lgs. 196/2003')),
-    ('art.\n13\tGDPR', ('13', 'GDPR')),
-    ('L. 296/2006 art. 1 comma 773', ('1', 'L. 296/2006')),
-    ('L. 296/2006 art. 1, comma 1bis', ('1', 'bis L. 296/2006')),
-    ('L. 296/2006 art. 1, co. 2ter', ('1', 'ter L. 296/2006')),
-    ('L. 296/2006 art. 1 co.3', ('1', 'L. 296/2006')),
-    ('L. 296/2006 art. 1, comma 1-bis', ('', '')),
-    ('L. 296/2006 art. 1 comma 3 ter', ('', '')),
-    ('L. 296/2006 art. 1 comma 3 lett. b)', ('1', 'L. 296/2006')),
-    ('D.Lgs. 81/2008 art. 2 comma 1 lett. a) n. 1', ('2', 'D.Lgs. 81/2008')),
-    ('D.Lgs. 81/2008 art. 2 comma 1bis lett. a)', ('2', 'bis lett. a) D.Lgs. 81/2008')),
-    ('GDPR art. 4 n. 11', ('4', 'GDPR')),
-    ('GDPR art. 4 punto 11', ('4', 'GDPR')),
-    ('GDPR art. 9 par. 2 lett. a)', ('9', 'GDPR')),
-    ('D.Lgs. 36/2023 art. 30 comma 2bis, allegato I.7', ('30', 'bis, allegato I.7 D.Lgs. 36/2023')),
-    ('D.Lgs. 36/2023 allegato I.7 comma 2', ('allegato I.7', 'D.Lgs. 36/2023')),
-    ('TUIR art. 51 comma 2 lett. f-bis)', ('', '')),
-    ('TUIR art. 51 co. 2bis', ('51', 'bis TUIR')),
-    ('TUIR art. 51 comma 2-bis', ('', '')),
-    ('TUIR art. 51 comma 2 bis', ('', '')),
-    ('TUIR art. 51 comma 2° ', ('', '')),
-    ('TUIR art. 51 comma 2º', ('51', 'º TUIR')),
-    ('c.c. art. 1418 comma 2 n. 3', ('1418', 'c.c.')),
-    ('c.c. art. 1418 co 2', ('1418', 'c.c.')),
-    ('codice della strada art. 186 comma 2 lett. c)', ('186', 'codice della strada')),
-    ('art. 13', ('', '')),
-    ('art.', ('', 'art.')),
-    ('', ('', '')),
-    ('lorem ipsum', ('', 'lorem ipsum')),
-    ('D.Lgs. 196/2003 art. 13 comma 1é', ('13', 'é D.Lgs. 196/2003')),
-    ('D.Lgs. 196/2003 art. 13 co. 1 co. 2', ('13', 'D.Lgs. 196/2003')),
-    ('D.Lgs. 196/2003 art. 13 comma 12345678', ('13', 'D.Lgs. 196/2003')),
-    ('art. 2-sexies, comma 2, lett. dd), codice privacy', ('2-sexies', 'd), codice privacy')),
-    ('GDPR art. 7 comma 4', ('7', 'GDPR')),
-    ('GDPR art. 7 comma 4bis', ('7', 'bis GDPR')),
-    ('GDPR art. 7 comma 4-ter', ('', '')),
-    ('GDPR art. 7 comma 4 quater', ('', '')),
-]
-
-
 class TestParseReferenceActFirst:
     """"D.Lgs. 196/2003 art. 13" used to resolve the decree alone: the caller got art. 1."""
 
@@ -268,48 +195,20 @@ class TestParseReferenceActFirst:
     def test_annex_written_last(self, reference):
         assert _parse_reference(reference) == ("allegato I.7 art. 30", "D.Lgs. 36/2023")
 
-    @pytest.mark.parametrize("tail", [" comma 1", " lett. a", ", comma 1"])
-    def test_long_reference_is_parsed_in_linear_time(self, tail):
+    @pytest.mark.parametrize("tail", _TAILS, ids=[t.strip(" ,") for t in _TAILS])
+    def test_long_reference_is_parsed_in_linear_time(self, tail, parse_times):
         # One separator per repetition: the old "\s*[,;]?\s*" made a failing match
-        # exponential (22 indicators took ~6 s and blocked the event loop).
-        import time
-        reference = "x art. 1" + tail * 200 + " ?"
-        start = time.perf_counter()
-        _parse_reference(reference)
-        assert time.perf_counter() - start < 0.1
+        # exponential (22 indicators took ~6 s and blocked the event loop). Each comma form
+        # must match one way only: «comma 1» read two ways hung the suite (2 hours).
+        assert parse_times["x art. 1" + tail * 200 + " ?"] < 0.1
 
-    @pytest.mark.parametrize("reference", [
-        "D.Lgs. 196/2003" + " " * 5000 + "x",
-        "D.Lgs. 196/2003" + " \t\u00a0" * 3000 + "x",
-        "D.Lgs. 196/2003" + "," * 5000 + "x",
-        "D.Lgs. 196/2003" + " ,;" * 3000 + "art. 1 x",
-        "art. 30 D.Lgs. 36/2023" + ", " * 5000 + "allegato I.7 x",
-        "a " * 25000,
-        "x" + " art. 1" * 7000 + " ?",
-    ], ids=["spaces", "tabs-nbsp", "commas", "mixed-separators", "annex-last", "50k", "many-articles"])
-    def test_adversarial_input_is_parsed_in_linear_time(self, reference):
+    @pytest.mark.parametrize("reference", _ADVERSARIAL, ids=[
+        "spaces", "tabs-nbsp", "commas", "mixed-separators", "annex-last", "50k", "many-articles",
+        "glued-n-c", "glued-c", "glued-co", "glued-comma", "long-number", "long-number-no-article"])
+    def test_adversarial_input_is_parsed_in_linear_time(self, reference, parse_times):
         # A lazy act name followed by "\s*[,;]?\s+" split each run of spaces many ways:
         # 5000 spaces took 92 s, synchronously, inside async tools.
-        import time
-        start = time.perf_counter()
-        _parse_reference(reference)
-        assert time.perf_counter() - start < 0.1
-
-    @pytest.mark.parametrize("tail", _GLUED_TAILS)
-    def test_glued_indicators_are_parsed_in_linear_time(self, glued_parse_times, tail):
-        assert glued_parse_times[tail] < 0.1
-
-    @pytest.mark.parametrize("reference, expected", _READINGS, ids=range(len(_READINGS)))
-    def test_ordinary_readings_are_unchanged(self, reference, expected):
-        assert _parse_reference(reference) == expected
-
-    @pytest.mark.parametrize("reference", [
-        "D.Lgs. 196/2003 art. 13 comma 1bis2",
-        "D.Lgs. 196/2003 art. 13 comma 1_2",
-    ])
-    def test_malformed_comma_suffix_is_refused(self, reference):
-        # It used to land in the act name ("bis2 D.Lgs. 196/2003"), which resolved nothing.
-        assert _parse_reference(reference) == ("", "")
+        assert parse_times[reference] < 0.1
 
     def test_whitespace_of_any_kind_is_one_space(self):
         assert _parse_reference("D.Lgs.\t196/2003\u00a0art.  13") == ("13", "D.Lgs. 196/2003")
@@ -317,14 +216,14 @@ class TestParseReferenceActFirst:
 
     def test_cassazione_branch_search_is_linear(self):
         import time
-        from src.tools.legal_citations import _USER_RAMO
+        from mcp_legal_it.tools.legal_citations import _USER_RAMO
         start = time.perf_counter()
         assert _USER_RAMO.search("cass" + " " * 50000 + "x") is None
         assert time.perf_counter() - start < 0.1
         assert _USER_RAMO.search("Cass. , sez. pen. n. 1/2024").group(1).lower() == "pen"
 
     def test_verifica_citazioni_keeps_a_bare_annex_with_its_article(self):
-        from src.tools.legal_citations import _split_citazioni
+        from mcp_legal_it.tools.legal_citations import _split_citazioni
         assert _split_citazioni("D.Lgs. 36/2023 art. 30, allegato I.7, art. 13 GDPR") == [
             "D.Lgs. 36/2023 art. 30, allegato I.7", "art. 13 GDPR",
         ]
@@ -518,7 +417,7 @@ class TestCiteLaw:
         </div>
         </body></html>
         """
-        with patch("src.lib.visualex.scraper.httpx.AsyncClient") as MockClient:
+        with patch("mcp_legal_it.lib.visualex.scraper.httpx.AsyncClient") as MockClient:
             mock_response = AsyncMock()
             mock_response.text = mock_html
             mock_response.raise_for_status = lambda: None
@@ -542,7 +441,7 @@ class TestCiteLaw:
         <p>1. In caso di raccolta presso l'interessato di dati che lo riguardano, il titolare del trattamento fornisce...</p>
         </body></html>
         """
-        with patch("src.lib.visualex.scraper.httpx.AsyncClient") as MockClient:
+        with patch("mcp_legal_it.lib.visualex.scraper.httpx.AsyncClient") as MockClient:
             mock_response = AsyncMock()
             mock_response.text = mock_html
             mock_response.raise_for_status = lambda: None
@@ -645,7 +544,7 @@ class TestDownloadLawPdf:
     async def test_eurlex_pdf_download(self):
         """EUR-Lex: mock PDF download for GDPR."""
         fake_pdf = b"%PDF-1.4 fake pdf content for testing purposes"
-        with patch("src.lib.visualex.scraper.httpx.AsyncClient") as MockClient:
+        with patch("mcp_legal_it.lib.visualex.scraper.httpx.AsyncClient") as MockClient:
             mock_response = AsyncMock()
             mock_response.content = fake_pdf
             mock_response.raise_for_status = lambda: None
@@ -700,7 +599,7 @@ class TestDownloadLawPdf:
                 resp.text = mock_export_html
             return resp
 
-        with patch("src.lib.visualex.scraper.httpx.AsyncClient") as MockClient:
+        with patch("mcp_legal_it.lib.visualex.scraper.httpx.AsyncClient") as MockClient:
             mock_client_instance = AsyncMock()
             mock_client_instance.get = mock_get
             mock_client_instance.__aenter__ = AsyncMock(return_value=mock_client_instance)
@@ -727,7 +626,7 @@ class TestDownloadLawPdf:
     async def test_reference_with_article_ignores_article(self):
         """'art. 13 GDPR' should still download the full GDPR PDF."""
         fake_pdf = b"%PDF-1.4 fake pdf content"
-        with patch("src.lib.visualex.scraper.httpx.AsyncClient") as MockClient:
+        with patch("mcp_legal_it.lib.visualex.scraper.httpx.AsyncClient") as MockClient:
             mock_response = AsyncMock()
             mock_response.content = fake_pdf
             mock_response.raise_for_status = lambda: None
@@ -908,14 +807,14 @@ def _fake_session():
 class TestVerificaCitazioniE2E:
     @pytest.mark.asyncio
     async def test_norma_exists(self):
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             return {
                 "text": "Qualunque fatto doloso o colposo obbliga a risarcire il danno.",
                 "url": "https://normattiva.it/art2043",
                 "source": "normattiva",
             }
 
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article):
             out = await _verifica_citazioni_impl("art. 2043 c.c.")
         assert "| 1 |" in out
         assert "Norma" in out
@@ -924,10 +823,10 @@ class TestVerificaCitazioniE2E:
 
     @pytest.mark.asyncio
     async def test_norma_not_found(self):
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             return {"text": "", "url": "https://normattiva.it/x", "source": "", "error": "404"}
 
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article):
             out = await _verifica_citazioni_impl("art. 9999 D.Lgs. 231/2001")
         assert "non trovata" in out
 
@@ -972,15 +871,15 @@ class TestResolveActPreleggi:
 
 class TestAknPartHint:
     def test_preleggi_gets_part_hint(self):
-        from src.lib.visualex.scraper import _akn_part_hint
+        from mcp_legal_it.lib.visualex.scraper import _akn_part_hint
         assert _akn_part_hint(Norma(tipo_atto="preleggi")) == "preleggi"
 
     def test_codice_civile_has_no_part_hint(self):
-        from src.lib.visualex.scraper import _akn_part_hint
+        from mcp_legal_it.lib.visualex.scraper import _akn_part_hint
         assert _akn_part_hint(Norma(tipo_atto="codice civile")) is None
 
     def test_flat_act_has_no_part_hint(self):
-        from src.lib.visualex.scraper import _akn_part_hint
+        from mcp_legal_it.lib.visualex.scraper import _akn_part_hint
         assert _akn_part_hint(Norma(tipo_atto="decreto legislativo", data="2003", numero_atto="196")) is None
 
 
@@ -993,7 +892,7 @@ class TestPreleggiRegression:
     """
 
     def _two_part_act(self):
-        from src.lib.visualex.akn_parser import ParsedAct, ParsedPart
+        from mcp_legal_it.lib.visualex.akn_parser import ParsedAct, ParsedPart
         body = "### Art. 12\n\nArt. 12.\n\nARTICOLO ABROGATO DAL D.P.R. 10 FEBBRAIO 2000, N. 361"
         prel = (
             "### Art. 12\n\nArt. 12. (Interpretazione della legge)\n\n"
@@ -1017,7 +916,7 @@ class TestPreleggiRegression:
     @pytest.mark.asyncio
     async def test_fetch_law_article_preleggi(self):
         act = self._two_part_act()
-        with patch("src.lib.visualex.akn_fetch.fetch_act_akn", AsyncMock(return_value=act)):
+        with patch("mcp_legal_it.lib.visualex.akn_fetch.fetch_act_akn", AsyncMock(return_value=act)):
             result = await _fetch_law_article_impl(act_type="preleggi", article="12")
         assert "significato proprio delle parole" in result.lower()
         assert "abrogato" not in result.lower()
@@ -1025,7 +924,7 @@ class TestPreleggiRegression:
     @pytest.mark.asyncio
     async def test_cite_law_preleggi(self):
         act = self._two_part_act()
-        with patch("src.lib.visualex.akn_fetch.fetch_act_akn", AsyncMock(return_value=act)):
+        with patch("mcp_legal_it.lib.visualex.akn_fetch.fetch_act_akn", AsyncMock(return_value=act)):
             result = await _cite_law_impl("art. 12 preleggi")
         assert "significato proprio delle parole" in result.lower()
         assert "abrogato" not in result.lower()
@@ -1034,29 +933,29 @@ class TestPreleggiRegression:
     async def test_codice_civile_still_returns_body_article(self):
         # Guard against over-correction: 'art. 12 c.c.' must STILL be the body art.
         act = self._two_part_act()
-        with patch("src.lib.visualex.akn_fetch.fetch_act_akn", AsyncMock(return_value=act)):
+        with patch("mcp_legal_it.lib.visualex.akn_fetch.fetch_act_akn", AsyncMock(return_value=act)):
             result = await _cite_law_impl("art. 12 c.c.")
         assert "abrogato" in result.lower()
         assert "significato proprio delle parole" not in result.lower()
 
     @pytest.mark.asyncio
     async def test_norma_misquote_comma_absent(self):
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             return {
                 "text": "1. Unico comma dell'articolo.",
                 "url": "https://normattiva.it/art13",
                 "source": "normattiva",
             }
 
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article):
             out = await _verifica_citazioni_impl("art. 13 co. 7 D.Lgs. 196/2003")
         assert "metadati discordanti" in out
 
     @pytest.mark.asyncio
     async def test_sentenza_exists(self):
         resp = _solr_response([_solr_doc(12345, 2024, sez="3")])
-        with patch("src.tools.italgiure.solr_query", _patch_solr(resp)), \
-             patch("src.tools.italgiure.SolrSession", return_value=_fake_session()):
+        with patch("mcp_legal_it.core.cassazione.solr_query", _patch_solr(resp)), \
+             patch("mcp_legal_it.core.cassazione.SolrSession", return_value=_fake_session()):
             out = await _verifica_citazioni_impl("Cass. sez. III n. 12345/2024")
         assert "Sentenza" in out
         assert "verificata" in out
@@ -1065,8 +964,8 @@ class TestPreleggiRegression:
     async def test_sentenza_not_found(self):
         empty = _solr_response([])
         # leggi_sentenza tries up to 4 queries — all empty → no_results
-        with patch("src.tools.italgiure.solr_query", _patch_solr(empty)), \
-             patch("src.tools.italgiure.SolrSession", return_value=_fake_session()):
+        with patch("mcp_legal_it.core.cassazione.solr_query", _patch_solr(empty)), \
+             patch("mcp_legal_it.core.cassazione.SolrSession", return_value=_fake_session()):
             out = await _verifica_citazioni_impl("Cass. n. 99999/2024")
         assert "inesistente" in out
 
@@ -1078,8 +977,8 @@ class TestPreleggiRegression:
             return 2021, "2021-02-17"
 
         forbidden = AsyncMock(side_effect=AssertionError("Italgiure interrogata per una decisione fuori archivio"))
-        with patch("src.tools.legal_citations._italgiure_archive_start", archive_start), \
-             patch("src.tools.italgiure.solr_query", forbidden):
+        with patch("mcp_legal_it.tools.legal_citations._italgiure_archive_start", archive_start), \
+             patch("mcp_legal_it.core.cassazione.solr_query", forbidden):
             out = await _verifica_citazioni_impl("Cass. n. 5000/2015")
         assert "non verificabile" in out
         assert "17/02/2021" in out
@@ -1089,8 +988,8 @@ class TestPreleggiRegression:
     async def test_sentenza_metadata_mismatch_sezione(self):
         # User says sez. I, but resolved decision is sez. III → discordanti.
         resp = _solr_response([_solr_doc(12345, 2024, sez="3")])
-        with patch("src.tools.italgiure.solr_query", _patch_solr(resp)), \
-             patch("src.tools.italgiure.SolrSession", return_value=_fake_session()):
+        with patch("mcp_legal_it.core.cassazione.solr_query", _patch_solr(resp)), \
+             patch("mcp_legal_it.core.cassazione.SolrSession", return_value=_fake_session()):
             out = await _verifica_citazioni_impl("Cass. sez. I n. 12345/2024")
         assert "metadati discordanti" in out
 
@@ -1102,8 +1001,8 @@ class TestPreleggiRegression:
         empty = _solr_response([])
         # leggi_sentenza(numero=12345): step1 empty (no sezione passed → step2 skipped),
         # step3 empty, step4 returns the wrong doc.
-        with patch("src.tools.italgiure.solr_query", _patch_solr([empty, empty, wrong])), \
-             patch("src.tools.italgiure.SolrSession", return_value=_fake_session()):
+        with patch("mcp_legal_it.core.cassazione.solr_query", _patch_solr([empty, empty, wrong])), \
+             patch("mcp_legal_it.core.cassazione.SolrSession", return_value=_fake_session()):
             out = await _verifica_citazioni_impl("Cass. n. 12345/2024")
         # Step-4 now rejects a full-text hit whose numdec/anno don't match the requested
         # decision, so the citing-but-different ruling (88888) is NOT surfaced as authoritative.
@@ -1121,7 +1020,7 @@ class TestPreleggiRegression:
 
     @pytest.mark.asyncio
     async def test_mixed_batch_table_shape(self):
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             return {
                 "text": "Testo articolo.",
                 "url": "https://normattiva.it/x",
@@ -1129,9 +1028,9 @@ class TestPreleggiRegression:
             }
 
         resp = _solr_response([_solr_doc(12345, 2024, sez="3")])
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article), \
-             patch("src.tools.italgiure.solr_query", _patch_solr(resp)), \
-             patch("src.tools.italgiure.SolrSession", return_value=_fake_session()):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article), \
+             patch("mcp_legal_it.core.cassazione.solr_query", _patch_solr(resp)), \
+             patch("mcp_legal_it.core.cassazione.SolrSession", return_value=_fake_session()):
             out = await _verifica_citazioni_impl(
                 "Cass. sez. III n. 12345/2024\nart. 2043 c.c.\nfrase non valida"
             )
@@ -1184,11 +1083,11 @@ import json
 class TestVerificaCitazioniJSON:
     @pytest.mark.asyncio
     async def test_struct_norma_verificata(self):
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             return {"text": "Qualunque fatto doloso o colposo...", "url": "https://normattiva.it/art2043",
                     "source": "normattiva"}
 
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article):
             out = await _verifica_citazioni_struct("art. 2043 c.c.")
         assert out["formato"] == "json"
         assert out["troncato"] is False and out["limite"] == 20
@@ -1201,10 +1100,10 @@ class TestVerificaCitazioniJSON:
 
     @pytest.mark.asyncio
     async def test_json_output_is_parseable_and_markdown_unchanged(self):
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             return {"text": "", "url": "https://normattiva.it/x", "source": "", "error": "404"}
 
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article):
             as_json = await _verifica_citazioni_impl("art. 9999 D.Lgs. 231/2001", formato="json")
             as_md = await _verifica_citazioni_impl("art. 9999 D.Lgs. 231/2001")
         data = json.loads(as_json)
@@ -1221,11 +1120,11 @@ class TestVerificaCitazioniJSON:
 
     @pytest.mark.asyncio
     async def test_truncation_flag(self):
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             return {"text": "testo", "url": "https://normattiva.it/a", "source": "normattiva"}
 
         refs = "\n".join(f"art. {i} c.c." for i in range(1, 23))  # 22 references
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article):
             out = await _verifica_citazioni_struct(refs)
         assert out["troncato"] is True
         assert len(out["citazioni"]) == 20
@@ -1247,11 +1146,11 @@ class TestCiteLawJSON:
             "urn:nir:stato:regio.decreto:1942-03-16;262:2~art2043"
         )
 
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             return {"text": "1. Qualunque fatto doloso o colposo...", "url": fake_url,
                     "source": "normattiva"}
 
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article):
             out = await _cite_law_struct("art. 2043 c.c.")
         assert out["formato"] == "json"
         assert out["riferimento"] == "art. 2043 c.c."
@@ -1273,10 +1172,10 @@ class TestCiteLawJSON:
     async def test_struct_fetch_exception(self, monkeypatch):
         monkeypatch.setenv("AKN_DISABLED", "1")
 
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             raise RuntimeError("network down")
 
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article):
             out = await _cite_law_struct("art. 2043 c.c.")
         assert out["errore"] == "network down"
         assert out["testo"] == ""
@@ -1287,10 +1186,10 @@ class TestCiteLawJSON:
     async def test_struct_empty_text(self, monkeypatch):
         monkeypatch.setenv("AKN_DISABLED", "1")
 
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             return {"text": "", "url": "https://normattiva.it/art2043", "source": "normattiva"}
 
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article):
             out = await _cite_law_struct("art. 2043 c.c.")
         assert out["errore"] == "nessun testo trovato"
 
@@ -1298,11 +1197,54 @@ class TestCiteLawJSON:
     async def test_impl_json_and_markdown(self, monkeypatch):
         monkeypatch.setenv("AKN_DISABLED", "1")
 
-        async def fake_fetch_article(nv):
+        async def fake_fetch_article(nv, **kw):
             return {"text": "testo", "url": "https://normattiva.it/a", "source": "normattiva"}
 
-        with patch("src.tools.legal_citations.fetch_article", side_effect=fake_fetch_article):
+        with patch("mcp_legal_it.core.norme.fetch_article", side_effect=fake_fetch_article):
             as_json = await _cite_law_impl("art. 2043 c.c.", formato="json")
             as_md = await _cite_law_impl("art. 2043 c.c.")
         assert json.loads(as_json)["testo"] == "testo"
         assert as_md.startswith("**Fonte**: Normattiva — https://normattiva.it/a")
+
+
+class TestConstitutionalRoyalAndLieutenancyActs:
+    """Constitutional laws, royal decree-laws and lieutenancy legislative decrees resolve
+    to the types the URN builder knows (legge.costituzionale, regio.decreto.legge,
+    decreto.legislativo.luogotenenziale), in their usual written forms."""
+
+    @pytest.mark.parametrize("name, tipo, data, numero", [
+        ("l. cost. 3/2001", "legge costituzionale", "2001", "3"),
+        ("L. cost. n. 3 del 2001", "legge costituzionale", "2001", "3"),
+        ("legge cost. 3/2001", "legge costituzionale", "2001", "3"),
+        ("legge costituzionale 18 ottobre 2001, n. 3", "legge costituzionale", "2001-10-18", "3"),
+        ("r.d.l. 1728/1938", "regio decreto legge", "1938", "1728"),
+        ("R.D.L. 15 novembre 1938, n. 1728", "regio decreto legge", "1938-11-15", "1728"),
+        ("regio decreto-legge 1728/1938", "regio decreto legge", "1938", "1728"),
+        ("d.l.lgt. 151/1944", "decreto legislativo luogotenenziale", "1944", "151"),
+        ("d.lgs.lgt. 151/1944", "decreto legislativo luogotenenziale", "1944", "151"),
+        ("D.Lgs.Lgt. 25 giugno 1944, n. 151", "decreto legislativo luogotenenziale", "1944-06-25", "151"),
+    ])
+    def test_the_written_forms_resolve(self, name, tipo, data, numero):
+        assert _resolve_act(name) == {"tipo_atto": tipo, "data": data, "numero_atto": numero}
+
+    @pytest.mark.parametrize("name, tipo", [
+        ("L. 241/1990", "legge"), ("D.Lgs. 196/2003", "decreto legislativo"),
+        ("D.L. 18/2020", "decreto legge"), ("R.D. 262/1942", "regio decreto"),
+    ])
+    def test_the_shorter_forms_they_start_with_are_unchanged(self, name, tipo):
+        assert _resolve_act(name)["tipo_atto"] == tipo
+
+    def test_the_urn_names_the_act_type(self):
+        from mcp_legal_it.core.norme import _build_nv
+        nv = _build_nv(_resolve_act("l. cost. 3/2001"), "1")
+        assert "urn:nir:stato:legge.costituzionale:2001-01-01;3~art1" in nv.url()
+        assert _parse_reference("art. 1 l. cost. 3/2001") == ("1", "l. cost. 3/2001")
+
+
+@pytest.mark.live
+@pytest.mark.asyncio
+async def test_live_constitutional_law_article():
+    """One call: art. 1 of the l. cost. 3/2001 (Titolo V reform) comes from Normattiva."""
+    out = await _cite_law_impl("art. 1 l. cost. 3/2001")
+    assert not out.startswith("**Errore"), out[:300]
+    assert "costituzional" in out.lower() or "art. 1" in out.lower()

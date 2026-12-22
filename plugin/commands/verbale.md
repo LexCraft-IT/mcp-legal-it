@@ -2,7 +2,7 @@
 name: verbale
 description: Report mensile dei rifiuti osservati dal verbale, con confronto mese su mese e classifica di cosa ha bloccato davvero
 argument-hint: "[mesi opzionale, default 6]"
-allowed-tools: mcp__legal-it__verbale_mensile, mcp__plugin_legal-it_legal-it__verbale_mensile, Bash, Read
+allowed-tools: mcp__legal-it__backlog_riconciliazione, mcp__plugin_legal-it_legal-it__backlog_riconciliazione, mcp__legal-it__verbale_mensile, mcp__plugin_legal-it_legal-it__verbale_mensile, Bash, Read
 ---
 
 # Comando /verbale — la serie storica dei rifiuti
@@ -35,7 +35,7 @@ guidato il mese.
   quando il mese è peggiorato).
 - Il verbale registra **solo** rifiuti e accettazioni di precisione — mai dati
   di causa. Nessun regime di riservatezza necessario.
-- Dopo una riconciliazione (vedi `/dati`), il mese successivo deve mostrare il
+- Dopo una riconciliazione (vedi `legal-it:backlog_riconciliazione`), il mese successivo deve mostrare il
   calo: se non lo mostra, la riconciliazione non ha toccato i tool che
   bloccano davvero.
 

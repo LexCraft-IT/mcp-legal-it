@@ -1,6 +1,6 @@
 ---
 name: redazione-contratto
-description: Supporto alla redazione contrattuale con verifica normativa, clausole tipo e compliance GDPR. Usa quando l'utente chiede di redigere, revisionare, analizzare un contratto, verificare clausole o predisporre un accordo.
+description: Usa quando l'utente chiede di redigere, revisionare o analizzare un contratto, verificare clausole o predisporre un accordo — supporto con verifica normativa, clausole tipo e compliance GDPR.
 ---
 
 # Redazione Contratto
@@ -16,7 +16,7 @@ Chiama `legal-it:cite_law` per le norme del tipo contrattuale:
 - Norme specifiche del tipo (es. locazione artt. 1571 ss.)
 - Legislazione speciale (Cod. Consumo per B2C)
 
-Per orientamenti: `legal-it:cerca_brocardi` sulle norme chiave.
+Per orientamenti: `legal-it:cerca_giurisprudenza` sulle norme chiave, poi `legal-it:leggi_sentenza`; `legal-it:cerca_brocardi` solo se disponibile in questa installazione.
 
 ### 2. Clausole essenziali
 

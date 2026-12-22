@@ -15,10 +15,10 @@ import sys
 
 import pytest
 
-from src.lib._cache import cache_enabled
-from src.lib.brocardi import client as brocardi
-from src.lib.corte_cost import client as corte_cost
-from src.lib.visualex import akn_fetch
+from mcp_legal_it.lib._cache import cache_enabled
+from mcp_legal_it.lib.brocardi import client as brocardi
+from mcp_legal_it.lib.corte_cost import client as corte_cost
+from mcp_legal_it.lib.visualex import akn_fetch
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
@@ -96,7 +96,7 @@ def test_unset_switch_keeps_caching(monkeypatch):
 
 def test_only_the_shared_module_reads_the_cache_directory():
     """One module resolves the cache, so `LEGAL_CACHE=off` cannot be bypassed."""
-    src = REPO / "plugin/server/src"
+    src = REPO / "plugin/server/mcp_legal_it"
     readers = []
     for py in sorted(src.rglob("*.py")):
         if "__pycache__" in str(py):
@@ -116,42 +116,49 @@ def test_cache_writers_are_declared_in_the_audit():
     try:
         from audit_tool_annotations import Audit, verify_caches  # type: ignore[import-not-found]
 
-        audit = Audit(pathlib.Path(REPO / "plugin/server/src"))
+        audit = Audit(pathlib.Path(REPO / "plugin/server/mcp_legal_it"))
         problems = verify_caches(audit)
     finally:
         sys.path.pop(0)
 
     assert problems == []
     cache_tools = {tool for fq, tool in audit.tools.items() if audit.is_cache_only(fq)}
-    from src.tool_annotations import CACHE_WRITES
+    from mcp_legal_it.tool_annotations import CACHE_WRITES
 
     assert cache_tools == set(CACHE_WRITES)
 
 
-def test_a_relative_cache_dir_is_ignored(monkeypatch, capsys):
-    """The launchers start the server in its own folder: a relative MCP_CACHE_DIR would
-    land there. It is ignored for the default, said once on stderr."""
-    from src.lib import _cache
+class TestCacheDirMustBeAbsolute:
+    """The launchers start the server from its own folder: a relative MCP_CACHE_DIR would
+    land there, not where the user meant. It is ignored, said once on stderr."""
 
-    monkeypatch.setattr(_cache, "_warned_relative", False)
-    monkeypatch.setenv("MCP_CACHE_DIR", "relative/cache")
-    assert _cache.cache_root() == _cache.DEFAULT_DIR
-    assert _cache.cache_root() == _cache.DEFAULT_DIR
-    assert capsys.readouterr().err.count("is not an absolute path") == 1
+    def test_an_absolute_dir_is_used(self, tmp_path, monkeypatch):
+        from mcp_legal_it.lib import _cache
 
+        monkeypatch.setenv("MCP_CACHE_DIR", str(tmp_path))
+        assert _cache.cache_root() == tmp_path
 
-def test_a_home_cache_dir_is_expanded(monkeypatch):
-    from src.lib import _cache
+    def test_a_home_dir_is_expanded(self, monkeypatch):
+        from mcp_legal_it.lib import _cache
 
-    monkeypatch.setenv("MCP_CACHE_DIR", "~/legal-cache")
-    assert _cache.cache_root() == pathlib.Path.home() / "legal-cache"
+        monkeypatch.setenv("MCP_CACHE_DIR", "~/legal-it-cache")
+        assert _cache.cache_root() == pathlib.Path.home() / "legal-it-cache"
 
+    def test_a_relative_dir_is_ignored_and_said_once(self, monkeypatch, capsys):
+        from mcp_legal_it.lib import _cache
 
-def test_an_unknown_home_in_the_cache_dir_falls_back(monkeypatch, capsys):
-    """`~nosuchuser/x` cannot be expanded: the server still starts, on the default."""
-    from src.lib import _cache
+        monkeypatch.setattr(_cache, "_RELATIVI_SEGNALATI", set())
+        monkeypatch.setenv("MCP_CACHE_DIR", "cache-relativa")
+        assert _cache.cache_root() == _cache.DEFAULT_DIR
+        assert _cache.cache_root() == _cache.DEFAULT_DIR
+        err = capsys.readouterr().err
+        assert err.count("MCP_CACHE_DIR deve essere un percorso assoluto") == 1
+        assert str(_cache.DEFAULT_DIR) in err
 
-    monkeypatch.setattr(_cache, "_warned_relative", False)
-    monkeypatch.setenv("MCP_CACHE_DIR", "~utente-che-non-esiste-mcp/x")
-    assert _cache.cache_root() == _cache.DEFAULT_DIR
-    assert "is not an absolute path" in capsys.readouterr().err
+    def test_an_unknown_users_home_falls_back_to_the_default(self, monkeypatch, capsys):
+        from mcp_legal_it.lib import _cache
+
+        monkeypatch.setattr(_cache, "_RELATIVI_SEGNALATI", set())
+        monkeypatch.setenv("MCP_CACHE_DIR", "~utente-che-non-esiste-7f3a/cache")
+        assert _cache.cache_root() == _cache.DEFAULT_DIR  # never a RuntimeError at start
+        assert "MCP_CACHE_DIR deve essere un percorso assoluto" in capsys.readouterr().err

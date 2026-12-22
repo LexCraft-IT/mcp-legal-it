@@ -31,6 +31,9 @@ LAUNCHER_SERVER = REPO / "plugin/server/run_server.py"
 # free-form strings with a documented format. Each entry here is a tool the
 # generated arguments could only make fail.
 CURATED = {
+    # anni_scadenza is optional since the dates were added (LI-059): keep the golden case on it.
+    "rendimento_btp": {"valore_nominale": 10000.0, "prezzo_acquisto": 10000.0, "cedola_annua_pct": 5.0,
+                       "anni_scadenza": 10},
     # millesimi are shares of 1000: the generic 10000.0 sample is rejected since the range check.
     "spese_condominiali": {"importo_totale": 10000.0, "millesimi_proprietario": 100.0},
     # `tipo_societa` is validated against a closed list that the schema calls a
@@ -261,7 +264,7 @@ def tools() -> list[dict]:
 
     sys.path.insert(0, str(REPO / "plugin/server"))
     try:
-        from src.server import mcp
+        from mcp_legal_it.server import mcp
     finally:
         sys.path.pop(0)
 
@@ -290,9 +293,13 @@ def tool_body(fn):
     covered end to end by `tests/unit/test_precision_policy.py` and by the frozen
     reference in `tests/unit/test_golden_calcoli.py`, which both run the whole
     stack. `__wrapped__` is only followed for a wrapper this project put there.
+    `@transitoria(...)` is skipped too, so a computation test does not depend on
+    the calendar: the guard is covered by `tests/unit/test_transizione_registro.py`.
     """
     if hasattr(fn, "fn"):
         fn = fn.fn
+    if getattr(fn, "__disciplina_transitoria__", None) is not None:
+        fn = fn.__wrapped__
     if getattr(fn, "__sourced_datasets__", None) is not None:
         fn = fn.__wrapped__
     return fn

@@ -21,7 +21,7 @@
 
 ## Struttura directory
 
-> Stato attuale: **243 file di test** (102 unit + 141 comparison), 6610 test raccolti inclusi i `live`. Il numero di test
+> Stato attuale: **261 file di test** (120 unit + 141 comparison), 7015 test raccolti inclusi i `live`. Il numero di test
 > cambia a ogni aggiunta: per il numero aggiornato usa
 > `pytest tests/ --collect-only -q | tail -1` (aggiungi `-m ""` per includere i `live`). Il default di `pytest` esclude i test `live` (vedi `addopts` in `pyproject.toml`).
 
@@ -32,6 +32,7 @@ tests/
 ├── unit/                       # Test senza connessione di rete (tranne i *_live.py, marker `live`)
 │   ├── test_akn_fetch.py                            18 test
 │   ├── test_akn_parser.py                           54 test
+│   ├── test_anac.py                                 69 test  ← atti ANAC: ricerca, scheda, numero e anno con il filtro Anno, errori (#51)
 │   ├── test_analisi_fornitori.py                    29 test
 │   ├── test_atti_denominati_live.py                  2 test  ← gate live: ogni atto della tabella risolve al numero giusto su Normattiva (-m live)
 │   ├── test_atti_giudiziari.py                     142 test
@@ -39,13 +40,19 @@ tests/
 │   ├── test_brocardi_codici_live.py                  2 test  ← gate live: ogni URL Brocardi risponde e ogni fonte è mappata (-m live)
 │   ├── test_cartabia_live.py                        14 test  ← gate live: i giorni e gli importi dei tool di procedura riscontrati sul testo vigente via cite_law (-m live)
 │   ├── test_brocardi_identity.py                    46 test
+│   ├── test_build_targets.py                        12 test
 │   ├── test_cache_switch.py                         18 test
 │   ├── test_calculations.py                         18 test
 │   ├── test_cerdef.py                              133 test  ← include il gate live (8 test, -m live): il modulo CeRDEF offre ancora i campi e i valori che il client invia
 │   ├── test_cgue.py                                 76 test
-│   ├── test_citation_gate.py                        28 test
+│   ├── test_citation_gate.py                       162 test
 │   ├── test_cli.py                                   6 test
 │   ├── test_consob.py                               38 test
+│   ├── test_corpus_build.py                          2 test
+│   ├── test_corpus_frontmatter.py                    5 test
+│   ├── test_corpus_projection.py                    19 test  ← plugin/ è la proiezione byte-identica di content/
+│   ├── test_corpus_targets.py                       12 test
+│   ├── test_corpus_toolnames.py                      7 test
 │   ├── test_corte_cost.py                           69 test
 │   ├── test_crisi_impresa.py                        47 test
 │   ├── test_data_vintage.py                         78 test
@@ -54,29 +61,33 @@ tests/
 │   ├── test_diritto_penale.py                       49 test
 │   ├── test_diritto_societario.py                   38 test
 │   ├── test_dpa_probe.py                           112 test
-│   ├── test_egress_allowlist.py                     55 test  ← nessun URL in src/ verso host non dichiarati in _egress.py
+│   ├── test_egress_allowlist.py                     55 test  ← nessun URL in mcp_legal_it/ verso host non dichiarati in _egress.py
 │   ├── test_eu_implementation.py                    69 test
 │   ├── test_fatturazione_avvocati.py               100 test
 │   ├── test_gazzetta.py                             62 test
 │   ├── test_giurisprudenza_unificata.py             11 test
 │   ├── test_giustizia_amm.py                        74 test
+│   ├── test_giustizia_amm_rifiuti.py                24 test  ← portale GA: due frasi rifiutate prima dell'invio, 403/429 senza URL né token (#52)
 │   ├── test_golden_calcoli.py                        6 test  ← risposte congelate dei calcolatori locali, per gruppo di tabelle (GOLDEN_UPDATE=1 per rigenerare)
 │   ├── test_gpdp.py                                 30 test
 │   ├── test_http_retry.py                            7 test
+│   ├── test_install_script.py                        3 test  ← l'installatore configura solo il server locale, nessun URL remoto
 │   ├── test_investimenti.py                         48 test
 │   ├── test_italgiure.py                           225 test
-│   ├── test_legal_citations.py                     123 test
+│   ├── test_legal_citations.py                     171 test
 │   ├── test_modelli_atti.py                         30 test
 │   ├── test_online_sources.py                        5 test
+│   ├── test_openai_target.py                         9 test
 │   ├── test_orientamento.py                         34 test
-│   ├── test_packaging.py                             1 test  ← la wheel contiene dati ed entry point (richiede uv)
+│   ├── test_packaging.py                             2 test  ← la wheel contiene dati ed entry point (richiede uv); nessun symlink tracciato
 │   ├── test_parcelle_professionisti.py              79 test
 │   ├── test_parlamento.py                           79 test
 │   ├── test_precision_policy.py                     16 test  ← tabella scaduta/non verificata → degrado o rifiuto negoziabile
 │   ├── test_privacy_gdpr.py                         45 test
 │   ├── test_procedura_civile.py                     42 test
 │   ├── test_procure_quotazioni.py                   17 test
-│   ├── test_profiles.py                              4 test  ← LEGAL_PROFILE restringe i tool e lascia prompt e risorse
+│   ├── test_profiles.py                             12 test  ← LEGAL_PROFILE restringe i tool, rifiuta i nomi sconosciuti, `calcoli` senza rete
+│   ├── test_prompt_surface.py                        2 test
 │   ├── test_prompts.py                               4 test
 │   ├── test_proprieta_successioni.py               110 test
 │   ├── test_provenance_datasets.py                   1 test  ← ogni tabella dichiarata muove davvero la risposta, e viceversa
@@ -84,13 +95,17 @@ tests/
 │   ├── test_refresh_data.py                         22 test
 │   ├── test_refusal_ledger.py                       12 test
 │   ├── test_release_script.py                       18 test
+│   ├── test_release_versioning.py                   28 test
 │   ├── test_resolver_coverage.py                   118 test
 │   ├── test_resources_dynamic.py                    12 test
+│   ├── test_resources_static.py                      1 test
 │   ├── test_risarcimento_danni.py                   75 test
 │   ├── test_rivalutazioni_istat.py                 110 test
 │   ├── test_scadenze_termini.py                     91 test
+│   ├── test_server_registration.py                   2 test  ← superficie registrata: 235 tool, 23 prompt, 15 risorse
 │   ├── test_table_ledger.py                          6 test
 │   ├── test_tassi_interessi.py                      65 test
+│   ├── test_text_encoding.py                         4 test  ← ogni lettura/scrittura di testo nomina l'encoding (#76)
 │   ├── test_tmview.py                               45 test
 │   ├── test_tool_annotations.py                     13 test  ← policy readOnlyHint/openWorldHint allineata all'audit (policy-sync in CI)
 │   ├── test_update_data.py                          19 test
@@ -140,7 +155,7 @@ Tutti i file seguenti sono marcati `live` e restano fuori dalla suite predefinit
 |---|---|---|
 | Confronto con il sito | `tests/comparison/test_<tool>.py` (uno per ogni tool con calcolatore, 141 file) | tool e calcolatore di avvocatoandreani.it, tolleranza 0,01 euro, date esatte, almeno tre casi con uno al limite; uno scostamento resta un test rosso finché non è giudicato sulla fonte primaria |
 | Norme | `tests/unit/test_norme_live_<modulo>.py` (7 file: atti giudiziari, crisi d'impresa, lavoro, societario, investimenti, privacy, procedura civile) | i numeri e le soglie usati dai tool, asseriti sul testo vigente letto con `cite_law` |
-| Fonti ufficiali | `tests/unit/test_fonte_<ente>_live.py` (agenzia_entrate, cnel, edpb_garante, inps, mef_cdp) | i valori del tool e delle tabelle in `src/data` contro la tabella o il calcolatore dell'ente |
+| Fonti ufficiali | `tests/unit/test_fonte_<ente>_live.py` (agenzia_entrate, cnel, edpb_garante, inps, mef_cdp) | i valori del tool e delle tabelle in `mcp_legal_it/data` contro la tabella o il calcolatore dell'ente |
 | Chiamate reali | `tests/unit/test_<fonte>_live.py` (15 file: Italgiure, CeRDEF, CGUE, CONSOB, Consulta, TAR e Consiglio di Stato, Garante, Gazzetta Ufficiale, EUR-Lex e Normattiva, Brocardi, Senato e Camera, TMview, VIES e sonda dei DPA) | una chiamata su un documento noto con verifica dei metadati |
 | Documenti | `tests/unit/test_strutturale_<modulo>_live.py` (5 file: fornitori, atti giudiziari, modelli di atti, privacy, procure e quotazioni) | struttura dei generatori e riferimenti normativi verificati con `verifica_citazioni` |
 | Helper | `tests/unit/_norme_live.py` | normalizza le particolarità del testo di Normattiva ("giorni sessanta", indicatore ordinale) così che una differenza di forma non sia letta come un cambio di legge |
@@ -200,7 +215,7 @@ def _call(module_path, fn_name, **kwargs):
 
 Per i tool async:
 ```python
-result = await _call_async("src.tools.italgiure", "leggi_sentenza", numero=12345, anno=2024)
+result = await _call_async("mcp_legal_it.tools.italgiure", "leggi_sentenza", numero=12345, anno=2024)
 ```
 
 ---
@@ -370,7 +385,7 @@ pytest tests/ -m "live" -v
 pytest tests/unit/ -v -s
 
 # Test con coverage
-pytest tests/unit/ --cov=src --cov-report=html
+pytest tests/unit/ --cov=mcp_legal_it --cov-report=html
 
 # Test comparison senza live
 pytest tests/comparison/test_privacy_docs.py -v
@@ -399,12 +414,12 @@ def _call(module_path, fn_name, **kwargs):
 class TestNuovoTool:
 
     def test_caso_base(self):
-        r = _call("src.tools.nuovo_modulo", "nome_tool",
+        r = _call("mcp_legal_it.tools.nuovo_modulo", "nome_tool",
                   param1="valore1", param2=100)
         assert r["campo_atteso"] == pytest.approx(valore_atteso, abs=0.01)
 
     def test_input_invalido(self):
-        r = _call("src.tools.nuovo_modulo", "nome_tool",
+        r = _call("mcp_legal_it.tools.nuovo_modulo", "nome_tool",
                   param1="")
         assert "errore" in r   # tutti i tool restituiscono {"errore": "..."} per input invalidi
 ```
@@ -433,7 +448,7 @@ class TestNuovoToolHTTP:
             mock_client.get = AsyncMock(return_value=mock_response)
             mock_client_cls.return_value = mock_client
 
-            from src.tools.nuovo_modulo import _nuova_funzione_impl
+            from mcp_legal_it.tools.nuovo_modulo import _nuova_funzione_impl
             result = await _nuova_funzione_impl(param="valore")
 
         assert result["campo"] == "valore atteso"
@@ -442,7 +457,7 @@ class TestNuovoToolHTTP:
 ### Per un tool di libreria interna
 
 ```python
-from src.lib.nuova_lib.client import NuovaFunzione, NuovoDataclass
+from mcp_legal_it.lib.nuova_lib.client import NuovaFunzione, NuovoDataclass
 
 class TestNuovaLib:
 

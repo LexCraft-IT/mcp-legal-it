@@ -18,7 +18,7 @@ SNIPPET = """
 import asyncio, json, sys
 sys.path.insert(0, "plugin/server")
 from fastmcp import Client
-from src.server import mcp
+from mcp_legal_it.server import mcp
 async def main():
     async with Client(mcp) as c:
         tools = await c.list_tools()
@@ -53,7 +53,7 @@ def _surface(profile: str, home: Path) -> dict:
 def test_profile_narrows_tools_and_keeps_prompts_and_resources(profile, must_have, must_not_have, tmp_path):
     full = _surface("full", tmp_path)
     narrowed = _surface(profile, tmp_path)
-    assert len(full["tools"]) == 228
+    assert len(full["tools"]) == 233  # Brocardi off by default (LI-079)
     assert 0 < len(narrowed["tools"]) < len(full["tools"]), f"{profile}: {len(narrowed['tools'])} tools"
     assert must_have in narrowed["tools"]
     assert must_not_have not in narrowed["tools"]
@@ -61,5 +61,114 @@ def test_profile_narrows_tools_and_keeps_prompts_and_resources(profile, must_hav
     assert narrowed["resources"] == full["resources"] == 15
 
 
-def test_unknown_profile_falls_back_to_the_full_surface(tmp_path):
-    assert len(_surface("nonexistent", tmp_path)["tools"]) == 228
+@pytest.mark.parametrize("profile", ["nonexistent", "calcolo", "Calcoli"])
+def test_an_unknown_profile_refuses_to_start(profile, tmp_path):
+    # #76: it used to fall back to `full` in silence, exposing the online tools a reduced
+    # profile was asked to leave out.
+    env = {"LEGAL_PROFILE": profile, "PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "LEGAL_CACHE": "off"}
+    out = subprocess.run([sys.executable, "-c", SNIPPET], cwd=REPO, env=env, capture_output=True, text=True)
+    assert out.returncode != 0
+    assert f"LEGAL_PROFILE={profile!r} non è un profilo" in out.stderr
+    assert "calcoli" in out.stderr  # the valid names are listed
+
+
+@pytest.mark.parametrize("module", ["mcp_legal_it.cli", "mcp_legal_it"])
+def test_the_entry_points_print_the_refusal_without_a_traceback(module, tmp_path):
+    # the console script (cli) and `python -m mcp_legal_it` (__main__)
+    env = {"LEGAL_PROFILE": "nonexistent", "PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "LEGAL_CACHE": "off",
+           "PYTHONPATH": str(REPO / "plugin" / "server")}
+    out = subprocess.run([sys.executable, "-m", module], cwd=tmp_path, env=env,
+                         capture_output=True, text=True, timeout=120)
+    assert out.returncode == 1
+    assert out.stderr.startswith("mcp-legal-it: LEGAL_PROFILE='nonexistent' non è un profilo")
+    assert "Traceback" not in out.stderr
+
+
+@pytest.mark.parametrize("profile", ["", "  "])
+def test_a_blank_profile_is_full(profile, tmp_path):
+    assert len(_surface(profile, tmp_path)["tools"]) == 233
+
+
+def test_the_calcoli_profile_never_goes_online(tmp_path):
+    # Documented as "solo calcoli, nessuna connessione": every tool it exposes is local.
+    from mcp_legal_it.source_bindings import TOOL_SOURCES
+    from mcp_legal_it.tool_annotations import OPEN_WORLD
+
+    tools = set(_surface("calcoli", tmp_path)["tools"])
+    assert len(tools) == 144
+    assert "interessi_legali" in tools and "stato_server" in tools
+    assert not tools & set(OPEN_WORLD)
+    assert not {name for name in tools if TOOL_SOURCES.get(name)}
+
+
+def test_anac_is_a_network_source_never_in_calcoli(tmp_path):
+    # ANAC goes online: it belongs to the source profiles (`normativa` takes every authority),
+    # never to the offline `calcoli`.
+    anac = {"cerca_atti_anac", "leggi_atto_anac", "ultimi_atti_anac"}
+    assert anac <= set(_surface("normativa", tmp_path)["tools"])
+    assert not anac & set(_surface("calcoli", tmp_path)["tools"])
+
+
+def test_a_profile_does_not_trip_the_policy_drift_warning(tmp_path):
+    # The drift check compares the policy with the registered tools: a profile only
+    # hides some of them, so it must not claim they are "no longer registered".
+    env = {"LEGAL_PROFILE": "calcoli", "PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "LEGAL_CACHE": "off"}
+    out = subprocess.run([sys.executable, "-c", SNIPPET], cwd=REPO, env=env, capture_output=True, text=True, check=True)
+    assert "no longer registered" not in out.stderr, out.stderr[:300]
+
+
+@pytest.mark.parametrize("brocardi", ["on", "off"])
+def test_instructions_name_only_the_tools_of_the_profile(brocardi, tmp_path):
+    # #189: with Brocardi on, a reduced profile kept instructions that named hidden tools
+    codice = ("import asyncio, json, re\n"
+              "from mcp_legal_it import server as s\n"
+              "nomi = {t.name for t in asyncio.run(s.mcp.list_tools())}\n"
+              "citati = set(s._TOOL_NAME.findall(s.mcp.instructions)) & s._ALL_TOOL_NAMES\n"
+              "print(json.dumps([sorted(citati - nomi), 'profilo «fiscale»' in s.mcp.instructions]))\n")
+    env = {**os.environ, "LEGAL_PROFILE": "fiscale", "LEGAL_BROCARDI": brocardi, "HOME": str(tmp_path),
+           "USERPROFILE": str(tmp_path), "LEGAL_CACHE": "off", "PYTHONIOENCODING": "utf-8"}
+    out = subprocess.run([sys.executable, "-c", codice], cwd=REPO, env=env, capture_output=True, text=True,
+                         encoding="utf-8", check=True)
+    assert json.loads(out.stdout.strip().splitlines()[-1]) == [[], True]
+
+
+def _con_strumenti(valore: str, home: Path, **extra) -> subprocess.CompletedProcess:
+    env = {**os.environ, "LEGAL_TOOLS": valore, "HOME": str(home), "USERPROFILE": str(home), "LEGAL_CACHE": "off", **extra}
+    return subprocess.run([sys.executable, "-c", SNIPPET], cwd=REPO, env=env, capture_output=True, text=True,
+                          encoding="utf-8")
+
+
+def test_legal_tools_exposes_exactly_the_named_tools(tmp_path):
+    out = _con_strumenti("interessi_legali, codice_fiscale,non_esiste", tmp_path, LEGAL_PROFILE="penale")
+    assert out.returncode == 0, out.stderr
+    superficie = json.loads(out.stdout.strip().splitlines()[-1])
+    assert superficie["tools"] == ["codice_fiscale", "interessi_legali"]
+    assert superficie["prompts"] == 23
+    assert "non_esiste" in out.stderr
+
+
+def test_legal_tools_without_a_known_name_refuses_to_start(tmp_path):
+    out = _con_strumenti("non_esiste", tmp_path)
+    assert out.returncode != 0 and "LEGAL_TOOLS" in out.stderr
+
+
+def test_legal_tools_replaces_even_an_unknown_profile_and_says_so(tmp_path):
+    codice = ("import asyncio, json\nfrom mcp_legal_it.tools import varie\n"
+              "f = getattr(varie.stato_server, 'fn', varie.stato_server)\nprint(json.dumps(asyncio.run(f())))")
+    env = {**os.environ, "LEGAL_TOOLS": "stato_server,interessi_legali", "LEGAL_PROFILE": "nope", "HOME": str(tmp_path),
+           "USERPROFILE": str(tmp_path), "LEGAL_CACHE": "off", "PYTHONIOENCODING": "utf-8"}
+    out = subprocess.run([sys.executable, "-c", codice], cwd=REPO, env=env, capture_output=True, text=True,
+                         encoding="utf-8")
+    assert out.returncode == 0, out.stderr
+    stato = json.loads(out.stdout.strip().splitlines()[-1])
+    assert "LEGAL_TOOLS" in stato["profilo"] and stato["tools_attivi"] == 2
+
+
+def test_legal_tools_with_only_hidden_tools_refuses_to_start(tmp_path):
+    out = _con_strumenti("cerca_brocardi", tmp_path)
+    assert out.returncode != 0 and "LEGAL_TOOLS" in out.stderr
+
+
+def test_legal_tools_never_brings_brocardi_back(tmp_path):
+    out = _con_strumenti("cerca_brocardi,interessi_legali", tmp_path)
+    assert json.loads(out.stdout.strip().splitlines()[-1])["tools"] == ["interessi_legali"]

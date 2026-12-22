@@ -1,8 +1,8 @@
 # mcp-legal-it — Documentazione
 
-MCP server con 228 tool di calcolo e consultazione per il diritto italiano.
+MCP server con 233 tool di calcolo e consultazione per il diritto italiano (235 con Brocardi acceso).
 Copre calcoli numerici (danni, interessi, fiscale, parcelle), consultazione normativa
-(Normattiva, EUR-Lex, Brocardi, Gazzetta Ufficiale) e ricerca giurisprudenziale
+(Normattiva, EUR-Lex, Gazzetta Ufficiale; Brocardi spento per default) e ricerca giurisprudenziale
 (Cassazione, Corte Costituzionale, tributaria, TAR/CdS, CGUE, Garante Privacy, CONSOB).
 
 ---
@@ -26,11 +26,11 @@ Client MCP (Claude Desktop / Claude Code)
   run_server.py        Entry point — seleziona transport
         │
         ▼
-  src/server.py        FastMCP — inizializzazione e profili
+  mcp_legal_it/server.py        FastMCP — inizializzazione e profili
         │
         │  import a livello di modulo → registrazione @mcp.tool()
         ▼
-  src/tools/           34 moduli tool (228 tool totali)
+  mcp_legal_it/tools/           37 moduli tool (235 tool registrati, 233 esposti per default)
   │
   ├─ calcolo (16 moduli)
   │  ├── rivalutazioni_istat     ├── proprieta_successioni
@@ -57,7 +57,7 @@ Client MCP (Claude Desktop / Claude Code)
         │
         │  chiamate HTTP async (httpx)
         ▼
-  src/lib/             15 client HTTP e parser
+  mcp_legal_it/lib/             15 client HTTP e parser
   ├── visualex/        Normattiva + EUR-Lex
   ├── brocardi/        scraper standalone Brocardi
   ├── italgiure/       Solr API Cassazione
@@ -90,6 +90,7 @@ Client MCP (Claude Desktop / Claude Code)
   ├── consob.it                      bollettino delibere (Liferay)
   ├── dati.senato.it / dati.camera.it iter dei DDL (SPARQL)
   ├── www.tmdn.org                   marchi (TMview)
+  ├── consiglionazionaleforense.it   codice deontologico forense (PDF del CNF)
   ├── ec.europa.eu/taxation_customs  VIES (P.IVA UE)
   └── sito del fornitore indicato    verifica_dpa_fornitore (solo host pubblici, vedi SECURITY.md)
 ```
@@ -108,7 +109,8 @@ Fonte: `pyproject.toml` (`[project].dependencies`).
 | PDF generation | fpdf2 | >= 2.7 |
 | DOCX generation | python-docx | >= 1.0 |
 | XLSX generation | openpyxl | >= 3.1 |
-| Runtime | Python | >= 3.10 |
+| PDF reading (codice deontologico forense) | pypdf | >= 7.0 |
+| Runtime | Python | >= 3.11 |
 | Test | pytest + pytest-asyncio | >= 7.0 / >= 0.21 |
 
 Il vincolo superiore su `fastmcp` è deliberato: l'uscita di una major 4.x
@@ -121,14 +123,20 @@ romperebbe la registrazione dei tool senza preavviso.
 | File | Descrizione |
 |------|-------------|
 | [architecture.md](architecture.md) | Dettaglio layer, pattern `_impl`, profili, come aggiungere tool |
-| [tools-catalog.md](tools-catalog.md) | Catalogo dei 228 tool divisi per categoria |
+| [tools-catalog.md](tools-catalog.md) | Catalogo dei 235 tool registrati divisi per categoria (2 solo con Brocardi acceso) |
+| [tool-tags.md](tool-tags.md) | Etichette dei tool (tipo, organo, autorità, area), profili `LEGAL_PROFILE`, `crea_server`, interruttore Brocardi |
 | [strumenti.md](strumenti.md) | Scheda per tool con parametri ed esempi (copertura parziale, vedi nota nel file) |
-| [lib-reference.md](lib-reference.md) | Reference delle librerie interne di `src/lib/` (15 moduli, 4 documentati in dettaglio) |
+| [lib-reference.md](lib-reference.md) | Reference delle librerie interne di `mcp_legal_it/lib/` (15 moduli, 4 documentati in dettaglio) |
 | [prompts-resources.md](prompts-resources.md) | 23 prompt guidati e 15 risorse statiche `legal://` |
-| [plugin.md](plugin.md) | Plugin Claude Code: 23 skill, 9 slash command, 6 agenti, hook, installazione |
+| [plugin.md](plugin.md) | Plugin Claude Code: 30 skill, 9 slash command, 6 agenti, hook, installazione |
+| [openai.md](openai.md) | Bundle OpenAI (Codex CLI / ChatGPT): 42 skill, AGENTS.md, config MCP, limiti |
+| [future-projects.md](future-projects.md) | Lavori rimandati a dopo la 3.0, con le verifiche da fare prima (in inglese) |
 | [data-files.md](data-files.md) | 24 file JSON dati: contenuto, fonte normativa, aggiornamento |
 | [testing.md](testing.md) | Strategia test, comandi, copertura, come aggiungere test |
 | [deployment.md](deployment.md) | install.py, setup manuale, Docker, variabili d'ambiente, troubleshooting |
+| [api.md](api.md) | `mcp_legal_it.api`: la libreria, unica superficie stabile (semver), configurazione, deprecazioni |
+| [migration/2.x-to-3.0.md](migration/2.x-to-3.0.md) | Passaggio dalla 2.x alla 3.0 per tipo di utente: plugin, `.mcpb`, libreria, Docker/HTTP, cambi di comportamento, licenza |
+| [release-notes/](release-notes/) | Bozze per il rilascio 3.0.0: note di rilascio (IT/EN), sezione CHANGELOG ripulita, checklist pre-release, pagine GitHub Pages aggiornate |
 | [benchmark/piano-benchmark-andreani.md](benchmark/piano-benchmark-andreani.md) | Piano di benchmark dei 227 tool su avvocatoandreani.it e fonti ufficiali: strategia, pagina del sito, casi di prova per tool; [benchmark/PROMPT-sessione-locale.md](benchmark/PROMPT-sessione-locale.md) è il prompt che lo esegue in una sessione locale |
 | [001_mcp-legal-it_AuditNormativa_RV_SAPG.md](001_mcp-legal-it_AuditNormativa_RV_SAPG.md) | Audit normativo dei tool (settembre 2026): sospensione feriale, riforma Cartabia, flag `Regime: PREVIGENTE`, stato del benchmark su avvocatoandreani.it, voci aperte |
 | [guida-precisione.md](guida-precisione.md) / [precision-guide.md](precision-guide.md) | Provenienza dei dati in ogni risposta (`dati_applicati`, `fonti_consultate`), gradi di precisione, rifiuto negoziabile (`accetta_precisione`) |
@@ -161,7 +169,7 @@ Per le opzioni avanzate (flag CLI, Docker, configurazione manuale) vedere
 .venv/bin/python run_server.py
 
 # Conta i tool registrati
-.venv/bin/python -c "import asyncio; from src.server import mcp; print(len(asyncio.run(mcp.list_tools())))"
+.venv/bin/python -c "import asyncio; from mcp_legal_it.server import mcp; print(len(asyncio.run(mcp.list_tools())))"
 ```
 
 ### Test

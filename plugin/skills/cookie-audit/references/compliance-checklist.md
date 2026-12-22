@@ -9,7 +9,7 @@
 - **Pixel nelle email**: Linee guida del Garante sui tracking pixel nelle comunicazioni di posta elettronica, provv. 17 aprile 2026 n. 284 [doc. web 10241943], G.U. n. 98 del 29.4.2026, adeguamento entro il **29 ottobre 2026** → `newsletter-tracking.md`.
 - **CGUE**: C-40/17 *Fashion ID* (29.7.2019), punto 2 del dispositivo: il gestore di un sito che vi inserisce un plug-in social che trasmette al fornitore i dati del visitatore può essere considerato responsabile del trattamento, limitatamente alla raccolta e alla comunicazione mediante trasmissione (lo schema si applica per analogia ai pixel di marketing); C-252/21 *Meta Platforms c. Bundeskartellamt* (Grande Sezione, 4.7.2023), punto 2 del dispositivo: i dati raccolti con cookie o tecnologie simili dalla consultazione di siti relativi a categorie particolari sono trattamento ex art. 9 se rivelano tali informazioni; C-21/23 *ND c. DR* (Grande Sezione, 4.10.2024), punto 2 del dispositivo: le informazioni inserite per ordinare online medicinali la cui vendita è riservata alle farmacie sono dati relativi alla salute, anche senza prescrizione.
 
-> **Verifica delle citazioni**: prima di finalizzare, richiama `cite_law()` (plugin legal-it) per gli articoli citati come norme di legge (es. `art. 13 GDPR`, `art. 5 GDPR`, `art. 26 GDPR`, `art. 9 GDPR`, `art. 122 D.Lgs. 196/2003`, `art. 130 D.Lgs. 196/2003`). La Direttiva ePrivacy, le Linee guida EDPB e i provvedimenti del Garante sono **fuori copertura** di `cite_law()`: per i provvedimenti del Garante usa `leggi_provvedimento_garante(<doc. web>)`, per le sentenze CGUE `cerca_giurisprudenza_cgue` / `leggi_sentenza_cgue`.
+> **Verifica delle citazioni**: prima di finalizzare, richiama `legal-it:cite_law()` (plugin legal-it) per gli articoli citati come norme di legge (es. `art. 13 GDPR`, `art. 5 GDPR`, `art. 26 GDPR`, `art. 9 GDPR`, `art. 122 D.Lgs. 196/2003`, `art. 130 D.Lgs. 196/2003`). La Direttiva ePrivacy, le Linee guida EDPB e i provvedimenti del Garante sono **fuori copertura** di `legal-it:cite_law()`: per i provvedimenti del Garante usa `legal-it:leggi_provvedimento_garante(<doc. web>)`, per le sentenze CGUE `legal-it:cerca_giurisprudenza_cgue` / `legal-it:leggi_sentenza_cgue`.
 
 ## Checklist del banner (Provv. Garante 231/2021)
 Per ciascun punto: Conforme / Non conforme / Da verificare, con evidenza osservata.
@@ -57,7 +57,7 @@ Pixel nelle email, link tracciati, revoca granulare e informativa nel modulo di 
 ## Remediation (quando richiesta)
 
 ### 1. Bozza di cookie policy corretta
-Genera una base con `genera_informativa_cookie` (plugin legal-it), poi **sostituisci l'inventario** con i cookie realmente rilevati (tabella della Fase 4), rimuovendo le voci spurie e allineando durate/terze parti/categorie al comportamento osservato. L'informativa deve riflettere lo stack reale (CMP, tema, analytics), non un template generico.
+Genera una base con `legal-it:genera_informativa_cookie` (plugin legal-it), poi **sostituisci l'inventario** con i cookie realmente rilevati (tabella della Fase 4), rimuovendo le voci spurie e allineando durate/terze parti/categorie al comportamento osservato. L'informativa deve riflettere lo stack reale (CMP, tema, analytics), non un template generico.
 
 ### 2. Checklist di adeguamento (prioritizzata)
 Ordina gli interventi per gravità:

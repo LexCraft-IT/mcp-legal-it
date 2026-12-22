@@ -1,4 +1,4 @@
-"""Regression tests for the norm-retrieval tools of src/tools/legal_citations.py (benchmark phase 3).
+"""Regression tests for the norm-retrieval tools of mcp_legal_it/tools/legal_citations.py (benchmark phase 3).
 
 Each test pins a value checked by hand against the primary source on 2026-09-29, with mocked
 HTTP (fixtures copied from the real markup: no network). The live counterparts are in
@@ -14,17 +14,17 @@ from pathlib import Path
 
 import pytest
 
-import src.server  # noqa: F401  (registers every tool module first: avoids a circular import)
-from src.lib.visualex import akn_fetch, scraper
-from src.lib.visualex.models import Norma, NormaVisitata
-from src.lib.visualex.scraper import (
+import mcp_legal_it.server  # noqa: F401  (registers every tool module first: avoids a circular import)
+from mcp_legal_it.lib.visualex import akn_fetch, scraper
+from mcp_legal_it.lib.visualex.models import Norma, NormaVisitata
+from mcp_legal_it.lib.visualex.scraper import (
     _eurlex_urls,
     _extract_eurlex_article,
     act_display_title,
     act_page_metadata,
     with_full_date,
 )
-from src.tools import legal_citations as lc
+from mcp_legal_it.tools import legal_citations as lc
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "akn"
 
@@ -122,28 +122,30 @@ _CELLAR_DOC = f"<html><body>{_RCT_1}{_RCT_42}</body></html>"
 
 
 class TestRecitals:
-    def test_recital_returns_number_and_text(self):
-        # Reg. (UE) 2016/679, considerando 42: the tool used to return only "(42)".
+    # Since the 3.0 migration a recital is VisuaLex's (``extract_recitals``): its text without
+    # the «(N)» and without the OJ footnote calls; cite_law prints «(N)» as the label.
+    def test_recital_returns_its_text(self):
+        # Reg. (UE) 2016/679, considerando 42: the tool once returned only "(42)".
         text = _extract_eurlex_article(_CELLAR_DOC, "rec_42")
-        assert text.startswith("(42) Per i trattamenti basati sul consenso dell'interessato")
-        assert text != "(42)"
+        assert text.startswith("Per i trattamenti basati sul consenso dell'interessato")
         assert text.endswith("senza subire pregiudizio.")
-        # The OJ footnote call keeps its own spaces: "Consiglio (10) è", not "Consiglio(10)è".
-        assert "direttiva 93/13/CEE del Consiglio (10) è opportuno" in text
+        # The footnote call «(10)» is not part of the recital's text.
+        assert "direttiva 93/13/CEE del Consiglio è opportuno" in text
 
     def test_recital_one_is_complete(self):
         # Reg. (UE) 2016/679, considerando 1 (verified on CELLAR 2026-09-29).
         assert _extract_eurlex_article(_CELLAR_DOC, "rec_1") == (
-            "(1) La protezione delle persone fisiche con riguardo al trattamento dei dati di "
+            "La protezione delle persone fisiche con riguardo al trattamento dei dati di "
             "carattere personale è un diritto fondamentale."
         )
 
-    def test_recital_without_div_id_takes_the_whole_row(self):
-        html = (
-            "<html><body><table><tr><td><p>(7)</p></td>"
-            "<td><p>Testo del considerando sette.</p></td></tr></table></body></html>"
-        )
-        assert _extract_eurlex_article(html, "rec_7") == "(7) Testo del considerando sette."
+    def test_a_legacy_recital_is_read_in_its_sequence(self):
+        # VisuaLex's legacy reader: the «(N) …» paragraphs between «considerando quanto segue»
+        # and the enacting formula, in sequence (a footnote «(4) …» out of sequence is not one).
+        html = ("<html><body><p>considerando quanto segue:</p><p>(1) Primo.</p><p>(2) Secondo.</p>"
+                "<p>(4) GU L 1 del 1.1.2000.</p><p>HANNO ADOTTATO LA PRESENTE DIRETTIVA:</p></body></html>")
+        assert _extract_eurlex_article(html, "rec_2") == "Secondo."
+        assert "non trovato" in _extract_eurlex_article(html, "rec_4")
 
     def test_recital_missing(self):
         assert "non trovato" in _extract_eurlex_article(_CELLAR_DOC, "rec_999")
@@ -187,6 +189,47 @@ class TestYearOnlyActDate:
             "LEGGE 7 ottobre 1969, n. 742 - Sospensione dei termini processuali nel periodo feriale"
         )
 
+    def test_page_metadata_title_is_plain_text_on_one_line(self):
+        # The eli:title of L. 300/1970 as Normattiva serves it: escaped twice, with the
+        # official heading's double spaces and line breaks.
+        page = (
+            '<html><head><title>LEGGE 20 maggio 1970, n. 300 - Normattiva</title>'
+            '<meta about="na:id/1970/05/27/070U0300/CONSOLIDATED" property="eli:title" '
+            'content="Norme  sulla  tutela  della libert&amp;agrave; e dignit&amp;agrave; dei lavoratori, della\n'
+            "libert&amp;agrave; sindacale e dell&#039;attivit&amp;agrave; sindacale, nei luoghi di lavoro e\n"
+            'norme sul collocamento." xml:lang="it" lang="it" datatype="xsd:string" />'
+            "</head><body></body></html>"
+        )
+        meta = act_page_metadata(page)
+        assert meta["title"] == (
+            "Norme sulla tutela della libertà e dignità dei lavoratori, della libertà sindacale "
+            "e dell'attività sindacale, nei luoghi di lavoro e norme sul collocamento"
+        )
+        assert act_display_title(meta).startswith("LEGGE 20 maggio 1970, n. 300 - Norme sulla tutela della libertà")
+        assert "&" not in act_display_title(meta) and "\n" not in act_display_title(meta)
+
+    def test_page_title_fallback_is_only_put_on_one_line(self):
+        # <title> is escaped once, so the parser already decoded it: nothing more to decode.
+        from bs4 import BeautifulSoup
+
+        html = ("<html><head><title>LEGGE 1 gennaio 2000, n. 1 -  Società &amp; C.\n&amp;notizie"
+                " - Normattiva</title></head></html>")
+        assert scraper._normattiva_page_title(html, BeautifulSoup(html, "lxml")) == (
+            "LEGGE 1 gennaio 2000, n. 1 - Società & C. &notizie"
+        )
+
+    def test_eli_title_decodes_only_complete_entities(self):
+        # A plain «&» or a name with no semicolon stays as it is: html.unescape alone would
+        # turn «&notizie» into «¬izie» and «&sect 3» into «§ 3».
+        page = (
+            '<html><head><title>LEGGE 1 gennaio 2000, n. 1 - Normattiva</title>'
+            '<meta property="eli:title" content="Societ&amp;agrave; &amp; C., D&amp;O &amp;notizie, '
+            '&amp;sect 3, l&amp;#39;atto e l&amp;#x27;altro." /></head></html>'
+        )
+        assert act_page_metadata(page)["title"] == (
+            "Società & C., D&O &notizie, &sect 3, l'atto e l'altro"
+        )
+
     @pytest.mark.asyncio
     async def test_with_full_date_replaces_the_placeholder_date(self, monkeypatch):
         _install(monkeypatch, {"1969-01-01;742": _LANDING_742})
@@ -205,10 +248,35 @@ class TestYearOnlyActDate:
 
     @pytest.mark.asyncio
     async def test_with_full_date_never_accepts_a_date_of_another_year(self, monkeypatch):
-        wrong_year = _LANDING_742.replace('content="1969-10-07"', 'content="1970-10-07"')
+        wrong_year = (_LANDING_742.replace('content="1969-10-07"', 'content="1970-10-07"')
+                      .replace("LEGGE 7 ottobre 1969, n. 742", "LEGGE 7 ottobre 1970, n. 742"))
         _install(monkeypatch, {"1969-01-01;742": wrong_year})
         norma = Norma(tipo_atto="legge", data="1969", numero_atto="742")
-        assert await with_full_date(norma) is norma
+        # Since #146 a page headed by another year's act is refused, not read by the year-only URN.
+        with pytest.raises(scraper.AttoNonVerificato, match="la pagina restituita è «LEGGE 7 ottobre 1970, n. 742»"):
+            await with_full_date(norma)
+
+    @pytest.mark.asyncio
+    async def test_with_full_date_reads_the_title_not_only_the_eli_date(self, monkeypatch):
+        # VisuaLex's rule: the page's title must name this act. A page of another act of the
+        # same year (the resolver does not check what it is asked) gives no date.
+        other_act = _LANDING_742.replace("LEGGE 7 ottobre 1969, n. 742", "LEGGE 7 ottobre 1969, n. 743")
+        _install(monkeypatch, {"1969-01-01;742": other_act})
+        norma = Norma(tipo_atto="legge", data="1969", numero_atto="742")
+        # Since #146 that page is refused: its year-only URN of an article would serve n. 743.
+        with pytest.raises(scraper.AttoNonVerificato, match="la pagina restituita è «LEGGE 7 ottobre 1969, n. 743»"):
+            await with_full_date(norma)
+
+    @pytest.mark.asyncio
+    async def test_a_found_date_is_kept_on_disk(self, monkeypatch):
+        from mcp_legal_it.lib.visualex import act_dates
+
+        calls = _install(monkeypatch, {"1969-01-01;742": _LANDING_742})
+        await with_full_date(Norma(tipo_atto="legge", data="1969", numero_atto="742"))
+        act_dates.svuota_memoria()  # a new process: only the disk remains
+        scraper._full_date_cache.clear()
+        again = await with_full_date(Norma(tipo_atto="legge", data="1969", numero_atto="742"))
+        assert again.data == "1969-10-07" and len(calls) == 1
 
     @pytest.mark.asyncio
     async def test_cite_law_json_urn_carries_the_real_date(self, monkeypatch):
@@ -408,7 +476,7 @@ class TestEurlexPdfFromCellar:
 
 from bs4 import BeautifulSoup  # noqa: E402
 
-from src.lib.brocardi import client as brocardi  # noqa: E402
+from mcp_legal_it.lib.brocardi import client as brocardi  # noqa: E402
 
 # Copied from https://www.brocardi.it/codice-civile/libro-quarto/titolo-ix/art2043.html (2026-09-29):
 # the article text is <div class="corpoDelTesto dispositivo"> (no id), with footnote calls
@@ -497,6 +565,7 @@ class TestBrocardiArticleText:
 
     @pytest.mark.asyncio
     async def test_fetch_law_annotations_returns_the_article_text(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_BROCARDI", "on")  # off by default (LI-079)
         monkeypatch.setenv("LEGAL_CACHE", "off")
         monkeypatch.setattr(brocardi, "_url_cache", {})
         index = '<a href="/codice-civile/libro-quarto/titolo-ix/art2043.html">Art. 2043</a>'
@@ -513,15 +582,15 @@ class TestBrocardiArticleText:
 
 from unittest.mock import AsyncMock, patch  # noqa: E402
 
-from src.lib._result import SearchResult  # noqa: E402
-from src.lib.brocardi.client import BrocardiResult, Massima  # noqa: E402
+from mcp_legal_it.lib._result import SearchResult  # noqa: E402
+from mcp_legal_it.lib.brocardi.client import BrocardiResult, Massima  # noqa: E402
 
 
 @pytest.fixture
 def pinned_today(monkeypatch):
     """2026-09-29: the day the archive was measured (civil archive from 17/02/2021)."""
     monkeypatch.setenv("LEGAL_TODAY", "2026-09-29")
-    monkeypatch.setattr(lc, "_archive_start_cache", {})
+    monkeypatch.setattr("mcp_legal_it.core.cassazione._archive_start_cache", {})
 
 
 def _archive_start(year=2021, date="2021-02-17"):
@@ -545,7 +614,7 @@ class TestArchiveStart:
         # (Cass. civ. 4215/2021); nothing is indexed for 2020.
         response = {"response": {"docs": [{"id": "x", "anno": "2021", "datdep": ["20210217"], "kind": "snciv"}]}}
         solr = AsyncMock(return_value=response)
-        with patch("src.tools.italgiure.solr_query", solr):
+        with patch("mcp_legal_it.core.cassazione.solr_query", solr):
             assert await lc._italgiure_archive_start("civile") == (2021, "2021-02-17")
             assert await lc._italgiure_archive_start("civile") == (2021, "2021-02-17")
         assert solr.await_count == 1  # cached for the day
@@ -556,14 +625,14 @@ class TestArchiveStart:
     @pytest.mark.asyncio
     async def test_all_archives_are_probed_together(self, pinned_today):
         solr = AsyncMock(return_value={"response": {"docs": [{"datdep": ["20210127"], "kind": "snpen"}]}})
-        with patch("src.tools.italgiure.solr_query", solr):
+        with patch("mcp_legal_it.core.cassazione.solr_query", solr):
             assert await lc._italgiure_archive_start("tutti") == (2021, "2021-01-27")
         assert 'kind:"snciv"' in solr.await_args.args[0]["q"] and 'kind:"snpen"' in solr.await_args.args[0]["q"]
 
     @pytest.mark.asyncio
     async def test_probe_failure_falls_back_to_the_window_rule_and_is_not_cached(self, pinned_today):
         solr = AsyncMock(side_effect=RuntimeError("Italgiure down"))
-        with patch("src.tools.italgiure.solr_query", solr):
+        with patch("mcp_legal_it.core.cassazione.solr_query", solr):
             assert await lc._italgiure_archive_start("civile") == (2021, "")  # 2026 - 5
             await lc._italgiure_archive_start("civile")
         assert solr.await_count == 2
@@ -576,8 +645,8 @@ class TestVerificaSentenzaArchiveWindow:
         # index, which covers 2021 only in part (from 17/02/2021, ~16k decisions against 35-38k
         # of a full year): the verdict is "non verificabile", never "inesistente".
         lookup = AsyncMock(return_value=_NOT_FOUND)
-        with patch("src.tools.legal_citations._italgiure_archive_start", _archive_start()), \
-             patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.tools.legal_citations._italgiure_archive_start", _archive_start()), \
+             patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             verdetto, nota = await lc._verifica_sentenza("Cass. civ. sez. III n. 10579/2021", "civile")
         assert verdetto == "non verificabile"
         assert "solo in parte" in nota and "17/02/2021" in nota
@@ -586,16 +655,16 @@ class TestVerificaSentenzaArchiveWindow:
     async def test_not_found_in_a_fully_covered_year_is_inexistent(self, pinned_today):
         # 2023 is inside the window: Cass. civ. n. 99999/2023 does not exist.
         lookup = AsyncMock(return_value=_NOT_FOUND)
-        with patch("src.tools.legal_citations._italgiure_archive_start", AsyncMock(side_effect=AssertionError)), \
-             patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.tools.legal_citations._italgiure_archive_start", AsyncMock(side_effect=AssertionError)), \
+             patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             verdetto, _ = await lc._verifica_sentenza("Cass. civ. n. 99999/2023", "civile")
         assert verdetto == "inesistente"  # and no probe was needed: 2023 cannot precede the window
 
     @pytest.mark.asyncio
     async def test_decision_before_the_start_is_not_looked_up(self, pinned_today):
         lookup = AsyncMock(side_effect=AssertionError("lookup of a decision before the archive"))
-        with patch("src.tools.legal_citations._italgiure_archive_start", _archive_start()), \
-             patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.tools.legal_citations._italgiure_archive_start", _archive_start()), \
+             patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             # Cass. civ. n. 29711/2020: not indexed (0 results), the archive starts on 17/02/2021.
             verdetto, nota = await lc._verifica_sentenza("Cass. civ. n. 29711/2020", "tutti")
         assert verdetto == "non verificabile"
@@ -604,8 +673,8 @@ class TestVerificaSentenzaArchiveWindow:
     @pytest.mark.asyncio
     async def test_first_year_found_is_verified(self, pinned_today):
         lookup = AsyncMock(return_value=_found("Cass. civ., sez. un., n. 41994/2021, dep. 30/12/2021"))
-        with patch("src.tools.legal_citations._italgiure_archive_start", _archive_start()), \
-             patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.tools.legal_citations._italgiure_archive_start", _archive_start()), \
+             patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             verdetto, _ = await lc._verifica_sentenza("Cass. SS.UU. n. 41994/2021", "civile")
         assert verdetto == "verificata"
 
@@ -614,8 +683,8 @@ class TestVerificaSentenzaArchiveWindow:
         # No archive start available: the assumed window (2026 - 5 = 2021) still stops a
         # decision of 2021 from being called inexistent.
         lookup = AsyncMock(return_value=_NOT_FOUND)
-        with patch("src.tools.italgiure.solr_query", AsyncMock(side_effect=RuntimeError("down"))), \
-             patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.core.cassazione.solr_query", AsyncMock(side_effect=RuntimeError("down"))), \
+             patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             verdetto, _ = await lc._verifica_sentenza("Cass. civ. n. 10579/2021", "civile")
         assert verdetto == "non verificabile"
 
@@ -625,8 +694,8 @@ class TestVerificaSentenzaArchiveWindow:
         # SS.UU. (dep. 30/12/2021). "Cass. pen. sez. II" with archivio "tutti" must be verified
         # against the criminal decision, not reported as discordant with the civil namesake.
         lookup = AsyncMock(return_value=_found("Cass. pen., sez. II, n. 41994/2021, dep. 17/11/2021"))
-        with patch("src.tools.legal_citations._italgiure_archive_start", _archive_start()), \
-             patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.tools.legal_citations._italgiure_archive_start", _archive_start()), \
+             patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             verdetto, _ = await lc._verifica_sentenza("Cass. pen. sez. II n. 41994/2021", "tutti")
         assert verdetto == "verificata"
         assert lookup.await_args.kwargs == {"sezione": "2", "archivio": "penale"}
@@ -634,25 +703,25 @@ class TestVerificaSentenzaArchiveWindow:
     @pytest.mark.asyncio
     async def test_cass_civ_selects_the_civil_archive_and_lavoro_is_civil(self, pinned_today):
         lookup = AsyncMock(return_value=_found("Cass. civ., lav., n. 12345/2024, dep. 22/04/2024"))
-        with patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             await lc._verifica_sentenza("Cass. lav. n. 12345/2024", "tutti")
         assert lookup.await_args.kwargs["archivio"] == "civile"
-        with patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             await lc._verifica_sentenza("Cassazione civile n. 12345/2024", "tutti")
         assert lookup.await_args.kwargs["archivio"] == "civile"
 
     @pytest.mark.asyncio
     async def test_explicit_archive_is_not_overridden_by_the_citation(self, pinned_today):
         lookup = AsyncMock(return_value=_found("Cass. civ., sez. III, n. 12345/2024, dep. 22/04/2024"))
-        with patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             await lc._verifica_sentenza("Cass. pen. n. 12345/2024", "civile")
         assert lookup.await_args.kwargs["archivio"] == "civile"
 
     @pytest.mark.asyncio
     async def test_section_is_passed_with_the_solr_code(self, pinned_today):
         lookup = AsyncMock(return_value=_found("Cass. civ., sez. un., n. 41994/2021, dep. 30/12/2021"))
-        with patch("src.tools.legal_citations._italgiure_archive_start", _archive_start()), \
-             patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.tools.legal_citations._italgiure_archive_start", _archive_start()), \
+             patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             await lc._verifica_sentenza("Cass. sez. un. n. 41994/2021", "civile")
         assert lookup.await_args.kwargs["sezione"] == "U"  # Sezioni Unite = szdec:U
 
@@ -660,8 +729,8 @@ class TestVerificaSentenzaArchiveWindow:
     async def test_wrong_section_is_still_a_mismatch(self, pinned_today):
         # Cass. sez. I n. 41994/2021 is a Sezioni Unite decision (civil, dep. 30/12/2021).
         lookup = AsyncMock(return_value=_found("Cass. civ., sez. un., n. 41994/2021, dep. 30/12/2021"))
-        with patch("src.tools.legal_citations._italgiure_archive_start", _archive_start()), \
-             patch("src.tools.italgiure._leggi_sentenza_impl", lookup):
+        with patch("mcp_legal_it.tools.legal_citations._italgiure_archive_start", _archive_start()), \
+             patch("mcp_legal_it.tools.italgiure._leggi_sentenza_impl", lookup):
             verdetto, nota = await lc._verifica_sentenza("Cass. sez. I n. 41994/2021", "civile")
         assert verdetto == "metadati discordanti"
         assert "(SU)" in nota
@@ -684,8 +753,8 @@ class TestCercaBrocardiArchiveWindow:
     async def test_references_before_the_archive_are_listed_apart(self, pinned_today):
         # Cass. civ. 887/2002 and 29711/2020 exist but leggi_sentenza answers "non trovata"
         # (Italgiure holds only decisions from 17/02/2021): they are not offered for leggi_sentenza.
-        with patch("src.tools.legal_citations.fetch_brocardi", AsyncMock(return_value=self._result())), \
-             patch("src.tools.legal_citations._italgiure_archive_start", _archive_start()):
+        with patch("mcp_legal_it.tools.legal_citations.fetch_brocardi", AsyncMock(return_value=self._result())), \
+             patch("mcp_legal_it.tools.legal_citations._italgiure_archive_start", _archive_start()):
             out = await lc._cerca_brocardi_impl("art. 2043 c.c.")
         block = out.split("**Riferimenti Cassazione**", 1)[1]
         readable, apart = block.split("**Fuori archivio Italgiure**", 1)
@@ -700,8 +769,8 @@ class TestCercaBrocardiArchiveWindow:
             url="https://www.brocardi.it/codice-civile/libro-quarto/titolo-ix/art2043.html",
             massime=[Massima(autorita="Cass. civ.", numero="100", anno="2024", testo="t")],
         )
-        with patch("src.tools.legal_citations.fetch_brocardi", AsyncMock(return_value=recent)), \
-             patch("src.tools.legal_citations._italgiure_archive_start", AsyncMock(side_effect=AssertionError)):
+        with patch("mcp_legal_it.tools.legal_citations.fetch_brocardi", AsyncMock(return_value=recent)), \
+             patch("mcp_legal_it.tools.legal_citations._italgiure_archive_start", AsyncMock(side_effect=AssertionError)):
             out = await lc._cerca_brocardi_impl("art. 2043 c.c.")
         assert "- Cass. civ. n. 100/2024" in out
         assert "Fuori archivio" not in out

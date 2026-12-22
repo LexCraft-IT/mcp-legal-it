@@ -23,12 +23,12 @@ from pathlib import Path
 import httpx
 import pytest
 
-import src.server  # noqa: F401  (registers every tool module first: avoids a circular import)
-from src.lib.visualex import akn_fetch, scraper
-from src.lib.visualex.akn_parser import ParsedAct, parse_akn
-from src.lib.visualex.models import Norma, NormaVisitata
-from src.lib.visualex.scraper import ARTICLE_NOT_FOUND, CHECK_UNAVAILABLE, _article_identity, fetch_article
-from src.tools import legal_citations as lc
+import mcp_legal_it.server  # noqa: F401  (registers every tool module first: avoids a circular import)
+from mcp_legal_it.lib.visualex import akn_fetch, scraper
+from mcp_legal_it.lib.visualex.akn_parser import ParsedAct, parse_akn
+from mcp_legal_it.lib.visualex.models import Norma, NormaVisitata
+from mcp_legal_it.lib.visualex.scraper import ARTICLE_NOT_FOUND, CHECK_UNAVAILABLE, _article_identity, fetch_article
+from mcp_legal_it.tools import legal_citations as lc
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 N2LS = FIXTURES / "normattiva"
@@ -103,7 +103,7 @@ def _serve(monkeypatch, act: "ParsedAct | None", pages: "dict[str, str] | None" 
 
     async def fake_metadata(norma):
         date = _REAL_DATES.get(norma.numero_atto)
-        return {"date": date} if date else {}
+        return {"date": date, "data_titolo": date} if date else {}
 
     class _Client:
         def __init__(self, *a, **k):
@@ -277,7 +277,7 @@ class TestRealArticles:
     ])
     async def test_from_the_export(self, monkeypatch, codice_civile, article, marker):
         _serve(monkeypatch, codice_civile, pages={})
-        result = await fetch_article(_nv("codice civile", article))
+        result = await fetch_article(_nv("codice civile", article), canale="akn")
         assert marker in result["text"], result
         assert not result.get("error")
 
@@ -317,9 +317,10 @@ class TestRealArticles:
 
     @pytest.mark.asyncio
     async def test_cite_law_markdown_2043(self, monkeypatch, codice_civile):
-        _serve(monkeypatch, codice_civile, pages={})
+        # cite_law reads the page (VisuaLex's text, accents and all) since the HTML channel.
+        _serve(monkeypatch, codice_civile)
         out = await lc._cite_law_impl("art. 2043 c.c.")
-        assert out.startswith("**Fonte**: Normattiva-Akn"), out
+        assert out.startswith("**Fonte**: Normattiva — "), out
         assert "Risarcimento per fatto illecito" in out
 
     @pytest.mark.asyncio
@@ -345,10 +346,10 @@ class TestVerificaCitazioni:
 
     @pytest.mark.asyncio
     async def test_real_article_is_verificata(self, monkeypatch, codice_civile):
-        _serve(monkeypatch, codice_civile, pages={})
+        _serve(monkeypatch, codice_civile)
         verdetto, nota = await lc._verifica_norma("art. 2043 c.c.")
         assert verdetto == "verificata", nota
-        assert "Normattiva-Akn — https://www.normattiva.it/uri-res/N2Ls?" in nota
+        assert "Normattiva — https://www.normattiva.it/uri-res/N2Ls?" in nota
 
     @pytest.mark.asyncio
     async def test_unidentified_page_is_non_verificata(self, monkeypatch):
@@ -472,11 +473,13 @@ class TestSuffixes:
         act = ParsedAct(title="Codice privacy", articles={"2-sex-decies": "### Art. 2-sexiesdecies\n\nTesto."},
                         order=["2-sex-decies"])
         _serve(monkeypatch, act, pages={})
-        result = await fetch_article(_nv(_DLGS196[0], "2-sexiesdecies", _DLGS196[1], _DLGS196[2]))
+        result = await fetch_article(_nv(_DLGS196[0], "2-sexiesdecies", _DLGS196[1], _DLGS196[2]), canale="akn")
         assert result["source"] == "normattiva-akn" and "Testo." in result["text"], result
 
 
 @pytest.mark.parametrize("head,expected", [
+    ("ART. 3 (Principi in tema di turismo accessibile)", "3"),
+    ("Codice Penale-art. 524 ((ARTICOLO ABROGATO DALLA L. 15 FEBBRAIO 1996, N. 66))", "524"),
     ("Art. 2043. (Risarcimento per fatto illecito).", "2043"),
     ("CODICE CIVILE Art. 1. (Capacità giuridica).", "1"),
     ("Art. 609-undecies. (Adescamento di minorenni).", "609-undecies"),
@@ -485,10 +488,50 @@ class TestSuffixes:
     ("ARTICOLO UNICO Testo", "unico"),
     # An editorial note before the head names another act's article, not this one.
     ("((ARTICOLO ABROGATO DALL'ART. 106 DEL D.LGS. 1/2020)) Art. 155-bis.", "155-bis"),
+    # All-caps head, as the codice del turismo prints it.
+    ("ART. 3 (Principi in tema di turismo accessibile) 1. In attuazione dell'articolo 30", "3"),
+    ("ART. 12-bis (Titolo)", "12-bis"),
 ])
 def test_head_of_a_code_article(head, expected):
     from bs4 import BeautifulSoup
-    from src.lib.visualex.scraper import _served_article_key
+    from mcp_legal_it.lib.visualex.scraper import _served_article_key
 
     corpo = BeautifulSoup(f'<div class="bodyTesto"><span class="attachment-just-text">{head}</span></div>', "lxml")
     assert _served_article_key(corpo.find("div")) == expected
+
+
+# ---------------------------------------------------------------------------
+# The HTML channel (the default) on pages that do not plainly name the article
+# ---------------------------------------------------------------------------
+
+_CP_524 = (FIXTURES / "visualex" / "normattiva" / "cp_524_abrogato_malformed_trimmed.html").read_text(encoding="utf-8")
+
+
+class TestHtmlChannelUnlabelledPages:
+    """c.p. art. 524 (and 523-526, 530, 539, 541-543, 545-555): the page's only label
+    is "Codice Penale-art. 524" and the repeal notice sits outside it. VisuaLex serves
+    its text; so must the default channel, with or without the export."""
+
+    @pytest.mark.asyncio
+    async def test_the_lower_case_label_is_read_and_the_text_is_visualex_s(self, monkeypatch):
+        _serve(monkeypatch, None, pages={}, fallback=_CP_524)
+        result = await fetch_article(_nv("codice penale", "524"))
+        assert result["text"] == ("Codice Penale-art. 524\n\n"
+                                  "((ARTICOLO ABROGATO DALLA L. 15 FEBBRAIO 1996, N. 66))"), result
+        assert result["source"] == "normattiva" and not result.get("error")
+
+    @pytest.mark.asyncio
+    async def test_an_unlabelled_page_is_the_article_when_the_act_has_it(self, monkeypatch):
+        senza_etichetta = _CP_524.replace("Codice Penale-art. 524", "Codice Penale")
+        _serve(monkeypatch, _load_akn("codice_penale.xml"), pages={}, fallback=senza_etichetta)
+        result = await fetch_article(_nv("codice penale", "524"))
+        assert "ARTICOLO ABROGATO DALLA L. 15 FEBBRAIO 1996" in result["text"], result
+        assert result["source"] == "normattiva" and not result.get("error")
+
+    @pytest.mark.asyncio
+    async def test_an_unlabelled_page_with_the_export_unreachable_says_so(self, monkeypatch):
+        senza_etichetta = _CP_524.replace("Codice Penale-art. 524", "Codice Penale")
+        _serve(monkeypatch, None, pages={}, fallback=senza_etichetta)
+        result = await fetch_article(_nv("codice penale", "524"))
+        assert result["esito"] == CHECK_UNAVAILABLE and result["text"] == ""
+        assert "non è raggiungibile" in result["error"]

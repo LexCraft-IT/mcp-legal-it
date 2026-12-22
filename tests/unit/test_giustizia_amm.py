@@ -16,7 +16,7 @@ import pytest
 import httpx
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from src.lib.giustizia_amm.client import (
+from mcp_legal_it.lib.giustizia_amm.client import (
     SEDI,
     TIPI_PROVVEDIMENTO,
     ProvvedimentoResult,
@@ -38,7 +38,7 @@ from src.lib.giustizia_amm.client import (
     format_result,
 )
 
-from src.tools.giustizia_amm import (
+from mcp_legal_it.tools.giustizia_amm import (
     _cerca_giurisprudenza_amministrativa_impl,
     _giurisprudenza_amm_su_norma_impl,
     _leggi_provvedimento_amm_impl,
@@ -567,7 +567,7 @@ def _patch_session(search_html=_SEARCH_HTML, doc_bytes=_MDP_XML):
     session.portlet_id = _PORTLET
     session.__aenter__ = AsyncMock(return_value=session)
     session.__aexit__ = AsyncMock(return_value=None)
-    return patch("src.lib.giustizia_amm.client.GASession", return_value=session)
+    return patch("mcp_legal_it.lib.giustizia_amm.client.GASession", return_value=session)
 
 
 class TestCercaImpl:
@@ -607,7 +607,7 @@ class TestCercaImpl:
 
     @pytest.mark.asyncio
     async def test_network_error_surfaces_as_source_down(self):
-        with patch("src.lib.giustizia_amm.client.GASession") as mock:
+        with patch("mcp_legal_it.lib.giustizia_amm.client.GASession") as mock:
             mock.return_value.__aenter__ = AsyncMock(
                 side_effect=httpx.HTTPStatusError("boom", request=MagicMock(), response=MagicMock())
             )
@@ -781,7 +781,7 @@ class TestNoDateOnTheSearchPage:
         assert "leggi_provvedimento_amm()" in text
 
     def test_docstring_does_not_promise_a_date(self):
-        from src.tools import giustizia_amm as ga_tools
+        from mcp_legal_it.tools import giustizia_amm as ga_tools
 
         fn = getattr(ga_tools.cerca_giurisprudenza_amministrativa, "fn",
                      ga_tools.cerca_giurisprudenza_amministrativa)
@@ -829,7 +829,7 @@ _PDF_BYTES = b"%PDF-1.7\n%\xb5\xb5\xb5\xb5\n1 0 obj\n<</Type/Catalog>>\nendobj\n
 
 class TestXmlMeta:
     def test_reads_type_number_and_date_of_the_official_xml(self):
-        from src.lib.giustizia_amm.client import _parse_xml_meta
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_xml_meta
 
         assert _parse_xml_meta(_MDP_XML_AP17) == {
             "tipologia": "Sentenza",          # leading space stripped
@@ -838,13 +838,13 @@ class TestXmlMeta:
         }
 
     def test_meta_empty_for_pdf_and_error_page(self):
-        from src.lib.giustizia_amm.client import _parse_xml_meta
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_xml_meta
 
         assert _parse_xml_meta(_PDF_BYTES) == {}
         assert _parse_xml_meta(_MDP_404_PAGE) == {}
 
     def test_is_pdf_by_signature(self):
-        from src.lib.giustizia_amm.client import is_pdf
+        from mcp_legal_it.lib.giustizia_amm.client import is_pdf
 
         assert is_pdf(_PDF_BYTES)
         assert not is_pdf(_MDP_XML) and not is_pdf(_MDP_404_PAGE)
@@ -992,9 +992,9 @@ class TestPagedReading:
 
     @pytest.mark.asyncio
     async def test_mcp_tool_accepts_and_threads_da_carattere(self):
-        from src.tools.giustizia_amm import leggi_provvedimento_amm
+        from mcp_legal_it.tools.giustizia_amm import leggi_provvedimento_amm
 
-        with patch("src.tools.giustizia_amm._leggi_provvedimento_amm_impl",
+        with patch("mcp_legal_it.tools.giustizia_amm._leggi_provvedimento_amm_impl",
                    new=AsyncMock(return_value="ok")) as impl:
             out = await leggi_provvedimento_amm("cds", "1", "x.html", da_carattere=15001)
         assert out == "ok"
@@ -1052,7 +1052,7 @@ class TestLeggiPdfOnly:
 @pytest.mark.live
 @pytest.mark.asyncio
 async def test_live_search_returns_results():
-    from src.lib.giustizia_amm.client import search_provvedimenti
+    from mcp_legal_it.lib.giustizia_amm.client import search_provvedimenti
 
     docs = await search_provvedimenti(query="appalto pubblico esclusione", rows=10)
     assert docs, "il portale non ha restituito provvedimenti"
@@ -1063,7 +1063,7 @@ async def test_live_search_returns_results():
 @pytest.mark.live
 @pytest.mark.asyncio
 async def test_live_full_text_roundtrip():
-    from src.lib.giustizia_amm.client import fetch_provvedimento_text, search_provvedimenti
+    from mcp_legal_it.lib.giustizia_amm.client import fetch_provvedimento_text, search_provvedimenti
 
     docs = await search_provvedimenti(query="silenzio assenso", rows=20)
     assert docs
@@ -1081,7 +1081,7 @@ async def test_live_full_text_roundtrip():
 @pytest.mark.live
 @pytest.mark.asyncio
 async def test_live_sede_filter():
-    from src.lib.giustizia_amm.client import search_provvedimenti
+    from mcp_legal_it.lib.giustizia_amm.client import search_provvedimenti
 
     docs = await search_provvedimenti(query="", sede="consiglio_di_stato", rows=10)
     assert docs
@@ -1095,8 +1095,8 @@ async def test_live_sede_filter():
 # Ad. Plen. n. 17/2021 (emblem image and stylesheet emptied, reasoning cut after 40
 # paragraphs, everything from P.Q.M. on kept; the private parties, their lawyers and the
 # individual firms are pseudonymised — «Delta s.r.l.», «avvocato Tizio Primo» — while the
-# magistrates and the secretary, acting in their public roles in a published decision, keep
-# their names), parere n. 1918/2026 (same trimming) and the page a stale reference gets.
+# magistrates, acting in their public role, keep their names), parere n. 1918/2026 (same
+# trimming) and the page a stale reference gets.
 
 from pathlib import Path as _Path
 
@@ -1128,7 +1128,7 @@ def _assert_stesse_parole(page: bytes, text: str) -> None:
 class TestHtmlDocument:
     def test_the_layout_of_a_pdf_is_a_document_with_its_heading(self):
         # #211: «pagina di errore» on every .pdf; the text was there, in another layout
-        from src.lib.giustizia_amm.client import _parse_html_document, is_document_html
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document, is_document_html
 
         assert is_document_html(_CDS_DA_PDF_HTML) is True
         assert _is_error_page(_CDS_DA_PDF_HTML) is False
@@ -1140,20 +1140,20 @@ class TestHtmlDocument:
         assert "<" not in text and "font-family" not in text
 
     def test_the_page_is_a_document_not_an_error(self):
-        from src.lib.giustizia_amm.client import is_document_html
+        from mcp_legal_it.lib.giustizia_amm.client import is_document_html
 
         assert is_document_html(_AP17_HTML) is True
         assert _is_error_page(_AP17_HTML) is False
 
     @pytest.mark.parametrize("page", [_MDP_404_REAL, _MDP_404_PAGE])
     def test_the_error_page_stays_an_error(self, page):
-        from src.lib.giustizia_amm.client import is_document_html
+        from mcp_legal_it.lib.giustizia_amm.client import is_document_html
 
         assert is_document_html(page) is False
         assert _is_error_page(page) is True
 
     def test_title_and_citation_data(self):
-        from src.lib.giustizia_amm.client import _parse_html_document
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document
 
         title, _text, meta = _parse_html_document(_AP17_HTML)
         assert title == "Il Consiglio di Stato in sede giurisdizionale (Adunanza Plenaria)"
@@ -1161,7 +1161,7 @@ class TestHtmlDocument:
         assert meta == {"tipologia": "Sentenza", "numero": "17/2021", "data_pubblicazione": "09/11/2021"}
 
     def test_the_text_is_the_sentenza_and_nothing_of_the_markup(self):
-        from src.lib.giustizia_amm.client import _parse_html_document
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document
 
         _title, text, _meta = _parse_html_document(_AP17_HTML)
         for passo in ("registro generale 14 di A.P. del 2021", "n. 504/2021", "2006/123", "FATTO e DIRITTO",
@@ -1171,7 +1171,7 @@ class TestHtmlDocument:
         assert "\t" not in text and "  " not in text
 
     def test_signatures_are_read_once(self):
-        from src.lib.giustizia_amm.client import _parse_html_document
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document
 
         _title, text, _meta = _parse_html_document(_AP17_HTML)
         assert text.count("Filippo Patroni Griffi") == 2   # the list of judges and the signature
@@ -1199,7 +1199,7 @@ class TestHtmlDocument:
         assert "Caratteri 15001-" in seguito
 
     def test_a_parere_names_its_section_and_number_but_no_publication(self):
-        from src.lib.giustizia_amm.client import _estremi_line, _parse_html_document
+        from mcp_legal_it.lib.giustizia_amm.client import _estremi_line, _parse_html_document
 
         title, text, meta = _parse_html_document(_PARERE_HTML)
         assert title == "Consiglio di Stato Sezione Prima Adunanza di Sezione del 23 luglio 2026"
@@ -1211,7 +1211,7 @@ class TestHtmlDocument:
 
     def test_no_text_is_lost_outside_paragraphs(self):
         """List items, quotations, divs, headings, text after <br> and namespaced tags all count."""
-        from src.lib.giustizia_amm.client import _parse_html_document
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document
 
         page = """<html xmlns:h="http://www.w3.org/HTML/1998/html4"><body class="corpo">
         <p class="registri">N. 00005/2026REG.PROV.COLL.</p>
@@ -1234,7 +1234,7 @@ class TestHtmlDocument:
         _assert_stesse_parole(page, text)
 
     def test_a_table_nested_in_a_cell_is_read_once(self):
-        from src.lib.giustizia_amm.client import _parse_html_document
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document
 
         page = b"""<html><body class="corpo"><table><tr><td>IL PRESIDENTE
         <table><tr><td>Mario Esempio</td><td>firmato</td></tr></table></td>
@@ -1245,7 +1245,7 @@ class TestHtmlDocument:
 
     @pytest.mark.parametrize("fixture", ["ap17_2021.html", "parere_1918_2026.html"])
     def test_the_real_pages_lose_and_double_no_word(self, fixture):
-        from src.lib.giustizia_amm.client import _parse_html_document
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document
 
         page = (_GA_FIXTURES / fixture).read_bytes()
         _assert_stesse_parole(page, _parse_html_document(page)[1])
@@ -1253,7 +1253,7 @@ class TestHtmlDocument:
     @pytest.mark.parametrize("apertura", ["P.Q.M.", "P.Q.M.:", "p.q.m.", "P. Q. M.", "PER QUESTI MOTIVI",
                                           "P.Q.M. Il Consiglio di Stato respinge l'appello."])
     def test_the_dispositivo_is_found_however_it_opens(self, apertura):
-        from src.lib.giustizia_amm.client import _parse_html_document
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document
 
         page = (f'<html><body class="corpo"><p class="popolo">{"motivazione " * 2000}</p>'
                 f'<p class="fatto">{apertura}</p><p class="popolo">respinge</p></body></html>').encode()
@@ -1261,7 +1261,7 @@ class TestHtmlDocument:
         assert "\n\nDISPOSITIVO\n\n" + apertura in text
 
     def test_a_word_that_merely_starts_like_it_is_not_the_dispositivo(self):
-        from src.lib.giustizia_amm.client import _parse_html_document
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document
 
         page = b'<html><body class="corpo"><p class="popolo">Per questi motivistici argomenti</p></body></html>'
         assert "DISPOSITIVO" not in _parse_html_document(page)[1]
@@ -1269,7 +1269,7 @@ class TestHtmlDocument:
     def test_linear_time_on_a_long_page(self):
         import time
 
-        from src.lib.giustizia_amm.client import _parse_html_document, is_document_html
+        from mcp_legal_it.lib.giustizia_amm.client import _parse_html_document, is_document_html
 
         page = b'<html><body class="corpo">' + b'<p class="popolo">' + b"N. " * 20_000 + b"</p></body></html>"
         start = time.perf_counter()

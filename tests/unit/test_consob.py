@@ -8,7 +8,7 @@ import pytest
 import httpx
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from src.lib.consob.client import (
+from mcp_legal_it.lib.consob.client import (
     ARGOMENTI,
     TIPOLOGIE,
     DocResult,
@@ -19,7 +19,7 @@ from src.lib.consob.client import (
     format_result,
 )
 
-from src.tools.consob import (
+from mcp_legal_it.tools.consob import (
     _cerca_delibere_consob_impl,
     _leggi_delibera_consob_impl,
     _ultime_delibere_consob_impl,
@@ -364,7 +364,7 @@ class TestCercaDelibereImpl:
         mock_client.__aexit__ = AsyncMock(return_value=None)
         mock_client.get = AsyncMock(return_value=mock_resp)
 
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
             result = await _cerca_delibere_consob_impl("abusi di mercato")
 
         assert "Trovate" in result
@@ -378,7 +378,7 @@ class TestCercaDelibereImpl:
         mock_client.__aexit__ = AsyncMock(return_value=None)
         mock_client.get = AsyncMock(return_value=mock_resp)
 
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
             result = await _cerca_delibere_consob_impl("inesistente")
 
         assert "Nessuna" in result
@@ -391,7 +391,7 @@ class TestCercaDelibereImpl:
         mock_client.__aexit__ = AsyncMock(return_value=None)
         mock_client.get = AsyncMock(return_value=mock_resp)
 
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
             result = await _cerca_delibere_consob_impl("abusi", tipologia="delibere")
 
         # Tipologia is sent as search param, not filtered client-side
@@ -405,7 +405,7 @@ class TestCercaDelibereImpl:
         mock_client.__aexit__ = AsyncMock(return_value=None)
         mock_client.get = AsyncMock(return_value=mock_resp)
 
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
             await _cerca_delibere_consob_impl("test", argomento="abusi_di_mercato")
 
         # Should resolve "abusi_di_mercato" to "4989535" and pass to search
@@ -426,7 +426,7 @@ class TestCercaDelibereImpl:
         mock_client.__aexit__ = AsyncMock(return_value=None)
         mock_client.get = AsyncMock(side_effect=httpx.RequestError("timeout"))
 
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
             result = await _cerca_delibere_consob_impl("test")
 
         assert "Errore" in result
@@ -441,7 +441,7 @@ class TestLeggiDeliberaImpl:
         mock_client.__aexit__ = AsyncMock(return_value=None)
         mock_client.get = AsyncMock(return_value=mock_resp)
 
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
             result = await _leggi_delibera_consob_impl("23257")
 
         assert "23257" in result
@@ -459,7 +459,7 @@ class TestLeggiDeliberaImpl:
             "404", request=MagicMock(), response=mock_404
         ))
 
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
             result = await _leggi_delibera_consob_impl("99999")
 
         assert "Errore" in result
@@ -477,7 +477,7 @@ class TestLeggiDeliberaPaging:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("bad", [0, -3, "2", 1.5, True])
     async def test_invalid_da_carattere_errors_without_network(self, bad):
-        with patch("src.lib.consob.client.httpx.AsyncClient") as client_cls:
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient") as client_cls:
             result = await _leggi_delibera_consob_impl("23257", bad)
         assert result.startswith("Errore nel recupero della delibera CONSOB n. 23257")
         assert "da_carattere deve essere un intero maggiore o uguale a 1" in result
@@ -487,18 +487,18 @@ class TestLeggiDeliberaPaging:
     async def test_impl_threads_da_carattere_to_the_window(self):
         words = " ".join(f"w{i:05d}" for i in range(3000))  # 20,999 chars
         html = f'<html><body><div class="journal-content-article" data-analytics-asset-title="Delibera n. 1"><p>{words}</p></div></body></html>'
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=self._client_returning(html)):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=self._client_returning(html)):
             first = await _leggi_delibera_consob_impl("1")
         assert first.endswith("da_carattere=8001]*")
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=self._client_returning(html)):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=self._client_returning(html)):
             second = await _leggi_delibera_consob_impl("1", 8001)
         assert words[8000:16000] in second
         assert "*[Caratteri 8001-16000 su 20999 totali: " in second
 
     @pytest.mark.asyncio
     async def test_mcp_tool_accepts_da_carattere(self):
-        from src.tools.consob import leggi_delibera_consob
-        with patch("src.tools.consob._leggi_delibera_consob_impl", new=AsyncMock(return_value="ok")) as impl:
+        from mcp_legal_it.tools.consob import leggi_delibera_consob
+        with patch("mcp_legal_it.tools.consob._leggi_delibera_consob_impl", new=AsyncMock(return_value="ok")) as impl:
             assert await leggi_delibera_consob("23257", da_carattere=8001) == "ok"
         impl.assert_awaited_once_with("23257", 8001)
 
@@ -512,7 +512,7 @@ class TestUltimeDelibereImpl:
         mock_client.__aexit__ = AsyncMock(return_value=None)
         mock_client.get = AsyncMock(return_value=mock_resp)
 
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
             result = await _ultime_delibere_consob_impl()
 
         assert "Ultime delibere" in result
@@ -525,7 +525,7 @@ class TestUltimeDelibereImpl:
         mock_client.__aexit__ = AsyncMock(return_value=None)
         mock_client.get = AsyncMock(side_effect=httpx.RequestError("connection refused"))
 
-        with patch("src.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
+        with patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=mock_client):
             result = await _ultime_delibere_consob_impl()
 
         assert "Errore" in result
@@ -680,7 +680,7 @@ class TestNonDeliberaImpl:
         mock_client.__aenter__ = AsyncMock(return_value=mock_client)
         mock_client.__aexit__ = AsyncMock(return_value=None)
         mock_client.get = AsyncMock(return_value=_make_mock_response(html))
-        return patch("src.lib.consob.client.httpx.AsyncClient", return_value=mock_client)
+        return patch("mcp_legal_it.lib.consob.client.httpx.AsyncClient", return_value=mock_client)
 
     @pytest.mark.asyncio
     async def test_search_labels_comunicazioni_and_keeps_every_document(self):
@@ -722,3 +722,81 @@ class TestNonDeliberaImpl:
         with self._patched(_SEARCH_HTML):
             result = await _cerca_delibere_consob_impl("abusi di mercato")
         assert result.startswith("**Trovate 2 delibere CONSOB per**")
+
+
+# ---------------------------------------------------------------------------
+# Filter keys (LI-062): unknown keys are refused, never forwarded to the portal
+# ---------------------------------------------------------------------------
+
+
+class TestFilterKeys:
+    """An unknown tipologia/argomento used to be passed to the portal verbatim, so the
+    search ran with a meaningless filter and its empty result read as "no delibera"."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("impl,kwargs", [
+        (_cerca_delibere_consob_impl, {"query": "x", "tipologia": "regolamenti"}),
+        (_cerca_delibere_consob_impl, {"query": "x", "argomento": "vigilanza"}),
+        (_ultime_delibere_consob_impl, {"tipologia": "pareri"}),
+        (_ultime_delibere_consob_impl, {"argomento": "4989535"}),
+    ])
+    async def test_unknown_key_is_refused_without_calling_the_portal(self, impl, kwargs):
+        with patch("mcp_legal_it.tools.consob.search_delibere", new=AsyncMock()) as search:
+            result = await impl(**kwargs)
+        search.assert_not_called()
+        assert result.startswith("Chiave non valida")
+        assert "Nessuna" not in result
+        assert "Valori ammessi" in result
+
+    @pytest.mark.asyncio
+    async def test_no_result_is_still_reported_as_no_result(self):
+        with patch("mcp_legal_it.tools.consob.search_delibere", new=AsyncMock(return_value=[])):
+            result = await _cerca_delibere_consob_impl("x", tipologia="delibere", argomento="intermediari")
+        assert result.startswith("Nessuna delibera CONSOB trovata")
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("tool", ["cerca_delibere_consob", "ultime_delibere_consob"])
+    async def test_input_schema_declares_the_valid_keys_as_enum(self, tool):
+        from mcp_legal_it.server import mcp
+        props = (await mcp.get_tool(tool)).parameters["properties"]
+        assert set(props["tipologia"]["enum"]) == {"", *TIPOLOGIE}
+        assert set(props["argomento"]["enum"]) == {"", *ARGOMENTI}
+
+    @pytest.mark.asyncio
+    async def test_unknown_key_is_rejected_at_the_protocol_boundary(self):
+        from fastmcp import Client
+        from mcp_legal_it.server import mcp
+        with patch("mcp_legal_it.tools.consob.search_delibere", new=AsyncMock()) as search:
+            async with Client(mcp) as client:
+                res = await client.call_tool(
+                    "ultime_delibere_consob", {"argomento": "vigilanza"}, raise_on_error=False)
+        assert res.is_error
+        search.assert_not_called()
+
+
+def test_enum_literals_match_the_client_tables():
+    from typing import get_args
+    from mcp_legal_it.tools.consob import ArgomentoConsob, TipologiaConsob
+    # Annotated[Literal[...], BeforeValidator]: the Literal is the first argument
+    assert set(get_args(get_args(TipologiaConsob)[0])) == {"", *TIPOLOGIE}
+    assert set(get_args(get_args(ArgomentoConsob)[0])) == {"", *ARGOMENTI}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("args,expected", [
+    ({"tipologia": "DELIBERE"}, ("delibera", "")),
+    ({"tipologia": " delibere"}, ("delibera", "")),
+    ({"argomento": "abusi di mercato"}, ("", "4989535")),
+    ({"argomento": "Intermediari"}, ("", "4989527")),
+])
+async def test_case_and_spaces_are_still_tolerated_at_the_protocol_boundary(args, expected):
+    """Before the enum the tools accepted "Intermediari" or "abusi di mercato": the schema
+    must not turn those into a validation error."""
+    from fastmcp import Client
+    from mcp_legal_it.server import mcp
+    with patch("mcp_legal_it.tools.consob.search_delibere", new=AsyncMock(return_value=[])) as search:
+        async with Client(mcp) as client:
+            res = await client.call_tool("ultime_delibere_consob", args, raise_on_error=False)
+    assert not res.is_error
+    kwargs = search.call_args.kwargs
+    assert (kwargs["tipologia"], kwargs["argomento_id"]) == expected

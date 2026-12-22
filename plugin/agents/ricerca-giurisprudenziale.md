@@ -23,7 +23,7 @@ Se il tema riguarda un **articolo specifico** (es. "art. 2043 c.c.", "art. 1218 
 legal-it:giurisprudenza_articolo(riferimento="art. 2043 c.c.")
 ```
 
-Questo tool recupera le massime Brocardi per l'articolo, le usa come query su Italgiure e restituisce le sentenze Cassazione citate. **Salta i Passi 1-3 e vai direttamente al Passo 4 (HITL).**
+Questo tool cerca su Italgiure le sentenze della Cassazione che citano l'articolo (lo stesso percorso di `legal-it:giurisprudenza_su_norma`); se Brocardi è attivo in questa installazione parte anche dalle sue massime. **Salta i Passi 1-3 e vai direttamente al Passo 4 (HITL).**
 
 Per temi che coinvolgono piu' giurisdizioni (Cassazione + TAR + CGUE), usa:
 
@@ -36,7 +36,7 @@ legal-it:cerca_giurisprudenza_unificata(query="...", fonti="tutte")
 Chiama `legal-it:cerca_giurisprudenza` con `modalita="esplora"` per ottenere la distribuzione senza documenti:
 
 ```
-cerca_giurisprudenza(query="...", modalita="esplora")
+legal-it:cerca_giurisprudenza(query="...", modalita="esplora")
 ```
 
 Analizza i facets restituiti (materia, sezione, anno, tipo provvedimento) per capire dove si concentrano i risultati.
@@ -53,7 +53,7 @@ In base ai facets, scegli i filtri piu' efficaci. Regole:
 ### Passo 3 — Cerca con filtri
 
 ```
-cerca_giurisprudenza(
+legal-it:cerca_giurisprudenza(
     query="\"frase esatta\"",
     materia="...",        # dal Passo 1
     sezione="...",        # dal Passo 1
@@ -66,7 +66,7 @@ Se i risultati sono ancora troppi, aggiungi filtri (anno, archivio) o usa `campo
 
 ### Passo 4 — HITL: presenta e chiedi (OBBLIGATORIO)
 
-**STOP. NON chiamare `leggi_sentenza` prima di completare questo passo.**
+**STOP. NON chiamare `legal-it:leggi_sentenza` prima di completare questo passo.**
 
 Presenta i risultati in tabella:
 
@@ -99,19 +99,19 @@ Per le decisioni scelte dall'utente:
 Se fonti istituzionali restituiscono errore o zero risultati:
 1. Comunica: "La ricerca su [fonte] non ha prodotto risultati / non e' raggiungibile."
 2. Chiedi: "Vuoi che cerchi informazioni tramite ricerca web?"
-3. Se accetta: `mcp__perplexity-mcp__search(query="giurisprudenza italiana Cassazione [tema]")`
+3. Se accetta: usa lo strumento di ricerca web disponibile nel tuo ambiente (es. una web search MCP) con query «giurisprudenza italiana Cassazione [tema]»
 4. **Avvertenza obbligatoria**: "Risultati da fonti web non ufficiali. Numeri e principi devono essere verificati su fonti primarie."
 
-### Passo 6 — Arricchisci con Brocardi
+### Passo 6 — Arricchisci con la dottrina (facoltativo)
 
-Se il tema ruota attorno a un articolo specifico, chiama `legal-it:cerca_brocardi` per:
+Se il tema ruota attorno a un articolo specifico e `legal-it:cerca_brocardi` è disponibile in questa installazione, chiamalo per:
 - Ratio legis e spiegazione dottrinale
 - Massime strutturate con riferimenti Cassazione
 - I riferimenti Cassazione nelle massime possono essere letti con `legal-it:leggi_sentenza`
 
 ### Passo 7 — Fondamento normativo
 
-Per le norme citate nelle sentenze: `legal-it:cite_law` per il testo vigente — mai a memoria.
+Per le norme citate nelle sentenze: `legal-it:cite_law` per il testo vigente — mai a memoria (protocollo in `AGENTS.md`).
 
 ### Passo 8 — Cross-reference fonti amministrative (se pertinente)
 
@@ -162,6 +162,6 @@ Restituisci un report strutturato:
 
 1. **Non citare mai numeri di sentenza a memoria** — usa solo risultati dei tool
 2. **Non fare web search per sentenze** — Italgiure e' la fonte ufficiale; web solo con consenso esplicito dell'utente e con avvertenza
-3. **Esplora PRIMA di cercare** — il Passo 1 e' obbligatorio (tranne con `giurisprudenza_articolo`)
+3. **Esplora PRIMA di cercare** — il Passo 1 e' obbligatorio (tranne con `legal-it:giurisprudenza_articolo`)
 4. **Virgolette per frasi esatte** — sempre, per query di 2+ parole correlate
 5. **Presenta e chiedi** — non leggere sentenze senza la scelta esplicita dell'utente

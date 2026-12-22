@@ -2,12 +2,14 @@ name: CI
 
 on:
   pull_request:
-    branches: [develop, main]
+    branches: [develop, main, "release/**"]
   # main is included so its state is never unverified between releases. It was
   # left failing check_deps_sync for days because CI only ran on develop, and a
-  # push to main (the release merge) triggered nothing.
+  # push to main (the release merge) triggered nothing. release/** is included
+  # so long-lived beta release branches (cut by `release.py X.Y.Z-beta.N
+  # --beta`) get the same gate as develop/main between beta tags.
   push:
-    branches: [develop, main]
+    branches: [develop, main, "release/**"]
     # A tag push runs the same battery, including the directory checks on
     # plugin/, before the release workflow publishes that tag.
     tags: ['*']
@@ -50,9 +52,9 @@ jobs:
       - name: Regenerate the policy and require no diff
         run: |
           python scripts/audit_tool_annotations.py --write
-          git diff --exit-code plugin/server/src/tool_annotations.py \
-            plugin/server/src/source_bindings.py \
-            plugin/server/src/table_bindings.py docs/cache-inventory.md
+          git diff --exit-code plugin/server/mcp_legal_it/tool_annotations.py \
+            plugin/server/mcp_legal_it/source_bindings.py \
+            plugin/server/mcp_legal_it/table_bindings.py docs/cache-inventory.md
 
   # The directory reads plugin/ from this repository and rescans every commit
   # on main before it can be published. Replays its automated checks so a
@@ -75,8 +77,10 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.10', '3.12']
-        # The library range is fastmcp>=3.4.11,<5 (4.0-4.1.1 excluded): test both majors.
+        # 3.14: the library declares Python 3.11 or later, and 3.14 changed what
+        # functools.wraps copies (PEP 649), which broke tool registration (#49).
+        python-version: ['3.11', '3.12', '3.14']
+        # The library range is fastmcp>=3.4.11,!=4.0.*,!=4.1.0,!=4.1.1,<5: test both majors.
         fastmcp: ['3', '4']
 
     steps:

@@ -1,10 +1,15 @@
-"""install.py and the Claude configuration files it edits (#133)."""
+"""install.py configures only a local server: no remote option, no hard-coded tunnel URL.
 
+The 2.x installer offered a "remote (SSE)" plugin mode pointing at a personal ngrok address
+written in the code of a public repository. The 3.0 line drops it: the plugin always runs the
+server on the user's machine.
+"""
 import importlib.util
-import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+SOURCE = (ROOT / "install.py").read_text(encoding="utf-8")
 
 
 def _load():
@@ -14,10 +19,27 @@ def _load():
     return module
 
 
+def test_no_tunnel_or_remote_url_in_the_installer():
+    assert "ngrok" not in SOURCE.lower()
+    assert not re.search(r"https?://[^\s\"']*/(?:sse|mcp)\b", SOURCE), "a remote MCP endpoint in install.py"
+
+
+def test_no_remote_mode_option():
+    assert '"--mode"' not in SOURCE and "select_plugin_mode" not in SOURCE
+
+
+def test_the_plugin_config_runs_the_server_locally():
+    config = _load()._build_plugin_mcp_config()
+    entry = config["mcpServers"]["legal-it"]
+    assert "url" not in entry and "command" in entry
+
+
 def test_a_desktop_config_saved_with_a_bom_keeps_its_other_servers(tmp_path, monkeypatch):
-    """On Windows an editor may save the Claude Desktop config with a BOM. Read as plain
-    UTF-8 it was «not valid» and rewritten from scratch, dropping the user's other servers
-    (a .bak was kept); read in the locale encoding it could not be parsed at all."""
+    """#133: on Windows an editor may save the Claude Desktop config with a BOM. Read as
+    plain UTF-8 it was «not valid» and rewritten from scratch, dropping the user's other
+    servers (a .bak was kept); read in the locale encoding it could not be parsed at all."""
+    import json
+
     install = _load()
     config = tmp_path / "claude_desktop_config.json"
     config.write_bytes(b"\xef\xbb\xbf" + json.dumps(

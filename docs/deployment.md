@@ -42,13 +42,18 @@ Conteggi reali (`tests/unit/test_profiles.py` li tiene allineati al codice):
 | `sinistro` | 81 | Danno biologico, rivalutazione, interessi, normativa, giurisprudenza |
 | `credito` | 91 | Interessi mora, rivalutazione, decreto ingiuntivo, parcella avvocato |
 | `penale` | 53 | Prescrizione, calcolo pena, normativa, giurisprudenza |
-| `fiscale` | 65 | IRPEF, detrazioni, TFR, successioni, IMU, CONSOB, crisi d'impresa, societario |
-| `normativa` | 69 | Testo leggi, giurisprudenza di tutte le corti, Garante, CONSOB, privacy |
+| `fiscale` | 66 | IRPEF, detrazioni, TFR, successioni, IMU, CONSOB, crisi d'impresa, societario |
+| `normativa` | 75 | Testo leggi, giurisprudenza di tutte le corti, Garante, CONSOB, privacy |
 | `privacy` | 66 | GDPR, DPIA, registro, data breach, normativa e giurisprudenza |
-| `studio` | 73 | Scadenze, atti giudiziari, parcelle, investimenti, lavoro |
-| `redattore` | 86 | Modelli di atti, atti giudiziari, parcelle, scadenze, normativa |
+| `studio` | 76 | Scadenze, atti giudiziari, parcelle, investimenti, lavoro |
+| `redattore` | 75 | Modelli di atti, atti giudiziari, parcelle, scadenze, normativa |
 | `cowork` | 79 | Set ridotto (normativa, giurisprudenza, privacy, parcelle) per host con contesto limitato |
-| `full` | 228 | Tutti gli strumenti (consigliato per Claude Code, che carica i tool on-demand) |
+| `calcoli` | 144 | Solo calcoli e diagnostica, nessuna connessione di rete |
+| `full` | 233 | Tutti gli strumenti (consigliato per Claude Code, che carica i tool on-demand) |
+
+I conteggi valgono con Brocardi spento, come per default: con `LEGAL_BROCARDI=on` i profili che
+includono `normativa` (`full`, `sinistro`, `credito`, `penale`, `normativa`, `privacy`, `redattore`,
+`cowork`) espongono anche `cerca_brocardi` e `fetch_law_annotations` (`full`: 235).
 
 Prompt guidati (23) e risorse `legal://` (15) restano disponibili in ogni profilo.
 
@@ -63,7 +68,7 @@ Prompt guidati (23) e risorse `legal://` (15) restano disponibili in ogni profil
 ### Flusso di install.py
 
 ```
-1. check_python()         verifica Python >= 3.10
+1. check_python()         verifica Python >= 3.11
 2. detect_existing_install()  rileva venv e config esistenti
 3. setup_venv()           crea .venv/ (o aggiorna se esistente)
 4. install_deps()         pip install -e .
@@ -183,9 +188,8 @@ FROM python:3.12-slim AS base
 RUN apt-get update && apt-get install -y gcc libxml2-dev libxslt1-dev ...
 
 COPY pyproject.toml .
-RUN pip install --no-cache-dir .
-COPY src/ src/
-COPY run_server.py .
+COPY plugin/server/mcp_legal_it/ plugin/server/mcp_legal_it/
+RUN pip install --no-cache-dir . && rm -rf plugin build
 
 ENV LEGAL_PROFILE=full
 ENV MCP_TRANSPORT=sse
@@ -194,7 +198,7 @@ ENV MCP_PORT=8000
 ENV MCP_CACHE_DIR=/app/.cache/mcp-legal-it
 
 EXPOSE 8000
-CMD ["python", "run_server.py"]
+CMD ["mcp-legal-it"]
 ```
 
 ### docker-compose.yml
@@ -251,10 +255,15 @@ curl -s -X POST http://localhost:8000/mcp -H 'Content-Type: application/json' \
 | `MCP_PORT` | `8000` | Porta — solo `http`/`sse` |
 | `MCP_PATH` | `/mcp` | Path dell'endpoint Streamable HTTP |
 | `LEGAL_PROFILE` | `full` | Profilo tool: vedi tabella sopra |
+| `LEGAL_TOOLS` | *(tutti)* | Elenco di nomi separati da virgola: il server espone solo quegli strumenti, al posto del profilo. Un nome sconosciuto è ignorato e segnalato su stderr; se nessuno è valido il server non parte |
+| `LEGAL_PREVIGENTE` | *(attivo)* | `off`: nasconde i tool a normativa previgente (tag `previgente`) |
+| `LEGAL_BROCARDI` | *(spento)* | Brocardi.it, l'unica fonte privata, è spenta per default: nessuna richiesta a brocardi.it, `cerca_brocardi` e `fetch_law_annotations` non esposti (233 tool), i tool misti rispondono senza Brocardi e lo dicono in una riga. `on` (anche `1`, `true`, `yes`) la accende (235 tool); `off` (anche `0`, `false`, `no`) la spegne anche per il codice (`crea_server(brocardi=True)` solleva `ValueError`); qualunque altro valore vale come `off` e il server lo segnala all'avvio su stderr e in `stato_server`. Vedi [tool-tags.md](tool-tags.md) |
 | `MCP_CACHE_DIR` | `~/.cache/mcp-legal-it` | Directory delle cache su disco (atti AKN, URL Brocardi, massime Consulta, determinazioni DPA, verbale) |
+| `MCP_OUTPUT_DIR` | `<temp>/mcp-legal-it` | Cartella dei documenti generati (atti, procure, quotazioni, report, PDF): creata privata; se esiste già, i permessi sono ristretti al solo utente (0700), quindi indicarne una dedicata |
 | `LEGAL_CACHE` | *(attiva)* | `off` (anche `no`, `false`, `0`, `none`, `disabled`): nessuna lettura o scrittura su disco, cache solo in memoria per la vita del processo |
 | `LEGAL_TODAY` / `LEGAL_NOW` | *(orologio reale)* | Pinnano la data/ora vista dal server (`YYYY-MM-DD` / ISO 8601): riproducibilità dei calcoli «a oggi», usati dai golden test |
 | `LEGAL_REFUSAL_LEDGER` | *(spento)* | `on`: verbale JSONL dei rifiuti/accettazioni della policy di precisione in `MCP_CACHE_DIR/refusals.jsonl` (solo tool, tabelle, stati, timestamp) |
+| `LEGAL_UPDATE_CHECK` | *(spento)* | `on` (anche `1`, `true`, `yes`): al più una volta al giorno chiede a `api.github.com` l'ultima versione stabile e, se è più recente di quella in uso, lo segnala nelle istruzioni del server e su stderr, mai nelle risposte dei tool. Lo accende il `.mcpb` (opzione «Avviso di nuova versione» nelle impostazioni dell'estensione, attiva per default); le altre installazioni controllano solo se lo si attiva espressamente; esito del controllo in `MCP_CACHE_DIR/update_check.json`, niente su disco con `LEGAL_CACHE=off`. Qualunque altro valore vale come spento |
 | `AKN_CACHE_MAX_ACTS` | `50` | Atti Normattiva (AKN) tenuti in memoria |
 | `AKN_DISABLED` | *(spento)* | `1`: salta l'export Akoma Ntoso di Normattiva e usa il fallback HTML |
 
@@ -271,7 +280,7 @@ curl -s -X POST http://localhost:8000/mcp -H 'Content-Type: application/json' \
 .venv/bin/python run_server.py
 
 # Verifica import
-.venv/bin/python -c "from src.server import mcp; print('OK')"
+.venv/bin/python -c "from mcp_legal_it.server import mcp; print('OK')"
 ```
 
 Errori comuni:

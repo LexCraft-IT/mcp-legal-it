@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-from src import cli
+from mcp_legal_it import cli
 
 
 def test_package_version_matches_pyproject():
@@ -22,7 +22,7 @@ def test_package_version_matches_pyproject():
 
 def test_main_defaults_to_stdio(monkeypatch):
     monkeypatch.delenv("MCP_TRANSPORT", raising=False)
-    with patch("src.cli.mcp.run") as run:
+    with patch("mcp_legal_it.cli.mcp.run") as run:
         cli.main([])
     run.assert_called_once_with(transport="stdio")
 
@@ -32,13 +32,13 @@ def test_main_http_reads_env(monkeypatch):
     monkeypatch.setenv("MCP_HOST", "127.0.0.1")
     monkeypatch.setenv("MCP_PORT", "8123")
     monkeypatch.setenv("MCP_PATH", "/mcp")
-    with patch("src.cli.mcp.run") as run:
+    with patch("mcp_legal_it.cli.mcp.run") as run:
         cli.main([])
     run.assert_called_once_with(transport="http", host="127.0.0.1", port=8123, path="/mcp")
 
 
 def test_server_declares_version():
-    from src.server import mcp
+    from mcp_legal_it.server import mcp
     assert mcp.version == cli.package_version()
 
 
@@ -60,7 +60,9 @@ async def test_uv_run_entry_point_handshake():
     transport = StdioTransport("uv", ["run", "--project", ".", "mcp-legal-it"],
                                env={"LEGAL_PROFILE": "normativa", "MCP_TRANSPORT": "stdio"})
     async with Client(transport, timeout=120) as client:
-        info = client.initialize_result.serverInfo
+        # FastMCP 4.1+ negotiates the modern protocol (server/discover), where
+        # initialize_result is None: server_info is the era-neutral accessor.
+        info = getattr(client, "server_info", None) or client.initialize_result.serverInfo
         assert info.version == cli.package_version()
         names = {t.name for t in await client.list_tools()}
         assert {"cite_law", "verifica_citazioni"} <= names
