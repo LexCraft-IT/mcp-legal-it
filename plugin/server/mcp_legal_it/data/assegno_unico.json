@@ -1,0 +1,29 @@
+{
+  "_vintage": {
+    "fonte": "INPS, circolare n. 7/2026 (importi e soglie ISEE 2026, rivalutazione +1,4%); art. 4 D.Lgs. 230/2021",
+    "aggiornato_al": "2026-09-29",
+    "copre_fino_a": "2026-12-31",
+    "verifica": "manuale",
+    "nota": "importi e soglie rivalutati ogni anno (art. 4 c. 11 D.Lgs. 230/2021): aggiungere una voce in `anni` con la nuova circolare e spostare copre_fino_a"
+  },
+  "_descrizione": "Assegno unico e universale: soglie ISEE e importi mensili, [pieno, minimo].",
+  "anni": {
+    "2026": {
+      "isee_min": 17468.51,
+      "isee_max": 46582.71,
+      "minorenne": [
+        203.8,
+        58.3
+      ],
+      "maggiorenne": [
+        99.1,
+        29.1
+      ],
+      "successivo_al_secondo": [
+        99.1,
+        17.4
+      ],
+      "fonte": "INPS circ. 7/2026"
+    }
+  }
+}

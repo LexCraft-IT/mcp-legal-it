@@ -255,7 +255,14 @@ class TableLedgerMiddleware(Middleware):
                 "non_dichiarate": non_dichiarate,
             }
             meta[CONSULTED_SOURCES_KEY] = blocco
-        avvisi = data_warnings(effective)
+        # The body already judged the tables against the period the call named
+        # (`_data.anno_di_calcolo`): the meta repeats it, and works it out alone only
+        # for an answer that has no structured body.
+        corpo = result.structured_content
+        if isinstance(corpo, dict) and "dati_applicati" in corpo:
+            avvisi = corpo.get("avvisi_dati") or []
+        else:
+            avvisi = data_warnings(effective)
         if avvisi:
             meta[DATA_WARNINGS_KEY] = avvisi
         regime = self.tool_regimes.get(name)

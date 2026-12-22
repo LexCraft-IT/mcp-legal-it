@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Yearly figures no longer outlive their year in silence.** `assegno_unico`, `fattura_enasarco`,
+  `ricevuta_prestazione_occasionale`, `pensione_reversibilita` and `pignoramento_stipendio` had the amounts of
+  2026 in the code and would have gone on using them from 1 January 2027. They are now in tables with an end
+  date (`assegno_unico`, `enasarco_limiti`, `inps_occasionali`, `inps_pensioni`): once it has passed the tool
+  refuses, or answers with a warning where part of the result still stands (the Enasarco rate, the 20%
+  withholding). A salary garnishment, or a survivor's pension with no income to cumulate, does not depend on
+  those amounts and keeps answering.
+- **A year the table does not have is refused, whatever day it is.** `calcolo_irpef` with `anno_fiscale=2027`
+  and `calcolo_tfr` with `anno_cessazione=2027` applied the brackets of 2026. Conversely a year the table
+  covers (2026 asked in 2027) no longer carries the «PERIODO SCADUTO» warning. New state
+  `periodo_non_coperto` in `avvisi_dati`.
+- `fattura_enasarco` and `ricevuta_prestazione_occasionale` keep `anno=2026` as default for the 3.x series:
+  from 2027 an answer for a past year says so in `avvertenza`.
+- `calcolo_tfr` for a year before 2024 says that the brackets applied are not those of that year;
+  `pensione_reversibilita` refuses a year before 2024 when the reduction depends on it.
+
+### Added
+- `assegno_unico` takes an optional `anno`.
+- `tests/unit/test_dati_annuali.py`: every tool reading a periodic table is called past its end and must refuse
+  or warn; a yearly figure written in the code fails the suite.
+
 ## [3.0.0] - 2026-12-22
 
 3.0 is 2.17.0 plus the work below. Every 2.x change from 2.13.0 to 2.17.0 is
