@@ -268,6 +268,32 @@ class TestSenzaRinvio:
         testo = " ".join(t.article_text.split())
         assert t.precisione == "INDICATIVO" and "non superiore a diecimila euro" in testo and "3-ter)" not in testo
         assert "versione precedente, in vigore dal 2023-01-01" in t.avvisi[0]
+        assert not any("non comprende" in a for a in t.avvisi)  # never a second notice against the first
+
+    def test_a_note_that_opens_a_list_supersedes_the_earlier_date(self):
+        # Notes 171 and 173 of the c.p.c.: the second brings the date forward, in a list
+        note = [
+            {"numero": "171", "testo": "Il D.Lgs. 10 ottobre 2022, n. 149 ha disposto (con l'art. 35, comma 1) che \"Le "
+                                       "disposizioni del presente decreto hanno effetto a decorrere dal 30 giugno 2023\"."},
+            {"numero": "173", "testo": "Il D.Lgs. 10 ottobre 2022, n. 149, come modificato dalla L. 29 dicembre 2022, n. "
+                                       "197, ha disposto: - (con l'art. 35, comma 1) che \"Le disposizioni del presente "
+                                       "decreto hanno effetto a decorrere dal 28 febbraio 2023\"; - (con l'art. 35, comma "
+                                       "5) che \"… hanno effetto a decorrere dal 1° gennaio 2023\"."},
+        ]
+        assert vd.rinvio(note, "2023-04-15") is None
+        assert vd.rinvio_scaduto(note, OGGI) is None
+
+    async def test_the_export_checks_notes_that_stopped(self, monkeypatch):
+        # art. 765 c.p.c.: the notes stop at 31/10/2026, art. 32 says 2027
+        async def letta(s, oggi):
+            return None if s is None else vd.riaperto(s, "2027-10-31", set())
+
+        monkeypatch.setattr(scraper, "rinvio_dalla_disposizione", letta)
+        testo = "Art. 765." + "".join(
+            f"\n-----\nAGGIORNAMENTO ({n})\n Il D.Lgs. 13 luglio 2017, n. 116, ha disposto (con l'art. 32, comma 3) che "
+            f"\"Le disposizioni dell'articolo 27 entrano in vigore il 31 ottobre {a}\"." for n, a in ((1, 2025), (2, 2026)))
+        r = await scraper._rinvio_export(_nv7(), {"text": testo, "source": "normattiva-akn", "url": "u"})
+        assert r["rinvio"]["data"] == "2027-10-31" and r["rinvio"]["caso"] is None
 
     async def test_a_text_at_a_date_with_the_table_unread_speaks_of_that_day(self, monkeypatch):
         tabella = _tabella("7")
@@ -278,7 +304,7 @@ class TestSenzaRinvio:
         t = await api.testo_articolo(rif.norma_data[0], canale="html")
         assert "in vigore il 2026-01-01" in t.avvisi[0] and "in vigore oggi" not in t.avvisi[0]
 
-    def test_the_export_gives_the_notice_from_its_text(self):
+    async def test_the_export_gives_the_notice_from_its_text(self):
         # #177: the export leaves the notes in the text, and nothing says which version it served
         nv = _nv7()
         testo = ("Art. 7. Il giudice di pace …\n-----------\nAGGIORNAMENTO (179)\n Il D.Lgs. 13 luglio 2017, n. 116, "
@@ -286,9 +312,9 @@ class TestSenzaRinvio:
                  "ottobre 2026\".\n-----------\nAGGIORNAMENTO (183)\n Il D.Lgs. 13 luglio 2017, n. 116, come modificato "
                  "dal D.L. 12 giugno 2026, n. 100, ha disposto (con l'art. 32, comma 3) che \"Le disposizioni "
                  "dell'articolo 27 entrano in vigore il 31 ottobre 2027\".")
-        r = scraper._rinvio_export(nv, {"text": testo, "source": "normattiva-akn", "url": "u"})
+        r = await scraper._rinvio_export(nv, {"text": testo, "source": "normattiva-akn", "url": "u"})
         assert r["rinvio"]["data"] == "2027-10-31" and r["rinvio"]["nota"] == "183" and r["rinvio"]["caso"] is None
-        assert "rinvio" not in scraper._rinvio_export(nv, {"text": "Art. 7. Testo", "source": "normattiva-akn"})
+        assert "rinvio" not in await scraper._rinvio_export(nv, {"text": "Art. 7. Testo", "source": "normattiva-akn"})
 
     @pytest.mark.parametrize("comma", [
         "3. Le disposizioni dell'articolo 27, come modificato dal decreto-legge 12 giugno 2026, n. 100, entrano in "

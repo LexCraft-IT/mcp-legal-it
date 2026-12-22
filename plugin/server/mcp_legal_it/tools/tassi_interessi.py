@@ -558,6 +558,7 @@ def interessi_acconti(
     imputazione: str = "interessi",
     saggio: str = "legale",
     data_domanda: str | None = None,
+    contratto_ante_2013: bool | None = None,
 ) -> dict:
     """Calcola interessi (legali, art. 1284 co. 4 c.c. o mora commerciale) con acconti intermedi imputati secondo l'art. 1194 c.c.
 
@@ -581,8 +582,10 @@ def interessi_acconti(
         data_fine: Data fine decorrenza interessi (formato YYYY-MM-DD)
         imputazione: 'interessi' (default, art. 1194: prima gli interessi) oppure 'capitale' (solo con consenso del creditore)
         saggio: 'legale' (default), '1284_co4' (saggio legale fino alla domanda giudiziale, poi art. 1284 co. 4 c.c.) o
-            'mora_commerciale' (D.Lgs. 231/2002: + 8 punti, + 7 se data_inizio e' entro il 31/12/2012)
-        data_domanda: Solo con saggio='1284_co4': data della domanda giudiziale (YYYY-MM-DD); se omessa vale data_inizio
+            'mora_commerciale' (D.Lgs. 231/2002: BCE + 8 punti)
+        data_domanda: Obbligatoria con saggio='1284_co4': data della domanda giudiziale (YYYY-MM-DD)
+        contratto_ante_2013: Solo con saggio='mora_commerciale': True se la transazione e' stata conclusa entro il
+            31/12/2012 (BCE + 7 punti); omesso: dedotto da data_inizio, come in interessi_mora
     """
     dt_inizio = _parse_date(data_inizio)
     dt_fine = _parse_date(data_fine)
@@ -595,11 +598,20 @@ def interessi_acconti(
         return {"errore": f"saggio deve essere uno di: {', '.join(_SAGGI_ACCONTI)}"}
     if data_domanda and saggio != "1284_co4":
         return {"errore": "data_domanda si usa solo con saggio='1284_co4'"}
+    if saggio == "1284_co4" and not data_domanda:
+        return {"errore": "con saggio='1284_co4' serve data_domanda (data della domanda giudiziale): prima di allora "
+                          "decorre solo il saggio legale"}
+    if contratto_ante_2013 is not None and saggio != "mora_commerciale":
+        return {"errore": "contratto_ante_2013 si usa solo con saggio='mora_commerciale'"}
+    if saggio == "mora_commerciale" and dt_inizio + timedelta(days=1) < _parse_date(_TASSI_MORA[0]["dal"]):
+        return {"errore": f"la tabella dei tassi di mora parte dal {_TASSI_MORA[0]['dal']}: periodo anteriore non calcolabile"}
     dt_domanda = _parse_date(data_domanda) if data_domanda else dt_inizio
     if not dt_inizio <= dt_domanda <= dt_fine:
         return {"errore": "data_domanda deve cadere tra data_inizio e data_fine"}
     co4 = saggio == "1284_co4" and dt_domanda >= _INIZIO_ART_1284_CO_4
-    maggiorazione = 7 if saggio == "mora_commerciale" and dt_inizio <= _MORA_REGIME_7_FINE else 8
+    if contratto_ante_2013 is None:
+        contratto_ante_2013 = saggio == "mora_commerciale" and dt_inizio <= _MORA_REGIME_7_FINE
+    maggiorazione = 7 if contratto_ante_2013 else 8
 
     def _tratto(residuo: float, da: date, a: date) -> tuple[float, str]:
         # A stretch never straddles the claim: its date is one of the movements below.
@@ -678,7 +690,10 @@ def interessi_acconti(
     ultimo_coperto = _parse_date(_TASSI_MORA[-1]["al"])
     if (co4 or saggio == "mora_commerciale") and dt_fine > ultimo_coperto:
         avvertenze.append(f"Il tasso BCE successivo al {ultimo_coperto.strftime('%d/%m/%Y')} non e' ancora in tabella: "
-                          "gli interessi oltre tale data non sono calcolati.")
+                          "gli interessi oltre tale data non sono calcolati."
+                          + (" Gli acconti successivi risultano quindi imputati al capitale piu' del dovuto: capitale "
+                             "residuo e totale sono sottostimati." if any(d > ultimo_coperto and i > 0
+                                                                          for d, i in movimenti) else ""))
 
     return {
         "capitale_iniziale": capitale,

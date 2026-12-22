@@ -52,6 +52,8 @@ def test_parameter_values_equal_to_a_tool_name_stay_as_written():
         "Chiama `legal-it:modello_notula(tipo_procedimento=\"decreto_ingiuntivo\")`, "
         "tipo='decreto_ingiuntivo', tipo=decreto_ingiuntivo, poi legal-it:decreto_ingiuntivo(importo).\n")
     assert tn.find_bare_tools('tipo="decreto_ingiuntivo"', tools) == []
+    for testo in ('{"tipo_procedimento": "decreto_ingiuntivo"}', 'tipo = "decreto_ingiuntivo"', "tipi=['decreto_ingiuntivo']"):
+        assert tn.add_prefixes(testo, tools) == testo
 
 def test_a_call_passed_as_an_argument_is_a_reference():
     assert tn.add_prefixes("capitale=interessi_legali(x)\n", VOCAB) == "capitale=legal-it:interessi_legali(x)\n"

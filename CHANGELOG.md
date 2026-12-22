@@ -17,7 +17,7 @@ described in those sections, not repeated here. Upgrading from 2.x:
 ### Added
 - **`interessi_acconti` chooses the rate (#202).** `saggio="1284_co4"` applies the legal rate up to
   `data_domanda` and the art. 1284 co. 4 c.c. rate from the day after, with the art. 1194 c.c. imputation
-  of the part payments running across both; `saggio="mora_commerciale"` applies D.Lgs. 231/2002. The
+  of the part payments running across both; `saggio="mora_commerciale"` applies D.Lgs. 231/2002, with `contratto_ante_2013` as in `interessi_mora`. The
   default is unchanged. The precetto model says when the co. 4 rate may be used: only if the title grants it.
 - **`MCP_OUTPUT_DIR` chooses the folder of the generated documents.** Created private to the user; an
   existing one is tightened to 0700. PDFs in a chosen folder are never cleaned up.

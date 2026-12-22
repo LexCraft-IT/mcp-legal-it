@@ -43,8 +43,9 @@ _ATTO = re.compile(
     re.IGNORECASE)
 _TIPI = {"d.lgs.": "decreto legislativo", "d.l.": "decreto legge", "d.p.r.": "decreto del presidente della repubblica",
          "l.": "legge"}
-#: «ha disposto (con l'art. 32, comma 3) che»: the provision that sets the date.
-_DISPOSIZIONE = re.compile(r"ha disposto\s*\(con l['’]art\.\s*([^)]+?)\)\s*che", re.IGNORECASE)
+#: «ha disposto (con l'art. 32, comma 3) che»: the provision that sets the date. Also as the first
+#: of a list, «ha disposto: - (con l'art. 35, comma 1) che» (note 173 of the c.p.c.).
+_DISPOSIZIONE = re.compile(r"ha disposto\s*:?\s*-?\s*\(con l['’]art\.\s*([^)]+?)\)\s*che", re.IGNORECASE)
 #: The dated entry into force, after «ha disposto».
 _ENTRATA = re.compile(
     rf"(?:entra(?:no)?\s+in\s+vigore\s+(?:il|dal)|hanno\s+effetto\s+a\s+decorrere\s+dal)\s+"

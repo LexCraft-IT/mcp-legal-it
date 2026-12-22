@@ -158,7 +158,7 @@ descrizione di ogni tool.
 | `interessi_tasso_fisso` | `interessi_tasso_fisso(capitale: float, tasso_annuo: float, data_inizio: str, data_fine: str, tipo: str = "semplici")` | Interessi a tasso fisso personalizzato, semplici o composti. |
 | `calcolo_ammortamento` | `calcolo_ammortamento(capitale: float, tasso_annuo: float, durata_mesi: int, tipo: str = "francese")` | Piano di ammortamento (francese/italiano/americano) con tabella rate. |
 | `verifica_usura` | `verifica_usura(tasso_applicato: float, tipo_operazione: str = "mutuo_prima_casa", trimestre: str \| None = None)` | Verifica superamento soglia usura (TEGM + spread L. 108/1996). |
-| `interessi_acconti` | `interessi_acconti(capitale: float, data_inizio: str, acconti: list[dict], data_fine: str)` | Interessi su credito con defalco progressivo degli acconti versati. |
+| `interessi_acconti` | `interessi_acconti(capitale: float, data_inizio: str, acconti: list[dict], data_fine: str, imputazione: str = 'interessi', saggio: str = 'legale', data_domanda: str | None = None, contratto_ante_2013: bool | None = None)` | Interessi su credito con defalco progressivo degli acconti versati. |
 | `calcolo_maggior_danno` | `calcolo_maggior_danno(capitale: float, data_inizio: str, data_fine: str)` | Maggior danno da svalutazione monetaria (art. 1224 co. 2 c.c.). |
 | `interessi_corso_causa` | `interessi_corso_causa(capitale: float, data_citazione: str, data_sentenza: str, data_pagamento: str \| None = None)` | Interessi dalla citazione alla sentenza e al pagamento effettivo. |
 | `calcolo_surroga_mutuo` | `calcolo_surroga_mutuo(debito_residuo: float, rata_attuale: float, tasso_attuale: float, tasso_nuovo: float, mesi_residui: int)` | Convenienza della surroga mutuo: confronto rata e risparmio totale. |

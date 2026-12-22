@@ -5,8 +5,8 @@ import re
 
 # Not after a word character or ':' (already prefixed), nor as a parameter value: in
 # tipo_procedimento="decreto_ingiuntivo" the name is a string the tool compares, and a prefix
-# would make it refuse the value (#200). A call after '=' (x=tool(...)) is still a reference.
-_NOT_A_VALUE = r"(?<![\w:])(?<!=[\"'])(?!(?<==){name}(?!\w|\.\w|\())"
+# would make it refuse the value (#200). A name in straight quotes is always a value. A call after '=' (x=tool(...)) is still a reference.
+_NOT_A_VALUE = r"(?<![\w:\"'])(?!(?<==){name}(?!\w|\.\w|\())"
 _STRIP_RE = re.compile(r"legal-it:([a-z0-9_]+)")
 
 

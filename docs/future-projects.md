@@ -45,7 +45,7 @@ automated requests and are never fetched. The Senate publishes the texts on GitH
 ### Deferred entries into force: what is left (was #177)
 
 The deferral of art. 27 D.Lgs. 116/2017 is handled for today's text, for a text at a date, for the Akoma
-Ntoso export (notice only) and in `storia_norma`. Nothing below is served wrong today.
+Ntoso export (notice only) and in `storia_norma`. No wrong answer is known from what follows.
 
 - The case A guard checks the acts of the latest versions, not the single amendments.
 - In case A the `validity` of the page served reads `historical`, while the notice says the text is in force.
@@ -54,6 +54,11 @@ Ntoso export (notice only) and in `storia_norma`. Nothing below is served wrong 
 - «la proroga … dal X al Y» (Codice della crisi notes on arts. 2484, 2545-terdecies, 2288 c.c., long past)
   is not read; a new deferral worded so would be missed.
 - A spent comma containing «salvo» or «al comma N» gives a dateless `INDICATIVO` notice: over-cautious.
+
+### Substantive deadlines in `scadenza_processuale` (3.1, LI-086)
+
+`natura="sostanziale"`: a deadline that is not procedural moves only past Sundays and holidays. Written
+and set aside for 3.1.
 
 ### Day count spelled out in the interest results
 
@@ -71,7 +76,7 @@ An application that starts this server locally and offers its calculators asked 
 3. Tool names and arguments stable between minor versions, with removals announced in a major.
 4. Checking a list of citations without the network.
 5. Network modules imported only when a tool needs them.
-6. `server.json` aligned with the package version (it still says 2.14.1), and a stated tag to pin.
+6. A stated tag to pin (`server.json` on `main` still says 2.14.1; on `develop` it follows the package).
 7. Latin article suffixes from 21 to 50 («vicessemel» … «quinquagies») in
    `lib/visualex/article_suffixes.py`, kept equal to the core's table.
 8. `iter_ddl` on bills of the Camera while its SPARQL endpoint is suspended (announced until 25 January 2027).
