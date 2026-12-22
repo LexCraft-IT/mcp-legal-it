@@ -123,9 +123,10 @@ footer { color: var(--muted); font-size: .9rem; display: grid; gap: .4rem; borde
 <body>
 <div class="wrap" id="page" data-os="mac">
   <header>
-    <span class="eyebrow">Claude Code · terminale e app Claude (scheda Code) · Mac e Windows</span>
+    <span class="eyebrow">Versione 3.0 · Claude Code · terminale e app Claude (scheda Code) · Mac e Windows</span>
     <h1>Installare Legal IT</h1>
-    <p class="lead">Legal IT è un plugin per Claude Code: 228 strumenti di diritto italiano (testo vigente da Normattiva ed EUR-Lex, Cassazione, Corte costituzionale, TAR e Consiglio di Stato, CGUE, calcoli di interessi, termini e parcelle), 23 procedure guidate, comandi e agenti specializzati. Funziona sul tuo computer. Servono circa dieci minuti.</p>
+    <p class="lead">Legal IT è un plugin per Claude Code: 233 strumenti di diritto italiano (testo vigente da Normattiva ed EUR-Lex, Cassazione, Corte costituzionale, TAR e Consiglio di Stato, CGUE, calcoli di interessi, termini e parcelle), 30 procedure guidate, 9 comandi e 6 agenti specializzati. Funziona sul tuo computer. Servono circa dieci minuti.</p>
+    <p>Hai già Legal IT 2.x? Non serve reinstallare: vai a <a href="#upd-h">Aggiornare dalla versione 2</a>.</p>
   </header>
 
   <section class="need" aria-labelledby="need-h">
@@ -186,7 +187,7 @@ footer { color: var(--muted); font-size: .9rem; display: grid; gap: .4rem; borde
       <li><div class="step">
         <h3>Installa il plugin</h3>
         <p>Nel Terminale (o PowerShell), un comando alla volta:</p>
-        <div class="cmd"><pre>claude plugin marketplace add capazme/mcp-legal-it</pre><button type="button">Copia</button></div>
+        <div class="cmd"><pre>claude plugin marketplace add LexCraft-IT/mcp-legal-it</pre><button type="button">Copia</button></div>
         <div class="cmd"><pre>claude plugin install legal-it@mcp-legal-it</pre><button type="button">Copia</button></div>
         <p>Il plugin vale sia per Claude Code nel terminale sia per la scheda <strong>Code</strong> dell'app Claude: si installa una volta sola.</p>
         <p class="note">Se avevi installato l'estensione <code>.mcpb</code> in Claude Desktop, toglila (<span class="path">Impostazioni → Estensioni → Legal IT → Disinstalla</span>): altrimenti nella scheda Code gli strumenti compaiono due volte.</p>
@@ -215,6 +216,30 @@ footer { color: var(--muted); font-size: .9rem; display: grid; gap: .4rem; borde
     <p>La prima volta che usa uno strumento, Claude chiede il permesso: scegli l'opzione che non lo richiede più per quella sessione o per sempre.</p>
   </section>
 
+  <section style="display:grid;gap:1rem" aria-labelledby="upd-h">
+    <h2 id="upd-h">Aggiornare dalla versione 2</h2>
+    <p>Se hai attivato gli aggiornamenti automatici (passo 6), la versione 3.0 arriva da sola: chiudi e riapri Claude Code. Altrimenti, nel Terminale (o PowerShell), un comando alla volta:</p>
+    <div class="cmd"><pre>claude plugin marketplace update mcp-legal-it</pre><button type="button">Copia</button></div>
+    <div class="cmd"><pre>claude plugin update legal-it@mcp-legal-it</pre><button type="button">Copia</button></div>
+    <p>Poi chiudi e riapri Claude Code. Il primo avvio della 3.0 scarica di nuovo i componenti, come alla prima installazione; dal secondo avvio parte in meno di un secondo. Per controllare la versione chiedi a Claude: <em>«Che versione di Legal IT sto usando?»</em> (risponde lo strumento <code>stato_server</code>).</p>
+    <p>Cosa cambia per te:</p>
+    <ul>
+      <li>Gli strumenti sono gli stessi, con gli stessi nomi, tranne i due di Brocardi.it, ora spenta per impostazione predefinita (vedi <a href="#opt-h">sotto</a>). Alcune risposte che erano sbagliate senza avvisare ora sono corrette, oppure lo strumento si rifiuta e spiega perché (per esempio un intervallo come «art. 3-5 c.c.»: va chiesto un articolo alla volta).</li>
+      <li>Il controllo delle citazioni è più rigoroso e verifica anche le sentenze. Se ferma una risposta, Claude legge la fonte con lo strumento indicato e poi risponde.</li>
+      <li>Chi usava l'estensione <code>.mcpb</code> in Claude Desktop: scarica il nuovo file dalla <a href="https://github.com/LexCraft-IT/mcp-legal-it/releases/latest" target="_blank" rel="noopener">pagina delle release</a> e installalo con un doppio clic, come la prima volta. Sostituisce la versione precedente.</li>
+    </ul>
+    <p>L'elenco completo delle novità è nelle <a href="https://github.com/LexCraft-IT/mcp-legal-it/blob/main/docs/release-notes/3.0.0.md" target="_blank" rel="noopener">note di rilascio</a>.</p>
+  </section>
+
+  <section style="display:grid;gap:1rem" aria-labelledby="opt-h">
+    <h2 id="opt-h">Brocardi (spento per default)</h2>
+    <p>Brocardi.it è l'unica fonte privata di Legal IT: note di dottrina e massime, mai il testo delle norme. Da questa versione è <strong>spenta per impostazione predefinita</strong>: nessuna richiesta parte verso Brocardi.it, due strumenti (<code>cerca_brocardi</code>, <code>fetch_law_annotations</code>) non compaiono e la giurisprudenza arriva dall'archivio della Cassazione. Tutte le altre fonti restano accese.</p>
+    <p>Per riaccenderla, avvia Claude Code così:</p>
+    <div class="only-mac"><div class="cmd"><pre>LEGAL_BROCARDI=on claude</pre><button type="button">Copia</button></div></div>
+    <div class="only-win"><div class="cmd"><pre>$env:LEGAL_BROCARDI="on"; claude</pre><button type="button">Copia</button></div></div>
+    <p>Se usi la scheda Code dell'app Claude, che non parte dal Terminale, aggiungi la riga <code>"LEGAL_BROCARDI": "on"</code> nel blocco <code>"env"</code> del file <code>settings.json</code> della cartella <code>.claude</code> nella tua cartella utente, poi riapri l'app. Per controllare, chiedi a Claude: <em>«Brocardi è attivo in Legal IT?»</em> (risponde lo strumento <code>stato_server</code>).</p>
+  </section>
+
   <section style="display:grid;gap:1rem" aria-labelledby="fix-h">
     <h2 id="fix-h">Se qualcosa non va</h2>
     <div class="table-wrap">
@@ -222,16 +247,18 @@ footer { color: var(--muted); font-size: .9rem; display: grid; gap: .4rem; borde
         <thead><tr><th>Cosa vedi</th><th>Cosa fare</th></tr></thead>
         <tbody>
           <tr><td><code>marketplace add</code> fallisce subito</td><td>Manca <code>git</code>: ripeti il passo 2, poi riprova.</td></tr>
-          <tr><td>In <code>/mcp</code> legal-it è <em>failed</em> (connection timed out)</td><td>Rete molto lenta: anche il solo Python ha superato i 30 secondi. Scegli <strong>Reconnect</strong> (il download riprende da dove era), oppure avvia Claude Code con <code>MCP_TIMEOUT=120000 claude</code>.</td></tr>
+          <tr><td>In <code>/mcp</code> legal-it è <em>failed</em> (connection timed out)</td><td>Rete molto lenta: anche il solo Python ha superato i 30 secondi. Scegli <strong>Reconnect</strong> (il download riprende da dove era), oppure avvia Claude Code con <code>MCP_TIMEOUT=120000 claude</code> (Windows PowerShell: <code>$env:MCP_TIMEOUT="120000"; claude</code>).</td></tr>
           <tr><td><code>uv: command not found</code> o <em>CONNECTION_CLOSED</em></td><td>Manca <code>uv</code> oppure la finestra era aperta da prima: ripeti il passo 1 e riapri Claude Code.</td></tr>
           <tr><td>Strumenti di Legal IT doppi</td><td>È installata anche l'estensione <code>.mcpb</code>: toglila (passo 4).</td></tr>
+          <tr><td>Claude scrive «gate citazioni» e rilegge le fonti prima di rispondere</td><td>È il controllo delle citazioni: una norma o una sentenza citata non era stata letta con uno strumento. Lascia che la legga. Per una fonte che nessuno strumento copre (per esempio la CEDU o il codice deontologico forense), chiedi a Claude di scrivere «fuori copertura» accanto alla citazione.</td></tr>
+          <tr><td>Dopo l'aggiornamento uno strumento dice che un valore non è più accettato</td><td>Nella 3.0 alcuni valori sono cambiati: per esempio l'opposizione agli atti esecutivi (art. 617 c.p.c.) si chiede come <code>opposizione_atti_esecutivi</code>. Il messaggio elenca i valori accettati.</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <footer>
-    <p>Legal IT (mcp-legal-it) è software libero e open source: <a href="https://github.com/capazme/mcp-legal-it" target="_blank" rel="noopener">github.com/capazme/mcp-legal-it</a> · <a href="privacy.html">Informativa privacy</a> · <a href="https://github.com/capazme/mcp-legal-it/issues" target="_blank" rel="noopener">Assistenza</a></p>
+    <p>Legal IT (mcp-legal-it) è software libero e open source, con licenza MPL-2.0 dalla versione 3.0 (Apache-2.0 fino alla 2.x): <a href="https://github.com/LexCraft-IT/mcp-legal-it" target="_blank" rel="noopener">github.com/LexCraft-IT/mcp-legal-it</a> · <a href="privacy.html">Informativa privacy</a> · <a href="https://github.com/LexCraft-IT/mcp-legal-it/issues" target="_blank" rel="noopener">Assistenza</a></p>
     <p>I risultati vanno sempre verificati: i calcoli sono indicativi e non sostituiscono il giudizio professionale.</p>
   </footer>
 </div>

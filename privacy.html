@@ -123,7 +123,7 @@ footer { color: var(--muted); font-size: .9rem; display: grid; gap: .4rem; borde
 <body>
 <div class="wrap" id="page">
   <header>
-    <span class="eyebrow">Legal IT · mcp-legal-it · aggiornata al 19 ottobre 2026</span>
+    <span class="eyebrow">Legal IT · mcp-legal-it · versione 3.0 · aggiornata al 22 dicembre 2026</span>
     <h1>Informativa privacy</h1>
     <p class="lead">Legal IT è un software open source che gira sul computer di chi lo usa. Il progetto non gestisce server, non raccoglie dati e non riceve nulla di ciò che fai con il plugin.</p>
   </header>
@@ -133,9 +133,9 @@ footer { color: var(--muted); font-size: .9rem; display: grid; gap: .4rem; borde
     <ul>
       <li>Le conversazioni con Claude e i documenti su cui lavori: Legal IT non li legge per conto proprio e non li invia a nessuno. Li tratta Claude secondo le condizioni del tuo account Anthropic.</li>
       <li>Cache di testi pubblici già scaricati (norme, sentenze, indici) in <code>~/.cache/mcp-legal-it</code>, per non riscaricarli. Si disattivano con <code>LEGAL_CACHE=off</code> e si cancellano eliminando la cartella.</li>
-      <li>I file che chiedi di generare (Word, PDF, Excel), nella cartella che indichi.</li>
-      <li>Un registro dei calcoli rifiutati per dati non aggiornati, solo se lo attivi con <code>LEGAL_REFUSAL_LEDGER=on</code>.</li>
-      <li>L'hook che controlla le citazioni legge in locale la trascrizione della sessione e non la invia da nessuna parte.</li>
+      <li>I file che chiedi di generare (Word, PDF, Excel): procure, quotazioni, atti, report e PDF di norme vanno in una cartella <code>mcp-legal-it</code> dentro la cartella temporanea del sistema, leggibile solo dal tuo utente. Il sistema può svuotare i file temporanei: sposta altrove quelli da conservare.</li>
+      <li>Un registro dei calcoli rifiutati per dati non aggiornati, solo se lo attivi con <code>LEGAL_REFUSAL_LEDGER=on</code>. Contiene solo lo strumento, la tabella, l'esito e l'ora, mai i dati della pratica.</li>
+      <li>Il controllo delle citazioni (un hook del plugin Claude Code) legge in locale la trascrizione della sessione in corso: i testi della risposta, i testi che Claude scrive nei file, i risultati degli strumenti e le trascrizioni dei sotto-agenti della stessa sessione. Non legge altre sessioni né altri file, non salva nulla e non invia nulla da nessuna parte.</li>
     </ul>
   </section>
 
@@ -148,11 +148,13 @@ footer { color: var(--muted); font-size: .9rem; display: grid; gap: .4rem; borde
       <li>Parlamento: open data di Senato e Camera.</li>
       <li>Autorità: Garante per la protezione dei dati personali, CONSOB.</li>
       <li>Unione europea: EUR-Lex e Ufficio delle pubblicazioni, VIES della Commissione europea (verifica delle partite IVA), TMview (marchi).</li>
-      <li>Brocardi.it, unica fonte privata, per annotazioni e massime.</li>
+      <li>Brocardi.it, unica fonte privata, per annotazioni e massime. È spenta per impostazione predefinita: nessuna richiesta parte verso quel sito, a meno che tu non avvii il programma con <code>LEGAL_BROCARDI=on</code>.</li>
       <li>Il sito pubblico di un fornitore, solo quando chiedi di cercarne il DPA.</li>
     </ul>
+    <p>Prima di partire, ogni richiesta (e ogni reindirizzamento) è controllata: può raggiungere solo gli indirizzi previsti per quella fonte, solo con connessione http o https e senza credenziali nell'indirizzo. Verso ciascuna fonte partono al massimo tre richieste alla volta, distanziate, e se la fonte chiede di aspettare il programma aspetta. Le connessioni cifrate verificano il certificato della fonte, anche per la Corte di cassazione.</p>
     <p>Ogni fonte tratta le richieste secondo le proprie condizioni e la propria informativa. Al primo avvio, e a ogni nuova versione, il programma <code>uv</code> scarica Python e le librerie del server da GitHub e da PyPI.</p>
-    <p>Il server non invia telemetria, statistiche d'uso o segnalazioni di errore, e non controlla da solo la presenza di aggiornamenti. L'elenco completo degli indirizzi è nel codice (<code>_egress.py</code>) ed è verificato dai test.</p>
+    <p>Solo nell'estensione per Claude Desktop (il file <code>.mcpb</code>), al più una volta al giorno, il programma chiede a GitHub qual è l'ultima versione pubblicata, per avvisarti all'avvio se ne è uscita una più recente. Parte solo la richiesta, con l'indirizzo IP del tuo computer e un identificativo generico del programma (<code>mcp-legal-it</code>): nessun dato sulle tue ricerche o sulle tue pratiche. La data del controllo e la versione trovata restano nella cartella delle cache. Si disattiva dalle impostazioni dell'estensione in Claude Desktop, alla voce «Avviso di nuova versione». Il plugin per Claude Code e le altre installazioni non fanno questo controllo, salvo che lo si attivi espressamente.</p>
+    <p>Il server non invia telemetria, statistiche d'uso o segnalazioni di errore. L'elenco completo degli indirizzi è nel codice (<code>_egress.py</code>) ed è verificato dai test.</p>
   </section>
 
   <section style="display:grid;gap:.75rem">
@@ -167,16 +169,16 @@ footer { color: var(--muted); font-size: .9rem; display: grid; gap: .4rem; borde
 
   <section style="display:grid;gap:.75rem">
     <h2>Contatti</h2>
-    <p>Per domande sul trattamento dei dati o per segnalare un problema: <a href="https://github.com/capazme/mcp-legal-it/issues" target="_blank" rel="noopener">github.com/capazme/mcp-legal-it/issues</a>. Il codice è pubblico e verificabile.</p>
+    <p>Per domande sul trattamento dei dati o per segnalare un problema: <a href="https://github.com/LexCraft-IT/mcp-legal-it/issues" target="_blank" rel="noopener">github.com/LexCraft-IT/mcp-legal-it/issues</a>. Il codice è pubblico e verificabile.</p>
   </section>
 
   <section style="display:grid;gap:.75rem" lang="en">
     <h2>In English</h2>
-    <p>Legal IT is open-source software that runs on the user's computer. The project operates no server and collects no data. When a tool needs a public source (Normattiva, Italian and EU courts, Parliament open data, the Italian DPA, CONSOB, EUR-Lex, VIES, TMview, Brocardi.it, or a supplier's public website for a DPA lookup), the user's computer queries that source directly, sending only the query parameters. Local caches of public texts live in <code>~/.cache/mcp-legal-it</code> (<code>LEGAL_CACHE=off</code> disables them). No telemetry, usage statistics, crash reports or update checks. <code>uv</code> downloads Python and the pinned libraries from GitHub and PyPI on first start. Contact: <a href="https://github.com/capazme/mcp-legal-it/issues" target="_blank" rel="noopener">GitHub issues</a>.</p>
+    <p>Legal IT is open-source software that runs on the user's computer. The project operates no server and collects no data. When a tool needs a public source (Normattiva, Italian and EU courts, Parliament open data, the Italian DPA, CONSOB, EUR-Lex, VIES, TMview, Brocardi.it, or a supplier's public website for a DPA lookup), the user's computer queries that source directly, sending only the query parameters. Every request, redirects included, is checked against the hosts allowed for that source before it leaves; Brocardi.it is off by default and is queried only when the user starts the program with <code>LEGAL_BROCARDI=on</code>. Local caches of public texts live in <code>~/.cache/mcp-legal-it</code> (<code>LEGAL_CACHE=off</code> disables them); generated documents go to a private <code>mcp-legal-it</code> folder in the system temp directory. The plugin's citation check reads the current session's transcript (and its subagents') locally and sends nothing. No telemetry, usage statistics or crash reports. Only the Claude Desktop extension (<code>.mcpb</code>) checks for updates: at most once a day it asks GitHub for the latest published version, sending the request itself (with the computer's IP address and a generic User-Agent, <code>mcp-legal-it</code>) and nothing else; it can be switched off in the extension settings. Other installations check only if the check is explicitly switched on (<code>LEGAL_UPDATE_CHECK</code>). <code>uv</code> downloads Python and the pinned libraries from GitHub and PyPI on first start. Contact: <a href="https://github.com/LexCraft-IT/mcp-legal-it/issues" target="_blank" rel="noopener">GitHub issues</a>.</p>
   </section>
 
   <footer>
-    <p><a href="./">Guida all'installazione</a> · <a href="https://github.com/capazme/mcp-legal-it" target="_blank" rel="noopener">Codice sorgente</a></p>
+    <p><a href="./">Guida all'installazione</a> · <a href="https://github.com/LexCraft-IT/mcp-legal-it" target="_blank" rel="noopener">Codice sorgente</a></p>
   </footer>
 </div>
 </body>
