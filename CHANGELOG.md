@@ -1059,6 +1059,34 @@ described in those sections, not repeated here. Upgrading from 2.x:
   server runs without the disk cache.
 
 ### Fixed
+- **CeRDEF answers again (#217).** `def.finanze.it` sends only its leaf certificate, without the
+  *Sectigo Public Server Authentication CA OV R36* intermediate: Python cannot build the chain and
+  every CeRDEF tool failed with `CERTIFICATE_VERIFY_FAILED`. The public intermediate (to 2036,
+  chaining to certifi's Sectigo R46 root, SHA-256 pinned in a test) is trusted by the CeRDEF client
+  only, passed to `async_client` as `verify`; TLS verification stays on. A live test fails the day
+  the server sends its chain again. Thanks to Felix85397.
+- **`cerca_giurisprudenza_amministrativa` says that `numero` does not override `query` (#211):**
+  leave `query` empty, or use a word surely in the provvedimento, when searching by number.
+- **FOI index through October 2026 (#210).** September 104,3 and October 105,4 (base 2025=100;
+  126,6 and 128,0 in the 2015 series), with their official annual and two-year changes, from the
+  ISTAT comunicati in GU n. 248 of 24-10-2026 (26A05582) and n. 274 of 24-11-2026 (26A06116);
+  August's changes cite the September comunicato's table. `scripts/refresh_data.py` now takes the
+  period right above the index on the ISTAT page, whose header metadata may lag a month: it would
+  have filed October's value as September.
+- **TAR and Consiglio di Stato searches answer again after the portal upgrade of December 2026
+  (#211).** `cerca_giurisprudenza_amministrativa`, `giurisprudenza_amm_su_norma` and
+  `ultimi_provvedimenti_amm` said «nessun provvedimento» to every query: the search moved to
+  `/it/web/guest/decisione-e-pareri`, its form action switched to `jakarta.portlet.action` and lost
+  `p_auth`, `searchModeRadio` became `searchMode`, the portal now wants the search button's own
+  field (`findBtn`) or serves the empty form again, and the results are cards with a new count. The
+  reader follows the new shape and stays strict: a page with neither the count nor the «0 risultati
+  trovati!» banner, results announced but none readable, or a card without number or document URL is
+  a source error (`source_down`, «la pagina dei risultati è cambiata»), never «no results». An HTML
+  document's URL is read from the card's copy button, since its «Visualizza» link is `#`.
+  `leggi_provvedimento_amm` reads a provvedimento filed as PDF again: mdp now serves it as an HTML
+  page of its own layout (`registry`, `court`, `pronouncement`, `body` paragraphs), which was taken
+  for the error page; the heading, type, number and date of publication are read from it too.
+  Thanks to Felix85397 for the report and the diagnosis.
 - **Interest periods start on the first day of interest (#201, LI-099).** `interessi_legali`,
   `interessi_mora`, `interessi_acconti` and `interessi_corso_causa` count from the day after the date
   passed in (dies a quo non computatur), but their first period showed that date as `dal`: «dal

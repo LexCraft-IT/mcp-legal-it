@@ -87,9 +87,16 @@ def parse_foi_page(html: str) -> tuple[int, int, Decimal, Decimal]:
     """Returns (year, month, index value in base 2025=100, linking coefficient)."""
     text = _strip_tags(html)
 
-    m = re.search(r"Periodo di riferimento:\s*([A-Za-zÀ-ù]+)\s+(\d{4})", text)
-    if not m:
+    # The page carries the period twice: in its header metadata, which ISTAT may leave on the
+    # previous month (on 2026-12-15 it said «Settembre 2026» above an «OTTOBRE 2026» table),
+    # and in the table right above the index. The table's one is the index's month: take the
+    # last period before "Indice generale FOI", never the first on the page.
+    indice = text.find("Indice generale FOI")
+    periodi = list(re.finditer(r"Periodo di riferimento:\s*([A-Za-zÀ-ù]+)\s+(\d{4})",
+                               text[:indice] if indice >= 0 else text))
+    if not periodi:
         raise ValueError("periodo di riferimento non trovato nella pagina ISTAT")
+    m = periodi[-1]
     month_name = m.group(1).strip().lower()
     if month_name not in MESI:
         raise ValueError(f"mese non riconosciuto: {month_name!r}")
