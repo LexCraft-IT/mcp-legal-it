@@ -18,7 +18,7 @@ import json
 import pathlib
 import re
 import tempfile
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 
@@ -92,6 +92,14 @@ def test_the_covered_period_is_the_last_year_of_the_table(tabella, chiave):
         assert {"trattamento_minimo_annuo", "assegno_sociale_mensile"} <= set(anni[max(anni)])
 
 
+def test_the_micropermanenti_expire_with_the_next_decree():
+    """Art. 139 CAP: amounts from April to March, decree by July. Silent until 31 August, then flagged."""
+    anno = _data._read("tabella_danno_bio")["micropermanenti"]["anno_ultimo_dm"]
+    info = PERIODICHE["tabella_danno_bio"]
+    assert info.copre_fino_a.isoformat() == f"{anno + 1}-03-31"
+    assert not info.scaduto(date(anno + 1, 8, 31)) and info.scaduto(date(anno + 1, 9, 1))
+
+
 def test_every_table_with_yearly_rows_is_checked_above():
     con_anni = {n for n in _data.all_datasets()
                 if isinstance(t := _data._read(n), dict) and ("anni" in t or "scaglioni_per_anno" in t)}
@@ -156,6 +164,25 @@ def test_no_acceptance_unlocks_a_year_the_table_does_not_have():
     r = _chiama(f"{anno}-02-01", {"calcolo_irpef": {
         "reddito_complessivo": 52000, "anno_fiscale": anno, "accetta_precisione": "STIMATO"}})["calcolo_irpef"]
     assert r["errore"] == "dati_non_affidabili"
+
+
+@pytest.mark.parametrize("nome, argomenti", [
+    ("calcolo_irpef", {"reddito_complessivo": 52000}),            # expired table
+    ("interessi_legali", {"capitale": 1000, "data_inizio": "2024-01-01", "data_fine": "2024-12-31"}),  # in order
+    ("ricerca_codici_ateco", {"keyword": "avvocato"}),            # unverified table
+])
+def test_an_invented_grade_is_refused_and_never_reported_as_accepted(nome, argomenti):
+    r = _chiama("2027-02-01", {nome: {**argomenti, "accetta_precisione": "BOH"}})[nome]
+    assert "«BOH»" in r["errore"] and r["valori_ammessi"] == ["ESATTO", "INDICATIVO", "STIMATO"]
+    assert "accettata" not in str(r)
+
+
+def test_a_grade_in_lower_case_counts_and_a_blank_one_is_absent():
+    dati = {"keyword": "avvocato"}
+    minuscolo = _chiama("2026-12-15", {"ricerca_codici_ateco": {**dati, "accetta_precisione": "stimato"}})
+    assert "«" not in str(minuscolo["ricerca_codici_ateco"])[:200]
+    vuoto = _chiama("2026-12-15", {"ricerca_codici_ateco": {**dati, "accetta_precisione": ""}})
+    assert vuoto == _chiama("2026-12-15", {"ricerca_codici_ateco": dati})
 
 
 def test_the_default_year_says_it_is_no_longer_the_running_one():
