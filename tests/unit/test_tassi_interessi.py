@@ -510,14 +510,95 @@ class TestVerificaUsura:
 # ---------------------------------------------------------------------------
 
 
-def test_interessi_acconti_dice_che_applica_solo_il_saggio_legale():
-    # #202: no rate choice yet; the description says so and names the tool for the art. 1284 co. 4 rate
-    import mcp_legal_it.tools.tassi_interessi as mod
+class TestSaggioLegale2027:
+    """DM MEF 14 December 2026 (GU n. 291 of 15 December 2026, 26A06595): 3,40% from 1 January 2027."""
 
-    fn = getattr(mod.interessi_acconti, "fn", mod.interessi_acconti)
-    doc = " ".join(fn.__doc__.split())
-    assert "Applica solo il saggio legale dell'art. 1284 co. 1 c.c." in doc
-    assert "usare interessi_corso_causa, che non gestisce acconti" in doc
+    def test_the_rate_changes_on_1_january(self):
+        r = _call("interessi_legali", capitale=10000, data_inizio="2026-12-01", data_fine="2027-01-31")
+        assert [(p["tasso_pct"], p["giorni"]) for p in r["periodi"]] == [(1.6, 30), (3.4, 31)]
+        assert r["totale_interessi"] == pytest.approx(10000 * (0.016 * 30 + 0.034 * 31) / 365, abs=0.01)
+        assert "avvertenza" not in r
+
+    def test_days_past_the_table_are_never_silent(self):
+        dati = dict(capitale=10000, data_inizio="2027-12-01", data_fine="2098-02-01")
+        assert "parziale" in _call("interessi_legali", **dati)["avvertenza"]
+        assert "parziale" in _call("interessi_acconti", acconti=[], **dati)["avvertenze"][0]
+        assert "parziale" in _call("interessi_corso_causa", capitale=10000, data_citazione="2026-01-01",
+                                   data_sentenza="2098-01-01")["avvertenza"]
+
+
+class TestInteressiAccontiSaggio:
+    """#202: the art. 1284 co. 4 and D.Lgs. 231/2002 rates with part payments."""
+
+    BASE = dict(capitale=10000, data_inizio="2024-01-01", data_fine="2025-01-01")
+
+    def test_the_default_is_the_legal_rate(self):
+        r = _call("interessi_acconti", acconti=[], **self.BASE)
+        assert r["saggio"] == "legale" and r["avvertenze"] == []
+        assert r["totale_interessi"] == _call("interessi_legali", **self.BASE)["totale_interessi"]
+
+    def test_mora_without_part_payments_is_interessi_mora(self):
+        for inizio, fine in (("2024-01-01", "2025-01-01"), ("2012-06-30", "2014-06-30")):
+            r = _call("interessi_acconti", capitale=10000, data_inizio=inizio, data_fine=fine, acconti=[],
+                      saggio="mora_commerciale")
+            m = _call("interessi_mora", capitale=10000, data_inizio=inizio, data_fine=fine)
+            assert r["totale_interessi"] == pytest.approx(m["totale_interessi"], abs=0.01)
+
+    def test_co4_from_the_claim_is_interessi_corso_causa(self):
+        r = _call("interessi_acconti", acconti=[], saggio="1284_co4", data_domanda="2024-01-01", **self.BASE)
+        c = _call("interessi_corso_causa", capitale=10000, data_citazione="2024-01-01", data_sentenza="2025-01-01")
+        assert r["data_domanda"] == "2024-01-01"
+        assert r["totale_interessi"] == pytest.approx(c["totale_interessi"], abs=0.01)
+
+    def test_legal_rate_up_to_the_claim_then_co4_and_art_1194(self):
+        r = _call("interessi_acconti", acconti=[{"data": "2024-10-01", "importo": 3000}], saggio="1284_co4",
+                  data_domanda="2024-06-30", **self.BASE)
+        prima = _call("interessi_legali", capitale=10000, data_inizio="2024-01-01", data_fine="2024-06-30")
+        dopo = _call("interessi_mora", capitale=10000, data_inizio="2024-06-30", data_fine="2024-10-01")
+        maturati = prima["totale_interessi"] + dopo["totale_interessi"]
+        residuo = 10000 - (3000 - maturati)  # interest first, the rest to the capital
+        coda = _call("interessi_mora", capitale=residuo, data_inizio="2024-10-01", data_fine="2025-01-01")
+        assert [p["dal"] for p in r["periodi"]] == ["2024-01-02", "2024-07-01", "2024-10-02"]
+        assert ["co. 4" in p["saggio"] for p in r["periodi"]] == [False, True, True]
+        assert r["capitale_residuo_finale"] == pytest.approx(residuo, abs=0.02)
+        assert r["interessi_residui"] == pytest.approx(coda["totale_interessi"], abs=0.02)
+
+    def test_a_payment_on_the_day_of_the_claim(self):
+        r = _call("interessi_acconti", acconti=[{"data": "2024-06-30", "importo": 3000}], saggio="1284_co4",
+                  data_domanda="2024-06-30", **self.BASE)
+        assert len(r["periodi"]) == 2 and r["periodi"][0]["acconto_successivo"] == 3000
+
+    def test_a_claim_before_11_12_2014_keeps_the_legal_rate(self):
+        dati = dict(capitale=10000, data_inizio="2014-01-01", data_fine="2015-12-31")
+        r = _call("interessi_acconti", acconti=[], saggio="1284_co4", data_domanda="2014-06-01", **dati)
+        assert r["totale_interessi"] == _call("interessi_legali", **dati)["totale_interessi"]
+        assert "11/12/2014" in r["avvertenze"][0]
+
+    @pytest.mark.parametrize("extra", [
+        {"saggio": "boh"}, {"saggio": "1284_co4"}, {"contratto_ante_2013": True}, {"data_domanda": "2024-06-30"},
+        {"saggio": "1284_co4", "data_domanda": "2023-06-30"}, {"saggio": "1284_co4", "data_domanda": "2025-06-30"},
+    ])
+    def test_wrong_choices_are_refused(self, extra):
+        assert "errore" in _call("interessi_acconti", acconti=[], **self.BASE, **extra)
+
+    def test_a_contract_before_2013_with_a_later_due_date(self):
+        dati = dict(capitale=10000, data_inizio="2013-03-31", data_fine="2014-03-31")
+        r = _call("interessi_acconti", acconti=[], saggio="mora_commerciale", contratto_ante_2013=True, **dati)
+        assert r["totale_interessi"] == _call("interessi_mora", contratto_ante_2013=True, **dati)["totale_interessi"]
+
+    def test_mora_before_the_table_is_refused(self):
+        assert "errore" in _call("interessi_acconti", capitale=10000, data_inizio="2001-01-01", data_fine="2003-01-01",
+                                 acconti=[], saggio="mora_commerciale")
+
+    def test_a_payment_past_the_last_known_rate_is_said(self):
+        r = _call("interessi_acconti", capitale=10000, data_inizio="2026-01-01", data_fine="2099-02-01",
+                  acconti=[{"data": "2099-01-01", "importo": 5000}], saggio="mora_commerciale")
+        assert "sottostimati" in r["avvertenze"][0]
+
+    def test_days_past_the_last_known_rate_are_said(self):
+        r = _call("interessi_acconti", capitale=10000, data_inizio="2026-01-01", data_fine="2099-01-01", acconti=[],
+                  saggio="mora_commerciale")
+        assert "non sono calcolati" in r["avvertenze"][0]
 
 
 class TestInteressiAcconti:

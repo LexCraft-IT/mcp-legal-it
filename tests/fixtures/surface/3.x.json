@@ -1,0 +1,10173 @@
+{
+ "acconto_cedolare_secca": {
+  "imposta_anno_precedente": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "acconto_irpef": {
+  "imposta_anno_precedente": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "metodo": {
+   "default": "storico",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "adeguamento_canone_locazione": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "canone_annuo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "data_adeguamento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_stipula": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "percentuale_istat": {
+   "default": 75.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "analisi_base_giuridica": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "contesto": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "dati_particolari": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "finalita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_trattamento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "assegno_unico": {
+  "eta_figli": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "genitore_solo": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "isee": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "n_figli": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  }
+ },
+ "attestazione_conformita": {
+  "avvocato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "estremi_originale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "modalita": {
+   "default": "estratto",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_documento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "atto_di_precetto": {
+  "creditore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "debitore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "importo_capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "interessi": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "spese": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "titolo_esecutivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "aumenti_riduzioni_pena": {
+  "aggravanti": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "attenuanti": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "pena_base_mesi": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "recidiva": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "backlog_riconciliazione": {},
+ "calcolo_ammortamento": {
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "durata_mesi": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tasso_annuo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "francese",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_devalutazione": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_attuale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_passata": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "importo_attuale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_eredita": {
+  "eredi": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "object"
+   ],
+   "values": null
+  },
+  "massa_ereditaria": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_eta_anagrafica": {
+  "data_nascita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_riferimento": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_hash": {
+  "testo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_imu": {
+  "aliquota_comunale": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "categoria": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "prima_casa": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "rendita_catastale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_inflazione": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_irpef": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anno_fiscale": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "deduzioni": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "detrazioni_extra": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "reddito_complessivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_reddito": {
+   "default": "dipendente",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_maggior_danno": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_naspi": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "eta_anni": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "retribuzione_media_mensile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "settimane_contributive": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_notula_penale": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "competenza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "fasi": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "spese_generali": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_sanzione_gdpr": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "fattori_aggravanti": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "fattori_attenuanti": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "fatturato_annuo": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "gravita": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "precedenti": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_violazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_superficie_commerciale": {
+  "balconi": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "balconi_terrazzi_comunicanti": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "cantina": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "cantina_comunicante": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "garage": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "garage_comunicante": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "giardino": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "superficie_calpestabile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "terrazzi": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_surroga_mutuo": {
+  "debito_residuo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "mesi_residui": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "rata_attuale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tasso_attuale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tasso_nuovo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_taeg": {
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "importi_rate": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "rate": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "spese_iniziali": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "spese_periodiche": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_tempo_trascorso": {
+  "data_fine": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_tfr": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anni_servizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "anno_cessazione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "imponibile_previdenziale": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "retribuzione_annua_lorda": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "rivalutazione_media_pct": {
+   "default": 2.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tempo_determinato": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_usufrutto": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "eta_usufruttuario": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "valore_piena_proprieta": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "calcolo_valore_catastale": {
+  "categoria": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "prima_casa": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "rendita_catastale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "successione",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cedolare_secca": {
+  "canone_annuo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "irpef_marginale": {
+   "default": 38,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_contratto": {
+   "default": "libero",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_atti_anac": {
+  "anno": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "pagina": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipologia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_brocardi": {
+  "reference": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_codice_tributo": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_ddl": {
+  "legislatura": {
+   "default": 19,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "ramo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "solo_pendenti": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "stato": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_deliberazioni_corte_conti": {
+  "anno": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 5,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "numero": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sezione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_delibere_consob": {
+  "argomento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": [
+    "",
+    "abusi_di_mercato",
+    "intermediari",
+    "emittenti",
+    "mercati",
+    "offerte_acquisto",
+    "offerte_vendita",
+    "gestione_collettiva",
+    "servizi_investimento",
+    "cripto_attivita",
+    "crowdfunding"
+   ]
+  },
+  "data_a": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_da": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 20,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipologia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": [
+    "",
+    "delibere",
+    "comunicazioni",
+    "provvedimenti_urgenti",
+    "altre_decisioni",
+    "opa",
+    "appendice",
+    "tutti"
+   ]
+  }
+ },
+ "cerca_gazzetta_ufficiale": {
+  "anno_a": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anno_da": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "emettitore": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 20,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "serie": {
+   "default": "serie_generale",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "testo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_provvedimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "titolo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_giurisprudenza": {
+  "anno_a": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "anno_da": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "archivio": {
+   "default": "tutti",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "campo": {
+   "default": "tutto",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 5,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "modalita": {
+   "default": "cerca",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "ordinamento": {
+   "default": "rilevanza",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "pagina": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sezione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "solo_sezioni_unite": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_provvedimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_giurisprudenza_amministrativa": {
+  "anno": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "numero": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sede": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_giurisprudenza_cgue": {
+  "anno_a": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anno_da": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "corte": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_documento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_giurisprudenza_tributaria": {
+  "criterio": {
+   "default": "tutti",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_a": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_da": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "ente": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "numero": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "ordinamento": {
+   "default": "rilevanza",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_provvedimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_giurisprudenza_unificata": {
+  "anno_a": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anno_da": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "fonti": {
+   "default": "tutte",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 5,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_provvedimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_marchi": {
+  "classi_nizza": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 20,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "stato": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "uffici": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_pronuncia_costituzionale": {
+  "anno_a": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "anno_da": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_provvedimenti_garante": {
+  "data_a": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_da": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "query": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipologia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerca_ufficio_giudiziario": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "comune": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "tribunale",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cerdef_leggi_provvedimento": {
+  "da_carattere": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "guid": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "cite_law": {
+  "formato": {
+   "default": "markdown",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": [
+    "markdown",
+    "json"
+   ]
+  },
+  "include_annotations": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "reference": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "versione": {
+   "default": "vigente",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": [
+    "vigente",
+    "originale",
+    "futura"
+   ]
+  }
+ },
+ "codice_fiscale": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "codice_catastale": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "cognome": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "comune_nascita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_nascita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "nome": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sesso": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "codici_iscrizione_ruolo": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "compenso_ctu": {
+  "giorni_lavorativi": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "ore_lavoro": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_incarico": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "compenso_curatore_fallimentare": {
+  "attivo_realizzato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "passivo_accertato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "compenso_delegati_vendite": {
+  "prezzo_aggiudicazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_vendita": {
+   "default": "immobili",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "compenso_mediatore_familiare": {
+  "complessita": {
+   "default": "media",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "n_incontri": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "n_mediandi": {
+   "default": 2,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tariffa_incontro": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "compenso_occ": {
+  "attivo": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "importo_attribuito_creditori": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "passivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "ristrutturazione",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "compenso_orario": {
+  "arrotondamento": {
+   "default": "mezz_ora",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "minuti": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "ore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tariffa_oraria": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "competenza_giudice": {
+  "materia": {
+   "default": "civile",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "composizione_negoziata": {
+  "attivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "debito_totale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "dipendenti": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "fatturato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "procedimento_regolazione_pendente": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "rinuncia_domanda_ultimi_4_mesi": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_impresa": {
+   "default": "commerciale",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "concordato_preventivo": {
+  "creditori_chirografari": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "creditori_privilegiati": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "proposta_pct_chirografari": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "proposta_pct_privilegiati": {
+   "default": 100.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "continuita",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "confronto_investimenti": {
+  "importo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "investimenti": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  }
+ },
+ "conta_giorni": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "calendario",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "contributo_unificato": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "grado": {
+   "default": "primo",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "reddito_oltre_soglia_lavoro": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tabella_contributo_unificato": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "object"
+   ],
+   "values": null
+  },
+  "tipo_procedimento": {
+   "default": "cognizione",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "conversione_pena": {
+  "direzione": {
+   "default": "detentiva_a_pecuniaria",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "importo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_pena": {
+   "default": "reclusione",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "copie_processo_tributario": {
+  "n_pagine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "semplice",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "urgente": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "costi_costituzione": {
+  "tipo_societa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "costo_lavoro": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "retribuzione_lorda_annua": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_contratto": {
+   "default": "dipendente",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "danno_biologico_macro": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "eta_vittima": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "percentuale_invalidita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "personalizzazione_pct": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "danno_biologico_micro": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "eta_vittima": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_itp25": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_itp50": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_itp75": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_itt": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "percentuale_invalidita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "personalizzazione_pct": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "danno_non_patrimoniale": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "danno_esistenziale_pct": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "danno_morale_pct": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "eta_vittima": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_itt": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "percentuale_invalidita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "spese_mediche": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_danno": {
+   "default": "biologico",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "danno_parentale": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "personalizzazione_pct": {
+   "default": 50,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "superstite": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tabella": {
+   "default": "milano",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "vittima": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ddl_su_norma": {
+  "legislatura": {
+   "default": 19,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "riferimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "decodifica_codice_fiscale": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "codice_fiscale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "mappa_comuni": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "object"
+   ],
+   "values": null
+  }
+ },
+ "decreto_ingiuntivo": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "creditore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "debitore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "importo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "provvisoria_esecuzione": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "reddito_oltre_soglia_lavoro": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_credito": {
+   "default": "ordinario",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "decurtazione_punti_patente": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tabella_violazioni": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "object"
+   ],
+   "values": null
+  },
+  "violazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "detrazione_altri_familiari": {
+  "n_familiari": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "reddito_complessivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "detrazione_assegno_coniuge": {
+  "reddito_complessivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "detrazione_canone_locazione": {
+  "canone_annuo": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "reddito_complessivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_contratto": {
+   "default": "libero",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "detrazione_coniuge": {
+  "reddito_complessivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "detrazione_figli": {
+  "n_figli_disabili": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "n_figli_over21": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "reddito_complessivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "detrazione_lavoro_dipendente": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "giorni_lavoro": {
+   "default": 365,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "reddito_complessivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tempo_determinato": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "detrazione_pensione": {
+  "giorni": {
+   "default": 365,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "reddito_complessivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "dichiarazione_553_cpc": {
+  "debitore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "procedura": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "terzo_pignorato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_rapporto": {
+   "default": "conto_corrente",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "diritti_copia": {
+  "formato": {
+   "default": "digitale",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "n_pagine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "semplice",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "urgente": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "download_law_pdf": {
+  "reference": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "elenco_misure_nazionali": {
+  "direttiva": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "paese": {
+   "default": "ITA",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "equo_indennizzo": {
+  "categoria_tabella": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "eta_evento": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "pensione_privilegiata": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "percentuale_invalidita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "stipendio_annuo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "esporta_atto_docx": {
+  "autore": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "testo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "titolo": {
+   "default": "Atto",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "fascicolo_di_parte": {
+  "avvocato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "controparte": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "parte": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "rg_numero": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tribunale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "fattura_avvocato": {
+  "cpa": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "imponibile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "regime": {
+   "default": "ordinario",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "fattura_enasarco": {
+  "agente_con_collaboratori": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "anno": {
+   "default": 2026,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "provvigioni": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "provvigioni_gia_fatturate_anno": {
+   "default": 0.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_agente": {
+   "default": "monocommittente",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "fattura_professionista": {
+  "imponibile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "regime": {
+   "default": "ordinario",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "ingegnere",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "fetch_act_index": {
+  "reference": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "fetch_full_act": {
+  "da_carattere": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "reference": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "fetch_law_annotations": {
+  "act_number": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "act_type": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "article": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "date": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "fetch_law_article": {
+  "act_number": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "act_type": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "article": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "date": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "fine_pena": {
+  "data_inizio_pena": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "giorni_presofferto": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "liberazione_anticipata": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "pena_totale_mesi": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "genera_dpa": {
+  "categorie_dati": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "categorie_interessati": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "durata": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "misure_sicurezza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "oggetto": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "responsabile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sub_responsabili": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "titolare": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "genera_dpia": {
+  "descrizione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "finalita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "misure_mitigazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "necessita_proporzionalita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "rischi": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "titolare": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "genera_informativa_cookie": {
+  "cookie_analytics": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "cookie_profilazione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "cookie_tecnici": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "sito_web": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "titolare": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "genera_informativa_dipendenti": {
+  "dpo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "geolocalizzazione": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "strumenti_aziendali": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "titolare": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "videosorveglianza": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "genera_informativa_privacy": {
+  "basi_giuridiche": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "categorie_dati": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "conferimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "decisioni_automatizzate": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "destinatari": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "diritti_esercitabili": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "dpo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "finalita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "fonte_dati": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "garanzia_trasferimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "legittimi_interessi": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "periodo_conservazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "art13",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "titolare": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "trasferimento_extra_ue": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "genera_informativa_videosorveglianza": {
+  "aree_riprese": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "dpo": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "finalita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "informativa_estesa_dove": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tempo_conservazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "titolare": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "genera_modello_atto": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "parametri": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "object"
+   ],
+   "values": null
+  },
+  "tipo_atto": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "genera_notifica_data_breach": {
+  "categorie_dati": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "conseguenze": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_scoperta": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_violazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "descrizione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "dpo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "misure_adottate": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "n_interessati": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "n_registrazioni": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "punto_contatto": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "titolare": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "genera_procura_liti_docx": {
+  "controparte": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_documento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "difensori": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "domicilio_studio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "fax": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "firmatario_cf": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "firmatario_nome": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "firmatario_qualifica": {
+   "default": "legale rappresentante",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "luogo": {
+   "default": "Milano",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "mandante_cf_piva": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "mandante_denominazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "mandante_ente": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "mandante_sede": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "pec": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "genera_quotazione_docx": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "accettazione_denominazione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "cliente_denominazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "cliente_indirizzo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "compenso_fase_introduttiva": {
+   "default": 165.5,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "compenso_fase_trattazione": {
+   "default": 283.5,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "contributo_unificato": {
+   "default": -1,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "data_documento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "debitore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "difensori": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": "minimi",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "luogo": {
+   "default": "Milano",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "genera_registro_trattamenti": {
+  "base_giuridica": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "categorie_dati": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "categorie_interessati": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "contatti_titolare": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "contitolare": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "destinatari": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "dpo": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "finalita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "misure_sicurezza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "rappresentante": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "termine_cancellazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "titolare": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "trasferimenti": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "trattamento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "genera_report_fornitori": {
+  "cliente": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_analisi": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "file_sorgente": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "fornitori": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "nome_file": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "get_eu_basis": {
+  "atto": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "get_italian_implementation": {
+  "direttiva": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "giurisprudenza_amm_su_norma": {
+  "anno_da": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "riferimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sede": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "giurisprudenza_articolo": {
+  "anno_a": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "anno_da": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "archivio": {
+   "default": "tutti",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 5,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "riferimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "giurisprudenza_cgue_su_norma": {
+  "anno_da": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "corte": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "riferimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "giurisprudenza_su_norma": {
+  "anno_a": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "anno_da": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "archivio": {
+   "default": "tutti",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 5,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "pagina": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "riferimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "solo_sezioni_unite": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "grado_parentela": {
+  "relazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "gratuito_patrocinio": {
+  "ambito": {
+   "default": "civile",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "diritti_personalita": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "interessi_in_conflitto": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "n_familiari_conviventi": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "redditi_familiari": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "reddito_richiedente": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "vittima_violenza": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "imposta_registro_locazioni": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "canone_annuo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "durata_anni": {
+   "default": 4,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "prima_registrazione": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_contratto": {
+   "default": "libero",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "imposte_compravendita": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "aliquote_registro": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "object"
+   ],
+   "values": null
+  },
+  "da_costruttore": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "prezzo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "prima_casa": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "rendita_catastale": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_immobile": {
+   "default": "abitazione",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "imposte_successione": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "aliquote_franchigie": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "immobili": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "parentela": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "prima_casa": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "valore_beni": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "indennita_licenziamento": {
+  "anni_servizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "dimensione_azienda": {
+   "default": "grande",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "retribuzione_mensile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "indennitario",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "indennita_preavviso": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anzianita_anni": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "ccnl": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "giorni_preavviso": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "retribuzione_mensile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "licenziamento",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "indice_documenti": {
+  "documenti": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  }
+ },
+ "inflazione_titoli_stato": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "capitale_investito": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "rendimento_lordo_annuo_pct": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "interessi_acconti": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "acconti": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "contratto_ante_2013": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "data_domanda": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "imputazione": {
+   "default": "interessi",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "saggio": {
+   "default": "legale",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "interessi_corso_causa": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "data_citazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_pagamento": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_sentenza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "interessi_legali": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "semplici",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "interessi_mora": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "contratto_ante_2013": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "interessi_tasso_fisso": {
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tasso_annuo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "semplici",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "interessi_vari_capitale_rivalutato": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tasso_personalizzato": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "istanza_visibilita_fascicolo": {
+  "avvocato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "motivo": {
+   "default": "costituzione",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "parte": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "rg_numero": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tribunale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "iter_ddl": {
+  "atto": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "legislatura": {
+   "default": 19,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  }
+ },
+ "leggi_atto_anac": {
+  "anno": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "numero": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "riferimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipologia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "leggi_atto_gazzetta": {
+  "codice_redazionale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "da_carattere": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "data_pubblicazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "serie": {
+   "default": "serie_generale",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "solo_metadati": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "leggi_delibera_consob": {
+  "da_carattere": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "numero": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "leggi_deliberazione_corte_conti": {
+  "anno": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "da_carattere": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "id_deliberazione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "numero": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sezione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "leggi_marchio": {
+  "st13": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "leggi_pronuncia_costituzionale": {
+  "anno": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "da_carattere": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "numero": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  }
+ },
+ "leggi_provvedimento_amm": {
+  "da_carattere": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "nome_file": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "nrg": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sede": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "leggi_provvedimento_garante": {
+  "da_carattere": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "docweb_id": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  }
+ },
+ "leggi_sentenza": {
+  "anno": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "archivio": {
+   "default": "tutti",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "da_carattere": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "numero": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "sezione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "leggi_sentenza_cgue": {
+  "cellar_uri": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "da_carattere": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  }
+ },
+ "lettera_adeguamento_canone": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "canone_attuale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "conduttore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_adeguamento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_stipula": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "indirizzo_immobile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "locatore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "percentuale_istat": {
+   "default": 75.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "lista_categorie_atti": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "mappa_orientamento": {
+  "anno_da": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "archivio": {
+   "default": "tutti",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "riferimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "menomazioni_plurime": {
+  "percentuali": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  }
+ },
+ "modello_notula": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "avvocato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "cliente": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "fasi": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_procedimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "nota_precisazione_credito": {
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "creditore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "debitore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "interessi": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "procedura_esecutiva": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "spese_esecuzione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "spese_legali": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "nota_spese": {
+  "voci": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  }
+ },
+ "note_iscrizione_ruolo": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "convalida_sfratto": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "reddito_oltre_soglia_lavoro": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_procedimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "note_trattazione_scritta": {
+  "avvocato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "conclusioni": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_provvedimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_udienza_sostituita": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "giudice": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "parte": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "rg_numero": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "termine_deposito": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tribunale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "offerta_conciliativa": {
+  "anni_servizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "dimensione_azienda": {
+   "default": "grande",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "retribuzione_mensile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "orientamento_su_norma": {
+  "anno_da": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "archivio": {
+   "default": "tutti",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "riferimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "orientamento_su_principio": {
+  "anno_da": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "archivio": {
+   "default": "tutti",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "principio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sezione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "parcella_avvocato_civile": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "fasi": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "parcella_avvocato_penale": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "competenza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "fasi": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "parcella_stragiudiziale": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_pratica": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "parcella_volontaria_giurisdizione": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "fasi": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "pena_concordata": {
+  "attenuanti_generiche": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "diminuente_rito": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "pena_base_mesi": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "pensione_reversibilita": {
+  "anno": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "beneficiari": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "object"
+   ],
+   "values": null
+  },
+  "pensione_de_cuius": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "reddito_beneficiario": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "pignoramento_stipendio": {
+  "assegno_sociale_mensile": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "pensione": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "stipendio_netto_mensile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_credito": {
+   "default": "ordinario",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "prescrizione_diritti": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_evento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_diritto": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "prescrizione_reato": {
+  "data_commissione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_impugnazione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_sentenza_appello": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_sentenza_primo_grado": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "interruzioni_giorni": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "pena_massima_anni": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "recidiva": {
+   "default": "nessuna",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sospensioni_giorni": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipo_reato": {
+   "default": "delitto",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "preventivo_civile": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "cpa": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "fasi": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "iva": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "spese_generali": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "preventivo_stragiudiziale": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "cpa": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "iva": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "spese_generali": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "valore_pratica": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "preventivo_volontaria_giurisdizione": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "cpa": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "fasi": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "iva": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "livello": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "spese_generali": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "procura_alle_liti": {
+  "avvocato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "cf_avvocato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "foro": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "oggetto_causa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "parte": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "generale",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "pronti_termine": {
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "giorni": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tasso_lordo_pct": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_sottostante": {
+   "default": "titoli_stato",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "pronunce_cost_su_norma": {
+  "anno_a": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "anno_da": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "riferimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "quorum_assembleari": {
+  "capitale_presente": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "capitale_totale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "convocazione": {
+   "default": "prima",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "ricorso_mercato_capitale_rischio": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_delibera": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_societa": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "voti_favorevoli": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "rateizzazione_imposte": {
+  "data_prima_rata": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "importo_totale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "n_rate": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tasso_interesse_annuo": {
+   "default": 4.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "ravvedimento_operoso": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_scadenza": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "giorni_ritardo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "imposta_dovuta": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "omesso_versamento",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "regime_forfettario": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anni_attivita": {
+   "default": 1,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "coefficiente_redditivita": {
+   "default": 78,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "contributi_inps": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "ricavi": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "relata_notifica_pec": {
+  "atto_analogico": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "atto_notificato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "avvocato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "cf_avvocato": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "cf_parte": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_invio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "destinatario": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "elenco_pubblico": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "numero_ruolo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "parte_assistita": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "pec_destinatario": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sezione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "ufficio_giudiziario": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "rendimento_bot": {
+  "commissione_pct": {
+   "default": 0.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "giorni_scadenza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "prezzo_acquisto": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "valore_nominale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "rendimento_btp": {
+  "anni_scadenza": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "cedola_annua_pct": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "data_regolamento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_scadenza": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "frequenza_cedola": {
+   "default": 2,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "prezzo_acquisto": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "valore_nominale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "rendimento_buoni_postali": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anni": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "eta_minore": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "importo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "serie": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "ordinario",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_portafoglio_buoni": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "ricerca_codici_ateco": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "keyword": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ricevuta_prestazione_occasionale": {
+  "altra_previdenza_o_pensionato": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "anno": {
+   "default": 2026,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "committente": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "committente_sostituto_imposta": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "compensi_occasionali_gia_percepiti_anno": {
+   "default": 0.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "compenso_lordo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "descrizione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "prestatore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "risarcimento_inail": {
+  "percentuale_invalidita": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "retribuzione_annua": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "permanente",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ritenuta_acconto": {
+  "aliquota": {
+   "default": 20.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "compenso_lordo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "rivalutazione_annuale_media": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "importo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "rivalutazione_mensile": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "importo_mensile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "rivalutazione_monetaria": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "capitale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "con_interessi_legali": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "data_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "rivalutazione_storica": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anno_arrivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "anno_partenza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "importo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "rivalutazione_tfr": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anni_servizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "anno_cessazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "retribuzione_annua": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "scadenza_processuale": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_evento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "giorni": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sospensione_feriale": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "calendario",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "scadenze_impugnazioni": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_pubblicazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "notificata": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "sospensione_feriale": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_impugnazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "scadenze_licenziamento": {
+  "data_impugnazione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_licenziamento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_rifiuto_conciliazione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "scadenze_multe": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_notifica": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo_ricorso": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "scadenze_societarie": {
+  "bilancio_differito": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "data_chiusura_esercizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "scarica_pdf_gazzetta": {
+  "data_pubblicazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "numero_gazzetta": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "serie": {
+   "default": "serie_generale",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "scorporo_iva": {
+  "aliquota": {
+   "default": 22,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "importo_ivato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "sfratto_morosita": {
+  "canone_mensile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "conduttore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_contratto": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "immobile": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "locatore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "mensilita_insolute": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  }
+ },
+ "soglie_organo_controllo_srl": {
+  "attivo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "attivo_precedente": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "bilancio_consolidato": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "controlla_societa_revisione": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "dipendenti": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "dipendenti_precedente": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "ricavi": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "ricavi_precedente": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "sollecito_pagamento": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "creditore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_contratto": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_scadenza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_sollecito": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "debitore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "importo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tasso_mora": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "sommario_gazzetta": {
+  "data_pubblicazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "numero_gazzetta": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "serie": {
+   "default": "serie_generale",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "spese_condominiali": {
+  "immobile_locato": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "importo_totale": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "millesimi_proprietario": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "piani_edificio": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "piano": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "somma_altezze_edificio": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_spesa": {
+   "default": "ordinaria",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "spese_mediazione": {
+  "esito": {
+   "default": "positivo",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "importo_tabella": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "mediazione_obbligatoria": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "momento": {
+   "default": "primo_incontro",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore_controversia": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "spese_trasferta_avvocati": {
+  "costo_albergo": {
+   "default": 0.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "km_distanza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "mezzo": {
+   "default": "auto",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "ore_assenza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "pedaggi_parcheggi": {
+   "default": 0.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "pernottamento": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "prezzo_carburante_litro": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "stato_server": {},
+ "storia_norma": {
+  "al": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "dal": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "formato": {
+   "default": "testo",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": [
+    "testo",
+    "json"
+   ]
+  },
+  "max_versioni": {
+   "default": 20,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "riferimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "tariffe_mediazione": {
+  "importo_tabella": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "mediazione_obbligatoria": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "valore_controversia": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "tassazione_atti": {
+  "contenuto": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "credito_soggetto_iva": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "decreto_sostitutivo": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "mediazione": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "prima_casa": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_atto": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "valore": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "valore_causa": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "tasso_alcolemico": {
+  "ore_trascorse": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "peso_kg": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "sesso": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "stomaco_pieno": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "unita_alcoliche": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "termini_183_190_cpc": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_udienza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sospensione_feriale": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "termini_deposito_atti_appello": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_notifica_citazione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_notifica_sentenza": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_pubblicazione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_udienza": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sospensione_feriale": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "termini_deposito_ctu": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_conferimento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "giorni_osservazioni": {
+   "default": 15,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_replica": {
+   "default": 15,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_termine": {
+   "default": 60,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sospensione_feriale": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "termini_esecuzioni": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_notifica_titolo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "termine_precetto_giorni": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "pignoramento_mobiliare",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "termini_memorie_repliche": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_udienza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sospensione_feriale": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "termini_procedimento_semplificato": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_udienza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "giorni_memoria": {
+   "default": 20,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_replica": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sospensione_feriale": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "termini_processuali_civili": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "data_udienza": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "giorni": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "sospensione_feriale": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_termine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "termini_separazione_divorzio": {
+  "data_evento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "test_crisi_impresa": {
+  "contributi_inps_anno_precedente": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "debiti_fornitori_non_scaduti": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "debiti_fornitori_scaduti_90gg": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "debiti_vs_attivo_pct": {
+   "default": 0.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "debito_ader": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "debito_inail": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "debito_inps": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "debito_iva_ade": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "dscr": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "esposizioni_scadute_pct": {
+   "default": 0.0,
+   "null": false,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "forma_giuridica": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "giorni_ritardo_ade": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_ritardo_ader": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_ritardo_inail": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "giorni_ritardo_inps": {
+   "default": 0,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "impresa_con_lavoratori": {
+   "default": true,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "monte_retribuzioni_mensile": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "retribuzioni_scadute_30gg": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "volume_affari_anno_precedente": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "number"
+   ],
+   "values": null
+  }
+ },
+ "testimonianza_scritta": {
+  "capitoli_prova": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "ordinanza_ammissione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "procedimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "teste": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ultime_deliberazioni_corte_conti": {
+  "max_risultati": {
+   "default": 5,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "sezione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ultime_delibere_consob": {
+  "argomento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": [
+    "",
+    "abusi_di_mercato",
+    "intermediari",
+    "emittenti",
+    "mercati",
+    "offerte_acquisto",
+    "offerte_vendita",
+    "gestione_collettiva",
+    "servizi_investimento",
+    "cripto_attivita",
+    "crowdfunding"
+   ]
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipologia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": [
+    "",
+    "delibere",
+    "comunicazioni",
+    "provvedimenti_urgenti",
+    "altre_decisioni",
+    "opa",
+    "appendice",
+    "tutti"
+   ]
+  }
+ },
+ "ultime_gazzette": {
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "serie": {
+   "default": "serie_generale",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ultime_pronunce": {
+  "archivio": {
+   "default": "tutti",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 5,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "sezione": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "solo_sezioni_unite": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_provvedimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ultime_pronunce_cost": {
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ultime_sentenze_cgue": {
+  "corte": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipo_documento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ultime_sentenze_tributarie": {
+  "ente": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipo_provvedimento": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ultimi_atti_anac": {
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipologia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ultimi_provvedimenti_amm": {
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "sede": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tipo": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "ultimi_provvedimenti_garante": {
+  "max_risultati": {
+   "default": 10,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipologia": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "valutazione_data_breach": {
+  "categorie_dati": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "dati_particolari": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "impatto": {
+   "default": "medio",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "misure_protezione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "array"
+   ],
+   "values": null
+  },
+  "n_interessati": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "tipo_violazione": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "variazioni_istat": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anno_fine": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "anno_inizio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  }
+ },
+ "verbale_mensile": {
+  "months": {
+   "default": 6,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  }
+ },
+ "verifica_anteriorita_marchio": {
+  "classi_nizza": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "max_risultati": {
+   "default": 50,
+   "null": false,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
+  "nome": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "uffici": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "verifica_citazioni": {
+  "archivio": {
+   "default": "tutti",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "citazioni": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "formato": {
+   "default": "markdown",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": [
+    "markdown",
+    "json"
+   ]
+  }
+ },
+ "verifica_dpa_fornitore": {
+  "dominio": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "nome_fornitore": {
+   "default": "",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "verifica_iban": {
+  "iban": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "verifica_mediazione_obbligatoria": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "materia": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "verifica_necessita_dpia": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "dati_biometrici": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "dati_genetici": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "dati_sensibili": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "impedimento_diritto": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "incrocio_dataset": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "larga_scala": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "monitoraggio_sistematico": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "nuove_tecnologie": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "profilazione": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "rapporto_di_lavoro": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "soggetti_vulnerabili": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "tipo_trattamento": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "trasferimento_extra_ue": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  },
+  "valutazione_scoring": {
+   "default": false,
+   "null": false,
+   "required": false,
+   "types": [
+    "boolean"
+   ],
+   "values": null
+  }
+ },
+ "verifica_partita_iva": {
+  "partita_iva": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "verifica_partita_iva_vies": {
+  "codice_paese": {
+   "default": "IT",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "partita_iva": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ },
+ "verifica_usura": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "tasso_applicato": {
+   "default": null,
+   "null": false,
+   "required": true,
+   "types": [
+    "number"
+   ],
+   "values": null
+  },
+  "tipo_operazione": {
+   "default": "mutuo_prima_casa",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "trimestre": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  }
+ }
+}

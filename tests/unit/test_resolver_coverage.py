@@ -94,6 +94,10 @@ class TestPreposizioniIniziali:
 DENOMINATI = [
     ("art. 18 Statuto dei lavoratori", "legge", "300"),
     ("art. 67 legge fallimentare", "regio decreto", "267"),
+    ("art. 1 legge cambiaria", "regio decreto", "1669"),
+    ("art. 63 l. camb.", "regio decreto", "1669"),
+    ("art. 31 legge assegni", "regio decreto", "1736"),
+    ("art. 31 legge sull'assegno", "regio decreto", "1736"),
     ("art. 2 legge sul procedimento amministrativo", "legge", "241"),
     ("art. 6 testo unico edilizia", "decreto del presidente della repubblica", "380"),
     ("art. 26 testo unico sicurezza sul lavoro", "decreto legislativo", "81"),

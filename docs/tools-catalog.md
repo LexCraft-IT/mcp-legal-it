@@ -158,7 +158,7 @@ descrizione di ogni tool.
 | `interessi_tasso_fisso` | `interessi_tasso_fisso(capitale: float, tasso_annuo: float, data_inizio: str, data_fine: str, tipo: str = "semplici")` | Interessi a tasso fisso personalizzato, semplici o composti. |
 | `calcolo_ammortamento` | `calcolo_ammortamento(capitale: float, tasso_annuo: float, durata_mesi: int, tipo: str = "francese")` | Piano di ammortamento (francese/italiano/americano) con tabella rate. |
 | `verifica_usura` | `verifica_usura(tasso_applicato: float, tipo_operazione: str = "mutuo_prima_casa", trimestre: str \| None = None)` | Verifica superamento soglia usura (TEGM + spread L. 108/1996). |
-| `interessi_acconti` | `interessi_acconti(capitale: float, data_inizio: str, acconti: list[dict], data_fine: str)` | Interessi su credito con defalco progressivo degli acconti versati. |
+| `interessi_acconti` | `interessi_acconti(capitale: float, data_inizio: str, acconti: list[dict], data_fine: str, imputazione: str = 'interessi', saggio: str = 'legale', data_domanda: str | None = None, contratto_ante_2013: bool | None = None)` | Interessi su credito con defalco progressivo degli acconti versati. |
 | `calcolo_maggior_danno` | `calcolo_maggior_danno(capitale: float, data_inizio: str, data_fine: str)` | Maggior danno da svalutazione monetaria (art. 1224 co. 2 c.c.). |
 | `interessi_corso_causa` | `interessi_corso_causa(capitale: float, data_citazione: str, data_sentenza: str, data_pagamento: str \| None = None)` | Interessi dalla citazione alla sentenza e al pagamento effettivo. |
 | `calcolo_surroga_mutuo` | `calcolo_surroga_mutuo(debito_residuo: float, rata_attuale: float, tasso_attuale: float, tasso_nuovo: float, mesi_residui: int)` | Convenienza della surroga mutuo: confronto rata e risparmio totale. |
@@ -620,7 +620,7 @@ descrizione di ogni tool.
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
-| `genera_procura_liti_docx` | `genera_procura_liti_docx(mandante_denominazione: str, mandante_sede: str, mandante_cf_piva: str, firmatario_nome: str, firmatario_cf: str, controparte: str, difensori: list[dict], domicilio_studio: str, pec: str, firmatario_qualifica: str = 'legale rappresentante', fax: str = '', luogo: str = 'Milano', data_documento: str = '')` | Genera la procura alle liti ex art. 83, co. 3, c.p.c. in DOCX pronto-firma (una pagina). |
+| `genera_procura_liti_docx` | `genera_procura_liti_docx(mandante_denominazione: str, mandante_sede: str, mandante_cf_piva: str, firmatario_nome: str, firmatario_cf: str, controparte: str, difensori: list[dict], domicilio_studio: str, pec: str, firmatario_qualifica: str = 'legale rappresentante', fax: str = '', luogo: str = 'Milano', data_documento: str = '', mandante_ente: bool | None = None)` | Genera la procura alle liti ex art. 83, co. 3, c.p.c. in DOCX pronto-firma (una o due pagine). |
 | `genera_quotazione_docx` | `genera_quotazione_docx(tipo: str, valore_causa: float, debitore: str, cliente_denominazione: str, cliente_indirizzo: str, difensori: list[str], livello: str = 'minimi', accettazione_denominazione: str = '', luogo: str = 'Milano', data_documento: str = '', contributo_unificato: float = -1, compenso_fase_introduttiva: float = 166, compenso_fase_trattazione: float = 284)` | Genera la lettera di quotazione compensi (D.M. 55/2014 agg. D.M. 147/2022) in DOCX. |
 
 ---

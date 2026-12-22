@@ -7,6 +7,9 @@ umask it is world-readable, and a directory another user created first (or a
 symlink they planted there) would receive the files. So the folder is made
 private to the user running the server, and a folder that belongs to someone
 else is refused rather than written into.
+
+`MCP_OUTPUT_DIR` chooses another folder (read once, at start). The same rules apply: it is
+created private, and an existing one is tightened to 0700.
 """
 
 from __future__ import annotations
@@ -15,8 +18,22 @@ import os
 import stat
 import tempfile
 
-#: Default folder of the generated files.
-OUTPUT_DIR = os.path.join(tempfile.gettempdir(), "mcp-legal-it")
+#: The folder chosen by the operator ("" or unset: the default one).
+ENV_DIR = "MCP_OUTPUT_DIR"
+
+
+def output_dir(environ: "os._Environ[str] | dict[str, str]" = os.environ) -> str:
+    """The folder of the generated files: `MCP_OUTPUT_DIR` made absolute, else the default."""
+    scelta = (environ.get(ENV_DIR) or "").strip()
+    if scelta:
+        return os.path.abspath(os.path.expanduser(scelta))
+    return os.path.join(tempfile.gettempdir(), "mcp-legal-it")
+
+
+#: Folder of the generated files.
+OUTPUT_DIR = output_dir()
+#: True when the operator chose it: nothing in it is ever cleaned up, it may hold other files.
+CARTELLA_SCELTA = bool((os.environ.get(ENV_DIR) or "").strip())
 
 
 class CartellaNonSicura(OSError):

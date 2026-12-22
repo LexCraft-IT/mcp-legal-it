@@ -567,9 +567,11 @@ Il plugin include hook che garantiscono l'accuratezza delle citazioni normative:
 | `MCP_HOST` | `0.0.0.0` | Bind address (solo http/sse) |
 | `MCP_PORT` | `8000` | Porta (solo http/sse) |
 | `LEGAL_PROFILE` | `full` | Profilo tool da caricare (un nome sconosciuto blocca l'avvio) |
+| `LEGAL_TOOLS` | *(tutti)* | Elenco di nomi separati da virgola: il server espone solo quegli strumenti, al posto del profilo. Un nome sconosciuto è ignorato e segnalato su stderr; se nessuno è valido il server non parte |
 | `LEGAL_PREVIGENTE` | `on` | `off` nasconde i tool a normativa previgente (tag `previgente`) |
 | `LEGAL_BROCARDI` | *(spento)* | `on` (anche `1`, `true`, `yes`) accende Brocardi; `off` (anche `0`, `false`, `no`) lo spegne anche per il codice; un altro valore vale come spento. Vedi [Brocardi (spento per default)](#brocardi-spento-per-default) |
 | `MCP_CACHE_DIR` | `~/.cache/mcp-legal-it` | Directory delle cache su disco: percorso assoluto (`~` ammesso); un percorso relativo è ignorato |
+| `MCP_OUTPUT_DIR` | `<temp>/mcp-legal-it` | Cartella dei documenti generati (atti, procure, quotazioni, report, PDF): creata privata; se esiste già, i permessi sono ristretti al solo utente (0700), quindi indicarne una dedicata |
 | `LEGAL_UPDATE_CHECK` | *(spento)* | `on` (anche `1`, `true`, `yes`): al più una volta al giorno chiede a GitHub l'ultima versione e la segnala nelle istruzioni del server e nel log di avvio, mai nelle risposte dei tool. Lo accende il `.mcpb` (si spegne dalle impostazioni dell'estensione in Claude Desktop); le altre installazioni controllano solo se lo si attiva espressamente |
 
 ### Profili disponibili

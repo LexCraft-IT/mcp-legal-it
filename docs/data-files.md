@@ -124,7 +124,7 @@ Tassi di interesse legale (art. 1284 c.c.) per anno, dal 2000 al 2026. Struttura
 }
 ```
 
-Fonte: D.M. MEF emesso ogni dicembre per l'anno successivo. Ultimo aggiornamento: D.M. 10/12/2025 (tasso 2026: 1,60%).
+Fonte: D.M. MEF emesso ogni dicembre per l'anno successivo. Ultimo aggiornamento: D.M. 14/12/2026 (tasso 2027: 3,40%; 2026: 1,60%).
 
 ---
 

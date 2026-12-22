@@ -53,11 +53,17 @@ def test_cu_static_notes_preserved():
 # --- interessi legali / mora ----------------------------------------------
 
 
-def test_interessi_current_rate_from_dataset():
+def test_interessi_current_rate_is_todays_not_the_tables_last(monkeypatch):
+    # The decree of 14 December 2026 fixes 3,40% from 1 January 2027: until then 1,60% is in force
+    monkeypatch.setenv("LEGAL_TODAY", "2026-12-22")
     out = res._render_interessi_legali()
-    legali = _load("tassi_legali.json")["tassi"]
-    ultimo = max(legali, key=lambda t: t["al"])
-    assert f"Tasso vigente: {res._pct(ultimo['tasso'])}%" in out
+    assert "Tasso vigente: 1,60% (dal 01/01/2026" in out
+    assert "Tasso già fissato: 3,40% (dal 01/01/2027" in out
+    monkeypatch.setenv("LEGAL_TODAY", "2027-01-02")
+    out = res._render_interessi_legali()
+    assert "Tasso vigente: 3,40% (dal 01/01/2027" in out and "già fissato" not in out
+    monkeypatch.setenv("LEGAL_TODAY", "2099-01-02")
+    assert "Tasso vigente: non in tabella" in res._render_interessi_legali()
 
 
 def test_interessi_table_covers_full_history():

@@ -130,6 +130,7 @@ romperebbe la registrazione dei tool senza preavviso.
 | [prompts-resources.md](prompts-resources.md) | 23 prompt guidati e 15 risorse statiche `legal://` |
 | [plugin.md](plugin.md) | Plugin Claude Code: 30 skill, 9 slash command, 6 agenti, hook, installazione |
 | [openai.md](openai.md) | Bundle OpenAI (Codex CLI / ChatGPT): 42 skill, AGENTS.md, config MCP, limiti |
+| [future-projects.md](future-projects.md) | Lavori rimandati a dopo la 3.0, con le verifiche da fare prima (in inglese) |
 | [data-files.md](data-files.md) | 24 file JSON dati: contenuto, fonte normativa, aggiornamento |
 | [testing.md](testing.md) | Strategia test, comandi, copertura, come aggiungere test |
 | [deployment.md](deployment.md) | install.py, setup manuale, Docker, variabili d'ambiente, troubleshooting |

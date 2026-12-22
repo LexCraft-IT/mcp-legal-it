@@ -115,3 +115,60 @@ def test_a_profile_does_not_trip_the_policy_drift_warning(tmp_path):
     env = {"LEGAL_PROFILE": "calcoli", "PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "LEGAL_CACHE": "off"}
     out = subprocess.run([sys.executable, "-c", SNIPPET], cwd=REPO, env=env, capture_output=True, text=True, check=True)
     assert "no longer registered" not in out.stderr, out.stderr[:300]
+
+
+@pytest.mark.parametrize("brocardi", ["on", "off"])
+def test_instructions_name_only_the_tools_of_the_profile(brocardi, tmp_path):
+    # #189: with Brocardi on, a reduced profile kept instructions that named hidden tools
+    codice = ("import asyncio, json, re\n"
+              "from mcp_legal_it import server as s\n"
+              "nomi = {t.name for t in asyncio.run(s.mcp.list_tools())}\n"
+              "citati = set(s._TOOL_NAME.findall(s.mcp.instructions)) & s._ALL_TOOL_NAMES\n"
+              "print(json.dumps([sorted(citati - nomi), 'profilo «fiscale»' in s.mcp.instructions]))\n")
+    env = {**os.environ, "LEGAL_PROFILE": "fiscale", "LEGAL_BROCARDI": brocardi, "HOME": str(tmp_path),
+           "USERPROFILE": str(tmp_path), "LEGAL_CACHE": "off", "PYTHONIOENCODING": "utf-8"}
+    out = subprocess.run([sys.executable, "-c", codice], cwd=REPO, env=env, capture_output=True, text=True,
+                         encoding="utf-8", check=True)
+    assert json.loads(out.stdout.strip().splitlines()[-1]) == [[], True]
+
+
+def _con_strumenti(valore: str, home: Path, **extra) -> subprocess.CompletedProcess:
+    env = {**os.environ, "LEGAL_TOOLS": valore, "HOME": str(home), "USERPROFILE": str(home), "LEGAL_CACHE": "off", **extra}
+    return subprocess.run([sys.executable, "-c", SNIPPET], cwd=REPO, env=env, capture_output=True, text=True,
+                          encoding="utf-8")
+
+
+def test_legal_tools_exposes_exactly_the_named_tools(tmp_path):
+    out = _con_strumenti("interessi_legali, codice_fiscale,non_esiste", tmp_path, LEGAL_PROFILE="penale")
+    assert out.returncode == 0, out.stderr
+    superficie = json.loads(out.stdout.strip().splitlines()[-1])
+    assert superficie["tools"] == ["codice_fiscale", "interessi_legali"]
+    assert superficie["prompts"] == 23
+    assert "non_esiste" in out.stderr
+
+
+def test_legal_tools_without_a_known_name_refuses_to_start(tmp_path):
+    out = _con_strumenti("non_esiste", tmp_path)
+    assert out.returncode != 0 and "LEGAL_TOOLS" in out.stderr
+
+
+def test_legal_tools_replaces_even_an_unknown_profile_and_says_so(tmp_path):
+    codice = ("import asyncio, json\nfrom mcp_legal_it.tools import varie\n"
+              "f = getattr(varie.stato_server, 'fn', varie.stato_server)\nprint(json.dumps(asyncio.run(f())))")
+    env = {**os.environ, "LEGAL_TOOLS": "stato_server,interessi_legali", "LEGAL_PROFILE": "nope", "HOME": str(tmp_path),
+           "USERPROFILE": str(tmp_path), "LEGAL_CACHE": "off", "PYTHONIOENCODING": "utf-8"}
+    out = subprocess.run([sys.executable, "-c", codice], cwd=REPO, env=env, capture_output=True, text=True,
+                         encoding="utf-8")
+    assert out.returncode == 0, out.stderr
+    stato = json.loads(out.stdout.strip().splitlines()[-1])
+    assert "LEGAL_TOOLS" in stato["profilo"] and stato["tools_attivi"] == 2
+
+
+def test_legal_tools_with_only_hidden_tools_refuses_to_start(tmp_path):
+    out = _con_strumenti("cerca_brocardi", tmp_path)
+    assert out.returncode != 0 and "LEGAL_TOOLS" in out.stderr
+
+
+def test_legal_tools_never_brings_brocardi_back(tmp_path):
+    out = _con_strumenti("cerca_brocardi,interessi_legali", tmp_path)
+    assert json.loads(out.stdout.strip().splitlines()[-1])["tools"] == ["interessi_legali"]

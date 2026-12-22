@@ -536,7 +536,8 @@ def qualita_testo(base: dict, act_info: "dict | None" = None, article: str = "")
             # «NON ANCORA ESISTENTE O VIGENTE»: the page's text is a notice, not the article.
             precisione = "INDICATIVO"
             avvisi.append(non_ancora_vigente(validita, data_rich))
-        elif data_rich and validita.get("request_in_window") is False:
+        elif (data_rich and validita.get("request_in_window") is False
+              and (base.get("rinvio") or {}).get("caso") != "A"):  # the version before a deferred one, said by its notice
             precisione = "INDICATIVO"
             avvisi.append(f"la pagina serve il testo in vigore dal {validita.get('valid_from') or '?'} al "
                           f"{validita.get('valid_to') or 'oggi'}, che non comprende il {data_rich}")

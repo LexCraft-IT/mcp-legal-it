@@ -417,7 +417,7 @@ def ravvedimento_operoso(
     della lett. b) e' il termine della dichiarazione dell'anno della violazione (31 ottobre
     dell'anno successivo, art. 2 D.P.R. 322/1998, persone fisiche e societa' di persone) e gli
     interessi seguono il tasso di ogni anno; senza data la soglia e' approssimata a 365 giorni
-    e gli interessi usano l'ultimo tasso. Le violazioni anteriori al 01/09/2024 (base 30%,
+    e gli interessi usano il tasso legale di oggi. Le violazioni anteriori al 01/09/2024 (base 30%,
     riduzioni previgenti) non sono calcolate: con `data_scadenza` anteriore il tool rifiuta.
     Non calcola le riduzioni b-ter) e seguenti (dopo lo schema d'atto o la constatazione).
 
@@ -467,7 +467,7 @@ def ravvedimento_operoso(
         oltre_termine = giorni_ritardo > 365
         avvertenze.append(
             "Senza data_scadenza la soglia della lett. b) e' approssimata a 365 giorni e gli "
-            "interessi usano l'ultimo tasso legale: indicare data_scadenza per il calcolo esatto"
+            "interessi usano il tasso legale di oggi: indicare data_scadenza per il calcolo esatto"
         )
 
     # Reduced sanction (art. 13 D.Lgs. 472/1997), kept as an exact fraction of the tax
@@ -497,11 +497,17 @@ def ravvedimento_operoso(
     # Legal interest, day by day (art. 13, c. 2, D.Lgs. 472/1997)
     if scadenza is not None:
         tot_int, segmenti = _interessi_legali_giorno_per_giorno(imposta_dovuta, scadenza, pagamento)
+        if pagamento.isoformat() > _TASSI_LEGALI[-1]["al"]:
+            avvertenze.append(f"Il saggio legale successivo al {_TASSI_LEGALI[-1]['al']} non e' ancora in tabella: per quei "
+                              "giorni gli interessi usano l'ultimo noto e vanno ricalcolati")
         interessi = _round_cent(tot_int)
         tasso_legale = segmenti[-1]["tasso_pct"] if segmenti else _TASSI_LEGALI[-1]["tasso"]
     else:
         segmenti = None
-        tasso_legale = _TASSI_LEGALI[-1]["tasso"]  # last known rate
+        # No dates: the rate in force today, never the table's last row, which from mid December
+        # is already next year's (3,40% of 2027, published on 15 December 2026).
+        oggi = _clock.today().isoformat()
+        tasso_legale = next((r["tasso"] for r in _TASSI_LEGALI if r["dal"] <= oggi <= r["al"]), _TASSI_LEGALI[-1]["tasso"])
         interessi = _round_cent(
             Fraction(str(imposta_dovuta)) * Fraction(str(tasso_legale)) / 100 * giorni_ritardo / 365
         )

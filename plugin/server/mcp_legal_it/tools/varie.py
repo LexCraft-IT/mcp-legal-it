@@ -1135,6 +1135,8 @@ async def stato_server() -> dict:
     active_names = sorted(t.name for t in active)
     pinned = os.environ.get(_clock.TODAY_ENV, "") or os.environ.get(_clock.NOW_ENV, "")
     profile = os.environ.get("LEGAL_PROFILE", "full").strip() or "full"
+    if os.environ.get("LEGAL_TOOLS", "").strip():
+        profile = "scelta per nome (LEGAL_TOOLS)"  # it replaces the profile
     return {
         "server": "mcp-legal-it",
         "versione": package_version(),
@@ -1162,6 +1164,6 @@ async def stato_server() -> dict:
         "fastmcp": fastmcp.__version__,
         "context_hint": {
             "bytes_stima_per_tool_nascosto": _BYTES_PER_TOOL_STIMA,
-            "nota": "il conteggio `tools_attivi` è la superficie del server standard dopo LEGAL_PROFILE e gli interruttori d'ambiente (LEGAL_PREVIGENTE, LEGAL_BROCARDI), scelti all'avvio; un server costruito con crea_server() può esporne un numero diverso",
+            "nota": "il conteggio `tools_attivi` è la superficie del server standard dopo LEGAL_PROFILE (o LEGAL_TOOLS) e gli interruttori d'ambiente (LEGAL_PREVIGENTE, LEGAL_BROCARDI), scelti all'avvio; un server costruito con crea_server() può esporne un numero diverso",
         },
     }
