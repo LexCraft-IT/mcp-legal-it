@@ -166,6 +166,25 @@ def test_no_acceptance_unlocks_a_year_the_table_does_not_have():
     assert r["errore"] == "dati_non_affidabili"
 
 
+@pytest.mark.parametrize("nome, argomenti", [
+    ("calcolo_irpef", {"reddito_complessivo": 52000}),            # expired table
+    ("interessi_legali", {"capitale": 1000, "data_inizio": "2024-01-01", "data_fine": "2024-12-31"}),  # in order
+    ("ricerca_codici_ateco", {"keyword": "avvocato"}),            # unverified table
+])
+def test_an_invented_grade_is_refused_and_never_reported_as_accepted(nome, argomenti):
+    r = _chiama("2027-02-01", {nome: {**argomenti, "accetta_precisione": "BOH"}})[nome]
+    assert "«BOH»" in r["errore"] and r["valori_ammessi"] == ["ESATTO", "INDICATIVO", "STIMATO"]
+    assert "accettata" not in str(r)
+
+
+def test_a_grade_in_lower_case_counts_and_a_blank_one_is_absent():
+    dati = {"keyword": "avvocato"}
+    minuscolo = _chiama("2026-12-15", {"ricerca_codici_ateco": {**dati, "accetta_precisione": "stimato"}})
+    assert "«" not in str(minuscolo["ricerca_codici_ateco"])[:200]
+    vuoto = _chiama("2026-12-15", {"ricerca_codici_ateco": {**dati, "accetta_precisione": ""}})
+    assert vuoto == _chiama("2026-12-15", {"ricerca_codici_ateco": dati})
+
+
 def test_the_default_year_says_it_is_no_longer_the_running_one():
     """`anno` defaults to 2026 for the whole 3.x series: from 2027 the answer has to say so."""
     chiamate = {n: ANNO_INDICATO[n][2] for n in ANNO_PREDEFINITO}

@@ -550,6 +550,25 @@ def _documented(doc: str) -> str:
     return "\n".join([*lines, "", "Args:", "    " + entry])
 
 
+def _consenso(kwargs: dict) -> tuple[str | None, dict | None]:
+    """The accepted grade taken out of `kwargs`, or the error for a word that is no grade.
+
+    An invented value must not travel to the answer as «accettata»: it would read as a
+    consent nobody defined. An empty string is a form field left blank, so it counts as absent.
+    """
+    valore = kwargs.pop(CONSENT_PARAM, None)
+    grado = str(valore).strip().upper() if valore is not None else ""
+    if not grado:
+        return None, None
+    if grado not in _precision.GRADI:
+        return None, {
+            "errore": f"{CONSENT_PARAM} non valida: «{valore}». Valori ammessi: "
+            + ", ".join(_precision.GRADI) + ".",
+            "valori_ammessi": list(_precision.GRADI),
+        }
+    return grado, None
+
+
 def sourced(*datasets: str, alternativa: str | None = None):
     """Declare which hand-maintained tables a tool reads, and say so in its answer.
 
@@ -581,7 +600,9 @@ def sourced(*datasets: str, alternativa: str | None = None):
             @wraps(fn)
             async def wrapper(*args, **kwargs):
                 fornita = _fornita(kwargs)
-                accettata = kwargs.pop(CONSENT_PARAM, None)
+                accettata, errore = _consenso(kwargs)
+                if errore:
+                    return errore
                 periodo = _Periodo()
                 token = _PERIODO.set(periodo)
                 try:
@@ -595,7 +616,9 @@ def sourced(*datasets: str, alternativa: str | None = None):
             @wraps(fn)
             def wrapper(*args, **kwargs):
                 fornita = _fornita(kwargs)
-                accettata = kwargs.pop(CONSENT_PARAM, None)
+                accettata, errore = _consenso(kwargs)
+                if errore:
+                    return errore
                 periodo = _Periodo()
                 token = _PERIODO.set(periodo)
                 try:

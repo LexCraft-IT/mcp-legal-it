@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `periodo_non_coperto` in `avvisi_dati`.
 - `fattura_enasarco` and `ricevuta_prestazione_occasionale` keep `anno=2026` as default for the 3.x series:
   from 2027 an answer for a past year says so in `avvertenza`.
+- **`accetta_precisione` takes only ESATTO, INDICATIVO or STIMATO.** An invented value was reported back as
+  accepted; it is now an error that lists the valid ones.
 - **The biological damage table has an end date.** The art. 139 amounts are revalued every year from April;
   from 1 September 2027, without the new decree, the three tools that use them warn.
 - `calcolo_tfr` for a year before 2024 says that the brackets applied are not those of that year;
