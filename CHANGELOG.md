@@ -15,6 +15,12 @@ described in those sections, not repeated here. Upgrading from 2.x:
 [`docs/migration/2.x-to-3.0.md`](docs/migration/2.x-to-3.0.md).
 
 ### Added
+- **Skill `collegamenti-atto`.** Builds the reading copy of a brief: one PDF with the brief and
+  every document it cites, each citation linked to the cited page with the passage highlighted.
+  Decisions come from `api.leggi_decisione`, Normattiva addresses from `api.leggi_riferimento`;
+  the spec is parsed, never executed. Claude Code only: left out of the OpenAI and claude.ai
+  bundles. Needs `uv`, `soffice`, and `tesseract` for scans; PyMuPDF (AGPL-3.0) is fetched at
+  run time, not distributed. Studio settings go in the `collegamenti` section of `studio.json`.
 - **Daily new-version notice in the `.mcpb` (LI-096).** Who installs the Claude Desktop extension
   by hand now learns when a newer stable release is out. With `LEGAL_UPDATE_CHECK=on` the server
   asks GitHub (`api.github.com`, `releases/latest`) at most once a day, with a generic User-Agent

@@ -22,7 +22,7 @@ projections:
     strip_frontmatter_keys: [tools, prompt, standalone-description]
     supports: [skills]
     merge_into_skills: [agents, commands]
-    exclude: [commands/digest, skills/cookie-audit, skills/esporta-documento]
+    exclude: [commands/digest, skills/cookie-audit, skills/esporta-documento, skills/collegamenti-atto]
     description_max_chars: 185
     out:
       skills: dist/openai/.agents/skills
@@ -32,6 +32,8 @@ packaging:
     from: claude-code
     # outside the plugin folder: these archives ship as release assets, not in the plugin
     out_dir: dist/web-skills
+    # its zips carry SKILL.md alone: a skill that is nothing without its scripts stays out
+    exclude: [skills/collegamenti-atto]
     description_max_chars: 200
     keep_frontmatter: [name, description]
     zip_member: "{name}/Skill.md"

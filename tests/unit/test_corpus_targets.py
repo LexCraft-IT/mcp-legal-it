@@ -129,13 +129,14 @@ def test_openai_projection_out_dir_is_under_dist():
 
 
 def test_openai_projection_exclude_list():
-    # openai projection explicitly excludes these three items from projection
+    # openai projection explicitly excludes these four items from projection
     # (/release is maintainer-only and lives in .claude/commands, outside the corpus).
     openai = tg.get_target(REPO, "openai")
     assert openai["exclude"] == [
         "commands/digest",
         "skills/cookie-audit",
         "skills/esporta-documento",
+        "skills/collegamenti-atto",
     ]
 
 

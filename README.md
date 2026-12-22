@@ -35,7 +35,7 @@ Un avvocato che usa Claude non dovrebbe cercare manualmente testi di legge, rica
 - **Corte dei conti** — deliberazioni e pareri delle sezioni di controllo: ricerca, testo integrale e link al PDF dalla banca dati ufficiale
 - **Calcoli giuridici** — interessi, rivalutazione ISTAT, parcelle, contributo unificato, IRPEF, successioni, danni e altro
 - **GDPR compliance** — informative, DPIA, DPA, registro trattamenti, data breach, sanzioni
-- **30 skill + 6 agenti** — workflow guidati per pareri, cause civili, sinistri, recupero crediti
+- **31 skill + 6 agenti** — workflow guidati per pareri, cause civili, sinistri, recupero crediti
 - **Legal Grounding Protocol** — hook che verificano che ogni norma citata sia supportata da `cite_law()`
 
 ---
@@ -114,7 +114,7 @@ Richiede `uv` e `git` (vedi sopra). Il primo avvio può essere lento: vedi la ta
 Ogni Release pubblica, oltre al `.mcpb`, anche `legal-it-plugin-X.Y.Z.zip` (generato da `scripts/build-plugin.sh`): una copia autonoma del **plugin per Claude Code** — skill, comandi, agenti, hook e codice del server — pensata per chi non può usare il marketplace (per esempio senza `git`). Si carica, per la sola sessione, con `claude --plugin-dir legal-it-plugin-X.Y.Z.zip` (accetta lo zip o la cartella estratta). Al primo avvio serve comunque la rete: `uv` scarica Python e le dipendenze. **Non** è un file da caricare in Claude Desktop (per quello c'è il `.mcpb`) né in claude.ai.
 
 
-Ogni Release pubblica anche `legal-it-skills-X.Y.Z.zip`: le 30 skill in formato `.zip`, una per file, da caricare su claude.ai (**Impostazioni → Funzionalità → Skill**). Senza il server MCP le skill che usano gli strumenti di Legal IT non hanno i dati: servono soprattutto come guida di metodo.
+Ogni Release pubblica anche `legal-it-skills-X.Y.Z.zip`: 30 delle 31 skill in formato `.zip`, una per file, da caricare su claude.ai (**Impostazioni → Funzionalità → Skill**). Senza il server MCP le skill che usano gli strumenti di Legal IT non hanno i dati: servono soprattutto come guida di metodo.
 
 ### Docker
 
@@ -240,7 +240,7 @@ I conteggi sono quelli di un'installazione standard, con Brocardi spento (vedi [
 
 ---
 
-## Skill — 30 workflow guidati
+## Skill — 31 workflow guidati
 
 Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude in base al contesto.
 
@@ -286,6 +286,7 @@ Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude in base a
 | `genera-atto` | Generazione atti legali — **100 modelli in 10 categorie** ([dettaglio sotto](#genera-atto--100-modelli-di-atti)) | `genera_modello_atto`, `lista_categorie_atti`, `cite_law` |
 | `redazione-contratto` | Supporto contrattuale: verifica norme, orientamenti di Cassazione (Brocardi se acceso), check privacy/DPA se necessario | `cite_law`, `cerca_giurisprudenza`, `analisi_base_giuridica`, `genera_dpa` |
 | `procure-quotazioni` | Procure alle liti e lettere di quotazione D.M. 55/2014 in serie da Excel di posizioni, con rilevamento fase (monitorio/esecuzione/opposizione) | `genera_procura_liti_docx`, `genera_quotazione_docx` |
+| `collegamenti-atto` | Copia di lettura di un atto: un PDF con l'atto e i documenti citati, ogni richiamo collegato alla pagina e al passo (solo Claude Code) | script della skill, API del server |
 | `esporta-documento` | Esporta in DOCX o PDF il documento prodotto (informative, DPA, DPIA, registro, notifica) | `genera_informativa_privacy`, `genera_dpa`, `genera_dpia`, `genera_registro_trattamenti`, `genera_notifica_data_breach` |
 
 ### Giurisprudenza specializzata

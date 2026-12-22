@@ -1,6 +1,6 @@
 # Claude Code Plugin — mcp-legal-it
 
-> Documentazione del plugin per Claude Code: 30 skills, 9 slash command, 6 agenti specializzati, hooks.
+> Documentazione del plugin per Claude Code: 31 skills, 9 slash command, 6 agenti specializzati, hooks.
 
 ## Indice
 
@@ -19,7 +19,7 @@
 
 Il plugin `legal-it` aggiunge a Claude Code:
 
-- **30 skills** invocabili con `/skill-name` — ogni skill orchestra una sequenza di tool MCP
+- **31 skills** invocabili con `/skill-name` — ogni skill orchestra una sequenza di tool MCP
 - **6 agenti** configurati come sub-agenti specializzati con istruzioni di sistema e tool preferiti
 - **9 slash command** (`/norma`, `/sentenza`, `/interessi`, `/scadenza`, `/privacy`, `/codice-fiscale`, `/digest`, `/dati`, `/verbale`)
 - **1 hook** automatico (`Stop`): gate deterministico sulle citazioni normative a fine risposta
@@ -32,7 +32,7 @@ Il plugin `legal-it` aggiunge a Claude Code:
   "plugins": [{
     "name": "legal-it",
     "source": "./plugin",
-    "description": "Plugin legale italiano completo: 233 tool di calcolo e ricerca, normativa (Normattiva/EUR-Lex/Gazzetta Ufficiale), giurisprudenza (Cassazione, Corte Costituzionale, CeRDEF tributario, TAR/CdS, CGUE, Corte dei conti), orientamenti e contrasti, recepimento UE→IT, verifica citazioni, CONSOB, compliance GDPR, diritto del lavoro, crisi d'impresa, societario, export DOCX/PDF. 30 skill, 9 slash command, 6 agenti specializzati."
+    "description": "Plugin legale italiano completo: 233 tool di calcolo e ricerca, normativa (Normattiva/EUR-Lex/Gazzetta Ufficiale), giurisprudenza (Cassazione, Corte Costituzionale, CeRDEF tributario, TAR/CdS, CGUE, Corte dei conti), orientamenti e contrasti, recepimento UE→IT, verifica citazioni, CONSOB, compliance GDPR, diritto del lavoro, crisi d'impresa, societario, export DOCX/PDF. 31 skill, 9 slash command, 6 agenti specializzati."
   }]
 }
 ```
@@ -72,7 +72,7 @@ Ogni skill è una directory con un file `SKILL.md` in formato frontmatter YAML +
 
 ## Skills — Workflow guidati
 
-### Tabella delle 30 skills
+### Tabella delle 31 skills
 
 Fonte: `content/skills/*/SKILL.md` (una directory per skill; `plugin/skills/` è una proiezione generata).
 
@@ -97,6 +97,7 @@ Fonte: `content/skills/*/SKILL.md` (una directory per skill; `plugin/skills/` è
 | `genera-atto` | "redigi atto", "prepara ricorso", "citazione", "precetto", "relata" | `genera_modello_atto`, `esporta_atto_docx`, `lista_categorie_atti` |
 | `esporta-documento` | "esporta in word", "salva in pdf", "genera docx" | `esporta_atto_docx` |
 | `procure-quotazioni` | "procure e quotazioni", "quotazioni monitori", "preventivi decreti ingiuntivi" | `genera_procura_liti_docx`, `genera_quotazione_docx` |
+| `collegamenti-atto` | "copia di lettura", "atto con i link ai documenti", "controlla le citazioni sui documenti" | script della skill + `mcp_legal_it.api` |
 | `analisi-fornitori` | "mastrino fornitori", "screening fornitori GDPR", "nomina responsabile art. 28" | `verifica_partita_iva_vies`, `genera_report_fornitori`, `genera_dpa` |
 | `cookie-audit` | "analisi cookie", "audit cookie", "banner consenso", "che cookie usa il sito", "pixel di Meta", "tracking pixel nelle newsletter", "mappatura strumenti di tracciamento" | browser + script della skill + `genera_informativa_cookie` |
 | `analisi-delibere-consob` | "delibere CONSOB", "provvedimenti mercati finanziari", "sanzioni CONSOB" | `cerca_delibere_consob`, `leggi_delibera_consob`, `cite_law` |
@@ -327,7 +328,7 @@ Verifica l'installazione:
 
 ```bash
 claude plugin list
-# → legal-it  v2.x.x  30 skills  6 agents
+# → legal-it  v2.x.x  31 skills  6 agents
 ```
 
 ### Utilizzo delle skills

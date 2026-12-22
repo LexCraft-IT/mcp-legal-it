@@ -1,6 +1,6 @@
 # legal-it — Plugin per il Diritto Italiano
 
-Plugin legale italiano per Claude Code e Claude Desktop: **233 tool** MCP (235 con Brocardi acceso), **30 skill**, **9 slash command**, **6 agenti specializzati** e **Legal Grounding Protocol**.
+Plugin legale italiano per Claude Code e Claude Desktop: **233 tool** MCP (235 con Brocardi acceso), **31 skill**, **9 slash command**, **6 agenti specializzati** e **Legal Grounding Protocol**.
 
 ## Installazione
 
@@ -116,7 +116,7 @@ Il plugin avvia automaticamente il server MCP locale — nessun server remoto ri
 | Recupero crediti seriale (DOCX) | 2 | `genera_procura_liti_docx`, `genera_quotazione_docx` |
 | Utilità e provenienza dei dati | 14 | `codice_fiscale`, `verifica_iban`, `verbale_mensile` |
 
-### Skill (30 workflow guidati)
+### Skill (31 workflow guidati)
 
 Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude.
 
@@ -149,6 +149,7 @@ Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude.
 | `redazione-contratto` | Supporto redazione contrattuale |
 | `genera-atto` | Generazione atti giudiziari (100 modelli) |
 | `procure-quotazioni` | Procure alle liti + quotazioni D.M. 55/2014 in serie (DOCX) |
+| `collegamenti-atto` | Copia di lettura di un atto: un PDF con l'atto e i documenti citati, ogni richiamo collegato alla pagina e al passo (solo Claude Code) |
 | `esporta-documento` | Esporta il lavoro in DOCX/PDF |
 | `analisi-delibere-consob` | Ricerca e analisi delibere CONSOB |
 | `novita-consob` | Ultime delibere CONSOB |
@@ -208,7 +209,7 @@ Calcola gli interessi di mora su un credito commerciale di 15.000 scaduto il 01/
 
 ## In English
 
-legal-it is a Claude Code plugin for Italian law: a local MCP server with 233 tools (235 with Brocardi switched on) (statutes from Normattiva and EUR-Lex, case law from the Italian Supreme Court, administrative courts, Constitutional Court and CJEU, legal calculations, GDPR documents), 30 skills, 9 commands and 6 agents. The server runs on the user's machine through `uv run --frozen` with the versions pinned in `server/uv.lock`, sends no telemetry, and contacts only the public sources listed under «Rete e dati», with the parameters of each query.
+legal-it is a Claude Code plugin for Italian law: a local MCP server with 233 tools (235 with Brocardi switched on) (statutes from Normattiva and EUR-Lex, case law from the Italian Supreme Court, administrative courts, Constitutional Court and CJEU, legal calculations, GDPR documents), 31 skills, 9 commands and 6 agents. The server runs on the user's machine through `uv run --frozen` with the versions pinned in `server/uv.lock`, sends no telemetry, and contacts only the public sources listed under «Rete e dati», with the parameters of each query.
 
 ## Licenza
 

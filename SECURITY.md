@@ -239,8 +239,11 @@ diffidenza, sempre. Ecco cosa contiene questo:
   ambiente del plugin, senza toccare il progetto dell'utente né usarne l'ambiente Python
   o la configurazione `uv`. Lo stesso vale per il pacchetto `.mcpb` e per la
   configurazione Codex, che partono dalla cartella del server.
-- Le 30 skill, i 9 comandi e i 6 agenti sono file markdown di istruzioni. Non eseguono nulla
-  da soli.
+- Le 31 skill, i 9 comandi e i 6 agenti sono file markdown di istruzioni. Non eseguono nulla
+  da soli. Tre skill portano script che Claude avvia quando le usi (`cookie-audit`,
+  `esporta-documento`, `collegamenti-atto`). Quelli di `collegamenti-atto` scaricano con `uv`
+  PyMuPDF (AGPL-3.0, non distribuito con il plugin) e Pillow, a versione fissa, e leggono la
+  mappa dei richiami senza eseguirla.
 
 ## Dipendere da un solo manutentore
 
