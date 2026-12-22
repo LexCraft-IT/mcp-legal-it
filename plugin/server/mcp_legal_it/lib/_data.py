@@ -240,14 +240,14 @@ def tabella_non_usata() -> None:
         stato.tabella_usata = False
 
 
-def voce_annuale(tabella: dict, anno: int) -> tuple[int, dict]:
+def voce_annuale(tabella: dict, anno: int, campo: str | None = None) -> tuple[int, dict]:
     """The row of `anno` in a yearly table, or the latest one, with its year.
 
     Falling back is safe only because the call is then flagged or refused by the
     table's vintage. The caller passes `load("<table>")`, which is the read both the
-    ledger and the audit recognise.
+    ledger and the audit recognise. `campo` leaves out the rows without that amount.
     """
-    anni = tabella["anni"]
+    anni = {a: voce for a, voce in tabella["anni"].items() if campo is None or campo in voce}
     chiave = str(anno) if str(anno) in anni else max(anni, key=int)
     return int(chiave), anni[chiave]
 
@@ -464,6 +464,9 @@ def _attach(
         accettata=accettata,
     )
     nota = grado.qualificatore if grado else ""
+    if esito.rifiuta and isinstance(result, dict) and "errore" in result:
+        # Nothing was computed: the caller has to correct the input, whatever the table's state.
+        return {**result, "dati_applicati": [vintage(d).to_line(segnala) for d in datasets]}
     if esito.esito != "piena":
         _precision.note(esito)
     if esito.rifiuta:

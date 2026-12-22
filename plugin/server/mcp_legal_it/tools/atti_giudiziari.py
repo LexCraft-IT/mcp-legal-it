@@ -11,7 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from pathlib import Path
 
-from mcp_legal_it.lib import _data
+from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 from mcp_legal_it.lib._data import sourced
@@ -409,10 +409,14 @@ def pignoramento_stipendio(
     if assegno_sociale_mensile is not None:
         anno_assegno, minimo_vitale = None, assegno_sociale_mensile
     else:
-        anno_assegno, voce = _data.voce_annuale(_data.load("inps_pensioni"), _data.anno_di_calcolo(None))
+        anno_assegno, voce = _data.voce_annuale(
+            _data.load("inps_pensioni"), _data.anno_di_calcolo(None), "assegno_sociale_mensile"
+        )
         minimo_vitale = voce["assegno_sociale_mensile"]
-        if not pensione:
-            _data.tabella_non_usata()  # the quota on a salary does not depend on the assegno sociale
+        if not pensione or stipendio_netto_mensile <= _MINIMO_IMPIGNORABILE_PENSIONI:
+            # The quota on a salary does not depend on the assegno sociale; a pension within the
+            # statutory minimum is exempt whatever that amount is.
+            _data.tabella_non_usata()
     impignorabile_pensioni = max(2 * minimo_vitale, _MINIMO_IMPIGNORABILE_PENSIONI)
     # Calcolo in Decimal: la base e' portata ai centesimi, cosi' 15,05 * 1/10 = 1,505 non
     # dipende dall'errore binario (15,0499...) e si arrotonda per eccesso a 1,51.
@@ -476,7 +480,7 @@ def pignoramento_stipendio(
         "descrizione": descrizione,
         "riferimento_normativo": "Art. 545 c.p.c. (co. 7 nel testo dell'art. 21-bis DL 115/2022 conv. L. 142/2022); art. 72-ter DPR 602/1973",
     }
-    if pensione and anno_assegno:
+    if anno_assegno and (pensione or anno_assegno != _clock.rome_day_unrecorded().year):
         result["avvertenza"] = (
             f"Minimo impignorabile calcolato sull'assegno sociale {anno_assegno}: "
             "per un altro anno passare `assegno_sociale_mensile` dalla circolare INPS."

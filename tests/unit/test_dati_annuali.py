@@ -56,14 +56,19 @@ def _chiama(giorno: str, chiamate: dict[str, dict]) -> dict[str, dict | str]:
     return out
 
 
-def _segnala(risposta: dict | str) -> bool:
-    """A refusal, a flagged table or an explicit warning; an input error is none of them."""
+#: Tools whose year argument defaults to a fixed year: the warning is about that year, not the table.
+ANNO_PREDEFINITO = ("fattura_enasarco", "ricevuta_prestazione_occasionale")
+
+
+def _segnala(nome: str, risposta: dict | str) -> bool:
+    """A refusal or a flagged table. An `avvertenza` counts only for the two tools above: others
+    carry one whatever the date, and it would hide a stale figure."""
     if isinstance(risposta, str):
         return "PERIODO SCADUTO" in risposta
     return (
         risposta.get("errore") in ("dati_non_affidabili", "disciplina_non_applicabile")
         or bool(risposta.get("avvisi_dati"))
-        or bool(risposta.get("avvertenza"))
+        or (nome in ANNO_PREDEFINITO and bool(risposta.get("avvertenza")))
     )
 
 
@@ -71,8 +76,26 @@ def test_every_yearly_tool_refuses_or_warns_once_its_table_has_ended():
     per_nome = {t["name"]: t for t in tools()}
     chiamate = {n: ARGOMENTI.get(n) or arguments_for(per_nome[n]) for n in ANNUALI}
     risposte = _chiama(OLTRE.isoformat(), chiamate)
-    muti = {n: str(risposte.get(n))[:200] for n in ANNUALI if not _segnala(risposte.get(n, {}))}
+    muti = {n: str(risposte.get(n))[:200] for n in ANNUALI if not _segnala(n, risposte.get(n, {}))}
     assert not muti, f"answer after {OLTRE} with no refusal and no warning: {muti}"
+
+
+@pytest.mark.parametrize("tabella, chiave", [
+    ("assegno_unico", "anni"), ("enasarco_limiti", "anni"), ("inps_occasionali", "anni"),
+    ("inps_pensioni", "anni"), ("inps_parametri", "anni"), ("irpef_scaglioni", "scaglioni_per_anno")])
+def test_the_covered_period_is_the_last_year_of_the_table(tabella, chiave):
+    """Moving `copre_fino_a` without adding the year would bring the old amounts back in silence."""
+    anni = _data._read(tabella)[chiave]
+    assert PERIODICHE[tabella].copre_fino_a.isoformat() == f"{max(anni, key=int)}-12-31"
+    if tabella == "inps_pensioni":
+        assert {"trattamento_minimo_annuo", "assegno_sociale_mensile"} <= set(anni[max(anni)])
+
+
+def test_every_table_with_yearly_rows_is_checked_above():
+    con_anni = {n for n in _data.all_datasets()
+                if isinstance(t := _data._read(n), dict) and ("anni" in t or "scaglioni_per_anno" in t)}
+    assert con_anni == {"assegno_unico", "enasarco_limiti", "inps_occasionali", "inps_pensioni",
+                        "inps_parametri", "irpef_scaglioni"}
 
 
 #: tool -> (table, year argument, other arguments, whether it refuses).
@@ -134,7 +157,7 @@ def test_no_acceptance_unlocks_a_year_the_table_does_not_have():
 
 def test_the_default_year_says_it_is_no_longer_the_running_one():
     """`anno` defaults to 2026 for the whole 3.x series: from 2027 the answer has to say so."""
-    chiamate = {n: ANNO_INDICATO[n][2] for n in ("fattura_enasarco", "ricevuta_prestazione_occasionale")}
+    chiamate = {n: ANNO_INDICATO[n][2] for n in ANNO_PREDEFINITO}
     assert all("avvertenza" not in r for r in _chiama("2026-12-31", chiamate).values())
     for nome, r in _chiama("2027-01-01", chiamate).items():
         assert "2026" in r["avvertenza"] and "anno: 2027" in r["avvertenza"], nome
@@ -145,6 +168,25 @@ def test_a_result_that_does_not_read_the_yearly_figure_is_not_withheld():
                 "pensione_reversibilita": {"pensione_de_cuius": 20000, "beneficiari": {"coniuge": True}}}
     for nome, r in _chiama(OLTRE.isoformat(), chiamate).items():
         assert "errore" not in r and "avvisi_dati" not in r, nome
+
+
+def test_a_pension_garnishment_is_refused_only_when_the_amount_matters():
+    base = ARGOMENTI["pignoramento_stipendio"]
+
+    def prova(**extra):
+        return _chiama(OLTRE.isoformat(), {"pignoramento_stipendio": {**base, **extra}})["pignoramento_stipendio"]
+
+    assert prova()["errore"] == "dati_non_affidabili"
+    assert prova(stipendio_netto_mensile=900.0)["importo_pignorabile"] == 0
+    assert "tipo_credito non riconosciuto" in prova(tipo_credito="x")["errore"]
+    # The salary's quota stands; the old assegno sociale shown next to it is named as such.
+    stipendio = prova(pensione=False)
+    assert stipendio["importo_pignorabile"] == 300.0 and "2026" in stipendio["avvertenza"]
+
+
+def test_a_clock_before_the_first_assegno_sociale_does_not_crash():
+    r = _chiama("2025-06-10", {"pignoramento_stipendio": {"stipendio_netto_mensile": 1500}})
+    assert r["pignoramento_stipendio"]["importo_pignorabile"] == 300.0
 
 
 def test_the_callers_own_assegno_sociale_unlocks_the_pension_garnishment():
