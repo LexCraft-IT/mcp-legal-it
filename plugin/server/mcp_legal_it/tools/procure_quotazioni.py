@@ -107,28 +107,49 @@ _FORME_FIRMATARIO = {
 
 def _genere(cf: str = "") -> str:
     """Return "M" or "F" from the codice fiscale of a natural person, "M" when it does not say."""
-    codice = (cf or "").strip().upper()
-    if _CF_PERSONA_FISICA.match(codice):
-        return "F" if int(codice[9:11].translate(_OMOCODIA)) > 40 else "M"
-    return "M"
+    codici = _codici_persona(cf)
+    return "F" if codici and int(codici[0][9:11].translate(_OMOCODIA)) > 40 else "M"
 
 
-#: Names that say the mandante is a company or another body, never a natural person.
-_FORMA_ENTE = re.compile(
+#: A legal form that closes the name: «Esempio S.r.l.», «Alfa S.p.A. in liquidazione». Only at the
+#: end: «Bellezza & Spa di Anna Rossi» and «Bar SS. Trinità» are the businesses of a person.
+_FORMA_IN_CODA = re.compile(
     r"(?<!\w)(?:s\.?\s?r\.?\s?l\.?(?:\s?s\.?)?|s\.?\s?p\.?\s?a\.?|s\.?\s?a\.?\s?p\.?\s?a\.?|s\.?\s?n\.?\s?c\.?|s\.?\s?a\.?\s?s\.?"
-    r"|s\.?\s?t\.?\s?p\.?|s\.?\s?t\.?\s?a\.?|s\.?\s?s\.?|soc\.?\s?coop\.?|società|cooperativa|consorzio|associazione|fondazione"
-    r"|condominio|comune di|provincia di|regione|ente)(?!\w)", re.IGNORECASE)
+    r"|s\.?\s?c\.?\s?(?:a\.?\s?)?(?:r\.?\s?l\.?|p\.?\s?a\.?)|soc\.?\s?coop\.?(?:\s+a\s+r\.?\s?l\.?|\s+p\.?\s?a\.?)?"
+    r"|società\s+(?:cooperativa|semplice|consortile)(?:\s+a\s+r\.?\s?l\.?|\s+per\s+azioni)?"
+    r"|società\s+(?:per\s+azioni|a\s+responsabilità\s+limitata))"
+    r"(?:\s*[-,(]?\s*(?:in\s+liquidazione|in\s+concordato\s+preventivo|unipersonale|a\s+socio\s+unico|con\s+socio\s+unico"
+    r"|società\s+benefit|s\.?\s?t\.?\s?[ap]\.?)\s*\)?)*\s*$", re.IGNORECASE)
+#: A word that opens the name of a body: «Condominio di via Roma 1», «Comune di Milano».
+_ENTE_IN_TESTA = re.compile(
+    r"^\s*(?:condominio|supercondominio|comune\s+di|provincia\s+di|regione|fondazione|associazione|consorzio"
+    r"|cooperativa|società\s+cooperativa)\s+\S", re.IGNORECASE)
+
+
+def _codici_persona(testo: str) -> list[str]:
+    """The codici fiscali of natural persons in *testo*, whatever is written around or between them."""
+    return [c for c in re.findall(r"(?=([A-Z]{6}[0-9A-Z]{10}))", re.sub(r"[^A-Z0-9]", "", (testo or "").upper()))
+            if _CF_PERSONA_FISICA.match(c)]
+
+
+def _parole(nome: str) -> list[str]:
+    """The words of a name in any order: «Rossi Mario» is «Mario Rossi»."""
+    return sorted(nome.casefold().split())
 
 
 def _mandante_ente(denominazione: str, cf_piva: str) -> "bool | None":
     """Whether the mandante is a company or body, from the data given; None when they do not say.
 
-    The codice fiscale of a natural person says no (also for an impresa individuale); a legal form
-    in the name says yes. Neither, or both, is not certain: eleven digits alone may be the partita
-    IVA of a person.
+    A legal form at the end of the name, or the word that opens a body's name, says yes; the
+    codice fiscale of a natural person says no (also for an impresa individuale). Anything else is
+    asked: eleven digits alone may be a person's partita IVA, and a personal code next to a
+    name with «associat…» or «società» may be the legal representative's.
     """
-    persona = any(_CF_PERSONA_FISICA.match(t) for t in re.split(r"[^A-Z0-9]+", (cf_piva or "").upper()))
-    ente = bool(_FORMA_ENTE.search(denominazione or ""))
+    nome = denominazione or ""
+    persona = bool(_codici_persona(cf_piva))
+    ente = bool(_FORMA_IN_CODA.search(nome) or _ENTE_IN_TESTA.search(nome))
+    if persona and re.search(r"\b(?:associat[aeio]|associazione|società)\b", nome, re.IGNORECASE):
+        return None
     return None if persona == ente else ente
 
 
@@ -332,10 +353,11 @@ def genera_procura_liti_docx(
     forme = _forme_difensori(difensori)
     firmatario = _FORME_FIRMATARIO[_genere(firmatario_cf)]
 
-    nome = " ".join(firmatario_nome.split()).casefold()
-    if not mandante_ente and " ".join(mandante_denominazione.split()).casefold() == nome:
+    if not mandante_ente and _parole(mandante_denominazione) == _parole(firmatario_nome):
         # A natural person signing for themselves represents nobody and has no registered office.
-        par(f"{firmatario['sottoscritto']} {firmatario_nome} (Cod. Fisc. {firmatario_cf}), residente in {mandante_sede},")
+        piva = re.search(r"(?<!\d)\d{11}(?!\d)", mandante_cf_piva)
+        par(f"{firmatario['sottoscritto']} {firmatario_nome} (Cod. Fisc. {firmatario_cf}), residente in {mandante_sede},"
+            + (f" Partita IVA {piva.group(0)}," if piva else ""))
     else:
         par(
             f"{firmatario['sottoscritto']} {firmatario_nome} (Cod. Fisc. {firmatario_cf}), nella sua qualità di "

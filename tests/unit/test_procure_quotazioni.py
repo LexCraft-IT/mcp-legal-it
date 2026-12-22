@@ -182,9 +182,25 @@ class TestGeneraProcuraLitiDocx:
         ("Officina Rossi di Mario Rossi", "C.F. RSSMRA70A01F205X, P.IVA 01234567890", False),
         ("Officina Rossi", "01234567890", None), ("Rossi S.r.l.", "RSSMRA70A01F205X", None),
         ("Sara Spagnoli", "01234567890", None),
+        # businesses of a person whose name holds a sigla or a word of the bodies: asked, never assumed
+        ("Bellezza & Spa di Anna Rossi", "01234567890", None), ("Bar SS. Trinità", "01234567890", None),
+        ("Distributore S.S. 106 di Rossi Mario", "01234567890", None), ("Mario Regione", "01234567890", None),
+        ("Hotel Sta. Lucia di Anna Rossi", "01234567890", None), ("Trattoria La Regione", "01234567890", None),
+        ("Alfa S.p.A. in liquidazione", "01234567890", True), ("Beta S.r.l. - società benefit", "01234567890", True),
+        ("Alfa S.c.a r.l.", "01234567890", True), ("Comune di Milano", "01199250158", True),
+        # the legal representative's code in the field
+        ("Alfa S.c.a.r.l.", "01234567890 - l.r. RSSMRA70A01F205X", None),
+        ("Studio Legale Associato Rossi e Verdi", "01234567890, legale rappresentante RSSMRA70A01F205X", None),
     ])
     def test_mandante_ente_solo_se_certo(self, nome, cf, atteso):
         assert _mod._mandante_ente(nome, cf) is atteso
+
+    def test_persona_con_nome_invertito_e_partita_iva(self):
+        kwargs = {**_PROCURA_KWARGS, "mandante_denominazione": "Rossi Mario", "firmatario_nome": "Mario Rossi",
+                  "firmatario_cf": "RSSMRA70A01F205X", "mandante_cf_piva": "RSSMRA70A01F205X, P.IVA 01234567890"}
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **kwargs))
+        assert "residente in" in testo and "Partita IVA 01234567890," in testo
+        assert "legale rappresentante di Rossi Mario" not in testo
 
     def test_dato_incerto_si_chiede(self):
         dubbio = {**_PROCURA_KWARGS, "mandante_denominazione": "Officina Rossi", "mandante_cf_piva": "01234567890"}
@@ -208,6 +224,10 @@ class TestGenere:
         assert _mod._genere("VRDPLA75B02F205Z") == "M"
         assert _mod._genere("BNCGLI80A41F205Y") == "F"
         assert _mod._genere("bncgli80a41f205y ") == "F"
+
+    def test_codice_con_spazi_o_prefisso(self):
+        assert _mod._genere("RSS NNA 70A41 F205X") == "F"
+        assert _mod._genere("C.F. RSSNNA70A41F205X") == "F"
 
     def test_omocodia(self):
         # day digits replaced by omocodia letters: Q = 4, M = 1 -> 41
