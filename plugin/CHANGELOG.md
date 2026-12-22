@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **`tassazione_atti`: conciliation records up to 51.645,69 euro are exempt** (art. 9 co. 9 L. 488/1999; from
+  2027 note IV to art. 8 of the new tariffa, 51.646). The tool charged 3%, or the rate of the transfer.
 - **Yearly figures no longer outlive their year in silence.** `assegno_unico`, `fattura_enasarco`,
   `ricevuta_prestazione_occasionale`, `pensione_reversibilita` and `pignoramento_stipendio` had the amounts of
   2026 in the code and would have gone on using them from 1 January 2027. They are now in tables with an end
@@ -29,6 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Default interest of the first half of 2027: 10,90%** (ECB 2,90%, in force from 23 December 2026).
 - `assegno_unico` takes an optional `anno`.
+- **The testo unico of registration tax (D.Lgs. 123/2025) from 1 January 2027.** `imposte_compravendita`,
+  `imposta_registro_locazioni`, `tassazione_atti` and `costi_costituzione` refused from that day; they now apply
+  and cite it. Rates and fixed amounts, read in the annexed tariffa and in D.Lgs. 141/2026, are the same.
+  `imposte_successione`, which went on citing the abrogated D.Lgs. 346/1990, follows the same date.
+- **`calcolo_usufrutto` takes the year of the deed or of the opening of the succession (`anno`).** The
+  coefficients of 2026 stay available for those; 2027 is refused until the MEF decree is out.
 - `tests/unit/test_dati_annuali.py`: every tool reading a periodic table is called past its end and must refuse
   or warn; a yearly figure written in the code fails the suite.
 

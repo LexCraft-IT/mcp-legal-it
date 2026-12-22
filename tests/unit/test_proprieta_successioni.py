@@ -708,6 +708,10 @@ class TestCedolareSecca:
 
 class TestImpostaRegistroLocazioni:
 
+    @pytest.fixture(autouse=True)
+    def _oggi(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_TODAY", "2026-12-15")  # the discount follows the legal rate of the day
+
     def test_contratto_libero_2_pct(self):
         # 10000 * 2% = 200, > minimo 67 → imposta prima annualità = 200
         r = _call("imposta_registro_locazioni", canone_annuo=10000, durata_anni=4, tipo_contratto="libero")

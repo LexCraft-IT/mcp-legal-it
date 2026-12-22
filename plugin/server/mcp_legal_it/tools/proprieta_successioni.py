@@ -2,21 +2,25 @@
 compravendita immobiliare (DPR 131/1986), usufrutto, cedolare secca, spese condominiali."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 from mcp_legal_it.lib._data import sourced
-from mcp_legal_it.lib._transizione import DPR_131_1986, transitoria
+from mcp_legal_it.lib._transizione import (
+    DLGS_346_1990,
+    DPR_131_1986,
+    DPR_131_1986_LOCAZIONI,
+    DPR_131_1986_USUFRUTTO,
+    transitoria,
+)
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
 
 with open(_DATA / "imposte_successione.json", encoding="utf-8") as f:
     _SUCCESSIONE = json.load(f)
-
-with open(_DATA / "usufrutto_coefficienti.json", encoding="utf-8") as f:
-    _USUFRUTTO = json.load(f)
 
 with open(_DATA / "tassi_legali.json", encoding="utf-8") as f:
     _TASSI_LEGALI_REGISTRO: list[dict] = json.load(f)["tassi"]
@@ -131,6 +135,7 @@ def calcolo_eredita(
 
 
 @mcp.tool(tags={"calcolo", "proprieta"})
+@transitoria(DLGS_346_1990)
 @sourced("imposte_successione", alternativa="aliquote_franchigie")
 def imposte_successione(
     valore_beni: float,
@@ -140,7 +145,8 @@ def imposte_successione(
     aliquote_franchigie: list[dict] | None = None,
 ) -> dict:
     """Calcola imposta di successione con franchigie, aliquote e imposte ipocatastali.
-    Vigenza: D.Lgs. 346/1990 (TU successioni e donazioni); aliquote: 4% (linea retta), 6% (fratelli/altri parenti), 8% (estranei).
+    Vigenza: successioni aperte fino al 31/12/2026: D.Lgs. 346/1990 e 347/1990; dal 1/1/2027 testo unico D.Lgs. 123/2025
+    (artt. 79, 84 e 93, allegato 2), con le stesse misure; aliquote: 4% (linea retta), 6% (fratelli/altri parenti), 8% (estranei).
     Franchigie: €1.000.000 (coniuge/figli), €100.000 (fratelli), €0 (altri).
     Precisione: ESATTO (aliquote e franchigie di legge vigenti).
 
@@ -199,32 +205,43 @@ def imposte_successione(
     else:
         result["totale_imposte"] = imposta
 
-    result["riferimento_normativo"] = "TU 346/1990 — Imposta sulle successioni e donazioni"
+    result["riferimento_normativo"] = DLGS_346_1990.norma(
+        "TU 346/1990 — Imposta sulle successioni e donazioni",
+        "D.Lgs. 123/2025, art. 93 (imposta sulle successioni); art. 79 e allegato 2, Tariffa art. 1 (ipotecaria e catastale)",
+    )
     return result
 
 
 @mcp.tool(tags={"calcolo", "proprieta"})
-@transitoria(DPR_131_1986)
+@transitoria(DPR_131_1986_USUFRUTTO, anno="anno")
 @sourced("usufrutto_coefficienti")
 def calcolo_usufrutto(
     valore_piena_proprieta: float,
     eta_usufruttuario: int,
+    anno: int | None = None,
 ) -> dict:
     """Calcola valore dell'usufrutto e della nuda proprietà in base all'età dell'usufruttuario.
-    Vigenza: DPR 131/1986 — Prospetto coefficienti usufrutto (aggiornato periodicamente).
+    Vigenza: fino al 31/12/2026 DPR 131/1986, artt. 46 e 48; dal 1/1/2027 testo unico D.Lgs. 123/2025, artt. 50, 52 e 102.
+    I coefficienti sono quelli dell'anno dell'atto o dell'apertura della successione (decreto MEF di fine dicembre).
     Precisione: ESATTO (coefficienti tabellari ufficiali dell'Agenzia delle Entrate).
 
     Args:
         valore_piena_proprieta: Valore della piena proprietà in euro (€)
         eta_usufruttuario: Età dell'usufruttuario in anni compiuti (0-120)
+        anno: Anno dell'atto o dell'apertura della successione (default: anno corrente; in tabella: 2026).
+              Un anno non in tabella viene rifiutato
     """
     if valore_piena_proprieta <= 0:
         return {"errore": "valore_piena_proprieta deve essere positivo"}
 
-    tasso_legale = _USUFRUTTO["tasso_legale"]
+    richiesto = _data.anno_di_calcolo(anno)
+    anno_tabella, prospetto = _data.voce_annuale(_data.load("usufrutto_coefficienti"), richiesto)
+    if richiesto < anno_tabella:
+        return {"errore": f"anno {richiesto} non in tabella: i coefficienti disponibili partono dal {anno_tabella}"}
+    tasso_legale = prospetto["tasso_legale"]
     coefficiente = None
 
-    for fascia in _USUFRUTTO["coefficienti"]:
+    for fascia in prospetto["coefficienti"]:
         if fascia["eta_min"] <= eta_usufruttuario <= fascia["eta_max"]:
             coefficiente = fascia["coefficiente"]
             break
@@ -246,7 +263,12 @@ def calcolo_usufrutto(
         "valore_nuda_proprieta": valore_nuda_proprieta,
         "percentuale_usufrutto": round(valore_usufrutto / valore_piena_proprieta * 100, 2),
         "percentuale_nuda_proprieta": round(valore_nuda_proprieta / valore_piena_proprieta * 100, 2),
-        "riferimento_normativo": "DPR 131/1986 — Prospetto coefficienti usufrutto",
+        "anno_coefficienti": anno_tabella,
+        "riferimento_normativo": DPR_131_1986_USUFRUTTO.norma(
+            "DPR 131/1986 — Prospetto coefficienti usufrutto",
+            "D.Lgs. 123/2025, artt. 50 e 52, allegato 4 — Prospetto dei coefficienti",
+            date(anno_tabella, 12, 31),
+        ),
     }
 
 
@@ -343,6 +365,7 @@ def imposte_compravendita(
     """Calcola imposte per acquisto immobile: registro, ipotecaria, catastale e IVA.
     Se da_costruttore=True si applica IVA (4%, 10% o 22%); altrimenti imposta di registro (2% o 9%).
     Vigenza: DPR 131/1986 — TU Imposta di registro (art. 1 Tariffa I e nota II-bis, come modificati dall'art. 10 D.Lgs. 23/2011, dal 1/1/2014); DPR 633/1972 (IVA). Verificata al 2026-09-29.
+    Dal 1/1/2027 testo unico D.Lgs. 123/2025, allegato 1, Tariffa parte I, art. 1 e nota I, e D.Lgs. 10/2026 (IVA): stesse aliquote e stessi minimi.
     Le abitazioni di lusso (A/1, A/8, A/9) non godono mai dell'aliquota prima casa: registro 9% anche con prima_casa=True.
     Non sono inclusi l'imposta di bollo e le tasse ipotecarie/tributi catastali dovuti negli atti soggetti a IVA (nelle vendite tra privati ne e' esente ex art. 10 co. 3 D.Lgs. 23/2011); non gestisce le cessioni di immobili strumentali da impresa (ipotecaria 3%, catastale 1%).
     Precisione: INDICATIVO (totale_imposte esclude bollo e tasse ipotecarie delle vendite con IVA; base prezzo-valore dipende dalla rendita).
@@ -422,7 +445,14 @@ def imposte_compravendita(
         "prima_casa": prima_casa,
         "da_costruttore": da_costruttore,
         **imposte,
-        "riferimento_normativo": "DPR 131/1986 — TU Imposta di registro",
+        "riferimento_normativo": DPR_131_1986.norma(
+            "DPR 131/1986 — TU Imposta di registro",
+            # A sale with VAT pays the three fixed amounts, not the rates of art. 1 Tariffa I.
+            "D.Lgs. 10/2026 (IVA); D.Lgs. 123/2025, art. 44 co. 1 e allegato 1, Tariffa parte I, art. 12 (registro); "
+            "art. 79 co. 2 (catastale); allegato 2, Tariffa art. 1, nota (ipotecaria)"
+            if da_costruttore
+            else "D.Lgs. 123/2025, allegato 1, Tariffa parte I, art. 1 e nota I",
+        ),
     }
 
 
@@ -875,7 +905,7 @@ def cedolare_secca(
 
 
 @mcp.tool(tags={"calcolo", "proprieta"})
-@transitoria(DPR_131_1986)
+@transitoria(DPR_131_1986_LOCAZIONI)
 @sourced("tassi_legali")
 def imposta_registro_locazioni(
     canone_annuo: float,
@@ -888,8 +918,8 @@ def imposta_registro_locazioni(
     del canone (art. 8 c. 1 L. 431/1998), cioè 1,4% effettivo; minimo €67 sulla prima annualità.
     Pagando per l'intera durata l'imposta è ridotta di una percentuale pari alla metà del tasso di interesse
     legale per il numero delle annualità (nota all'art. 5 della Tariffa, parte prima, DPR 131/1986).
-    Vigenza: art. 5 Tariffa parte I e art. 17 c. 3 DPR 131/1986 (dal 1/1/2027 art. 21 c. 3 del testo unico, D.Lgs.
-    123/2025); art. 8 c. 1 L. 431/1998. Aggiornata al 2026-09-29.
+    Vigenza: art. 5 Tariffa parte I e art. 17 c. 3 DPR 131/1986 (dal 1/1/2027 art. 21 c. 3 e allegato 1, Tariffa parte I,
+    art. 5 e note I e II del testo unico, D.Lgs. 123/2025: stesse misure); art. 8 c. 1 L. 431/1998. Aggiornata al 2026-09-29.
     Precisione: ESATTO (aliquote, base del 70%, minimo e sconto di legge; importi non arrotondati all'euro,
     l'arrotondamento del versamento in F24 non è applicato)
 
@@ -938,7 +968,10 @@ def imposta_registro_locazioni(
         "sconto_intera_durata": sconto,
         "minimo_applicato": prima_registrazione and imposta_annua < minimo,
         "nota": "Imposta a carico 50% locatore e 50% conduttore (salvo patto contrario)" if tipo == "libero" else "Canone concordato: 2% sul 70% del canone (art. 8 c. 1 L. 431/1998), 1,4% effettivo",
-        "riferimento_normativo": "DPR 131/1986 art. 5 Tariffa Parte I (dal 1/1/2027 D.Lgs. 123/2025); art. 8 L. 431/1998 — Imposta registro locazioni",
+        "riferimento_normativo": DPR_131_1986.norma(
+            "DPR 131/1986 art. 5 Tariffa Parte I",
+            "D.Lgs. 123/2025 art. 21 e allegato 1, Tariffa parte I, art. 5",
+        ) + "; art. 8 L. 431/1998 — Imposta registro locazioni",
     }
 
 

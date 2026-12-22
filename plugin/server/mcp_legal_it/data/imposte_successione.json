@@ -1,9 +1,9 @@
 {
   "_vintage": {
-    "fonte": "TU D.Lgs. 346/1990, artt. 2, 7, 8-bis, 13 e 15 — vigenti",
-    "aggiornato_al": "2026-09-19",
+    "fonte": "fino al 31/12/2026 D.Lgs. 346/1990 art. 7, D.Lgs. 347/1990 e DPR 131/1986 Tariffa I art. 1; dal 1/1/2027 D.Lgs. 123/2025, artt. 79, 84 e 93 e allegati 1 e 2: stesse misure",
+    "aggiornato_al": "2026-12-22",
     "verifica": "manuale",
-    "nota": "Aliquote e franchigie verificate sulla scheda ufficiale dell'Agenzia delle Entrate (4%/1M coniuge e linea retta, 6%/100k fratelli, 6%/0 altri parenti, 8%/0 altri; 1,5M handicap grave L. 104/92); imposte ipotecaria 2% e catastale 1% con minimi 200 euro (artt. 13 e 15)"
+    "nota": "Aliquote e franchigie verificate sulla scheda ufficiale dell'Agenzia delle Entrate (4%/1M coniuge e linea retta, 6%/100k fratelli, 6%/0 altri parenti, 8%/0 altri; 1,5M handicap grave L. 104/92); imposte ipotecaria 2% e catastale 1% con minimi 200 euro"
   },
   "_description": "Imposte di successione e donazione — TU 346/1990",
   "aliquote": [

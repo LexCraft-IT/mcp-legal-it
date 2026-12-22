@@ -983,11 +983,12 @@ def tassazione_atti(
 ) -> dict:
     """Calcola l'imposta di registro dovuta su atti giudiziari, secondo il contenuto dell'atto.
     Vigenza: DPR 131/1986, Tariffa parte I art. 8 lett. a-g con Note I e II, art. 11, artt. 40 e 41 co. 2
-    (testo in vigore al 2026-09-29, fino al 31/12/2026: dal 1/1/2027 si applica il D.Lgs. 123/2025,
-    artt. 204-205 e 45 co. 2, da rileggere); misura fissa 200 euro (art. 26 co. 2 DL 104/2013);
+    (fino al 31/12/2026; dal 1/1/2027 testo unico D.Lgs. 123/2025, artt. 41, 44, 45 co. 2 e 191 co. 2 e allegato 1,
+    Tariffa parte I, artt. 1, 8 e 12: stesse aliquote e misure, letto il 2026-12-22); misura fissa 200 euro (art. 26 co. 2 DL 104/2013);
     art. 10 D.Lgs. 23/2011 (art. 1 Tariffa: 9%, 2% prima casa, minimo 1.000 euro);
     art. 46 co. 1 L. 374/1991 (cause fino a 1.033,00 euro: solo contributo unificato, circ. AdE 30/E/2022);
-    art. 17 co. 2 D.Lgs. 28/2010 (accordo di mediazione esente fino a 100.000 euro).
+    art. 17 co. 2 D.Lgs. 28/2010 (accordo di mediazione esente fino a 100.000 euro);
+    art. 9 co. 9 L. 488/1999 (verbali di conciliazione fino a 51.645,69 euro esenti; dal 1/1/2027 nota IV all'art. 8, 51.646).
     Precisione: INDICATIVO (imposte ipotecaria e catastale escluse; la misura applicata dall'ufficio a ordinanze
         di assegnazione e a condanne solo in parte soggette a IVA dipende dalla prassi; nessun arrotondamento
         all'euro per gli atti giudiziari dal 1/1/2025, art. 41 co. 1 come modificato dal D.Lgs. 139/2024)
@@ -1037,11 +1038,13 @@ def tassazione_atti(
             "aliquota_pct": round(aliquota * 100, 2) if aliquota else 0,
             "imposta_registro": imposta,
             "descrizione": descrizione,
-            "riferimento_normativo": (
+            "riferimento_normativo": DPR_131_1986.norma(
                 "DPR 131/1986, Tariffa parte I art. 8 (Note I e II), art. 41 co. 2; art. 26 co. 2 DL 104/2013; "
-                "art. 10 D.Lgs. 23/2011; art. 46 L. 374/1991; art. 17 D.Lgs. 28/2010"
+                "art. 10 D.Lgs. 23/2011; art. 46 L. 374/1991; art. 17 D.Lgs. 28/2010; art. 9 co. 9 L. 488/1999",
+                "D.Lgs. 123/2025, allegato 1, Tariffa parte I artt. 1, 8 (Note I, II e IV) e 12; artt. 44, 45 co. 2 "
+                "e 191 co. 2; art. 46 L. 374/1991",
             ),
-            "avvertenze": "Imposte ipotecaria e catastale escluse. Dal 1/1/2027 si applica il D.Lgs. 123/2025.",
+            "avvertenze": "Imposte ipotecaria e catastale escluse.",
         }
 
     # art. 46 co. 1 L. 374/1991: causes up to 1.033,00 euro pay only the contributo unificato
@@ -1052,7 +1055,14 @@ def tassazione_atti(
     if mediazione:
         base = max(valore - 100000.0, 0.0)
         if base == 0:
-            return _risultato(0.0, 0, "Esente: accordo di mediazione fino a 100.000 euro (art. 17 co. 2 D.Lgs. 28/2010)")
+            return _risultato(0.0, 0, "Esente: accordo di mediazione fino a 100.000 euro (" + DPR_131_1986.norma(
+                "art. 17 co. 2 D.Lgs. 28/2010", "art. 191 co. 2 D.Lgs. 123/2025") + ")")
+    elif tipo_atto == "verbale_conciliazione":
+        # A threshold on the value, not an allowance: above it the whole amount is taxed.
+        soglia = 51_645.69 if DPR_131_1986.applicabile(_clock.today()) else 51_646.0
+        if 0 < valore <= soglia:
+            return _risultato(0.0, 0, f"Esente: verbale di conciliazione fino a {numero_it(soglia)} euro (" + DPR_131_1986.norma(
+                "art. 9 co. 9 L. 488/1999", "nota IV art. 8 Tariffa I, D.Lgs. 123/2025") + ")")
 
     if decreto_sostitutivo and tipo_atto == "decreto_ingiuntivo":
         return _risultato(imposta_fissa, 0, "Misura fissa: decreto ingiuntivo in sostituzione ex art. 644 c.p.c. (Nota I art. 8)")
@@ -1060,7 +1070,7 @@ def tassazione_atti(
         return _risultato(imposta_fissa, 0, "Misura fissa: atto senza condanna, accertamento o trasferimento (art. 8 lett. d Tariffa I)")
     if contenuto == "condanna":
         if credito_soggetto_iva:
-            return _risultato(imposta_fissa, 0, "Misura fissa: condanna per corrispettivi soggetti a IVA (Nota II art. 8, art. 40 DPR 131/1986)")
+            return _risultato(imposta_fissa, 0, "Misura fissa: condanna per corrispettivi soggetti a IVA (Nota II art. 8, " + DPR_131_1986.norma("art. 40 DPR 131/1986", "art. 44 D.Lgs. 123/2025") + ")")
         aliquota, minimo = 0.03, imposta_fissa
         descrizione = "Imposta proporzionale 3% su condanna al pagamento (art. 8 lett. b Tariffa I)"
     elif contenuto == "accertamento":
@@ -1068,10 +1078,10 @@ def tassazione_atti(
         descrizione = "Imposta proporzionale 1% su accertamento di rapporti (art. 8 lett. c Tariffa I)"
     elif prima_casa:
         aliquota, minimo = 0.02, 1000.0
-        descrizione = "Imposta 2% su trasferimento prima casa, minimo 1.000 euro (art. 8 lett. a Tariffa I; art. 10 D.Lgs. 23/2011)"
+        descrizione = "Imposta 2% su trasferimento prima casa, minimo 1.000 euro (art. 8 lett. a Tariffa I; " + DPR_131_1986.norma("art. 10 D.Lgs. 23/2011", "art. 1 Tariffa I") + ")"
     else:
         aliquota, minimo = 0.09, 1000.0
-        descrizione = "Imposta 9% su trasferimento, minimo 1.000 euro (art. 8 lett. a Tariffa I; art. 10 D.Lgs. 23/2011)"
+        descrizione = "Imposta 9% su trasferimento, minimo 1.000 euro (art. 8 lett. a Tariffa I; " + DPR_131_1986.norma("art. 10 D.Lgs. 23/2011", "art. 1 Tariffa I") + ")"
     imposta = max(round(base * aliquota, 2), minimo)
     return _risultato(imposta, aliquota, descrizione)
 

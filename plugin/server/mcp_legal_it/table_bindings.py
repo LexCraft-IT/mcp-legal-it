@@ -56,7 +56,6 @@ TABLE_CONSTANTS: dict[str, dict[str, str]] = {
     "mcp_legal_it.tools.proprieta_successioni": {
         "_SUCCESSIONE": "imposte_successione",
         "_TASSI_LEGALI_REGISTRO": "tassi_legali",
-        "_USUFRUTTO": "usufrutto_coefficienti",
     },
     "mcp_legal_it.tools.risarcimento_danni": {
         "_DANNO_BIO": "tabella_danno_bio",

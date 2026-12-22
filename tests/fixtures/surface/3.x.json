@@ -1023,6 +1023,15 @@
    ],
    "values": null
   },
+  "anno": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
   "eta_usufruttuario": {
    "default": null,
    "null": false,

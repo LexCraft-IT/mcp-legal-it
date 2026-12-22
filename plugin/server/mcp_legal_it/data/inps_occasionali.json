@@ -4,9 +4,10 @@
     "aggiornato_al": "2026-09-29",
     "copre_fino_a": "2026-12-31",
     "verifica": "manuale",
-    "nota": "aliquote della Gestione separata fissate ogni anno dalla circolare INPS di inizio anno: aggiungere una voce in `anni` e spostare copre_fino_a"
+    "nota": "aliquote fissate ogni anno dalla circolare INPS di inizio anno"
   },
   "_descrizione": "Gestione separata INPS, lavoro autonomo occasionale: aliquote percentuali e franchigia annua.",
+  "_note": "Con la nuova circolare: aggiungere una voce in `anni` e spostare copre_fino_a.",
   "anni": {
     "2026": {
       "aliquota": 33.72,
