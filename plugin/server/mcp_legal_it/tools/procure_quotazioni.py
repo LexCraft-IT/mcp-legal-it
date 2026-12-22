@@ -70,6 +70,92 @@ _MESI = [
     "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",
 ]
 
+# ---------------------------------------------------------------------------
+# Grammatical agreement of the procura. The sex of a natural person is read from
+# the codice fiscale (birth day + 40 for women, D.M. 23 dicembre 1976), with the
+# omocodia letters mapped back to digits; without a usable one the masculine form is
+# kept. Only the firmatario agrees in gender: the defenders are always «difensore» /
+# «difensori» (owner's choice, 22 December 2026), agreeing in number alone.
+# ---------------------------------------------------------------------------
+_CF_PERSONA_FISICA = re.compile(
+    r"^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$"
+)
+_OMOCODIA = str.maketrans("LMNPQRSTUV", "0123456789")
+
+# Wording that depends on the number of the defenders: one table, so the owner can amend a
+# form in a single place.
+_FORME_DIFENSORI = {
+    1: {
+        "conferendo": "conferendogli",
+        "operato": "il suo operato",
+        "domicilio": "il nominato difensore",
+        "polizza": "del proprio difensore",
+    },
+    2: {
+        "conferendo": "conferendo loro",
+        "operato": "il loro operato",
+        "domicilio": "i nominati difensori",
+        "polizza": "dei propri difensori",
+    },
+}
+
+_FORME_FIRMATARIO = {
+    "M": {"sottoscritto": "Il sottoscritto", "informato": "stato informato", "edotto": "stato reso edotto"},
+    "F": {"sottoscritto": "La sottoscritta", "informato": "stata informata", "edotto": "stata resa edotta"},
+}
+
+
+def _genere(cf: str = "") -> str:
+    """Return "M" or "F" from the codice fiscale of a natural person, "M" when it does not say."""
+    codici = _codici_persona(cf)
+    return "F" if codici and int(codici[0][9:11].translate(_OMOCODIA)) > 40 else "M"
+
+
+#: A legal form that closes the name: «Esempio S.r.l.», «Alfa S.p.A. in liquidazione». Only at the
+#: end: «Bellezza & Spa di Anna Rossi» and «Bar SS. Trinità» are the businesses of a person.
+_FORMA_IN_CODA = re.compile(
+    r"(?<!\w)(?:s\.?\s?r\.?\s?l\.?(?:\s?s\.?)?|s\.?\s?p\.?\s?a\.?|s\.?\s?a\.?\s?p\.?\s?a\.?|s\.?\s?n\.?\s?c\.?|s\.?\s?a\.?\s?s\.?"
+    r"|s\.?\s?c\.?\s?(?:a\.?\s?)?(?:r\.?\s?l\.?|p\.?\s?a\.?)|soc\.?\s?coop\.?(?:\s+a\s+r\.?\s?l\.?|\s+p\.?\s?a\.?)?"
+    r"|società\s+(?:cooperativa|semplice|consortile)(?:\s+a\s+r\.?\s?l\.?|\s+per\s+azioni)?"
+    r"|società\s+(?:per\s+azioni|a\s+responsabilità\s+limitata))"
+    r"(?:\s*[-,(]?\s*(?:in\s+liquidazione|in\s+concordato\s+preventivo|unipersonale|a\s+socio\s+unico|con\s+socio\s+unico"
+    r"|società\s+benefit|s\.?\s?t\.?\s?[ap]\.?)\s*\)?)*\s*$", re.IGNORECASE)
+#: A word that opens the name of a body: «Condominio di via Roma 1», «Comune di Milano».
+_ENTE_IN_TESTA = re.compile(
+    r"^\s*(?:condominio|supercondominio|comune\s+di|provincia\s+di|regione|fondazione|associazione|consorzio"
+    r"|cooperativa|società\s+cooperativa)\s+\S", re.IGNORECASE)
+
+
+def _codici_persona(testo: str) -> list[str]:
+    """The codici fiscali of natural persons in *testo*, whatever is written around or between them."""
+    return [c for c in re.findall(r"(?=([A-Z]{6}[0-9A-Z]{10}))", re.sub(r"[^A-Z0-9]", "", (testo or "").upper()))
+            if _CF_PERSONA_FISICA.match(c)]
+
+
+def _parole(nome: str) -> list[str]:
+    """The words of a name in any order: «Rossi Mario» is «Mario Rossi»."""
+    return sorted(nome.casefold().split())
+
+
+def _mandante_ente(denominazione: str, cf_piva: str) -> "bool | None":
+    """Whether the mandante is a company or body, from the data given; None when they do not say.
+
+    A legal form at the end of the name, or the word that opens a body's name, says yes; the
+    codice fiscale of a natural person says no (also for an impresa individuale). Anything else is
+    asked: eleven digits alone may be a person's partita IVA, and a personal code next to a
+    name with «associat…» or «società» may be the legal representative's.
+    """
+    nome = denominazione or ""
+    persona = bool(_codici_persona(cf_piva))
+    ente = bool(_FORMA_IN_CODA.search(nome) or _ENTE_IN_TESTA.search(nome))
+    if persona and re.search(r"\b(?:associat[aeio]|associazione|società)\b", nome, re.IGNORECASE):
+        return None
+    return None if persona == ente else ente
+
+
+def _forme_difensori(difensori: list[dict]) -> dict:
+    return _FORME_DIFENSORI[1 if len(difensori) == 1 else 2]
+
 
 def _d2(value) -> Decimal:
     return Decimal(str(value)).quantize(Decimal("0.01"), ROUND_HALF_UP)
@@ -175,15 +261,23 @@ def genera_procura_liti_docx(
     fax: str = "",
     luogo: str = "Milano",
     data_documento: str = "",
+    mandante_ente: bool | None = None,
 ) -> str:
-    """Genera la procura alle liti ex art. 83, co. 3, c.p.c. in DOCX pronto-firma (una pagina).
+    """Genera la procura alle liti ex art. 83, co. 3, c.p.c. in DOCX pronto-firma (una o due pagine).
 
     Produce il modello completo usato nel recupero crediti seriale: conferimento a uno o
     piu' difensori (congiuntamente e disgiuntamente), elezione di domicilio, dichiarazioni
     su mediazione (art. 4 D.Lgs. 28/2010), negoziazione assistita (D.L. 132/2014),
-    preventivo e polizza, consenso privacy, apposizione in calce ex art. 18 D.M. 44/2011,
-    blocco firma del mandante e autentica dei difensori. Formattazione: Times New Roman 11,
-    impaginata su una sola pagina. Usare quando serve la procura in Word da far firmare;
+    preventivo e polizza, dichiarazione privacy (art. 13 GDPR; basi art. 6, par. 1, lett. b),
+    e lett. f) per chi firma per una societa' o un ente; art. 9, par. 2, lett. f); art. 2-octies D.Lgs. 196/2003:
+    nessun consenso),
+    apposizione in calce ex art. 18 D.M. 44/2011, blocco firma del mandante e autentica dei difensori.
+    ATTENZIONE: la procura dichiara che l'informativa privacy completa (art. 13 GDPR) e' stata
+    consegnata separatamente: va consegnata davvero al cliente, prima o insieme alla firma; dirlo
+    sempre all'utente. La procura non la sostituisce (genera_informativa_privacy() ne prepara una).
+    Il testo concorda in numero con i difensori e in genere con il firmatario, ricavato dal suo
+    codice fiscale (in mancanza resta il maschile). Formattazione: Times New Roman 11,
+    la firma non resta mai sola sulla seconda pagina. Usare quando serve la procura in Word da far firmare;
     per un semplice testo base usare invece procura_alle_liti().
     Vigenza: art. 83 c.p.c.; art. 18, co. 5, D.M. 44/2011. Precisione: ESATTO (testo modello).
 
@@ -201,6 +295,9 @@ def genera_procura_liti_docx(
         fax: Numero fax dello studio (opzionale)
         luogo: Luogo di sottoscrizione (default Milano)
         data_documento: Data in formato GG/MM/AAAA (convertita in forma estesa) o testo libero; vuota = data odierna
+        mandante_ente: True se il mandante e' una societa' o un ente, False se e' una persona fisica (anche impresa
+            individuale); se omesso si ricava da mandante_cf_piva e dalla forma giuridica nella denominazione, e
+            quando non e' certo lo strumento lo chiede
     """
     try:
         from docx import Document
@@ -218,6 +315,12 @@ def genera_procura_liti_docx(
     for d in difensori:
         if not isinstance(d, dict) or not d.get("nome"):
             return "Errore: ogni difensore deve essere un oggetto {'nome': ..., 'cf': ...}."
+
+    if mandante_ente is None:
+        mandante_ente = _mandante_ente(mandante_denominazione, mandante_cf_piva)
+        if mandante_ente is None:
+            return ("Errore: dai dati non è certo se il mandante sia una società o un ente oppure una persona fisica "
+                    "(cambia la clausola privacy): passare mandante_ente=true o mandante_ente=false.")
 
     doc = Document()
     stile = doc.styles["Normal"]
@@ -247,11 +350,20 @@ def genera_procura_liti_docx(
     par("PROCURA ALLE LITI", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
     par("RILASCIATA AI SENSI DELL’ART. 83, COMMA 3, C.P.C.", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
 
-    par(
-        f"Il sottoscritto {firmatario_nome} (Cod. Fisc. {firmatario_cf}), nella sua qualità di "
-        f"{firmatario_qualifica} di {mandante_denominazione}, con sede legale in {mandante_sede}, "
-        f"Cod. Fisc. e Partita IVA {mandante_cf_piva},"
-    )
+    forme = _forme_difensori(difensori)
+    firmatario = _FORME_FIRMATARIO[_genere(firmatario_cf)]
+
+    if not mandante_ente and _parole(mandante_denominazione) == _parole(firmatario_nome):
+        # A natural person signing for themselves represents nobody and has no registered office.
+        piva = re.search(r"(?<!\d)\d{11}(?!\d)", mandante_cf_piva)
+        par(f"{firmatario['sottoscritto']} {firmatario_nome} (Cod. Fisc. {firmatario_cf}), residente in {mandante_sede},"
+            + (f" Partita IVA {piva.group(0)}," if piva else ""))
+    else:
+        par(
+            f"{firmatario['sottoscritto']} {firmatario_nome} (Cod. Fisc. {firmatario_cf}), nella sua qualità di "
+            f"{firmatario_qualifica} di {mandante_denominazione}, con sede legale in {mandante_sede}, "
+            f"Cod. Fisc. e Partita IVA {mandante_cf_piva},"
+        )
     par("CONFERISCE PROCURA AD LITEM", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
 
     elenco = " e ".join(
@@ -262,27 +374,36 @@ def genera_procura_liti_docx(
     par(
         f"{elenco}, {congiunzione}per rappresentare e difendere la predetta parte nel procedimento "
         f"nei confronti di {controparte}, ed in ogni successiva fase e grado, compresa quella di appello, "
-        "reclamo, opposizione ed esecuzione, conferendo loro all’uopo ogni più ampia facoltà di legge, "
+        f"reclamo, opposizione ed esecuzione, {forme['conferendo']} all’uopo ogni più ampia facoltà di legge, "
         "ivi comprese, a titolo meramente esemplificativo e non esaustivo, la facoltà di transigere, "
         "conciliare, incassare, rinunciare agli atti, farsi rappresentare, assistere e sostituire, "
         "indicare domiciliatari, riassumere la causa, proseguirla, chiamare terzi in causa, deferire "
         "giuramento, proporre domande riconvenzionali ed azioni cautelari di qualsiasi genere, dando "
-        "sin d’ora per rato e valido il loro operato senza bisogno di alcuna ratifica espressa, e con "
+        f"sin d’ora per rato e valido {forme['operato']} senza bisogno di alcuna ratifica espressa, e con "
         "espresso potere di dichiararsi antistatari."
     )
     recapiti = f"fax {fax}, PEC {pec}" if fax else f"PEC {pec}"
-    plurale = "i nominati difensori" if len(difensori) > 1 else "il nominato difensore"
-    par(f"Elegge domicilio presso {plurale} con studio in {domicilio_studio}, {recapiti}.")
+    par(f"Elegge domicilio presso {forme['domicilio']} con studio in {domicilio_studio}, {recapiti}.")
 
     par("DICHIARA", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+    informato, edotto = firmatario["informato"], firmatario["edotto"]
+    # The mediation and negoziazione assistita notices stay even for a procedimento
+    # monitorio: the duty of art. 4, co. 3, D.Lgs. 28/2010 and art. 2, co. 7, D.L. 132/2014
+    # arises at the conferimento of every incarico (the contract is annullabile without it),
+    # whatever the procedibilità of the first phase, and the procura also covers the
+    # opposizione, where art. 5, co. 6, lett. a), D.Lgs. 28/2010 lifts the exclusion.
     dichiarazioni = [
         "di voler ricevere le comunicazioni, le notifiche e gli avvisi relativi al presente procedimento al domicilio eletto;",
-        "di essere stato informato, ai sensi dell’art. 4, co. 3, D.Lgs. n. 28/2010 e ss.mm.ii., della possibilità di ricorrere al procedimento di mediazione ivi previsto e dei benefici fiscali di cui agli artt. 17 e 20 del medesimo decreto, nonché dei casi in cui l’esperimento del procedimento di mediazione è condizione di procedibilità della domanda giudiziale;",
-        "di essere stato informato, ai sensi dell’art. 2, co. 7, D.L. n. 132/2014, convertito in L. n. 162/2014, della possibilità di ricorrere alla convenzione di negoziazione assistita da uno o più avvocati disciplinata dagli artt. 2 e ss. del suddetto decreto legge, nonché dei casi di cui all’art. 3 del suddetto decreto in cui l’esperimento di tale procedimento è condizione di procedibilità della domanda giudiziale;",
-        "di essere stato reso edotto circa i rischi del contenzioso e il grado di complessità dell’incarico che con la presente conferisce, delle caratteristiche e dell’importanza dell’incarico, delle attività da espletare, delle iniziative da intraprendere, delle ipotesi di soluzione e della prevedibile durata del processo;",
+        f"di essere {informato}, ai sensi dell’art. 4, co. 3, D.Lgs. n. 28/2010 e ss.mm.ii., della possibilità di ricorrere al procedimento di mediazione ivi previsto e dei benefici fiscali di cui agli artt. 17 e 20 del medesimo decreto, nonché dei casi in cui l’esperimento del procedimento di mediazione è condizione di procedibilità della domanda giudiziale;",
+        f"di essere {informato}, ai sensi dell’art. 2, co. 7, D.L. n. 132/2014, convertito in L. n. 162/2014, della possibilità di ricorrere alla convenzione di negoziazione assistita da uno o più avvocati disciplinata dagli artt. 2 e ss. del suddetto decreto legge, nonché dei casi di cui all’art. 3 del suddetto decreto in cui l’esperimento di tale procedimento è condizione di procedibilità della domanda giudiziale;",
+        f"di essere {edotto} circa i rischi del contenzioso e il grado di complessità dell’incarico che con la presente conferisce, delle caratteristiche e dell’importanza dell’incarico, delle attività da espletare, delle iniziative da intraprendere, delle ipotesi di soluzione e della prevedibile durata del processo;",
         "di avere ricevuto tutte le informazioni utili circa gli oneri ipotizzabili dal momento del conferimento sino alla conclusione dell’incarico, nonché di aver ricevuto ed accettato un preventivo scritto relativo alla prevedibile misura dei costi della prestazione, con distinzione analitica delle voci di costo tra oneri, anche fiscali e previdenziali, spese, anche forfettarie, e compenso professionale;",
-        "di essere stato reso edotto degli estremi della polizza assicurativa professionale dei suoi difensori e della facoltà di recedere dall’incarico professionale costituendo giusta causa il mancato pagamento degli oneri così come convenuti e formalizzati nelle proforma da trasmettersi;",
-        "ai sensi e per gli effetti di cui al D.Lgs. n. 196/2003 e del Regolamento (UE) 2016/679 e ss.mm.ii., di essere stato informato che i dati personali, anche sensibili, verranno utilizzati per le finalità inerenti al presente mandato, autorizzando sin d’ora il rispettivo trattamento.",
+        f"di essere {edotto} degli estremi della polizza assicurativa professionale {forme['polizza']} e della facoltà di recedere dall’incarico professionale costituendo giusta causa il mancato pagamento degli oneri così come convenuti e formalizzati nelle proforma da trasmettersi;",
+        # GDPR wording approved by the owner on 22 December 2026: art. 6(1)(b), and (f) for who signs
+        # for a company or body, not a party to the contract; art. 9(2)(f) for the categorie
+        # particolari; art. 2-octies D.Lgs. 196/2003 as the limit for judicial data (art. 10). No
+        # consent is asked for or given. The full notice is a separate document.
+        f"di essere {informato}, ai sensi dell’art. 13 del Regolamento (UE) 2016/679 e come da informativa consegnata separatamente, che i dati personali conferiti, ivi comprese le eventuali categorie particolari di dati di cui all’art. 9 e gli eventuali dati relativi a condanne penali e reati di cui all’art. 10 del Regolamento, saranno trattati per le sole finalità inerenti al presente mandato, sulla base dell’art. 6, par. 1, lett. b), {'e, per i dati di chi sottoscrive, lett. f), ' if mandante_ente else ''}e, per le categorie particolari, dell’art. 9, par. 2, lett. f), del Regolamento medesimo, nonché, per i dati relativi a condanne penali e reati, nei limiti di cui all’art. 2-octies del D.Lgs. n. 196/2003 e successive modificazioni.",
     ]
     for voce in dichiarazioni:
         par("-  " + voce, hang=True)
@@ -297,6 +418,13 @@ def genera_procura_liti_docx(
     par("È vera e autentica", align=WD_ALIGN_PARAGRAPH.LEFT)
     for d in difensori:
         par(f"Avv. {d['nome']}\t\t_________________________________", align=WD_ALIGN_PARAGRAPH.LEFT)
+    # The signatures never stand alone on the second page: from the last declaration to the last
+    # autentica the paragraphs stay together.
+    finali = doc.paragraphs[-(len(difensori) + 6):]
+    for p in finali:
+        p.paragraph_format.keep_together = True
+    for p in finali[:-1]:
+        p.paragraph_format.keep_with_next = True
 
     controparte_breve = controparte.split(",")[0].strip()
     return _salva(doc, f"procura_{mandante_denominazione}_{controparte_breve}")

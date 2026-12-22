@@ -11,6 +11,8 @@ opposizione a valori medi su € 55.898,69 → € 22.534,57; esecuzione forzata
 import importlib
 import os
 
+import pytest
+
 _mod = importlib.import_module("mcp_legal_it.tools.procure_quotazioni")
 
 
@@ -89,10 +91,152 @@ class TestGeneraProcuraLitiDocx:
 
     def test_difensore_singolo(self):
         kwargs = dict(_PROCURA_KWARGS)
-        kwargs["difensori"] = [{"nome": "Giulia Bianchi", "cf": "BNCGLI80A41F205Y"}]
+        kwargs["difensori"] = [{"nome": "Paolo Verdi", "cf": "VRDPLA75B02F205Z"}]
         testo = _leggi_docx(_call("genera_procura_liti_docx", **kwargs))
         assert "congiuntamente e disgiuntamente" not in testo
-        assert "il nominato difensore" in testo
+        assert "conferendogli all’uopo" in testo
+        assert "per rato e valido il suo operato" in testo
+        assert "Elegge domicilio presso il nominato difensore con studio" in testo
+        assert "polizza assicurativa professionale del proprio difensore" in testo
+        for plurale in ("conferendo loro", "il loro operato", "difensori"):
+            assert plurale not in testo, plurale
+
+    def test_difensore_singolo_resta_difensore_anche_se_donna(self):
+        # Owner's choice, 22 December 2026: always «difensore», whatever the codice fiscale says
+        kwargs = dict(_PROCURA_KWARGS)
+        kwargs["difensori"] = [{"nome": "Giulia Bianchi", "cf": "BNCGLI80A41F205Y"}]
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **kwargs))
+        assert "conferendogli all’uopo" in testo and "conferendole" not in testo
+        assert "per rato e valido il suo operato" in testo
+        assert "Elegge domicilio presso il nominato difensore con studio" in testo
+        assert "polizza assicurativa professionale del proprio difensore" in testo
+        assert "difensora" not in testo
+        assert "difensori" not in testo
+
+    def test_due_difensori_plurale(self):
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **_PROCURA_KWARGS))
+        assert "congiuntamente e disgiuntamente tra loro" in testo
+        assert "conferendo loro all’uopo" in testo
+        assert "per rato e valido il loro operato" in testo
+        # one woman and one man: masculine plural
+        assert "Elegge domicilio presso i nominati difensori con studio" in testo
+        assert "polizza assicurativa professionale dei propri difensori" in testo
+        assert "dei suoi difensori" not in testo
+
+    def test_due_donne_restano_difensori(self):
+        kwargs = dict(_PROCURA_KWARGS)
+        kwargs["difensori"] = [
+            {"nome": "Giulia Bianchi", "cf": "BNCGLI80A41F205Y"},
+            {"nome": "Laura Neri"},
+        ]
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **kwargs))
+        assert "conferendo loro all’uopo" in testo
+        assert "Elegge domicilio presso i nominati difensori con studio" in testo
+        assert "polizza assicurativa professionale dei propri difensori" in testo
+
+    def test_firmatario_maschile_e_femminile(self):
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **_PROCURA_KWARGS))
+        assert testo.count("Il sottoscritto Mario Rossi") == 1
+        assert "di essere stato informato" in testo
+        assert "stata informata" not in testo
+
+        kwargs = dict(_PROCURA_KWARGS)
+        kwargs["firmatario_nome"] = "Anna Rossi"
+        kwargs["firmatario_cf"] = "RSSNNA70A41F205X"
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **kwargs))
+        assert "La sottoscritta Anna Rossi" in testo
+        assert testo.count("di essere stata informata") == 3
+        assert testo.count("di essere stata resa edotta") == 2
+        assert "stato informato" not in testo and "reso edotto" not in testo
+
+    def test_privacy_gdpr_senza_consenso(self):
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **_PROCURA_KWARGS))
+        assert ("ai sensi dell’art. 13 del Regolamento (UE) 2016/679 e come da informativa consegnata separatamente"
+                in testo)
+        assert "categorie particolari di dati di cui all’art. 9 e gli eventuali dati relativi a condanne" in testo
+        assert "reati di cui all’art. 10 del Regolamento" in testo
+        assert "nei limiti di cui all’art. 2-octies del D.Lgs. n. 196/2003 e successive modificazioni." in testo
+        assert "art. 6, par. 1, lett. b)" in testo
+        assert "art. 9, par. 2, lett. f)" in testo
+        for vecchio in ("sensibili", "autorizzando", "consenso"):
+            assert vecchio not in testo, vecchio
+
+    def test_societa_e_persona_fisica(self):
+        societa = _leggi_docx(_call("genera_procura_liti_docx", **_PROCURA_KWARGS))
+        assert ("sulla base dell’art. 6, par. 1, lett. b), e, per i dati di chi sottoscrive, lett. f), e, per le "
+                "categorie particolari, dell’art. 9, par. 2, lett. f), del Regolamento medesimo, nonché, per i dati "
+                "relativi a condanne penali e reati, nei limiti di cui all’art. 2-octies") in societa
+        persona = {**_PROCURA_KWARGS, "mandante_denominazione": "Anna  Rossi", "firmatario_nome": "Anna Rossi",
+                   "mandante_cf_piva": "RSSNNA70A41F205X", "firmatario_cf": "RSSNNA70A41F205X",
+                   "mandante_sede": "via Roma n. 1, 20100 Milano (MI)"}
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **persona))
+        assert "La sottoscritta Anna Rossi (Cod. Fisc. RSSNNA70A41F205X), residente in via Roma n. 1" in testo
+        assert "nella sua qualità di" not in testo and "chi sottoscrive" not in testo
+        assert "sulla base dell’art. 6, par. 1, lett. b), e, per le categorie particolari, dell’art. 9" in testo
+        assert "[" not in testo and "[" not in societa
+
+    @pytest.mark.parametrize("nome, cf, atteso", [
+        ("Esempio S.r.l.", "01234567890", True), ("ESEMPIO SPA", "01234567890", True),
+        ("Condominio di via Roma 1", "97012345678", True), ("Alfa Soc. Coop. a r.l.", "01234567890", True),
+        ("Mario Rossi", "RSSMRA70A01F205X", False),
+        ("Officina Rossi di Mario Rossi", "C.F. RSSMRA70A01F205X, P.IVA 01234567890", False),
+        ("Officina Rossi", "01234567890", None), ("Rossi S.r.l.", "RSSMRA70A01F205X", None),
+        ("Sara Spagnoli", "01234567890", None),
+        # businesses of a person whose name holds a sigla or a word of the bodies: asked, never assumed
+        ("Bellezza & Spa di Anna Rossi", "01234567890", None), ("Bar SS. Trinità", "01234567890", None),
+        ("Distributore S.S. 106 di Rossi Mario", "01234567890", None), ("Mario Regione", "01234567890", None),
+        ("Hotel Sta. Lucia di Anna Rossi", "01234567890", None), ("Trattoria La Regione", "01234567890", None),
+        ("Alfa S.p.A. in liquidazione", "01234567890", True), ("Beta S.r.l. - società benefit", "01234567890", True),
+        ("Alfa S.c.a r.l.", "01234567890", True), ("Comune di Milano", "01199250158", True),
+        # the legal representative's code in the field
+        ("Alfa S.c.a.r.l.", "01234567890 - l.r. RSSMRA70A01F205X", None),
+        ("Studio Legale Associato Rossi e Verdi", "01234567890, legale rappresentante RSSMRA70A01F205X", None),
+    ])
+    def test_mandante_ente_solo_se_certo(self, nome, cf, atteso):
+        assert _mod._mandante_ente(nome, cf) is atteso
+
+    def test_persona_con_nome_invertito_e_partita_iva(self):
+        kwargs = {**_PROCURA_KWARGS, "mandante_denominazione": "Rossi Mario", "firmatario_nome": "Mario Rossi",
+                  "firmatario_cf": "RSSMRA70A01F205X", "mandante_cf_piva": "RSSMRA70A01F205X, P.IVA 01234567890"}
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **kwargs))
+        assert "residente in" in testo and "Partita IVA 01234567890," in testo
+        assert "legale rappresentante di Rossi Mario" not in testo
+
+    def test_dato_incerto_si_chiede(self):
+        dubbio = {**_PROCURA_KWARGS, "mandante_denominazione": "Officina Rossi", "mandante_cf_piva": "01234567890"}
+        assert "mandante_ente" in _call("genera_procura_liti_docx", **dubbio)
+        assert "chi sottoscrive" not in _leggi_docx(_call("genera_procura_liti_docx", mandante_ente=False, **dubbio))
+        assert "chi sottoscrive" in _leggi_docx(_call("genera_procura_liti_docx", mandante_ente=True, **dubbio))
+
+    def test_la_descrizione_dice_di_consegnare_davvero_l_informativa(self):
+        fn = getattr(_mod.genera_procura_liti_docx, "fn", _mod.genera_procura_liti_docx)
+        assert "va consegnata davvero al cliente" in " ".join(fn.__doc__.split())
+
+    def test_dichiarazioni_mediazione_e_negoziazione_mantenute(self):
+        testo = _leggi_docx(_call("genera_procura_liti_docx", **_PROCURA_KWARGS))
+        assert "art. 4, co. 3, D.Lgs. n. 28/2010" in testo
+        assert "art. 2, co. 7, D.L. n. 132/2014" in testo
+
+
+class TestGenere:
+
+    def test_codice_fiscale(self):
+        assert _mod._genere("VRDPLA75B02F205Z") == "M"
+        assert _mod._genere("BNCGLI80A41F205Y") == "F"
+        assert _mod._genere("bncgli80a41f205y ") == "F"
+
+    def test_codice_con_spazi_o_prefisso(self):
+        assert _mod._genere("RSS NNA 70A41 F205X") == "F"
+        assert _mod._genere("C.F. RSSNNA70A41F205X") == "F"
+
+    def test_omocodia(self):
+        # day digits replaced by omocodia letters: Q = 4, M = 1 -> 41
+        assert _mod._genere("BNCGLI80AQMF205Y") == "F"
+        assert _mod._genere("VRDPLA75BLNF205Z") == "M"
+
+    def test_fallback(self):
+        assert _mod._genere("") == "M"
+        assert _mod._genere("01234567890") == "M"
 
     def test_errore_senza_difensori(self):
         kwargs = dict(_PROCURA_KWARGS)
