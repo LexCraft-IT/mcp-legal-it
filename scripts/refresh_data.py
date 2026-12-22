@@ -237,10 +237,19 @@ def current_semester(today: date) -> tuple[date, date]:
 
 
 def append_mora(text: str, dal: date, al: date, bce: Decimal) -> str | None:
-    """Appends a semester to tassi_mora.json content; None if already present."""
+    """Appends a semester to tassi_mora.json content; None if already present.
+
+    Moves `_vintage.copre_fino_a` to the end of the semester, or the tools would go on
+    calling the table expired. A semester already present must carry the same rate: one
+    entered ahead of its first day (the ECB decides weeks before) is only a forecast
+    until this check, and a difference raises instead of passing for «already there».
+    """
     data = json.loads(text)
-    if any(t["dal"] == dal.isoformat() for t in data["tassi"]):
-        return None
+    for t in data["tassi"]:
+        if t["dal"] == dal.isoformat():
+            if Decimal(str(t["bce"])) != bce:
+                raise ValueError(f"semestre dal {dal}: in tabella BCE {t['bce']}%, la BCE pubblica {bce}%")
+            return None
 
     mora = bce + 8
     entry = (
@@ -252,9 +261,17 @@ def append_mora(text: str, dal: date, al: date, bce: Decimal) -> str | None:
         raise ValueError("struttura di tassi_mora.json non riconosciuta")
     new_text = text.replace(marker, "},\n" + entry + "\n  ]")
 
-    new_data = json.loads(new_text)
-    expected = data["tassi"] + [json.loads(entry)]
-    if new_data["tassi"] != expected:
+    expected = copy.deepcopy(data)
+    expected["tassi"].append(json.loads(entry))
+    copre = data.get("_vintage", {}).get("copre_fino_a")
+    if copre:
+        new_text, n = re.subn(
+            rf'("copre_fino_a":\s*"){re.escape(copre)}(")', rf"\g<1>{al.isoformat()}\g<2>", new_text, count=1
+        )
+        if n != 1:
+            raise ValueError("blocco _vintage di tassi_mora.json non riconosciuto")
+        expected["_vintage"]["copre_fino_a"] = al.isoformat()
+    if json.loads(new_text) != expected:
         raise ValueError("la modifica a tassi_mora.json non corrisponde al solo semestre atteso")
     return new_text
 
@@ -283,14 +300,11 @@ def refresh_mora(today: date) -> bool:
 
     path = DATA_DIR / "tassi_mora.json"
     text = path.read_text()
-    if any(t["dal"] == dal.isoformat() for t in json.loads(text)["tassi"]):
-        print(ok(f"semestre dal {dal} già presente"))
-        return False
-
     url = ECB_MRO_URL.format(start=(dal - timedelta(days=40)).isoformat(), end=dal.isoformat())
     bce = parse_ecb_csv(fetch(url), cutoff=dal)
     new_text = append_mora(text, dal, al, bce)
     if new_text is None:
+        print(ok(f"semestre dal {dal} già presente, tasso BCE {bce:.2f}% confermato"))
         return False
     path.write_text(new_text)
     print(ok(f"aggiunto semestre {dal} → {al}: BCE {bce:.2f}%, mora {bce + 8:.2f}%"))

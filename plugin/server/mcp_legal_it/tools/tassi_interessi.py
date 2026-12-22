@@ -236,7 +236,7 @@ def interessi_mora(
         anteriore al 2013 con scadenza successiva passare contratto_ante_2013=true. Maggiorazione agroalimentare (art. 4 c.2 D.Lgs. 198/2021) non applicata.
     Decorrenza: gli interessi moratori decorrono dal giorno successivo alla scadenza del termine per il pagamento
         (art. 4 c.1 D.Lgs. 231/2002): data_inizio e' la data di scadenza, il primo giorno di interessi e' quello dopo.
-    Precisione: ESATTO per tassi storici pubblicati dalla BCE; INDICATIVO per periodi futuri (oltre il 31/12/2026 il tasso non e' ancora noto: nessun interesse calcolato e avvertenza).
+    Precisione: ESATTO per tassi storici pubblicati dalla BCE; INDICATIVO per periodi futuri (oltre il 30/06/2027 il tasso non e' ancora noto: nessun interesse calcolato e avvertenza).
     Chaining: → decreto_ingiuntivo() → modello_notula(tipo_procedimento='decreto_ingiuntivo'). La rivalutazione non si
         somma agli interessi moratori: e' il maggior danno dell'art. 1224 co. 2 c.c., da chiedere e provare.
 
