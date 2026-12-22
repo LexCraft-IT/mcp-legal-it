@@ -37,6 +37,8 @@ Per ogni posizione chiama:
 1. `genera_procura_liti_docx` — passa la clausola debitore verbatim in `controparte`
 2. `genera_quotazione_docx` — `tipo` dalla fase rilevata; `livello` "minimi" salvo diversa indicazione dell'utente (es. una posizione specifica "ai medi")
 
+La procura dichiara che l'informativa privacy completa (art. 13 GDPR) è stata «consegnata separatamente»: ricorda all'utente di consegnarla davvero al cliente, prima o insieme alla firma.
+
 I tool salvano in una directory temporanea e restituiscono il percorso: sposta i file nella cartella di destinazione (es. `NUOVE PROCURE/<Cliente>/`, o quella indicata dall'utente) con nomi parlanti, una sottocartella per cliente, così i nuovi documenti non si confondono con quelli storici.
 
 ### 6. Report finale

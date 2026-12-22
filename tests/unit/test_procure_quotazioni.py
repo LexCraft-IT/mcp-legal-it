@@ -99,16 +99,16 @@ class TestGeneraProcuraLitiDocx:
         for plurale in ("conferendo loro", "il loro operato", "difensori"):
             assert plurale not in testo, plurale
 
-    def test_difensore_singolo_donna_dal_codice_fiscale(self):
-        # BNCGLI80A41F205Y: birth day 41 = 1 + 40, a woman
+    def test_difensore_singolo_resta_difensore_anche_se_donna(self):
+        # Owner's choice, 22 December 2026: always «difensore», whatever the codice fiscale says
         kwargs = dict(_PROCURA_KWARGS)
         kwargs["difensori"] = [{"nome": "Giulia Bianchi", "cf": "BNCGLI80A41F205Y"}]
         testo = _leggi_docx(_call("genera_procura_liti_docx", **kwargs))
-        assert "conferendole all’uopo" in testo
+        assert "conferendogli all’uopo" in testo and "conferendole" not in testo
         assert "per rato e valido il suo operato" in testo
-        assert "Elegge domicilio presso la nominata difensora con studio" in testo
-        assert "polizza assicurativa professionale della propria difensora" in testo
-        assert "il nominato difensore" not in testo
+        assert "Elegge domicilio presso il nominato difensore con studio" in testo
+        assert "polizza assicurativa professionale del proprio difensore" in testo
+        assert "difensora" not in testo
         assert "difensori" not in testo
 
     def test_due_difensori_plurale(self):
@@ -121,16 +121,16 @@ class TestGeneraProcuraLitiDocx:
         assert "polizza assicurativa professionale dei propri difensori" in testo
         assert "dei suoi difensori" not in testo
 
-    def test_due_difensore_donne_plurale_femminile(self):
+    def test_due_donne_restano_difensori(self):
         kwargs = dict(_PROCURA_KWARGS)
         kwargs["difensori"] = [
             {"nome": "Giulia Bianchi", "cf": "BNCGLI80A41F205Y"},
-            {"nome": "Laura Neri", "genere": "F"},
+            {"nome": "Laura Neri"},
         ]
         testo = _leggi_docx(_call("genera_procura_liti_docx", **kwargs))
         assert "conferendo loro all’uopo" in testo
-        assert "Elegge domicilio presso le nominate difensore con studio" in testo
-        assert "polizza assicurativa professionale delle proprie difensore" in testo
+        assert "Elegge domicilio presso i nominati difensori con studio" in testo
+        assert "polizza assicurativa professionale dei propri difensori" in testo
 
     def test_firmatario_maschile_e_femminile(self):
         testo = _leggi_docx(_call("genera_procura_liti_docx", **_PROCURA_KWARGS))
@@ -149,13 +149,20 @@ class TestGeneraProcuraLitiDocx:
 
     def test_privacy_gdpr_senza_consenso(self):
         testo = _leggi_docx(_call("genera_procura_liti_docx", **_PROCURA_KWARGS))
-        assert "ai sensi dell’art. 13 del Regolamento (UE) 2016/679" in testo
-        assert "categorie particolari di dati di cui all’art. 9 del Regolamento" in testo
+        assert ("ai sensi dell’art. 13 del Regolamento (UE) 2016/679 e come da informativa consegnata separatamente"
+                in testo)
+        assert "categorie particolari di dati di cui all’art. 9 e gli eventuali dati relativi a condanne" in testo
+        assert "reati di cui all’art. 10 del Regolamento" in testo
+        assert "dell’art. 2-octies, comma 3, lett. e), del D.Lgs. n. 196/2003" in testo
         assert "art. 6, par. 1, lett. b)" in testo
         assert "art. 9, par. 2, lett. f)" in testo
-        assert "D.Lgs. n. 196/2003, come modificato dal D.Lgs. n. 101/2018" in testo
+        assert "nel rispetto dello stesso decreto, come modificato dal D.Lgs. n. 101/2018" in testo
         for vecchio in ("sensibili", "autorizzando", "consenso"):
             assert vecchio not in testo, vecchio
+
+    def test_la_descrizione_dice_di_consegnare_davvero_l_informativa(self):
+        fn = getattr(_mod.genera_procura_liti_docx, "fn", _mod.genera_procura_liti_docx)
+        assert "va consegnata davvero al cliente" in " ".join(fn.__doc__.split())
 
     def test_dichiarazioni_mediazione_e_negoziazione_mantenute(self):
         testo = _leggi_docx(_call("genera_procura_liti_docx", **_PROCURA_KWARGS))
@@ -175,9 +182,7 @@ class TestGenere:
         assert _mod._genere("BNCGLI80AQMF205Y") == "F"
         assert _mod._genere("VRDPLA75BLNF205Z") == "M"
 
-    def test_esplicito_e_fallback(self):
-        assert _mod._genere("VRDPLA75B02F205Z", "F") == "F"
-        assert _mod._genere("", "femminile") == "F"
+    def test_fallback(self):
         assert _mod._genere("") == "M"
         assert _mod._genere("01234567890") == "M"
 

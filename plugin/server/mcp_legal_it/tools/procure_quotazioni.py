@@ -73,40 +73,29 @@ _MESI = [
 # ---------------------------------------------------------------------------
 # Grammatical agreement of the procura. The sex of a natural person is read from
 # the codice fiscale (birth day + 40 for women, D.M. 23 dicembre 1976), with the
-# omocodia letters mapped back to digits; an explicit "genere" ("M"/"F") wins.
-# When neither is usable the masculine form is kept, as the template always did.
+# omocodia letters mapped back to digits; without a usable one the masculine form is
+# kept. Only the firmatario agrees in gender: the defenders are always «difensore» /
+# «difensori» (owner's choice, 22 December 2026), agreeing in number alone.
 # ---------------------------------------------------------------------------
 _CF_PERSONA_FISICA = re.compile(
     r"^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$"
 )
 _OMOCODIA = str.maketrans("LMNPQRSTUV", "0123456789")
 
-# Wording that depends on the number and gender of the defenders: one table, so the
-# owner can amend a form in a single place. A mixed group takes the masculine plural.
+# Wording that depends on the number of the defenders: one table, so the owner can amend a
+# form in a single place.
 _FORME_DIFENSORI = {
-    (1, "M"): {
+    1: {
         "conferendo": "conferendogli",
         "operato": "il suo operato",
         "domicilio": "il nominato difensore",
         "polizza": "del proprio difensore",
     },
-    (1, "F"): {
-        "conferendo": "conferendole",
-        "operato": "il suo operato",
-        "domicilio": "la nominata difensora",
-        "polizza": "della propria difensora",
-    },
-    (2, "M"): {
+    2: {
         "conferendo": "conferendo loro",
         "operato": "il loro operato",
         "domicilio": "i nominati difensori",
         "polizza": "dei propri difensori",
-    },
-    (2, "F"): {
-        "conferendo": "conferendo loro",
-        "operato": "il loro operato",
-        "domicilio": "le nominate difensore",
-        "polizza": "delle proprie difensore",
     },
 }
 
@@ -116,11 +105,8 @@ _FORME_FIRMATARIO = {
 }
 
 
-def _genere(cf: str = "", genere: str = "") -> str:
-    """Return "M" or "F": the explicit value if given, else the codice fiscale, else "M"."""
-    esplicito = (genere or "").strip().upper()[:1]
-    if esplicito in ("M", "F"):
-        return esplicito
+def _genere(cf: str = "") -> str:
+    """Return "M" or "F" from the codice fiscale of a natural person, "M" when it does not say."""
     codice = (cf or "").strip().upper()
     if _CF_PERSONA_FISICA.match(codice):
         return "F" if int(codice[9:11].translate(_OMOCODIA)) > 40 else "M"
@@ -128,9 +114,7 @@ def _genere(cf: str = "", genere: str = "") -> str:
 
 
 def _forme_difensori(difensori: list[dict]) -> dict:
-    generi = {_genere(d.get("cf", ""), d.get("genere", "")) for d in difensori}
-    genere = "F" if generi == {"F"} else "M"
-    return _FORME_DIFENSORI[(1 if len(difensori) == 1 else 2, genere)]
+    return _FORME_DIFENSORI[1 if len(difensori) == 1 else 2]
 
 
 def _d2(value) -> Decimal:
@@ -243,12 +227,14 @@ def genera_procura_liti_docx(
     Produce il modello completo usato nel recupero crediti seriale: conferimento a uno o
     piu' difensori (congiuntamente e disgiuntamente), elezione di domicilio, dichiarazioni
     su mediazione (art. 4 D.Lgs. 28/2010), negoziazione assistita (D.L. 132/2014),
-    preventivo e polizza, informativa privacy (art. 13 GDPR; basi art. 6, par. 1, lett. b), e
-    art. 9, par. 2, lett. f): nessun consenso), apposizione in calce ex art. 18 D.M. 44/2011,
-    blocco firma del mandante e autentica dei difensori. Il testo concorda in numero e genere
-    con i difensori e con il firmatario: il genere si ricava dal codice fiscale (giorno di
-    nascita + 40 per le donne), oppure dalla chiave "genere" ("M"/"F") del difensore;
-    in mancanza resta il maschile. Formattazione: Times New Roman 11,
+    preventivo e polizza, dichiarazione privacy (art. 13 GDPR; basi art. 6, par. 1, lett. b),
+    art. 9, par. 2, lett. f), e art. 2-octies, co. 3, lett. e), D.Lgs. 196/2003: nessun consenso),
+    apposizione in calce ex art. 18 D.M. 44/2011, blocco firma del mandante e autentica dei difensori.
+    ATTENZIONE: la procura dichiara che l'informativa privacy completa (art. 13 GDPR) e' stata
+    consegnata separatamente: va consegnata davvero al cliente, prima o insieme alla firma; dirlo
+    sempre all'utente. La procura non la sostituisce (genera_informativa_privacy() ne prepara una).
+    Il testo concorda in numero con i difensori e in genere con il firmatario, ricavato dal suo
+    codice fiscale (in mancanza resta il maschile). Formattazione: Times New Roman 11,
     impaginata su una sola pagina. Usare quando serve la procura in Word da far firmare;
     per un semplice testo base usare invece procura_alle_liti().
     Vigenza: art. 83 c.p.c.; art. 18, co. 5, D.M. 44/2011. Precisione: ESATTO (testo modello).
@@ -260,7 +246,7 @@ def genera_procura_liti_docx(
         firmatario_nome: Nome e cognome della persona fisica che firma
         firmatario_cf: Codice fiscale del firmatario
         controparte: Clausola identificativa della controparte, VERBATIM come da atti (denominazione, legale rappr., sede, C.F./P.IVA)
-        difensori: Lista di difensori, ciascuno come oggetto {"nome": "Giulia Bianchi", "cf": "BNCGLI80A41F205Y"}; chiave facoltativa "genere" ("M"/"F") se il codice fiscale manca
+        difensori: Lista di difensori, ciascuno come oggetto {"nome": "Giulia Bianchi", "cf": "BNCGLI80A41F205Y"}
         domicilio_studio: Indirizzo dello studio per l'elezione di domicilio (es. "corso Esempio n. 10 – 20100 Milano (MI)")
         pec: PEC del/dei difensori come da testo (es. "g.bianchi@pec.esempio.it e p.verdi@pec.esempio.it")
         firmatario_qualifica: Qualifica del firmatario (es. "presidente del consiglio di amministrazione e legale rappresentante")
@@ -290,8 +276,9 @@ def genera_procura_liti_docx(
     stile.font.name = "Times New Roman"
     stile.font.size = Pt(11)
     for sezione in doc.sections:
-        sezione.top_margin = Cm(2.0)
-        sezione.bottom_margin = Cm(1.5)
+        # Tight on purpose: the GDPR clause must not push the autentica to a second page.
+        sezione.top_margin = Cm(1.3)
+        sezione.bottom_margin = Cm(1.0)
         sezione.left_margin = Cm(2.0)
         sezione.right_margin = Cm(2.0)
 
@@ -356,9 +343,10 @@ def genera_procura_liti_docx(
         f"di essere {edotto} circa i rischi del contenzioso e il grado di complessità dell’incarico che con la presente conferisce, delle caratteristiche e dell’importanza dell’incarico, delle attività da espletare, delle iniziative da intraprendere, delle ipotesi di soluzione e della prevedibile durata del processo;",
         "di avere ricevuto tutte le informazioni utili circa gli oneri ipotizzabili dal momento del conferimento sino alla conclusione dell’incarico, nonché di aver ricevuto ed accettato un preventivo scritto relativo alla prevedibile misura dei costi della prestazione, con distinzione analitica delle voci di costo tra oneri, anche fiscali e previdenziali, spese, anche forfettarie, e compenso professionale;",
         f"di essere {edotto} degli estremi della polizza assicurativa professionale {forme['polizza']} e della facoltà di recedere dall’incarico professionale costituendo giusta causa il mancato pagamento degli oneri così come convenuti e formalizzati nelle proforma da trasmettersi;",
-        # GDPR wording: the lawyer's processing rests on art. 6(1)(b) and, for the
-        # categorie particolari, art. 9(2)(f): no consent is asked for or given.
-        f"di essere {informato}, ai sensi dell’art. 13 del Regolamento (UE) 2016/679, che i dati personali conferiti, ivi comprese le eventuali categorie particolari di dati di cui all’art. 9 del Regolamento, saranno trattati per le sole finalità inerenti al presente mandato, sulla base dell’art. 6, par. 1, lett. b), e, per le categorie particolari, dell’art. 9, par. 2, lett. f), del Regolamento medesimo, nel rispetto del D.Lgs. n. 196/2003, come modificato dal D.Lgs. n. 101/2018.",
+        # GDPR wording (additions asked by the owner on 22 December 2026): art. 6(1)(b); art. 9(2)(f) for the
+        # categorie particolari; art. 2-octies, co. 3, lett. e), D.Lgs. 196/2003 for judicial data
+        # (art. 10). No consent is asked for or given. The full notice is a separate document.
+        f"di essere {informato}, ai sensi dell’art. 13 del Regolamento (UE) 2016/679 e come da informativa consegnata separatamente, che i dati personali conferiti, ivi comprese le eventuali categorie particolari di dati di cui all’art. 9 e gli eventuali dati relativi a condanne penali e reati di cui all’art. 10 del Regolamento, saranno trattati per le sole finalità inerenti al presente mandato, sulla base dell’art. 6, par. 1, lett. b), per le categorie particolari, dell’art. 9, par. 2, lett. f), del Regolamento medesimo e, per i dati relativi a condanne penali e reati, dell’art. 2-octies, comma 3, lett. e), del D.Lgs. n. 196/2003, nel rispetto dello stesso decreto, come modificato dal D.Lgs. n. 101/2018.",
     ]
     for voce in dichiarazioni:
         par("-  " + voce, hang=True)

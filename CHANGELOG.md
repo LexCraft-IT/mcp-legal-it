@@ -1053,17 +1053,30 @@ described in those sections, not repeated here. Upgrading from 2.x:
   server runs without the disk cache.
 
 ### Fixed
-- **`genera_procura_liti_docx` agrees with its defenders and drops the pre-GDPR privacy clause.**
+- **`genera_procura_liti_docx` agrees with its parties and drops the pre-GDPR privacy clause.**
   With one defender the text was still plural («conferendo loro», «il loro operato», «dei suoi
-  difensori»): pronoun, possessive, «il nominato difensore» and the polizza declaration now agree in
-  number and gender with the `difensori` list, and «Il sottoscritto … stato informato» with the
-  firmatario. The sex is read from the codice fiscale (day of birth + 40, omocodia handled) or from
-  an optional `"genere"` key of the defender; without either the masculine stays. The privacy
+  difensori»): it now agrees in number, always as «difensore» / «difensori», and in gender with the
+  firmatario («La sottoscritta … stata informata»), read from the codice fiscale. The privacy
   declaration no longer cites «dati personali, anche sensibili» with an «autorizzando» consent: it is
-  an art. 13 GDPR notice resting on art. 6, par. 1, lett. b) and, for the categorie particolari,
-  art. 9, par. 2, lett. f), with the D.Lgs. 196/2003 as amended by the D.Lgs. 101/2018. The
-  mediation and negoziazione assistita notices stay: art. 4, co. 3, D.Lgs. 28/2010 and art. 2, co. 7,
-  D.L. 132/2014 bind every conferimento, and the procura also covers the opposizione.
+  an art. 13 GDPR statement resting on art. 6, par. 1, lett. b), art. 9, par. 2, lett. f) for the
+  categorie particolari and art. 2-octies, co. 3, lett. e), D.Lgs. 196/2003 for data on criminal
+  convictions (art. 10 GDPR). It refers to the full notice «consegnata separatamente», and the tool and
+  the skill say that the notice must really be handed over. The mediation and negoziazione assistita
+  notices stay (art. 4, co. 3, D.Lgs. 28/2010; art. 2, co. 7, D.L. 132/2014).
+- **CeRDEF answers again (#217).** `def.finanze.it` sends only its leaf certificate, without the
+  *Sectigo Public Server Authentication CA OV R36* intermediate: Python cannot build the chain and
+  every CeRDEF tool failed with `CERTIFICATE_VERIFY_FAILED`. The public intermediate (to 2036,
+  chaining to certifi's Sectigo R46 root, SHA-256 pinned in a test) is trusted by the CeRDEF client
+  only, passed to `async_client` as `verify`; TLS verification stays on. A live test fails the day
+  the server sends its chain again. Thanks to Felix85397.
+- **`cerca_giurisprudenza_amministrativa` says that `numero` does not override `query` (#211):**
+  leave `query` empty, or use a word surely in the provvedimento, when searching by number.
+- **FOI index through October 2026 (#210).** September 104,3 and October 105,4 (base 2025=100;
+  126,6 and 128,0 in the 2015 series), with their official annual and two-year changes, from the
+  ISTAT comunicati in GU n. 248 of 24-10-2026 (26A05582) and n. 274 of 24-11-2026 (26A06116);
+  August's changes cite the September comunicato's table. `scripts/refresh_data.py` now takes the
+  period right above the index on the ISTAT page, whose header metadata may lag a month: it would
+  have filed October's value as September.
 - **TAR and Consiglio di Stato searches answer again after the portal upgrade of December 2026
   (#211).** `cerca_giurisprudenza_amministrativa`, `giurisprudenza_amm_su_norma` and
   `ultimi_provvedimenti_amm` said «nessun provvedimento» to every query: the search moved to

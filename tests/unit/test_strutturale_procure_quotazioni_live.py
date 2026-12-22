@@ -458,11 +458,11 @@ def test_procura_difensore_unico_con_fax_piano(out_dir):
         testo,
         "nella sua qualità di presidente del consiglio di amministrazione e legale rappresentante di Esempio S.r.l.",
         "all’avv. Giulia Bianchi (Cod. Fisc. BNCGLI80A41F205Y), per rappresentare e difendere",
-        # Giulia Bianchi's codice fiscale (day 41) marks a woman: the text agrees with her
-        "conferendole all’uopo ogni più ampia facoltà di legge",
-        "Elegge domicilio presso la nominata difensora con studio in corso Esempio n. 10, 20100 Milano (MI), "
+        # A woman by her codice fiscale: the defenders are always «difensore» (owner's choice)
+        "conferendogli all’uopo ogni più ampia facoltà di legge",
+        "Elegge domicilio presso il nominato difensore con studio in corso Esempio n. 10, 20100 Milano (MI), "
         "fax 02 1234567, PEC g.bianchi@pec.esempio.it.",
-        "della polizza assicurativa professionale della propria difensora",
+        "della polizza assicurativa professionale del proprio difensore",
         "Torino, 1 agosto 2026",
         "art. 4, co. 3, D.Lgs. n. 28/2010",
         "art. 2, co. 7, D.L. n. 132/2014",
@@ -635,7 +635,7 @@ def test_procura_privacy_regolamento_ue_citato_nella_forma_ufficiale(out_dir):
 
 
 def test_procura_privacy_basi_giuridiche_gdpr_senza_consenso(out_dir):
-    """The privacy clause is an art. 13 GDPR notice resting on art. 6(1)(b) and art. 9(2)(f).
+    """The privacy clause is an art. 13 GDPR notice resting on art. 6(1)(b), art. 9(2)(f) and, for judicial data, art. 2-octies.
 
     The lawyer processes the client's data to perform the mandate (art. 6, par. 1, lett. b)) and
     any categorie particolari to defend a right in court (art. 9, par. 2, lett. f)): neither needs
@@ -651,6 +651,10 @@ def test_procura_privacy_basi_giuridiche_gdpr_senza_consenso(out_dir):
         art_9["testo"], "categorie particolari di dati personali",
         "accertare, esercitare o difendere un diritto in sede giudiziaria",
     ) == []
+    art_10 = cite_law_json("art. 10 Regolamento (UE) 2016/679")
+    assert contiene(art_10["testo"], "condanne penali e reati", "autorizzato dal diritto dell'Unione o degli Stati membri") == []
+    octies = cite_law_json("art. 2-octies D.Lgs. 196/2003")
+    assert contiene(octies["testo"], "e) l'accertamento, l'esercizio o la difesa di un diritto in sede giudiziaria") == []
     esiti = _verifica_citazioni([
         "art. 13 Regolamento (UE) 2016/679", "art. 6 Regolamento (UE) 2016/679",
         "art. 9 Regolamento (UE) 2016/679", "art. 22 D.Lgs. n. 101/2018",
@@ -660,11 +664,13 @@ def test_procura_privacy_basi_giuridiche_gdpr_senza_consenso(out_dir):
     testo = _testo(_apri(PROCURA(**PROCURA_DUE_DIFENSORI))[1])
     mancanti = contiene(
         testo,
-        "ai sensi dell’art. 13 del Regolamento (UE) 2016/679",
-        "categorie particolari di dati di cui all’art. 9 del Regolamento",
+        "ai sensi dell’art. 13 del Regolamento (UE) 2016/679 e come da informativa consegnata separatamente",
+        "categorie particolari di dati di cui all’art. 9 e gli eventuali dati relativi a condanne penali e reati "
+        "di cui all’art. 10 del Regolamento",
+        "dell’art. 2-octies, comma 3, lett. e), del D.Lgs. n. 196/2003",
         "sulla base dell’art. 6, par. 1, lett. b)",
         "dell’art. 9, par. 2, lett. f), del Regolamento medesimo",
-        "D.Lgs. n. 196/2003, come modificato dal D.Lgs. n. 101/2018",
+        "nel rispetto dello stesso decreto, come modificato dal D.Lgs. n. 101/2018",
     )
     assert not mancanti, mancanti
     assert "sensibili" not in testo and "autorizzando" not in testo
