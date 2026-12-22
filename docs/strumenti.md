@@ -288,15 +288,19 @@ _Verifica se un tasso applicato supera la soglia di usura ex art. 644 c.p. con f
 ---
 
 ### `interessi_acconti`
-_Interessi legali con acconti intermedi: ogni pagamento parziale riduce il capitale residuo dal giorno del versamento._
+_Interessi legali con acconti intermedi: ogni pagamento parziale è imputato prima agli interessi, poi al capitale._
 
 **Parametri**:
 - `capitale` (float, obbligatorio) — capitale iniziale in euro.
 - `data_inizio` (str, obbligatorio) — data inizio decorrenza (YYYY-MM-DD).
 - `acconti` (list[dict], obbligatorio) — lista di dict con `data` (YYYY-MM-DD) e `importo` (float).
 - `data_fine` (str, obbligatorio) — data fine decorrenza (YYYY-MM-DD).
+- `imputazione` (str, default `interessi`) — art. 1194 c.c.: prima gli interessi; `capitale` solo con il consenso del creditore.
+- `saggio` (str, default `legale`) — `legale` (art. 1284 co. 1 c.c.), `1284_co4` (legale fino alla domanda, poi co. 4) o `mora_commerciale` (D.Lgs. 231/2002).
+- `data_domanda` (str) — obbligatoria con `1284_co4`: data della domanda giudiziale.
+- `contratto_ante_2013` (bool) — solo con `mora_commerciale`: maggiorazione di 7 punti invece di 8.
 
-**Quando usare**: crediti con pagamenti parziali dilazionati nel tempo (rate, acconti stragiudiziali). Applica solo il saggio legale dell'art. 1284 co. 1 c.c.: per il saggio del co. 4 (dalla domanda giudiziale) usare `interessi_corso_causa`, che non gestisce acconti.
+**Quando usare**: crediti con pagamenti parziali dilazionati nel tempo (rate, acconti stragiudiziali). Il saggio del co. 4 su una sentenza va usato solo se il titolo lo riconosce.
 
 **Esempio**: `interessi_acconti(capitale=10000, data_inizio="2021-01-01", acconti=[{"data":"2022-06-01","importo":3000}], data_fine="2025-01-01")` → interessi calcolati per sub-periodi con capitale residuo post-acconto.
 

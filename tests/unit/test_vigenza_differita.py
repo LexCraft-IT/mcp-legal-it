@@ -122,6 +122,12 @@ def _cpc(articolo: str):
     return api.leggi_riferimento(f"art. {articolo} c.p.c.").norma_data[0]
 
 
+def _nv7():
+    from mcp_legal_it.lib.visualex.models import Norma, NormaVisitata
+
+    return NormaVisitata(norma=Norma(tipo_atto="codice di procedura civile"), numero_articolo="7")
+
+
 class TestLaNota:
     @pytest.mark.parametrize("articolo, pagina", [("7", ART7), ("543", ART543)], ids=["art7", "art543"])
     async def test_the_fixture_is_the_bug(self, monkeypatch, articolo, pagina):
@@ -253,6 +259,71 @@ class TestSenzaRinvio:
         rif = api.riferimento_da_parametri("codice di procedura civile", "7", data_versione="2024-01-01")
         await api.testo_articolo(rif.norma_data[0], canale="html")
         assert tabelle == []
+
+    async def test_a_text_at_a_date_within_the_deferral_is_the_version_before(self, monkeypatch):
+        # #177: at 1 January 2026 Normattiva serves version 10, whose amendments were deferred
+        _serve(monkeypatch, {CPC + "7!vig=2026-01-01": ART7, CPC + "7!vig=2025-10-30": ART7_V9}, _tabella("7"))
+        rif = api.riferimento_da_parametri("codice di procedura civile", "7", data_versione="2026-01-01")
+        t = await api.testo_articolo(rif.norma_data[0], canale="html")
+        testo = " ".join(t.article_text.split())
+        assert t.precisione == "INDICATIVO" and "non superiore a diecimila euro" in testo and "3-ter)" not in testo
+        assert "versione precedente, in vigore dal 2023-01-01" in t.avvisi[0]
+        assert not any("non comprende" in a for a in t.avvisi)  # never a second notice against the first
+
+    def test_a_note_that_opens_a_list_supersedes_the_earlier_date(self):
+        # Notes 171 and 173 of the c.p.c.: the second brings the date forward, in a list
+        note = [
+            {"numero": "171", "testo": "Il D.Lgs. 10 ottobre 2022, n. 149 ha disposto (con l'art. 35, comma 1) che \"Le "
+                                       "disposizioni del presente decreto hanno effetto a decorrere dal 30 giugno 2023\"."},
+            {"numero": "173", "testo": "Il D.Lgs. 10 ottobre 2022, n. 149, come modificato dalla L. 29 dicembre 2022, n. "
+                                       "197, ha disposto: - (con l'art. 35, comma 1) che \"Le disposizioni del presente "
+                                       "decreto hanno effetto a decorrere dal 28 febbraio 2023\"; - (con l'art. 35, comma "
+                                       "5) che \"… hanno effetto a decorrere dal 1° gennaio 2023\"."},
+        ]
+        assert vd.rinvio(note, "2023-04-15") is None
+        assert vd.rinvio_scaduto(note, OGGI) is None
+
+    async def test_the_export_checks_notes_that_stopped(self, monkeypatch):
+        # art. 765 c.p.c.: the notes stop at 31/10/2026, art. 32 says 2027
+        async def letta(s, oggi):
+            return None if s is None else vd.riaperto(s, "2027-10-31", set())
+
+        monkeypatch.setattr(scraper, "rinvio_dalla_disposizione", letta)
+        testo = "Art. 765." + "".join(
+            f"\n-----\nAGGIORNAMENTO ({n})\n Il D.Lgs. 13 luglio 2017, n. 116, ha disposto (con l'art. 32, comma 3) che "
+            f"\"Le disposizioni dell'articolo 27 entrano in vigore il 31 ottobre {a}\"." for n, a in ((1, 2025), (2, 2026)))
+        r = await scraper._rinvio_export(_nv7(), {"text": testo, "source": "normattiva-akn", "url": "u"})
+        assert r["rinvio"]["data"] == "2027-10-31" and r["rinvio"]["caso"] is None
+
+    async def test_a_text_at_a_date_with_the_table_unread_speaks_of_that_day(self, monkeypatch):
+        tabella = _tabella("7")
+        tabella["righe"][10].append({"progressivo": 9, "data_gu": "2024-11-11", "atti": [
+            {"atto": {"tipo_atto": "decreto legislativo", "data": "2024-10-31", "numero_atto": "164"}}]})
+        _serve(monkeypatch, {CPC + "7!vig=2026-01-01": ART7}, tabella)
+        rif = api.riferimento_da_parametri("codice di procedura civile", "7", data_versione="2026-01-01")
+        t = await api.testo_articolo(rif.norma_data[0], canale="html")
+        assert "in vigore il 2026-01-01" in t.avvisi[0] and "in vigore oggi" not in t.avvisi[0]
+
+    async def test_the_export_gives_the_notice_from_its_text(self):
+        # #177: the export leaves the notes in the text, and nothing says which version it served
+        nv = _nv7()
+        testo = ("Art. 7. Il giudice di pace …\n-----------\nAGGIORNAMENTO (179)\n Il D.Lgs. 13 luglio 2017, n. 116, "
+                 "ha disposto (con l'art. 32, comma 3) che \"Le disposizioni dell'articolo 27 entrano in vigore il 31 "
+                 "ottobre 2026\".\n-----------\nAGGIORNAMENTO (183)\n Il D.Lgs. 13 luglio 2017, n. 116, come modificato "
+                 "dal D.L. 12 giugno 2026, n. 100, ha disposto (con l'art. 32, comma 3) che \"Le disposizioni "
+                 "dell'articolo 27 entrano in vigore il 31 ottobre 2027\".")
+        r = await scraper._rinvio_export(nv, {"text": testo, "source": "normattiva-akn", "url": "u"})
+        assert r["rinvio"]["data"] == "2027-10-31" and r["rinvio"]["nota"] == "183" and r["rinvio"]["caso"] is None
+        assert "rinvio" not in await scraper._rinvio_export(nv, {"text": "Art. 7. Testo", "source": "normattiva-akn"})
+
+    @pytest.mark.parametrize("comma", [
+        "3. Le disposizioni dell'articolo 27, come modificato dal decreto-legge 12 giugno 2026, n. 100, entrano in "
+        "vigore il 31 ottobre 2027.",
+        "3. Le disposizioni di cui agli articoli 26 e 27 del decreto legislativo 13 luglio 2017, n. 116, entrano in "
+        "vigore il 31 ottobre 2027.",
+    ])
+    def test_the_date_of_a_cited_act_and_a_list_of_articles_do_not_hide_the_deferral(self, comma):
+        assert vd.stato_disposizione(comma, "3", OGGI, "27") == ("rinvio", "2027-10-31")
 
     def test_a_table_without_the_deferred_act_says_nothing(self):
         r = vd.rinvio([{"numero": "183", "testo": "Il D.Lgs. 13 luglio 2017, n. 116, come modificato dal D.L. 12 "

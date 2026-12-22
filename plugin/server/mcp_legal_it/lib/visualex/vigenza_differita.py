@@ -43,8 +43,9 @@ _ATTO = re.compile(
     re.IGNORECASE)
 _TIPI = {"d.lgs.": "decreto legislativo", "d.l.": "decreto legge", "d.p.r.": "decreto del presidente della repubblica",
          "l.": "legge"}
-#: «ha disposto (con l'art. 32, comma 3) che»: the provision that sets the date.
-_DISPOSIZIONE = re.compile(r"ha disposto\s*\(con l['’]art\.\s*([^)]+?)\)\s*che", re.IGNORECASE)
+#: «ha disposto (con l'art. 32, comma 3) che»: the provision that sets the date. Also as the first
+#: of a list, «ha disposto: - (con l'art. 35, comma 1) che» (note 173 of the c.p.c.).
+_DISPOSIZIONE = re.compile(r"ha disposto\s*:?\s*-?\s*\(con l['’]art\.\s*([^)]+?)\)\s*che", re.IGNORECASE)
 #: The dated entry into force, after «ha disposto».
 _ENTRATA = re.compile(
     rf"(?:entra(?:no)?\s+in\s+vigore\s+(?:il|dal)|hanno\s+effetto\s+a\s+decorrere\s+dal)\s+"
@@ -72,7 +73,9 @@ _ECCEZIONE = re.compile(
     re.IGNORECASE)
 #: Any date a comma states, with or without an entry-into-force formula («quelle di cui al comma 2
 #: dal 1° gennaio 2028», «acquistano efficacia dal …»): a spent comma must have none to come.
-_DATA = re.compile(rf"\b(?P<g>\d{{1,2}})[°º]?\s+(?P<m>{_MESE})\s+(?P<a>\d{{4}})\b", re.IGNORECASE)
+#: The date of an act it cites («decreto-legge 12 giugno 2026, n. 100») is not one (#177).
+_DATA = re.compile(rf"\b(?P<g>\d{{1,2}})[°º]?\s+(?P<m>{_MESE})\s+(?P<a>\d{{4}})\b(?!\s*,\s*n\.\s*\d)",
+                   re.IGNORECASE)
 #: A comma that defers only part of an article: «articolo 27, comma 1», «dei commi 1 e 2».
 _PARTE_DI_ARTICOLO = re.compile(
     r"\barticol[oi]\s+\d+(?:-[a-z]+)?\s*,\s*(?:comm[ai]|letter[ae]|numer[oi])\b"
@@ -248,7 +251,9 @@ def stato_disposizione(testo: str, comma: "str | None", oggi: str,
         # One date, still to come, and no other: past and future dates in one comma may belong to
         # different articles (review of #180).
         return "ignoto", None
-    if articolo and not re.search(rf"\barticol[oi]\s+{re.escape(articolo)}(?![\w-])", blocco, re.IGNORECASE):
+    # Alone or in a list: «articolo 27», «articoli 26 e 27», «articoli 25, 26 e 27» (#177).
+    if articolo and not re.search(rf"\barticol[oi]\s+(?:\d+(?:-[a-z]+)?(?:\s*,\s*|\s+e\s+))*{re.escape(articolo)}(?![\w-])",
+                                  blocco, re.IGNORECASE):
         return "ignoto", None
     return "rinvio", future.pop()
 
@@ -384,8 +389,29 @@ def _piu_versioni(r: dict) -> bool:
     return r.get("prima") is not None and servita[0] is not None and r["prima"] < servita[0]
 
 
+#: One update note in the export's text: «AGGIORNAMENTO (183)» and what follows it.
+_NOTA_NEL_TESTO = re.compile(r"\bAGGIORNAMENTO\s*\((?P<n>\d+)\)(?P<testo>.*?)(?=\bAGGIORNAMENTO\s*\(\d+\)|\Z)", re.DOTALL)
+
+
+def note_nel_testo(testo: str) -> list[dict]:
+    """The update notes the Akoma Ntoso export leaves in the article's text, shaped as the page's."""
+    return [{"numero": m["n"], "testo": m["testo"].strip(" \n-")} for m in _NOTA_NEL_TESTO.finditer(testo or "")]
+
+
+def alla_data(versioni: dict, righe: dict, giorno: str) -> "tuple[dict, dict]":
+    """*versioni* and *righe* as they stood on *giorno*: the versions that start later left out."""
+    note = {k: v for k, v in versioni.items() if not v or v[0] <= giorno}
+    return note, {k: r for k, r in righe.items() if k in note}
+
+
 def avviso(r: dict) -> str:
-    """The notice of a deferred entry into force, by case (``r["caso"]``)."""
+    """The notice of a deferred entry into force, by case (``r["caso"]``). For a text at a date
+    (``r["giorno"]``) it speaks of that day, never of today."""
+    testo = _avviso(r)
+    return testo.replace("in vigore oggi", f"in vigore il {r['giorno']}") if r.get("giorno") else testo
+
+
+def _avviso(r: dict) -> str:
     premessa = _premessa(r)
     servita = (r.get("servita") or (None, None))[1]
     if r.get("caso") == "A":

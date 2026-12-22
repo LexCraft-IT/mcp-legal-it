@@ -24,8 +24,8 @@ the new fourth comma on usucapione up to 30.000 euro), with a note that art. 27 
 force only on 31 ottobre 2027 (art. 32 co. 3 D.Lgs. 116/2017 as amended by art. 5 co. 1
 lett. b) D.L. 12 giugno 2026 n. 100, conv. L. 7 agosto 2026 n. 145). Until then co. 3 n. 2
 still reads "cause relative alla misura ed alle modalita' d'uso dei servizi di condominio di
-case" and there is no fourth comma. The assertions below hold under both wordings; the tests
-that depend on the 2027 date must be revisited on 31/10/2027.
+case" and there is no fourth comma. Since #173 cite_law serves that earlier text as the one
+in force. The tests that depend on the 2027 date must be revisited on 31/10/2027.
 
 It needs the network and is skipped by default:
 
@@ -182,6 +182,28 @@ def test_usucapione_immobile_non_e_causa_su_beni_mobili_art_7_co_1_e_art_9_co_1_
         "artt. 7 co. 1 e 9 co. 1 c.p.c.: l'usucapione di un immobile non e' causa su beni mobili "
         f"(competenza GdP ex art. 7 co. 4 n. 1 solo dal 31/10/2027). Tool: {r}"
     )
+
+
+def test_servitu_e_condominio_secondo_l_art_7_co_3_vigente_non_quello_del_2027():
+    """Art. 7 co. 3 c.p.c. in force has nn. 1, 2, 3, 3-bis; art. 27 D.Lgs. 116/2017 adds n. 3-novies.
+
+    N. 3-novies (servitu' prediali, GdP at any value) and the rewritten n. 2 (condominio negli
+    edifici) enter into force on 31/10/2027 (art. 32 co. 3). Until then a servitude is a real
+    right on immovables, outside art. 7 co. 1: residual competence of the tribunale (#178).
+    """
+    art7 = _assert_testo(f"art. 7 {CPC}", "qualunque ne sia il valore",
+                         "misura ed alle modalita' d'uso dei servizi di condominio di case")
+    assert "servitu" not in art7, "art. 7 c.p.c. vigente ora cita le servitu': rivedere competenza_giudice"
+    _assert_testo(f"art. 27 {DLGS_116}", "3-novies) per le cause in materia di esercizio delle servitu' prediali",
+                  "per le cause in materia di condominio negli edifici")
+    _assert_testo(f"art. 32 {DLGS_116}", "le disposizioni dell'articolo 27 entrano in vigore il", "31 ottobre 2027")
+    r = _competenza(500_000.0, "servitu")
+    assert r["giudice_competente"] == "Tribunale", (
+        "art. 7 co. 3 n. 3-novies c.p.c. in vigore solo dal 31/10/2027: oggi la servitu' e' "
+        f"competenza residuale del tribunale (artt. 7 co. 1 e 9 co. 1). Tool: {r}"
+    )
+    nota = normalizza(_competenza(20_000.0, "condominio")["note"])
+    assert not contiene(nota, "modalita' d'uso dei servizi di condominio"), nota
 
 
 def test_querela_di_falso_competenza_esclusiva_del_tribunale_art_9_co_2_cpc():

@@ -341,7 +341,6 @@
    ],
    "tools": [
     "imposta_registro_locazioni",
-    "interessi_acconti",
     "interessi_legali",
     "ravvedimento_operoso"
    ]
@@ -352,6 +351,7 @@
     "tassi_mora"
    ],
    "tools": [
+    "interessi_acconti",
     "interessi_corso_causa"
    ]
   },
@@ -557,7 +557,8 @@
    "indici_foi"
   ],
   "interessi_acconti": [
-   "tassi_legali"
+   "tassi_legali",
+   "tassi_mora"
   ],
   "interessi_corso_causa": [
    "tassi_legali",

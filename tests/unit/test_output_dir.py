@@ -59,3 +59,28 @@ def test_every_generator_saves_through_the_private_folder():
     assert procure_quotazioni._OUTPUT_DIR == OUTPUT_DIR
     assert legal_citations._PDF_OUTPUT_DIR == OUTPUT_DIR
     assert modelli_atti._OUTPUT_DIR == OUTPUT_DIR
+
+
+def test_mcp_output_dir_chooses_the_folder(tmp_path):
+    from mcp_legal_it.lib._output import output_dir
+
+    assert output_dir({"MCP_OUTPUT_DIR": str(tmp_path / "atti")}) == str(tmp_path / "atti")
+    assert output_dir({"MCP_OUTPUT_DIR": "~/atti"}) == os.path.join(os.path.expanduser("~"), "atti")
+    assert os.path.isabs(output_dir({"MCP_OUTPUT_DIR": "atti"}))
+    assert output_dir({"MCP_OUTPUT_DIR": " "}) == output_dir({})
+    assert os.path.basename(output_dir({})) == "mcp-legal-it"
+
+
+def test_pdfs_in_a_chosen_folder_are_never_cleaned_up(tmp_path, monkeypatch):
+    from mcp_legal_it.tools import legal_citations as lc
+
+    vecchio = tmp_path / "contratto.pdf"
+    vecchio.write_bytes(b"x")
+    os.utime(vecchio, (0, 0))
+    monkeypatch.setattr(lc, "_PDF_OUTPUT_DIR", str(tmp_path))
+    monkeypatch.setattr(lc, "CARTELLA_SCELTA", True)
+    lc._cleanup_old_pdfs()
+    assert vecchio.exists()
+    monkeypatch.setattr(lc, "CARTELLA_SCELTA", False)
+    lc._cleanup_old_pdfs()
+    assert not vecchio.exists()
