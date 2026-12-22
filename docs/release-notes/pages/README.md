@@ -34,8 +34,10 @@ and the tone (written for lawyers, no Python knowledge assumed) are unchanged.
 
 ## `privacy.html` (privacy notice)
 
-- Eyebrow: «versione 3.0» and a date placeholder (`GG mese 2026`) to fill in
-  on release day.
+- Eyebrow: «versione 3.0» and the publication date, 22 dicembre 2026. The file
+  is identical to the one on `gh-pages`: change both together.
+- Sources: ANAC, the Corte dei conti (control deliberations) and the Consiglio
+  nazionale forense (code of conduct) are listed with the others.
 - Generated files: they go to a private `mcp-legal-it` folder in the system
   temp directory, readable only by the user (it said «nella cartella che
   indichi», which the generators do not do), and the system may empty it.
