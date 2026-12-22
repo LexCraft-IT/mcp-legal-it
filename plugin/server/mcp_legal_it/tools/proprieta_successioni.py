@@ -4,10 +4,9 @@ compravendita immobiliare (DPR 131/1986), usufrutto, cedolare secca, spese condo
 import json
 from pathlib import Path
 
-from mcp_legal_it.lib import _clock
+from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
-from mcp_legal_it.lib import _clock
 from mcp_legal_it.lib._data import sourced
 from mcp_legal_it.lib._transizione import DPR_131_1986, transitoria
 
@@ -427,12 +426,8 @@ def imposte_compravendita(
     }
 
 
-# Annual INPS trattamento minimo (monthly minimum x 13): 598.61 (2024), 603.40 (2025, circ. INPS
-# 23/2025), 611.85 (2026, circ. INPS 153/2025). It is the reference of Tabella F L. 335/1995.
-_TRATTAMENTO_MINIMO_ANNUO = {2024: 7781.93, 2025: 7844.20, 2026: 7954.05}
-
-
 @mcp.tool(tags={"calcolo", "proprieta"})
+@sourced("inps_pensioni")
 def pensione_reversibilita(
     pensione_de_cuius: float,
     beneficiari: dict,
@@ -454,7 +449,7 @@ def pensione_reversibilita(
         pensione_de_cuius: Importo annuo lordo della pensione del defunto in euro (€)
         beneficiari: Composizione dei beneficiari: {'coniuge': bool, 'figli': int, 'figli_minori': int, 'genitori': int}; 'figli_minori' = figli minorenni, studenti o inabili nel nucleo (se > 0 non si applica alcuna riduzione per cumulo)
         reddito_beneficiario: Reddito annuo lordo del beneficiario principale in euro (€, per verifica tetto cumulo)
-        anno: Anno del trattamento minimo di riferimento (2024, 2025, 2026; default: anno corrente, o l'ultimo disponibile)
+        anno: Anno del trattamento minimo di riferimento (2024, 2025, 2026; default: anno corrente). Se serve per la riduzione da cumulo e l'anno non è in tabella, il calcolo viene rifiutato
     """
     coniuge = beneficiari.get("coniuge", False)
     figli = beneficiari.get("figli", 0)
@@ -488,11 +483,14 @@ def pensione_reversibilita(
     pensione_lorda = round(pensione_de_cuius * quota_pct / 100, 2)
 
     # Riduzione per cumulo redditi (Tabella F L. 335/1995)
-    if anno is None:
-        anno = _clock.today().year
-    anno_tm = anno if anno in _TRATTAMENTO_MINIMO_ANNUO else max(_TRATTAMENTO_MINIMO_ANNUO)
-    trattamento_minimo = _TRATTAMENTO_MINIMO_ANNUO[anno_tm]
     figli_minori = beneficiari.get("figli_minori", 0) or 0
+    richiesto = _data.anno_di_calcolo(anno)
+    anno_tm, voce = _data.voce_annuale(_data.load("inps_pensioni"), richiesto)
+    trattamento_minimo = voce["trattamento_minimo_annuo"]
+    if reddito_beneficiario <= 0 or figli_minori > 0:
+        _data.tabella_non_usata()  # no reduction to compute: the quota does not depend on the minimum
+    elif richiesto < anno_tm:
+        return {"errore": f"anno {richiesto} non in tabella: il trattamento minimo è disponibile dal 2024"}
 
     def _riduzione(reddito: float) -> int:
         rapporto = reddito / trattamento_minimo

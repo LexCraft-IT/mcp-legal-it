@@ -125,6 +125,24 @@
   }
  },
  "assegno_unico": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
+  "anno": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "integer"
+   ],
+   "values": null
+  },
   "eta_figli": {
    "default": null,
    "null": true,
@@ -3479,6 +3497,15 @@
   }
  },
  "fattura_enasarco": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
   "agente_con_collaboratori": {
    "default": false,
    "null": false,
@@ -6677,6 +6704,15 @@
   }
  },
  "pensione_reversibilita": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
   "anno": {
    "default": null,
    "null": true,
@@ -6715,6 +6751,15 @@
   }
  },
  "pignoramento_stipendio": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
   "assegno_sociale_mensile": {
    "default": null,
    "null": true,
@@ -7687,6 +7732,15 @@
   }
  },
  "ricevuta_prestazione_occasionale": {
+  "accetta_precisione": {
+   "default": null,
+   "null": true,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
   "altra_previdenza_o_pensionato": {
    "default": false,
    "null": false,

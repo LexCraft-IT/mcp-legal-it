@@ -168,7 +168,11 @@ Cosa aspettarsi:
   INDICATIVO`: l'affermazione non è in vendita;
 - una tabella **scaduta** sotto una cifra che riguarda oggi non è negoziabile a
   nessun grado (`negoziabile: false`): un tasso vecchio è sbagliato, non
-  impreciso.
+  impreciso;
+- se indicate l'**anno** (`calcolo_irpef`, `calcolo_tfr`, `assegno_unico`,
+  `pensione_reversibilita`) conta quello, non il giorno della domanda: un anno
+  in tabella dà una risposta senza avvisi, un anno che manca viene rifiutato
+  (`avvisi_dati[].stato: periodo_non_coperto`).
 
 ---
 

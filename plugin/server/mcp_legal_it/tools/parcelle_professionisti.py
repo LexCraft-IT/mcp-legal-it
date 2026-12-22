@@ -4,6 +4,8 @@ mediazione civile (DM 150/2023), Enasarco, curatore fallimentare (DM 30/2012).""
 import math
 from decimal import ROUND_HALF_UP, Decimal
 
+from mcp_legal_it.lib import _data
+from mcp_legal_it.lib._data import sourced
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 
@@ -869,17 +871,11 @@ _ENASARCO_ALIQUOTE = {
 _ENASARCO_ALIQUOTA_A_REGIME = 17.0
 _ENASARCO_ANNO_MIN = 2012
 # Massimale provvigionale annuo e minimale contributivo annuo, per rapporto di agenzia (art. 5 RAI,
-# rivalutati ogni anno dalla Fondazione con l'indice ISTAT). Fonte: enasarco.it, "Minimali e
-# massimali 2026" (effetto dal 1 gennaio 2026). Gli altri anni non sono tabulati.
-_ENASARCO_LIMITI = {
-    2026: {
-        "monocommittente": {"massimale": 45_717.0, "minimale": 1_026.0},
-        "pluricommittente": {"massimale": 30_478.0, "minimale": 515.0},
-    },
-}
+# rivalutati ogni anno dalla Fondazione con l'indice ISTAT): data/enasarco_limiti.json.
 
 
 @mcp.tool(tags={"calcolo", "parcelle_prof"})
+@sourced("enasarco_limiti")
 def fattura_enasarco(
     provvigioni: float,
     tipo_agente: str = "monocommittente",
@@ -919,7 +915,9 @@ def fattura_enasarco(
         return {"errore": f"Anno non supportato: le aliquote tabulate partono dal {_ENASARCO_ANNO_MIN}"}
 
     aliquota = _ENASARCO_ALIQUOTE.get(anno, _ENASARCO_ALIQUOTA_A_REGIME)
-    limiti = _ENASARCO_LIMITI.get(anno, {}).get(tipo_agente)
+    # Fuori dagli anni in tabella resta esatta l'aliquota, non il massimale: si risponde con l'avviso.
+    _data.anno_di_calcolo(anno, rifiuta=False)
+    limiti = _data.load("enasarco_limiti")["anni"].get(str(anno), {}).get(tipo_agente)
 
     prov = _d(provvigioni)
     if limiti is not None:
@@ -960,7 +958,9 @@ def fattura_enasarco(
             "verificare i limiti dell'anno sul sito Enasarco"
         )
 
+    avviso = _data.avviso_anno_passato(anno)
     return {
+        **({"avvertenza": avviso} if avviso else {}),
         "provvigioni": provvigioni,
         "tipo_agente": tipo_agente,
         "anno": anno,
@@ -991,10 +991,7 @@ def fattura_enasarco(
 # obbligatoria; 24% per pensionati o assicurati presso altra forma obbligatoria (art. 1 co. 79 L. 247/2007).
 # La contribuzione e' dovuta solo sull'eccedenza dei compensi annui oltre 5.000 euro (art. 44 co. 2) ed
 # e' a carico del prestatore per un terzo e del committente per due terzi (circolare 8/2026, par. 4.1).
-_INPS_OCCASIONALI_ANNO = 2026
-_INPS_OCCASIONALI_ALIQUOTA = 33.72
-_INPS_OCCASIONALI_ALIQUOTA_ALTRA_COPERTURA = 24.0
-_INPS_OCCASIONALI_FRANCHIGIA = 5_000.0
+# Aliquote e franchigia per anno: data/inps_occasionali.json.
 _INPS_QUOTA_PRESTATORE = Decimal(1) / Decimal(3)
 
 
@@ -1004,6 +1001,7 @@ def _eur_it(valore: float) -> str:
 
 
 @mcp.tool(tags={"calcolo", "parcelle_prof"})
+@sourced("inps_occasionali")
 def ricevuta_prestazione_occasionale(
     compenso_lordo: float,
     committente: str,
@@ -1046,18 +1044,20 @@ def ricevuta_prestazione_occasionale(
     # Quota INPS del prestatore: solo sulla parte di compenso di questa ricevuta che supera i 5.000 euro
     # annui cumulati (art. 44 co. 2 DL 269/2003), un terzo dell'aliquota.
     inps = None
-    if anno == _INPS_OCCASIONALI_ANNO:
-        aliquota_inps = (
-            _INPS_OCCASIONALI_ALIQUOTA_ALTRA_COPERTURA if altra_previdenza_o_pensionato else _INPS_OCCASIONALI_ALIQUOTA
-        )
-        franchigia = _d(_INPS_OCCASIONALI_FRANCHIGIA)
+    # Fuori dagli anni in tabella restano esatti ritenuta e bollo, non la quota INPS: si risponde con l'avviso.
+    _data.anno_di_calcolo(anno, rifiuta=False)
+    anni_inps = _data.load("inps_occasionali")["anni"]
+    parametri = anni_inps.get(str(anno))
+    if parametri:
+        aliquota_inps = parametri["aliquota_altra_copertura" if altra_previdenza_o_pensionato else "aliquota"]
+        franchigia = _d(parametri["franchigia"])
         prima = _d(compensi_occasionali_gia_percepiti_anno)
         eccedenza = max(prima + lordo - franchigia, Decimal(0)) - max(prima - franchigia, Decimal(0))
         contributo_totale = eccedenza * _d(aliquota_inps) / 100
         quota_prestatore = _q2(contributo_totale * _INPS_QUOTA_PRESTATORE)
         inps = {
             "aliquota": aliquota_inps,
-            "franchigia_annua": _INPS_OCCASIONALI_FRANCHIGIA,
+            "franchigia_annua": parametri["franchigia"],
             "base_contributiva": _q2(eccedenza),
             "contributo_totale": _q2(contributo_totale),
             "quota_prestatore_1_3": quota_prestatore,
@@ -1097,7 +1097,7 @@ def ricevuta_prestazione_occasionale(
     ]
     if inps is None:
         note.append(
-            f"Quota INPS non calcolata: le aliquote tabulate sono quelle del {_INPS_OCCASIONALI_ANNO}; "
+            f"Quota INPS non calcolata: le aliquote tabulate sono quelle del {', '.join(sorted(anni_inps))}; "
             "verificare l'aliquota dell'anno sulla circolare INPS di inizio anno"
         )
     if not committente_sostituto_imposta:
@@ -1112,7 +1112,9 @@ def ricevuta_prestazione_occasionale(
     if inps is not None:
         calcoli["inps_gestione_separata"] = inps
 
+    avviso = _data.avviso_anno_passato(anno)
     return {
+        **({"avvertenza": avviso} if avviso else {}),
         "testo_ricevuta": "\n".join(linee),
         "calcoli": calcoli,
         "committente": committente,
