@@ -721,7 +721,7 @@ _Genera bozza di attestazione di conformità per il deposito telematico PCT (art
 ---
 
 ### `relata_notifica_pec`
-_Genera bozza di relata di notificazione a mezzo PEC ex art. 3-bis L. 53/1994._
+_Genera bozza di relata di notificazione a mezzo PEC: art. 3-bis L. 53/1994 o, in un procedimento penale, art. 56-bis disp. att. c.p.p._
 
 **Parametri**:
 - `avvocato` (str, obbligatorio) — nome dell'avvocato notificante.
@@ -729,8 +729,9 @@ _Genera bozza di relata di notificazione a mezzo PEC ex art. 3-bis L. 53/1994._
 - `pec_destinatario` (str, obbligatorio) — indirizzo PEC del destinatario (da INI-PEC/ReGIndE).
 - `atto_notificato` (str, obbligatorio) — descrizione dell'atto notificato.
 - `data_invio` (str, obbligatorio) — data di invio PEC (YYYY-MM-DD).
+- `materia` (str, opzionale, default `"civile"`) — `'civile'` (anche amministrativa e stragiudiziale) o `'penale'`.
 
-**Quando usare**: allegare la relata al deposito telematico dopo una notifica via PEC.
+**Quando usare**: redigere la relata da firmare digitalmente e allegare al messaggio PEC di notifica. Serve a notificare, non a depositare un atto in un ufficio giudiziario.
 
 **Esempio**: `relata_notifica_pec(avvocato="Avv. Esposito", destinatario="Beta Srl", pec_destinatario="beta@pec.it", atto_notificato="ricorso per decreto ingiuntivo", data_invio="2025-02-10")` → relata pronta per firma digitale.
 

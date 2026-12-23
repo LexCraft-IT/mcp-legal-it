@@ -21,9 +21,9 @@ ESECUZIONE (16 tipi)
     perdita_efficacia_pignoramento, assegnazione_510_cpc, termine_efficacia_titolo
 
 NOTIFICHE (9 tipi)
-  Tier 1: relata_pec_generica
+  Tier 1: relata_pec_generica, relata_pec_penale
   Tier 2: relata_pec_decreto_ingiuntivo, relata_pec_opposizione_di, relata_pec_appello,
-    relata_pec_sentenza_giudicato, relata_pec_penale, relata_unep, relata_pat
+    relata_pec_sentenza_giudicato, relata_unep, relata_pat
   Tier 3: relata_posta
 
 ATTESTAZIONI (11 tipi)
@@ -67,8 +67,8 @@ PRIVACY (8 tipi)
 TIER E ROUTING
 ═══════════════════════════════════════════════════════════
 
-Tier 1 — Tool diretto (27 tipi): l'atto è generato chiamando un tool esistente.
-Tier 2 — Tool enhance (25 tipi): richiede enhancement dei tool esistenti (Fase 2).
+Tier 1 — Tool diretto (28 tipi): l'atto è generato chiamando un tool esistente.
+Tier 2 — Tool enhance (24 tipi): richiede enhancement dei tool esistenti (Fase 2).
 Tier 3 — Composizione guidata (34 tipi): non esiste un modello testuale del singolo atto; l'LLM compone
   l'atto con campi, riferimenti normativi e avvertenze restituiti da genera_modello_atto. La resource_modello
   indicata è questo catalogo.

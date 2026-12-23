@@ -68,6 +68,7 @@ Presenta l'atto completo con:
 | procura, mandato avvocato | procura_generale |
 | attestazione, conformita PCT | attestazione_estratto |
 | relata, notifica PEC | relata_pec_generica |
+| notifica PEC del difensore in un procedimento penale (non il deposito) | relata_pec_penale |
 | sollecito, messa in mora | sollecito_pagamento |
 | citazione, atto introduttivo | citazione_ordinaria |
 | pignoramento, esecuzione | pignoramento_presso_terzi |

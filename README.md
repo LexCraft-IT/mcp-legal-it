@@ -411,7 +411,7 @@ La skill `genera-atto` supporta **100 modelli** in **10 categorie**. Il workflow
 | `relata_pec_opposizione_di` | Relata PEC — opposizione a DI |
 | `relata_pec_appello` | Relata PEC — atto di appello |
 | `relata_pec_sentenza_giudicato` | Relata PEC — sentenza passata in giudicato |
-| `relata_pec_penale` | Relata PEC — atto penale |
+| `relata_pec_penale` | Relata PEC del difensore in un procedimento penale (notifica, non deposito) |
 | `relata_posta` | Relata di notifica a mezzo posta |
 | `relata_unep` | Relata di notifica tramite UNEP |
 | `relata_pat` | Relata di notifica PAT (giustizia amministrativa) |
