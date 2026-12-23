@@ -1468,9 +1468,11 @@ _AVVISO_DEPOSITO_PENALE = (
     "Questa relata riguarda la notifica a un destinatario, non il deposito in un ufficio giudiziario. "
     "Dove il deposito telematico è obbligatorio, l'impugnazione del difensore si deposita solo con le modalità "
     "dell'art. 111-bis c.p.p. e l'invio a mezzo PEC la rende inammissibile, salvo il malfunzionamento del sistema "
-    "certificato o attestato ai sensi dell'art. 175-bis c.p.p., da documentare. Dal 1° aprile 2026 vale per "
-    "riesame, appello e ricorso cautelari da presentare al tribunale (art. 3 co. 1 e 3-ter D.M. 217/2023; per i "
-    "ricorsi, Cass. pen. n. 29757/2026 e n. 44447/2026). Dove non è ancora obbligatorio, la PEC "
+    "certificato o attestato ai sensi dell'art. 175-bis c.p.p., da documentare. Il deposito telematico è "
+    "obbligatorio anche per riesame, appello e ricorso cautelari da presentare al tribunale ordinario (dal 1° aprile "
+    "2026: art. 3 co. 1 lett. d e co. 3-ter D.M. 217/2023; per i ricorsi, Cass. pen. n. 29757/2026 e n. 44447/2026, "
+    "misure personali, e n. 31244/2026, sequestri) e per il ricorso diretto da presentare al giudice per le indagini "
+    "preliminari (art. 3 co. 1 lett. c). Dove non è ancora obbligatorio, la PEC "
     "resta consentita nei modi dell'art. 87-bis D.Lgs. 150/2022 (art. 3 co. 9 D.M. "
     "217/2023). Conta l'ufficio in cui l'atto va presentato: di regola la cancelleria del giudice che ha emesso il "
     "provvedimento (art. 582 co. 1 c.p.p.; ricorsi cautelari: artt. 311 co. 3 e 325 co. 3), ma per il riesame e "
@@ -1537,8 +1539,12 @@ def _relata_penale(
         "di accettazione e di avvenuta consegna (art. 56-bis co. 4 disp. att. c.p.p.)."
     )
     avvertenze.append(
-        "Se il destinatario è il pubblico ministero la notifica ha regole proprie: leggere l'art. 153 c.p.p. "
-        "L'eventuale sezione dell'ufficio va indicata (art. 56-bis co. 2 lett. f)."
+        "Se il destinatario è il pubblico ministero la notifica ha regole proprie (art. 153 c.p.p.): questa bozza non "
+        "stabilisce se la PEC del difensore sia sufficiente."
+    )
+    avvertenze.append(
+        "Nella relata va indicata anche l'eventuale sezione dell'ufficio giudiziario del procedimento (art. 56-bis "
+        "co. 2 lett. f disp. att. c.p.p.)."
     )
     elenco_dichiarazioni = ";\n".join(f"{i}. {voce}" for i, voce in enumerate(dichiarazioni, 1))
     testo = f"""RELAZIONE DI NOTIFICAZIONE CON MODALITÀ TELEMATICHE ESEGUITA DAL DIFENSORE

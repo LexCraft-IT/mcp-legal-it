@@ -1863,7 +1863,8 @@ class TestRelataNotificaPecPenale:
         avviso = self._penale()["avvertenze"][0]
         for needle in ("non il deposito", "111-bis", "inammissibile", "art. 3 D.M. 217/2023", "175-bis",
                        "ufficio in cui l'atto va presentato", "309 co. 4 e 7", "311 co. 3",
-                       "322-bis co. 1-bis", "riesame, appello e ricorso cautelari", "87-bis D.Lgs. 150/2022"):
+                       "322-bis co. 1-bis", "da presentare al tribunale ordinario", "31244/2026",
+                       "87-bis D.Lgs. 150/2022"):
             assert needle in avviso, needle
 
     def test_spazi_come_campo_vuoto(self):

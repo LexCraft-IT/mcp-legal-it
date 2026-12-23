@@ -409,7 +409,7 @@ class TestCatalogoNormeVigenti:
         assert e["routing"]["parametri_fissi"] == {"materia": "penale"}
         avv = " ".join(e["avvertenze"])
         for needle in ("non a depositarlo", "111-bis", "inammissibile", "D.M. 217/2023", "309 co. 4 e 7", "322-bis", "175-bis",
-                       "87-bis D.Lgs. 150/2022"):
+                       "87-bis D.Lgs. 150/2022", "tribunale ordinario"):
             assert needle in avv, needle
 
     def test_catalogo_di_riferimento_allineato_ai_tier(self):

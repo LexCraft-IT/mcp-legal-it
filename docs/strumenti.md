@@ -731,7 +731,7 @@ _Genera bozza di relata di notificazione a mezzo PEC: art. 3-bis L. 53/1994 o, i
 - `data_invio` (str, obbligatorio) — data di invio PEC (YYYY-MM-DD).
 - `materia` (str, opzionale, default `"civile"`) — `'civile'` (anche amministrativa e stragiudiziale) o `'penale'`.
 
-**Quando usare**: allegare la relata al deposito telematico dopo una notifica via PEC. Serve a notificare, non a depositare in un ufficio giudiziario.
+**Quando usare**: redigere la relata da firmare digitalmente e allegare al messaggio PEC di notifica; dopo la consegna si deposita con le ricevute per provare la notifica. Serve a notificare, non a depositare un atto in un ufficio giudiziario.
 
 **Esempio**: `relata_notifica_pec(avvocato="Avv. Esposito", destinatario="Beta Srl", pec_destinatario="beta@pec.it", atto_notificato="ricorso per decreto ingiuntivo", data_invio="2025-02-10")` → relata pronta per firma digitale.
 

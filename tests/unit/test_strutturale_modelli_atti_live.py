@@ -583,7 +583,7 @@ def test_relata_penale_segue_il_testo_dell_art_56_bis():
     assert_parole("art. 324 c.p.p.", "nella cancelleria del tribunale indicato nel comma 5")
     assert_parole("art. 322-bis c.p.p.", "il tribunale del capoluogo della provincia")
     assert_parole("art. 325 c.p.p.", "Si applicano le disposizioni dell'articolo 311, commi 3")
-    assert_parole("art. 3 D.M. 217/2023", "3-ter. Sino al 31 marzo 2026",
+    assert_parole("art. 3 D.M. 217/2023", "d) tribunale ordinario", "3-ter. Sino al 31 marzo 2026",
                   "Rimane consentito ai difensori il deposito mediante posta elettronica certificata")
 
 

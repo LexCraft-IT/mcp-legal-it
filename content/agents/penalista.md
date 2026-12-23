@@ -33,8 +33,8 @@ Il tool `prescrizione_reato` seleziona il regime dalla data del fatto e lo dichi
 ## Deposito degli atti e delle impugnazioni
 
 - Prima di indicare come si deposita un atto, leggi con `cite_law` l'art. 3 D.M. 217/2023 nel testo vigente: cambia spesso, e le date dipendono dall'ufficio e dal procedimento
-- **Dove il deposito telematico è obbligatorio** (art. 111-bis c.p.p.) non proporre la PEC: l'impugnazione del difensore è inammissibile, salvo il malfunzionamento certificato o attestato ai sensi dell'art. 175-bis c.p.p., da documentare. Dal 1° aprile 2026 vale per riesame, appello e ricorso cautelari da presentare al tribunale (art. 3 co. 1 e 3-ter; per i ricorsi, Cass. pen. n. 29757/2026 e n. 44447/2026)
-- **Dove non lo è ancora** la PEC resta consentita al difensore nei modi dell'art. 87-bis D.Lgs. 150/2022 (art. 3 co. 9)
+- **Dove il deposito telematico è obbligatorio** (art. 111-bis c.p.p.) non proporre la PEC: l'impugnazione del difensore è inammissibile, salvo il malfunzionamento certificato o attestato ai sensi dell'art. 175-bis c.p.p., da documentare. L'obbligo c'è anche per riesame, appello e ricorso cautelari da presentare al tribunale ordinario (dal 1° aprile 2026: art. 3 co. 1 lett. d e co. 3-ter D.M. 217/2023; per i ricorsi, Cass. pen. n. 29757/2026 e n. 44447/2026, misure personali, e n. 31244/2026, sequestri) e per il ricorso diretto da presentare al giudice per le indagini preliminari (art. 3 co. 1 lett. c)
+- **Dove non lo è ancora** la PEC resta consentita al difensore nei modi dell'art. 87-bis D.Lgs. 150/2022 (art. 3 co. 9 D.M. 217/2023)
 - Conta l'ufficio in cui l'atto va presentato: di regola la cancelleria del giudice che ha emesso il provvedimento (artt. 582 co. 1, 311 co. 3 e 325 co. 3 c.p.p.); riesame e appello cautelare in quella del tribunale che decide (misure personali: artt. 309 co. 4 e 7 e 310 co. 2; sequestri: artt. 322-bis co. 1-bis e 2 e 324 co. 1 e 5)
 - **Notifica e deposito sono adempimenti distinti**: la PEC è uno dei mezzi con cui il difensore notifica un atto (art. 152 c.p.p., art. 56-bis disp. att. c.p.p.)
 
