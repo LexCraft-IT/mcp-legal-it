@@ -24,7 +24,7 @@ descrizione di ogni tool.
 13. [Proprietà e successioni](#13-proprietà-e-successioni) — 12 tool
 14. [Investimenti](#14-investimenti) — 5 tool
 15. [Dichiarazione redditi](#15-dichiarazione-redditi) — 16 tool
-16. [Utilità generali](#16-utilità-generali) — 15 tool (+ 2 di provenienza dei dati)
+16. [Utilità generali](#16-utilità-generali) — 15 tool, tre dei quali di diagnostica e provenienza dei dati
 17. [Analisi fornitori (privacy)](#17-analisi-fornitori-privacy) — 3 tool
 18. [Gazzetta Ufficiale](#18-gazzetta-ufficiale) — 5 tool
 19. [Corte Costituzionale](#19-corte-costituzionale) — 4 tool

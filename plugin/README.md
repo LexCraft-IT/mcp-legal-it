@@ -114,7 +114,8 @@ Il plugin avvia automaticamente il server MCP locale — nessun server remoto ri
 | Procedura civile | 3 | `competenza_giudice`, `verifica_mediazione_obbligatoria`, `gratuito_patrocinio` |
 | Modelli di atti | 3 | `genera_modello_atto`, `esporta_atto_docx`, `lista_categorie_atti` |
 | Recupero crediti seriale (DOCX) | 2 | `genera_procura_liti_docx`, `genera_quotazione_docx` |
-| Utilità e provenienza dei dati | 14 | `codice_fiscale`, `verifica_iban`, `verbale_mensile` |
+| Utilità e provenienza dei dati | 15 | `codice_fiscale`, `verifica_iban`, `verbale_mensile` |
+| Vigenza delle norme | 1 | `storia_norma` |
 
 ### Skill (30 workflow guidati)
 
