@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://lexcraft-it.github.io/mcp-legal-it/"><strong>Guida all'installazione per Claude Desktop (Mac e Windows) →</strong></a>
+  <a href="https://lexcraft-it.github.io/mcp-legal-it/"><strong>Guida all'installazione per Claude Code (Mac e Windows) →</strong></a>
 </p>
 
 
@@ -42,7 +42,7 @@ Un avvocato che usa Claude non dovrebbe cercare manualmente testi di legge, rica
 
 ## Installazione
 
-> **Prima volta?** La [guida passo passo](https://lexcraft-it.github.io/mcp-legal-it/) porta da zero a Legal IT funzionante in Claude Desktop, su Mac e Windows, anche senza Python installato.
+> **Prima volta?** La [guida passo passo](https://lexcraft-it.github.io/mcp-legal-it/) porta da zero a Legal IT funzionante in Claude Code, nel terminale o nella scheda Code dell'app Claude, su Mac e Windows, anche senza Python installato. Per la chat di Claude Desktop segui invece il [file `.mcpb`](#claude-desktop--file-mcpb-consigliato).
 
 > **Prerequisito unico: [`uv`](https://docs.astral.sh/uv/), versione 0.4.16 o successiva** (`uv --version`).
 > Gestisce automaticamente Python 3.12 e le dipendenze, identico su Windows/macOS/Linux.
@@ -111,7 +111,7 @@ Richiede `uv` e `git` (vedi sopra). Il primo avvio può essere lento: vedi la ta
 
 ### Archivio `legal-it-plugin-X.Y.Z.zip`
 
-Ogni Release pubblica, oltre al `.mcpb`, anche `legal-it-plugin-X.Y.Z.zip` (generato da `scripts/build-plugin.sh`): una copia autonoma del **plugin per Claude Code** — skill, comandi, agenti, hook e codice del server — pensata per chi non può usare il marketplace (per esempio senza `git`). Si carica, per la sola sessione, con `claude --plugin-dir legal-it-plugin-X.Y.Z.zip` (accetta lo zip o la cartella estratta). Al primo avvio serve comunque la rete: `uv` scarica Python e le dipendenze. **Non** è un file da caricare in Claude Desktop (per quello c'è il `.mcpb`) né in claude.ai.
+Ogni Release pubblica, oltre al `.mcpb`, anche `legal-it-plugin-X.Y.Z.zip` (generato da `scripts/build_targets.py plugin-zip`): una copia autonoma del **plugin per Claude Code** — skill, comandi, agenti, hook e codice del server — pensata per chi non può usare il marketplace (per esempio senza `git`). Si carica, per la sola sessione, con `claude --plugin-dir legal-it-plugin-X.Y.Z.zip` (accetta lo zip o la cartella estratta). Al primo avvio serve comunque la rete: `uv` scarica Python e le dipendenze. **Non** è un file da caricare in Claude Desktop (per quello c'è il `.mcpb`) né in claude.ai.
 
 
 Ogni Release pubblica anche `legal-it-skills-X.Y.Z.zip`: le 30 skill in formato `.zip`, una per file, da caricare su claude.ai (**Impostazioni → Funzionalità → Skill**). Senza il server MCP le skill che usano gli strumenti di Legal IT non hanno i dati: servono soprattutto come guida di metodo.
@@ -197,7 +197,7 @@ Per provare una beta:
 
 ## Tool disponibili — 233 tool, 37 moduli
 
-I conteggi sono quelli di un'installazione standard, con Brocardi spento (vedi [Brocardi (spento per default)](#brocardi-spento-per-default)): acceso, aggiunge `cerca_brocardi` e `fetch_law_annotations` (235 tool).
+I conteggi sono quelli di un'installazione standard, con Brocardi spento (vedi [Brocardi (spento per default)](#brocardi-spento-per-default)): acceso, aggiunge `cerca_brocardi` e `fetch_law_annotations` (235 tool). Le righe sono 36 perché la 7 riunisce due moduli.
 
 | # | Categoria | Tool | Esempi |
 |---|-----------|:----:|--------|
@@ -235,7 +235,7 @@ I conteggi sono quelli di un'installazione standard, con Brocardi spento (vedi [
 | 32 | Procedura civile | 3 | `competenza_giudice`, `verifica_mediazione_obbligatoria`, `gratuito_patrocinio` |
 | 33 | Modelli di atti | 3 | `genera_modello_atto`, `esporta_atto_docx`, `lista_categorie_atti` |
 | 34 | Recupero crediti seriale (DOCX) | 2 | `genera_procura_liti_docx`, `genera_quotazione_docx` |
-| 35 | Utilità e provenienza dei dati | 14 | `codice_fiscale`, `verifica_iban`, `verbale_mensile` |
+| 35 | Utilità e provenienza dei dati | 15 | `codice_fiscale`, `verifica_iban`, `verbale_mensile` |
 | 36 | Vigenza delle norme | 1 | `storia_norma` (versioni di un articolo, date di vigenza, atti modificativi) |
 
 ---

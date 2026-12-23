@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- READMEs: the category tables add up to the 233 tools exposed by default (`stato_server` was not counted; the
+  plugin's table also lacked `storia_norma`), the installation guide is described as the Claude Code guide it is,
+  and the plugin archive names the script that builds it.
+- **Installation guide and privacy page: the fonts are served from the site.** They came from Google Fonts, which
+  received the IP address of every reader.
+
 ## [3.0.1] - 2026-12-22
 
 ### Fixed

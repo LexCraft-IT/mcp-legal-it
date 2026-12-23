@@ -52,3 +52,11 @@ and the tone (written for lawyers, no Python knowledge assumed) are unchanged.
   http(s) only, no credentials, at most three requests at a time per source,
   `Retry-After` honoured, verified TLS for Italgiure too).
 - The English summary carries the same three additions.
+
+## `fonts/`
+
+Source Serif 4, IBM Plex Sans and IBM Plex Mono (latin subset, SIL Open Font
+License 1.1), as Google Fonts serves them, copied here on 23 December 2026: the
+pages load nothing from a third party. Copy the folder to `gh-pages` with the
+pages. `tests/unit/test_public_docs.py` refuses a page that loads an external
+resource.
