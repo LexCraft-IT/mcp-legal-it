@@ -209,7 +209,7 @@ descrizione di ogni tool.
 | `fascicolo_di_parte` | `fascicolo_di_parte(avvocato: str, parte: str, controparte: str, tribunale: str, rg_numero: str \| None = None)` | Genera indice del fascicolo di parte per il deposito telematico. |
 | `procura_alle_liti` | `procura_alle_liti(parte: str, avvocato: str, cf_avvocato: str, foro: str, oggetto_causa: str, tipo: str = "generale")` | Genera bozza di procura alle liti (generale o speciale). |
 | `attestazione_conformita` | `attestazione_conformita(avvocato: str, tipo_documento: str, estremi_originale: str, modalita: str = "estratto")` | Genera attestazione di conformità per copie informatiche (art. 16-undecies DL 179/2012). |
-| `relata_notifica_pec` | `relata_notifica_pec(avvocato: str, destinatario: str, pec_destinatario: str, atto_notificato: str, data_invio: str)` | Genera relata di notifica a mezzo PEC (L. 53/1994). |
+| `relata_notifica_pec` | `relata_notifica_pec(avvocato: str, destinatario: str, pec_destinatario: str, atto_notificato: str, data_invio: str, …, materia: str = "civile")` | Genera relata di notifica a mezzo PEC (L. 53/1994; con `materia="penale"` art. 56-bis disp. att. c.p.p.). |
 | `indice_documenti` | `indice_documenti(documenti: list[dict])` | Genera indice numerato dei documenti allegati all'atto. |
 | `note_trattazione_scritta` | `note_trattazione_scritta(avvocato: str, parte: str, tribunale: str, rg_numero: str, giudice: str, conclusioni: str)` | Genera bozza note per trattazione scritta/cartolare. |
 | `sfratto_morosita` | `sfratto_morosita(locatore: str, conduttore: str, immobile: str, canone_mensile: float, mensilita_insolute: int, data_contratto: str)` | Genera bozza atto di intimazione di sfratto per morosità (art. 658 c.p.c.). |

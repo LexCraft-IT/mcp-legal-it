@@ -1463,6 +1463,126 @@ Avv. {avvocato}
     }
 
 
+#: The notice of the defence in criminal proceedings is not a filing: said with every relata of that kind.
+_AVVISO_DEPOSITO_PENALE = (
+    "Questa relata riguarda la notifica a un destinatario, non il deposito in un ufficio giudiziario. "
+    "Dove il deposito telematico è obbligatorio, l'impugnazione del difensore si deposita solo con le modalità "
+    "dell'art. 111-bis c.p.p. e l'invio a mezzo PEC la rende inammissibile, salvo il malfunzionamento del sistema "
+    "certificato o attestato ai sensi dell'art. 175-bis c.p.p., da documentare. Dal 1° aprile 2026 vale per "
+    "riesame, appello e ricorso cautelari da presentare al tribunale (art. 3 co. 1 e 3-ter D.M. 217/2023; per i "
+    "ricorsi, Cass. pen. n. 29757/2026 e n. 44447/2026). Dove non è ancora obbligatorio, la PEC "
+    "resta consentita nei modi dell'art. 87-bis D.Lgs. 150/2022 (art. 3 co. 9 D.M. "
+    "217/2023). Conta l'ufficio in cui l'atto va presentato: di regola la cancelleria del giudice che ha emesso il "
+    "provvedimento (art. 582 co. 1 c.p.p.; ricorsi cautelari: artt. 311 co. 3 e 325 co. 3), ma per il riesame e "
+    "l'appello cautelare quella del tribunale che decide (misure personali: artt. 309 co. 4 e 7 e 310 co. 2; "
+    "sequestri: artt. 322-bis co. 1-bis e 2 e 324 co. 1 e 5). Le date dipendono dall'ufficio e dal procedimento: "
+    "rileggere l'art. 3 D.M. 217/2023 nel testo vigente."
+)
+
+
+def _relata_penale(
+    avvocato: str, destinatario: str, pec_destinatario: str, atto_notificato: str, data_fmt: str, data_invio: str,
+    cf_avvocato: str, parte_assistita: str, cf_parte: str, elenco_pubblico: str, atto_analogico: bool,
+    ufficio_giudiziario: str, sezione: str, numero_ruolo: str,
+) -> dict:
+    """The relata of art. 56-bis disp. att. c.p.p.: co. 2 lett. a)-f) in the text, co. 3 and 4 as they apply."""
+    _ = "_______________"
+    avvocato, destinatario, pec_destinatario, cf_avvocato, parte_assistita, cf_parte = (
+        v.strip() for v in (avvocato, destinatario, pec_destinatario, cf_avvocato, parte_assistita, cf_parte)
+    )
+    elenco_pubblico, ufficio_giudiziario, sezione, numero_ruolo = (
+        v.strip() for v in (elenco_pubblico, ufficio_giudiziario, sezione, numero_ruolo)
+    )
+    # What co. 2 requires and the call did not give: named, so that the draft is not taken as complete.
+    da_completare = [
+        voce for valore, voce in (
+            (avvocato, "nome e cognome dell'avvocato notificante (lett. a)"),
+            (parte_assistita, "parte che ha nominato l'avvocato o nel cui interesse è stato nominato (lett. b)"),
+            (destinatario, "nome e cognome del destinatario (lett. c)"),
+            (pec_destinatario, "domicilio digitale del destinatario (lett. d)"),
+            (elenco_pubblico, "elenco da cui è estratto il domicilio digitale del destinatario (lett. e)"),
+            (ufficio_giudiziario, "ufficio giudiziario (lett. f)"),
+            (numero_ruolo, "numero del procedimento (lett. f)"),
+        ) if not valore
+    ]
+    cf_avv = f", C.F. {cf_avvocato}" if cf_avvocato else ""
+    cfp = f", C.F./P.IVA {cf_parte}" if cf_parte else ""
+    sez = f", sezione {sezione}" if sezione else ""
+    dichiarazioni = [
+        "che la notificazione è stata eseguita da un domicilio digitale del sottoscritto risultante da pubblici "
+        "elenchi (co. 1)",
+        "che la presente relazione è redatta su documento informatico separato, sottoscritto con firma digitale o "
+        "altra firma elettronica qualificata e allegato al messaggio (co. 2)",
+    ]
+    avvertenze = [_AVVISO_DEPOSITO_PENALE]
+    if atto_analogico:
+        dichiarazioni.append(
+            "che l'atto notificato è copia informatica, estratta dal sottoscritto, di un atto redatto in forma di "
+            "documento analogico, e il sottoscritto ne attesta la conformità all'originale ai sensi dell'art. 56-bis "
+            "co. 3 disp. att. c.p.p. e dell'art. 196-undecies disp. att. c.p.c.; l'attestazione è apposta anche "
+            "sulla copia"
+        )
+        avvertenze.append(
+            "Atto analogico: l'attestazione di conformità va apposta anche sulla copia informatica prima dell'invio "
+            "(art. 56-bis co. 3 disp. att. c.p.p.)."
+        )
+    else:
+        avvertenze.append(
+            "Se l'atto notificato è la scansione di un originale cartaceo occorre l'attestazione di conformità: "
+            "ripetere con atto_analogico=True."
+        )
+    avvertenze.append(
+        "Per documentare la notifica (art. 152 c.p.p.) il difensore deposita in cancelleria il duplicato o la copia "
+        "informatica dell'atto inviato con l'attestazione di conformità all'originale, questa relazione e le ricevute "
+        "di accettazione e di avvenuta consegna (art. 56-bis co. 4 disp. att. c.p.p.)."
+    )
+    avvertenze.append(
+        "Se il destinatario è il pubblico ministero la notifica ha regole proprie: leggere l'art. 153 c.p.p. "
+        "L'eventuale sezione dell'ufficio va indicata (art. 56-bis co. 2 lett. f)."
+    )
+    elenco_dichiarazioni = ";\n".join(f"{i}. {voce}" for i, voce in enumerate(dichiarazioni, 1))
+    testo = f"""RELAZIONE DI NOTIFICAZIONE CON MODALITÀ TELEMATICHE ESEGUITA DAL DIFENSORE
+(art. 152 c.p.p.; art. 56-bis disp. att. c.p.p.)
+
+Ufficio giudiziario: {ufficio_giudiziario or _}{sez}
+Procedimento n. {numero_ruolo or _}
+
+Il sottoscritto Avv. {avvocato or _}{cf_avv}, difensore di {parte_assistita or _}{cfp},
+
+CERTIFICA
+
+di aver notificato in data {data_fmt}, a mezzo posta elettronica certificata, il seguente atto:
+
+{atto_notificato}
+
+al seguente destinatario:
+
+{destinatario or _}
+Domicilio digitale: {pec_destinatario or _}
+Elenco pubblico da cui il domicilio digitale è stato estratto: {elenco_pubblico or _}
+
+DICHIARA, ai sensi dell'art. 56-bis disp. att. c.p.p.,
+
+{elenco_dichiarazioni}.
+
+Luogo e data {_}
+
+Avv. {avvocato or _}
+(firmato digitalmente)"""
+    return {
+        "testo": testo,
+        "tipo_atto": "relata_notifica_pec",
+        "materia": "penale",
+        "data_invio": data_invio,
+        "destinatario": destinatario,
+        "pec_destinatario": pec_destinatario,
+        "da_completare": da_completare,
+        "avvertenze": avvertenze,
+        "riferimento_normativo": "Art. 152 c.p.p.; art. 56-bis disp. att. c.p.p. (D.Lgs. 271/1989)"
+                                 + ("; art. 196-undecies disp. att. c.p.c." if atto_analogico else ""),
+    }
+
+
 @mcp.tool(tags={"redazione", "giudiziario"})
 def relata_notifica_pec(
     avvocato: str,
@@ -1478,13 +1598,17 @@ def relata_notifica_pec(
     ufficio_giudiziario: str = "",
     sezione: str = "",
     numero_ruolo: str = "",
+    materia: str = "civile",
 ) -> dict:
-    """Genera bozza di relata di notificazione a mezzo PEC ex L. 53/1994.
+    """Genera bozza di relata di notificazione a mezzo PEC: L. 53/1994 o, in un procedimento penale, art. 56-bis disp. att. c.p.p.
+    La relata serve a notificare un atto, non a depositarlo in un ufficio giudiziario.
     Vigenza: art. 3-bis L. 53/1994 (commi 3, 5 e 6), art. 147 c.p.c. e art. 196-undecies disp. att.
     c.p.c. (D.Lgs. 149/2022), testo vigente al 2026-09-29; la notifica si perfeziona con la
     ricevuta di avvenuta consegna (RdAC). Il contenuto della relata segue l'art. 3-bis co. 5:
     CF del notificante, parte che ha conferito la procura e suo CF, elenco di provenienza della
     PEC, attestazione di conformità se l'atto è analogico; co. 6: dati di ruolo se in corso di causa.
+    Con materia="penale" la L. 53/1994 non si applica (art. 1): il contenuto segue l'art. 56-bis co. 2 disp. att.
+    c.p.p. (art. 152 c.p.p.), testo vigente al 2026-12-23; "da_completare" elenca gli elementi richiesti e non forniti.
     Precisione: ESATTO nel contenuto normativo; i campi non forniti restano da completare.
 
     Args:
@@ -1500,13 +1624,22 @@ def relata_notifica_pec(
         atto_analogico: True se l'atto è copia informatica di un originale analogico (attestazione ex art. 196-undecies disp. att.)
         ufficio_giudiziario: Ufficio giudiziario, se la notifica è in corso di procedimento (co. 6)
         sezione: Sezione, se in corso di procedimento (co. 6)
-        numero_ruolo: Numero e anno di ruolo (es. "1234/2026"), se in corso di procedimento (co. 6)
+        numero_ruolo: Numero e anno di ruolo (es. "1234/2026"), se in corso di procedimento (co. 6); numero del procedimento se penale
+        materia: "civile" (default: materia civile, amministrativa e stragiudiziale, L. 53/1994) o "penale"
     """
+    materia_norm = materia.strip().lower()
+    if materia_norm not in ("civile", "penale"):
+        return {"errore": f"materia non valida: {materia!r}", "valori_ammessi": ["civile", "penale"]}
     try:
         dt = _parse_date(data_invio)
     except ValueError:
         return {"errore": f"data_invio non valida (atteso YYYY-MM-DD): {data_invio}"}
     data_fmt = dt.strftime("%d/%m/%Y")
+    if materia_norm == "penale":
+        return _relata_penale(
+            avvocato, destinatario, pec_destinatario, atto_notificato, data_fmt, data_invio, cf_avvocato,
+            parte_assistita, cf_parte, elenco_pubblico, atto_analogico, ufficio_giudiziario, sezione, numero_ruolo,
+        )
 
     _ = "_______________"
     cf_avv = cf_avvocato or _

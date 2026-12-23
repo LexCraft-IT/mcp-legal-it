@@ -1,6 +1,7 @@
 """Unit tests for mcp_legal_it/tools/atti_giudiziari.py."""
 
 import importlib
+import json
 
 import pytest
 
@@ -1816,6 +1817,68 @@ class TestRelataNotificaPecNorme:
             "relata_notifica_pec", avvocato="A", destinatario="D", pec_destinatario="d@pec.it",
             atto_notificato="x", data_invio="2026-02-30",
         )
+
+
+class TestRelataNotificaPecPenale:
+    """materia="penale": art. 56-bis disp. att. c.p.p., never L. 53/1994 (art. 1: civil, administrative, stragiudiziale)."""
+
+    _DATI = dict(parte_assistita="Mario Rossi", elenco_pubblico="ReGIndE", ufficio_giudiziario="Tribunale di Roma",
+                 sezione="III penale", numero_ruolo="1234/2026 R.G.N.R.")
+
+    def _penale(self, **kw):
+        return _call(
+            "relata_notifica_pec", avvocato="Anna Bianchi", destinatario="Luigi Verdi", pec_destinatario="v@pec.it",
+            atto_notificato="richiesta di rimessione del processo", data_invio="2026-12-23",
+            **{"materia": "penale", **kw},
+        )
+
+    def test_elementi_del_comma_2(self):
+        r = self._penale(**self._DATI)
+        for needle in ("Anna Bianchi", "Mario Rossi", "Luigi Verdi", "v@pec.it", "ReGIndE", "Tribunale di Roma",
+                       "III penale", "1234/2026 R.G.N.R.", "23/12/2026", "documento informatico separato",
+                       "domicilio digitale del sottoscritto risultante da pubblici elenchi"):
+            assert needle in r["testo"], needle
+        assert r["da_completare"] == []
+
+    def test_nessuna_traccia_della_disciplina_civile(self):
+        r = self._penale(**self._DATI)
+        tutto = json.dumps(r, ensure_ascii=False)
+        for estraneo in ("53/1994", "53 del 1994", "art. 147", "alle ore 7", "procura alle liti", "Consiglio dell'Ordine"):
+            assert estraneo not in tutto, estraneo
+
+    def test_elementi_mancanti_dichiarati(self):
+        r = self._penale()
+        assert [v[-9:] for v in r["da_completare"]] == ["(lett. b)", "(lett. e)", "(lett. f)", "(lett. f)"]
+        assert "_______________" in r["testo"]
+
+    def test_attestazione_solo_se_analogico(self):
+        nativo = self._penale(**self._DATI)
+        assert "conformità" not in nativo["testo"]
+        assert any("atto_analogico=True" in a for a in nativo["avvertenze"])  # a scan sent without the flag
+        r = self._penale(**self._DATI, atto_analogico=True)
+        assert "ne attesta la conformità all'originale" in r["testo"] and "anche sulla copia" in r["testo"]
+        assert "196-undecies" in r["riferimento_normativo"]
+
+    def test_avverte_che_l_impugnazione_si_deposita(self):
+        avviso = self._penale()["avvertenze"][0]
+        for needle in ("non il deposito", "111-bis", "inammissibile", "art. 3 D.M. 217/2023", "175-bis",
+                       "ufficio in cui l'atto va presentato", "309 co. 4 e 7", "311 co. 3",
+                       "322-bis co. 1-bis", "riesame, appello e ricorso cautelari", "87-bis D.Lgs. 150/2022"):
+            assert needle in avviso, needle
+
+    def test_spazi_come_campo_vuoto(self):
+        r = self._penale(parte_assistita=" ", elenco_pubblico=" ", ufficio_giudiziario=" ", sezione=" ", numero_ruolo=" ")
+        assert r["testo"] == self._penale()["testo"] and len(r["da_completare"]) == 4
+
+    def test_materia_sconosciuta_rifiutata(self):
+        assert self._penale(materia="tributaria")["valori_ammessi"] == ["civile", "penale"]
+
+    def test_default_invariato(self):
+        r = _call("relata_notifica_pec", avvocato="A", destinatario="D", pec_destinatario="d@pec.it",
+                  atto_notificato="atto", data_invio="2026-12-23")
+        assert r == _call("relata_notifica_pec", avvocato="A", destinatario="D", pec_destinatario="d@pec.it",
+                          atto_notificato="atto", data_invio="2026-12-23", materia="civile")
+        assert "art. 3-bis" in r["testo"] and "da_completare" not in r and "materia" not in r
 
 
 class TestNoteTrattazioneScrittaNorme:

@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `relata_notifica_pec` takes an optional `materia="penale"`: the relata of art. 56-bis disp. att. c.p.p., with the
+  list of the required items not given and a warning that an appeal is filed, not sent by PEC.
+
 ### Fixed
+- **`relata_pec_penale` no longer leads to the wrong act.** It spoke of «opposizione, impugnazione», which are filed
+  and not served, and sent to a relata under L. 53/1994, which does not cover criminal matters (art. 1). It now
+  gives the relata of art. 56-bis and says that an appeal sent by PEC is inadmissible where telematic filing is
+  mandatory (art. 3 D.M. 217/2023; Cass. pen. 29757/2026 and 44447/2026). The criminal-law agent says so too.
 - READMEs: the category tables add up to the 233 tools exposed by default (`stato_server` was not counted; the
   plugin's table also lacked `storia_norma`), the installation guide is described as the Claude Code guide it is,
   and the plugin archive names the script that builds it.

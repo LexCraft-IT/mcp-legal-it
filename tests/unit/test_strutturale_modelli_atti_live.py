@@ -565,6 +565,28 @@ def test_relata_pec_penale_non_si_fonda_sulla_l_53_1994():
     assert any("152 c.p.p." in r for r in rif) and "L. 53/1994" not in rif, f"relata_pec_penale: {rif}"
 
 
+def test_relata_penale_segue_il_testo_dell_art_56_bis():
+    """The law the criminal relata and its warning rest on, as in force: the items of art. 56-bis disp. att. c.p.p.,
+    where each precautionary appeal is filed, since when PEC is out for the tribunal and where it is still allowed.
+    What the tool writes is checked in test_atti_giudiziari.py."""
+    assert_parole("art. 56-bis disp. att. c.p.p.",
+                  "a) il nome e il cognome dell'avvocato notificante",
+                  "b) il nome e il cognome della parte che lo ha nominato o nel cui interesse e' stato nominato",
+                  "c) il nome e cognome del destinatario",
+                  "d) il domicilio digitale a cui l'atto viene notificato",
+                  "e) l'indicazione dell'elenco da cui il predetto domicilio digitale e' stato estratto",
+                  "f) l'ufficio giudiziario, l'eventuale sezione e il numero del procedimento",
+                  "sulla quale appone attestazione di conformita' nel rispetto delle modalita' previste per i procedimenti civili",
+                  "le ricevute di accettazione e di avvenuta consegna")
+    assert_parole("art. 309 c.p.p.", "e' presentata nella cancelleria del tribunale indicato nel comma 7")
+    assert_parole("art. 311 c.p.p.", "nella cancelleria del giudice che ha emesso la decisione")
+    assert_parole("art. 324 c.p.p.", "nella cancelleria del tribunale indicato nel comma 5")
+    assert_parole("art. 322-bis c.p.p.", "il tribunale del capoluogo della provincia")
+    assert_parole("art. 325 c.p.p.", "Si applicano le disposizioni dell'articolo 311, commi 3")
+    assert_parole("art. 3 D.M. 217/2023", "3-ter. Sino al 31 marzo 2026",
+                  "Rimane consentito ai difensori il deposito mediante posta elettronica certificata")
+
+
 def test_formula_esecutiva_abolita_art_475_cpc():
     """art. 475 c.p.c. (D.Lgs. 149/2022; D.Lgs. 164/2024 art. 7 co. 4 for titles put into execution
     after 28/02/2023): the title is issued 'in copia attestata conforme all'originale o in
