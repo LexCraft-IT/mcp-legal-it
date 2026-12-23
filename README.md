@@ -183,8 +183,8 @@ Guida completa (naming del server, verifica `/mcp`, limiti rispetto al plugin Cl
 
 | Canale | Tag | Dove | Cosa ottieni |
 |---|---|---|---|
-| **Stabile** | `vX.Y.Z` | [`releases/latest`](https://github.com/LexCraft-IT/mcp-legal-it/releases/latest), marketplace Claude Code | La linea in uso oggi (2.x) |
-| **Beta** | `vX.Y.Z-beta.N` | [Releases](https://github.com/LexCraft-IT/mcp-legal-it/releases) marcate **Pre-release** | Anteprima della prossima major/minor (es. 3.0.0) prima del rilascio definitivo |
+| **Stabile** | `vX.Y.Z` | [`releases/latest`](https://github.com/LexCraft-IT/mcp-legal-it/releases/latest), marketplace Claude Code | La linea in uso oggi (3.x) |
+| **Beta** | `vX.Y.Z-beta.N` | [Releases](https://github.com/LexCraft-IT/mcp-legal-it/releases) marcate **Pre-release** | Anteprima della prossima major/minor prima del rilascio definitivo |
 
 `releases/latest` e il marketplace continuano a servire sempre la linea stabile: una beta non li tocca mai.
 
