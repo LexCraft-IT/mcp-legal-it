@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Installation guide and privacy page: the fonts are served from the site.** They came from Google Fonts, which
   received the IP address of every reader.
 
+### Security
+- pypdf 7.2.0 in the plugin's lock (CVE-2026-150312: a crafted PDF could take too much memory). Only the bar
+  council's code of conduct is read with it, from the council's own site.
+
 ## [3.0.1] - 2026-12-22
 
 ### Fixed
