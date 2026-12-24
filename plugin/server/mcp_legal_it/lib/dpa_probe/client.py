@@ -35,8 +35,8 @@ PERCORSI: tuple[str, ...] = (
     "/gdpr",
 )
 
-#: Never queried by any tool (lib/giustizia_amm, suspended on 2026-12-24).
-_HOST_SOSPESO = "giustizia-amministrativa.it"
+#: Never queried by any tool (lib/giustizia_amm and lib/tmview, suspended on 2026-12-24).
+_HOST_SOSPESI = ("giustizia-amministrativa.it", "tmdn.org")
 
 _SONDA_404 = "/__dpa_probe_404__"
 _TIMEOUT = httpx.Timeout(20.0, connect=8.0)
@@ -112,7 +112,7 @@ def motivo_rifiuto_dominio(host: str) -> str | None:
         return "indirizzo IP invece di un dominio"
     if host == "localhost" or host.endswith(_SUFFISSI_NON_PUBBLICI):
         return "nome locale o riservato"
-    if host == _HOST_SOSPESO or host.endswith("." + _HOST_SOSPESO):
+    if any(host == h or host.endswith("." + h) for h in _HOST_SOSPESI):
         return "sito che rifiuta le richieste automatiche: consultazione sospesa"
     if not _NOME_PUBBLICO.match(host) or host.rsplit(".", 1)[-1].isdigit():
         return "non è un dominio pubblico"

@@ -66,7 +66,7 @@ questo documento. Le due liste non possono divergere.
 | `eur-lex.europa.eu` | EUR-Lex — Ufficio delle pubblicazioni UE |
 | `publications.europa.eu` | CELLAR / SPARQL — Ufficio delle pubblicazioni UE |
 | `ec.europa.eu` | VIES — Commissione europea (validazione partite IVA) |
-| `www.tmdn.org` | TMview — EUIPO / EU Intellectual Property Network (banca dati marchi). Dal 29/10/2026 la scheda del marchio rifiuta le richieste automatiche (HTTP 403): il rifiuto non viene aggirato, `leggi_marchio` dà i soli dati della ricerca e il link pubblico |
+| `www.tmdn.org` | TMview — EUIPO / EU Intellectual Property Network (banca dati marchi). Sospesa dal 24/12/2026: il sito respinge le richieste automatiche fatte con il nome del programma, nessuna richiesta viene inviata |
 | `www.consiglionazionaleforense.it` | Consiglio nazionale forense — testo consolidato del codice deontologico forense (PDF pubblicato dal CNF; il codice non è su Normattiva). Il PDF è letto come dato non fidato: solo dall'host del CNF, al massimo 10 MB e 150 pagine, solo il testo, mai script, moduli o allegati. La lettura si ferma da sola oltre 50.000 frammenti di testo, 2 milioni di caratteri o 30 secondi (controllati a ogni frammento e a ogni pagina); dopo 35 secondi la chiamata rinuncia comunque, ma un blocco interno a pypdf tra due frammenti non può essere interrotto e il suo thread resta attivo fino alla fine |
 | `www.brocardi.it` | **Brocardi.it — fonte privata** (vedi sotto) |
 | `api.github.com` | GitHub — non è una fonte: solo l'avviso di nuova versione del `.mcpb`, una richiesta al giorno, spento per default (vedi [Telemetria](#telemetria)) |

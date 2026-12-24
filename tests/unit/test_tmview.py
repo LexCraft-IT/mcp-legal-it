@@ -38,6 +38,12 @@ from mcp_legal_it.tools.tmview import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _fonte_attiva(monkeypatch):
+    """The reader as it works when the source is not suspended (test_tmview_sospesa.py)."""
+    monkeypatch.setattr("mcp_legal_it.lib.tmview.client.SOSPESA", False)
+
+
 # ---------------------------------------------------------------------------
 # Fixtures — trimmed copies of real TMview API responses
 # ---------------------------------------------------------------------------

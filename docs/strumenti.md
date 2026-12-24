@@ -7,7 +7,7 @@ trattato riporta parametri, uso tipico ed esempio concreto.
 > Gazzetta Ufficiale, Corte Costituzionale, giurisprudenza tributaria (CeRDEF), giustizia
 > amministrativa (TAR/CdS), CGUE, CONSOB, orientamenti, recepimento UE→IT, diritto del lavoro,
 > diritto societario, crisi d'impresa, procedura civile, modelli di atti, procure e quotazioni,
-> analisi fornitori (incluso `verifica_dpa_fornitore`), marchi TMview, gli strumenti di
+> analisi fornitori (incluso `verifica_dpa_fornitore`), marchi TMview (consultazione sospesa), gli strumenti di
 > provenienza dei dati (`verbale_mensile`, `backlog_riconciliazione`) e la generazione di documenti GDPR.
 >
 > L'elenco **completo e verificato** dei 235 tool, con firma e descrizione di ciascuno, è in

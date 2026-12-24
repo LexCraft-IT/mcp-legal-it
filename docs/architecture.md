@@ -242,7 +242,7 @@ testabili senza il server MCP.
 | `eu_implementation/` | EUR-Lex | HTML scraping | Misure nazionali di recepimento |
 | `vies/` | VIES (Commissione UE) | SOAP | Validazione P.IVA intracomunitaria |
 | `parlamento/` | dati.senato.it, dati.camera.it | SPARQL (Virtuoso, solo GET al Senato) | Iter dei DDL, fasi di entrambi i rami |
-| `tmview/` | TMview (EUIPO/TMDN) | JSON API | Marchi UIBM/EUIPO/WIPO, WAF anti-bot: richieste distanziate |
+| `tmview/` | TMview (EUIPO/TMDN) | JSON API | Marchi UIBM/EUIPO/WIPO. Sospesa dal 24/12/2026: nessuna richiesta |
 | `dpa_probe/` | sito del fornitore indicato dal chiamante | HTTP | Sonda i percorsi convenzionali del DPA; solo host pubblici (vedi SECURITY.md) |
 
 I quattro moduli storici sono documentati in dettaglio qui sotto; per gli altri il
