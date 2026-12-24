@@ -1,6 +1,6 @@
 ---
-name: Feature Request
-about: Proponi una nuova funzionalita o un miglioramento
+name: Proposta (feature request)
+about: Proponi una nuova funzionalità o un miglioramento
 title: "[Feature] "
 labels: enhancement
 assignees: ''
@@ -8,7 +8,7 @@ assignees: ''
 
 ## Caso d'uso
 
-Descrivi il problema o la necessita che questa feature risolverebbe.
+Descrivi il problema o la necessità che questa feature risolverebbe.
 
 ## Proposta
 
@@ -16,7 +16,7 @@ Descrizione della soluzione proposta.
 
 ## Alternative considerate
 
-Hai valutato approcci alternativi? Se si, quali e perche li hai scartati?
+Hai valutato approcci alternativi? Se sì, quali e perché li hai scartati?
 
 ## Contesto aggiuntivo
 
