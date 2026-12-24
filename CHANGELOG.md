@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Garante, CONSOB, Gazzetta Ufficiale, Cassazione and Corte costituzionale are asked under the program's own name**
   (`LegalIT/<version>` and the project's address), no longer as if by a browser. A test refuses a browser's name in
   any new client; the remaining ones move one source at a time.
-- **A site that answers 403 is left alone for five minutes**, and the answer says so with the link to its
+- **A site that answers 403 is left alone for five minutes** (not for the Corte dei conti and suppliers' sites), and the answer says so with the link to its
   official page, instead of being asked again at every question. `verifica_citazioni` no longer reports a norm as
   «non trovata» when Normattiva refused the request. In the library a 403 is no longer `errore_fonte`:
   it is `fonte_non_raggiungibile` for decisions and `verifica_non_disponibile` for norms. CONSOB is asked at most once every 3 seconds, as its robots.txt says.
@@ -34,8 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   list of the required items not given and a warning that an appeal is filed, not sent by PEC.
 
 ### Fixed
-- **`relata_pec_penale` no longer leads to the wrong act.** It spoke of «opposizione, impugnazione», which are filed
-  and not served, and sent to a relata under L. 53/1994, which does not cover criminal matters (art. 1). It now
+- **`relata_pec_penale` no longer leads to the wrong act.** It spoke of «opposizione, impugnazione», which the defence
+  files and does not serve, and sent to a relata under L. 53/1994, which does not cover criminal matters (art. 1). It now
   gives the relata of art. 56-bis and says that an appeal sent by PEC is inadmissible where telematic filing is
   mandatory (art. 3 D.M. 217/2023; Cass. pen. 29757/2026, 31244/2026 and 44447/2026). The criminal-law agent says so too.
 - READMEs: the category tables add up to the 233 tools exposed by default (`stato_server` was not counted; the
