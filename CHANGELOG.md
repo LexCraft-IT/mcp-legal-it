@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-24
+
 ### Changed
 - **The four TAR / Consiglio di Stato tools are suspended.** Since 24 December 2026 the portal answers 403 to
   automated searches, and its robots.txt excludes the search form's addresses. `cerca_giurisprudenza_amministrativa`,
