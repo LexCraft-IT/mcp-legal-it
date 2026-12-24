@@ -106,8 +106,9 @@ _DECISION_META = re.compile(r"^\s*\*\*(?:Estremi|Causa|ECLI)\*\*\s*:", re.I)
 TOOL_PER_CORTE = {
     "cass": "leggi_sentenza", "cost": "leggi_pronuncia_costituzionale",
     # Suspended since 2026-12-24: the portal refuses automated searches, no tool reads it.
-    "amm": ("TAR e Consiglio di Stato: consultazione sospesa, nessun tool la legge; va verificata sul "
-            "portale ufficiale nel browser: scrivi «fuori copertura»"),
+    "amm": ("decisione di TAR o Consiglio di Stato: consultazione sospesa, nessuno strumento può "
+            "leggerla; la verifica l'utente sul portale ufficiale, nel proprio browser. Scrivi "
+            "«fuori copertura»"),
     "cgue": "cerca_giurisprudenza_cgue + leggi_sentenza_cgue",
 }
 ALL_TOOLS = NORM_TOOLS.union(*DECISION_TOOLS.values(), {UNIFIED_SEARCH})

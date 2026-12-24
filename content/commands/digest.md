@@ -1,6 +1,6 @@
 ---
 name: digest
-description: Briefing giuridico settimanale dalle ultime novita di tutte le fonti (Cassazione, tributario, TAR/CdS, CGUE, Garante, CONSOB); opzionalmente pianificabile come cron settimanale
+description: Briefing giuridico settimanale dalle ultime novita di tutte le fonti (Cassazione, tributario, TAR/CdS (consultazione sospesa), CGUE, Garante, CONSOB); opzionalmente pianificabile come cron settimanale
 argument-hint: "[tema o settore opzionale, es. 'privacy' | 'schedule' per pianificare]"
 tools: ultime_pronunce, ultime_sentenze_tributarie, ultimi_provvedimenti_amm, ultime_sentenze_cgue, ultimi_provvedimenti_garante, ultime_delibere_consob, leggi_sentenza, cite_law, CronCreate, CronDelete
 ---

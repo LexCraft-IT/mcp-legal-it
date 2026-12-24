@@ -517,7 +517,7 @@ La skill `genera-atto` supporta **100 modelli** in **10 categorie**. Il workflow
 | `/legal-it:codice-fiscale` | Calcolo o decodifica CF | Se riceve un CF lo decodifica, se riceve dati anagrafici lo calcola |
 | `/legal-it:scadenza` | Calcolo scadenza processuale | Routing: memorie 183/190, impugnazioni, esecuzioni, prescrizione civile/penale |
 | `/legal-it:privacy` | Genera documenti GDPR | Routing per tipo: informativa art. 13, cookie, dipendenti, videosorveglianza, DPA, registro, DPIA, data breach |
-| `/legal-it:digest` | Briefing giuridico settimanale | Ultime novità da tutte le fonti (Cassazione, tributario, CGUE, Garante, CONSOB; TAR/CdS sospesa), raggruppate per fonte; pianificabile come cron |
+| `/legal-it:digest` | Briefing giuridico settimanale | Ultime novità da tutte le fonti (Cassazione, tributario, CGUE, Garante, CONSOB; consultazione TAR/CdS sospesa), raggruppate per fonte; pianificabile come cron |
 | `/legal-it:dati` | Stato delle tabelle dati | Freschezza e provenienza di ogni tabella del server e backlog di riconciliazione ordinato per quanto ha bloccato |
 | `/legal-it:verbale` | Verbale mensile dei rifiuti | Report mese su mese dei calcoli rifiutati o degradati per tabelle scadute o non verificate (`verbale_mensile`) |
 
@@ -529,11 +529,11 @@ La skill `genera-atto` supporta **100 modelli** in **10 categorie**. Il workflow
 | Agente | Specializzazione | Aree coperte |
 |--------|------------------|--------------|
 | `civilista` | Contratti, responsabilità, successioni, diritti reali, obbligazioni, famiglia | Artt. 1321-1469 c.c. (contratti), art. 2043 ss. (resp. extracontrattuale), artt. 456-768 (successioni), artt. 832-1172 (diritti reali) |
-| `digest-giuridico` | Briefing giuridico settimanale: ultime novità da tutte le fonti, raggruppate per fonte | Cassazione, tributario (CeRDEF), CGUE, Garante Privacy, CONSOB; TAR/CdS sospesa — workflow: raccolta &rarr; deduplica &rarr; top 3 in evidenza &rarr; norme citate |
+| `digest-giuridico` | Briefing giuridico settimanale: ultime novità da tutte le fonti, raggruppate per fonte | Cassazione, tributario (CeRDEF), CGUE, Garante Privacy, CONSOB; consultazione TAR/CdS sospesa — workflow: raccolta &rarr; deduplica &rarr; top 3 in evidenza &rarr; norme citate |
 | `penalista` | Reati, pene, prescrizione, misure cautelari, riti alternativi | Regime di prescrizione scelto dalla data del fatto: ordinario (fino al 02/08/2017), Orlando (2017-2019), blocco dopo il primo grado e improcedibilità ex art. 344-bis c.p.p. (fatti dal 2020) |
 | `privacy-specialist` | GDPR, Codice Privacy, provvedimenti Garante | Struttura: Quadro normativo &rarr; Analisi &rarr; Rischi e sanzioni &rarr; Raccomandazioni |
 | `redattore-atti` | Redazione atti giudiziari, stragiudiziali, procure, relate, attestazioni | Accesso a tutti i 100 modelli di atti + tool di calcolo (CU, interessi, parcelle) |
-| `ricerca-giurisprudenziale` | Ricerca sistematica su Italgiure, CeRDEF, CGUE, CONSOB, Garante (TAR/CdS sospesa) | Strategia: esplora &rarr; filtra con facets &rarr; cerca con filtri &rarr; leggi decisioni chiave &rarr; Brocardi (se acceso) &rarr; fondamento normativo |
+| `ricerca-giurisprudenziale` | Ricerca sistematica su Italgiure, CeRDEF, CGUE, CONSOB, Garante (consultazione TAR/CdS sospesa) | Strategia: esplora &rarr; filtra con facets &rarr; cerca con filtri &rarr; leggi decisioni chiave &rarr; Brocardi (se acceso) &rarr; fondamento normativo |
 
 </details>
 
@@ -674,7 +674,7 @@ print(t.article_text)
 
 Funzioni `async` con risultati tipizzati (dataclass), senza Markdown: norme (riferimento, testo
 dell'articolo, indice, testo dell'atto, Brocardi se acceso) e giurisprudenza (Cassazione, Corte costituzionale,
-CeRDEF, CGUE, ricerca unificata; TAR/CdS sospesa). Gli errori sono dati (`esito`, `errore`), non eccezioni.
+CeRDEF, CGUE, ricerca unificata; consultazione TAR/CdS sospesa). Gli errori sono dati (`esito`, `errore`), non eccezioni.
 Importare `mcp_legal_it.api` non carica FastMCP né il server e non apre connessioni; client HTTP,
 cache e Brocardi si iniettano con `api.configurazione(...)`. È l'unica superficie stabile del
 pacchetto (semver): riferimento completo in [docs/api.md](docs/api.md).

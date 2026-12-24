@@ -308,7 +308,7 @@ Raccomandazioni pratiche per il ricorrente/PA.
 """
 
 
-@mcp.prompt(description='Analisi giurisprudenza amministrativa: ricerca TAR/CdS, lettura provvedimenti e sintesi orientamenti')
+@mcp.prompt(description='Analisi giurisprudenza amministrativa: ricerca TAR/CdS (consultazione sospesa), lettura provvedimenti e sintesi orientamenti')
 def analisi_giurisprudenza_amministrativa(tema: str, sede: str = '') -> str:
     return (
         "DATI:\n"

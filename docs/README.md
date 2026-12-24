@@ -3,7 +3,7 @@
 MCP server con 233 tool di calcolo e consultazione per il diritto italiano (235 con Brocardi acceso).
 Copre calcoli numerici (danni, interessi, fiscale, parcelle), consultazione normativa
 (Normattiva, EUR-Lex, Gazzetta Ufficiale; Brocardi spento per default) e ricerca giurisprudenziale
-(Cassazione, Corte Costituzionale, tributaria, CGUE, Garante Privacy, CONSOB; TAR/CdS sospesa).
+(Cassazione, Corte Costituzionale, tributaria, CGUE, Garante Privacy, CONSOB; consultazione TAR/CdS sospesa).
 
 ---
 

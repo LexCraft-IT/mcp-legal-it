@@ -178,7 +178,7 @@ Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude.
 | `privacy-specialist` | GDPR, Codice Privacy, provvedimenti Garante |
 | `redattore-atti` | Redazione atti giudiziari e stragiudiziali |
 | `ricerca-giurisprudenziale` | Ricerca sistematica su Italgiure |
-| `digest-giuridico` | Briefing giuridico settimanale: ultime novità da tutte le fonti (Cassazione, tributario, CGUE, Garante, CONSOB; TAR/CdS sospesa) raggruppate per fonte |
+| `digest-giuridico` | Briefing giuridico settimanale: ultime novità da tutte le fonti (Cassazione, tributario, CGUE, Garante, CONSOB; consultazione TAR/CdS sospesa) raggruppate per fonte |
 
 ### Hook (Legal Grounding Protocol)
 

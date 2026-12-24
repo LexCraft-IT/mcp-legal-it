@@ -1,6 +1,6 @@
 ---
 name: digest-giuridico
-description: Redattore del briefing giuridico settimanale. Delega per produrre un riepilogo delle ultime novita da tutte le fonti (Cassazione, tributario, TAR/CdS, CGUE, Garante Privacy, CONSOB) raggruppato per fonte. Usa per il digest periodico o su richiesta di "novita della settimana".
+description: Redattore del briefing giuridico settimanale. Delega per produrre un riepilogo delle ultime novita da tutte le fonti (Cassazione, tributario, TAR/CdS (consultazione sospesa), CGUE, Garante Privacy, CONSOB) raggruppato per fonte. Usa per il digest periodico o su richiesta di "novita della settimana".
 model: sonnet
 color: cyan
 ---

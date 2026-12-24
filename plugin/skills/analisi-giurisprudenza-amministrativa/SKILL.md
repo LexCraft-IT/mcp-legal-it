@@ -1,6 +1,6 @@
 ---
 name: analisi-giurisprudenza-amministrativa
-description: Usa quando l'utente chiede sentenze TAR o CdS su appalti, urbanistica, edilizia, accesso agli atti o Adunanza Plenaria — ricerca TAR/Consiglio di Stato, lettura dei provvedimenti e sintesi.
+description: Usa quando l'utente chiede sentenze TAR o CdS su appalti, urbanistica, edilizia, accesso agli atti o Adunanza Plenaria — ricerca TAR/Consiglio di Stato (consultazione sospesa), lettura dei provvedimenti e sintesi.
 ---
 
 # Analisi Giurisprudenza Amministrativa
