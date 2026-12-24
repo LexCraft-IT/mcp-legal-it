@@ -15,6 +15,7 @@ from urllib.parse import urljoin
 
 import httpx
 from mcp_legal_it.core._http import FonteRifiutata, async_client, causa
+from mcp_legal_it.core.identita import USER_AGENT
 from bs4 import BeautifulSoup, Tag, XMLParsedAsHTMLWarning
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
@@ -61,10 +62,17 @@ def _akn_part_hint(norma) -> "str | None":
 # In-memory cache for Brocardi article URLs (base_url + article_num → article_url)
 _brocardi_url_cache: dict[str, str] = {}
 
+#: Normattiva's requests, under the program's own name.
 _HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": USER_AGENT,
     "Accept-Language": "it-IT,it;q=0.9,en;q=0.8",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+}
+
+# EUR-Lex and Brocardi: still to be moved to our name (tests/unit/test_nome_vero.py).
+_HEADERS_DA_CORREGGERE = {
+    **_HEADERS,
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
 }
 
 _TIMEOUT = httpx.Timeout(30.0, connect=10.0)
@@ -1018,7 +1026,7 @@ async def fetch_annotations(nv: NormaVisitata) -> dict:
         return {"annotations": {}, "url": brocardi_url, "source": "brocardi",
                 "error": "Article number required for Brocardi annotations"}
 
-    async with async_client("brocardi", headers=_HEADERS, timeout=_TIMEOUT, follow_redirects=True) as client:
+    async with async_client("brocardi", headers=_HEADERS_DA_CORREGGERE, timeout=_TIMEOUT, follow_redirects=True) as client:
         # Step 1: fetch main page and find article link
         article_url = await _find_brocardi_article_url(client, brocardi_url, article_num)
         if not article_url:
@@ -2097,7 +2105,7 @@ async def _fetch_eurlex_html(norma) -> tuple[str, str]:
 
     async with async_client("eur_lex",
         headers={
-            **_HEADERS,
+            **_HEADERS_DA_CORREGGERE,
             "Accept": "application/xhtml+xml,text/html",
             "Accept-Language": "it-IT,it;q=0.9",
         },
@@ -2364,7 +2372,7 @@ async def download_eurlex_pdf(norma: "Norma") -> bytes:
 
     last_error = "no PDF returned"
     async with async_client("eur_lex",
-        headers=_HEADERS,
+        headers=_HEADERS_DA_CORREGGERE,
         timeout=httpx.Timeout(60.0, connect=10.0),
         follow_redirects=True,
     ) as client:

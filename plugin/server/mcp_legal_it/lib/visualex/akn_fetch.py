@@ -30,6 +30,7 @@ from pathlib import Path
 
 import httpx
 from mcp_legal_it.core._http import async_client
+from mcp_legal_it.core.identita import USER_AGENT
 
 from .. import _clock, _sources
 from .._cache import cache_enabled, cache_root
@@ -39,7 +40,7 @@ from .akn_parser import ParsedAct, ParsedPart, parse_akn
 _CARICA_AKN_BASE = "https://www.normattiva.it/do/atto/caricaAKN"
 
 _HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": USER_AGENT,
     "Accept-Language": "it-IT,it;q=0.9,en;q=0.8",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Referer": "https://www.normattiva.it/",
