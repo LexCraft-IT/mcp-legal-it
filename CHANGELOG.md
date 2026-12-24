@@ -23,7 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   any new client; the remaining ones move one source at a time.
 - **A site that answers 403 is left alone for five minutes**, and the answer says so with the link to its
   official page, instead of being asked again at every question. `verifica_citazioni` no longer reports a norm as
-  «non trovata» when Normattiva refused the request. CONSOB is asked at most once every 3 seconds, as its robots.txt says.
+  «non trovata» when Normattiva refused the request. In the library a 403 is now `fonte_non_raggiungibile`, no longer
+  `errore_fonte`. CONSOB is asked at most once every 3 seconds, as its robots.txt says.
 - The clients of the suspended sources (TAR / Consiglio di Stato, TMview) carry the program's own name instead of a browser's, for when reading resumes.
 
 ### Added

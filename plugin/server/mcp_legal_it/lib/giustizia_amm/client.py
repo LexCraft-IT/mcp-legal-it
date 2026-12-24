@@ -68,6 +68,8 @@ RICERCA_UFFICIALE = f"{_BASE_SEARCH}{_SEARCH_PATH}"
 # excludes the search form's addresses («?p_p_id=»). While True no request leaves for either
 # host. There is no environment switch on purpose: reading resumes with a release, once the
 # administration allows it. Never work around the refusal.
+# Before turning it back on: the transport now raises a 403 as `FonteRifiutata`, so the 403
+# handling below must read that, and the source needs its page in `core/_http.PAGINE_UFFICIALI`.
 SOSPESA = True
 
 _HEADERS = {

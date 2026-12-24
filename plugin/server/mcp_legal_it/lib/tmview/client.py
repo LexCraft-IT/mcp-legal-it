@@ -58,6 +58,8 @@ RICERCA_UFFICIALE = _HOME_URL
 # «Request Rejected»: it had worked only by posing as a browser, which this project no longer
 # does. While True no request leaves. There is no environment switch on purpose: reading
 # resumes with a release, once TMview accepts the program under its own name.
+# Before turning it back on: the transport now raises a 403 as `FonteRifiutata`, so the 403
+# handling below must read that, and the source needs its page in `core/_http.PAGINE_UFFICIALI`.
 SOSPESA = True
 
 _HEADERS = {

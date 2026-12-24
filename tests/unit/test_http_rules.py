@@ -508,6 +508,17 @@ class TestIlRifiutoNegliStrumenti:
         testo = await _cerca_giurisprudenza_unificata_impl("appalto", fonti="cassazione")
         assert "non raggiungibile" in testo and "ha rifiutato le richieste di Legal IT" in testo
 
+    async def test_vies_and_the_bar_council(self, rete):
+        from mcp_legal_it.lib.cnf.client import CnfNonDisponibile, _leggi_dal_sito
+        from mcp_legal_it.lib.vies.client import check_vat
+
+        errore = (await check_vat("00743110157"))["errore"]
+        with pytest.raises(CnfNonDisponibile) as info:
+            await _leggi_dal_sito()
+        for testo, pagina in ((errore, _http.PAGINE_UFFICIALI["vies"]), (str(info.value), _http.PAGINE_UFFICIALI["cnf"])):
+            assert "ha rifiutato le richieste di Legal IT" in testo and pagina in testo
+            assert "FonteRifiutata" not in testo
+
     async def test_a_refused_check_is_not_a_missing_norm(self, rete):
         from mcp_legal_it.tools import legal_citations as lc
 
