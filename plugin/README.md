@@ -129,7 +129,7 @@ Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude.
 | `orientamento-giurisprudenziale` | Orientamento consolidato o contrasto: conformi, Sezioni Unite, evoluzione |
 | `analisi-costituzionale` | Sentenze e ordinanze della Consulta, parametri invocati |
 | `analisi-tributaria` | Giurisprudenza tributaria (CeRDEF) e Cassazione tributaria |
-| `analisi-giurisprudenza-amministrativa` | Sentenze TAR e Consiglio di Stato |
+| `analisi-giurisprudenza-amministrativa` | Quadro normativo amministrativo; ricerca TAR e Consiglio di Stato sospesa |
 | `analisi-giurisprudenza-europea` | Sentenze CGUE e Tribunale UE |
 | `ricerca-normativa` | Ricerca normativa completa su un tema |
 | `ricerca-gazzetta` | Atti pubblicati in Gazzetta Ufficiale, testo e PDF ufficiale |
@@ -178,7 +178,7 @@ Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude.
 | `privacy-specialist` | GDPR, Codice Privacy, provvedimenti Garante |
 | `redattore-atti` | Redazione atti giudiziari e stragiudiziali |
 | `ricerca-giurisprudenziale` | Ricerca sistematica su Italgiure |
-| `digest-giuridico` | Briefing giuridico settimanale: ultime novità da tutte le fonti (Cassazione, tributario, TAR/CdS, CGUE, Garante, CONSOB) raggruppate per fonte |
+| `digest-giuridico` | Briefing giuridico settimanale: ultime novità da tutte le fonti (Cassazione, tributario, CGUE, Garante, CONSOB; TAR/CdS sospesa) raggruppate per fonte |
 
 ### Hook (Legal Grounding Protocol)
 

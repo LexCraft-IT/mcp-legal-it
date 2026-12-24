@@ -99,7 +99,8 @@ class PortaleSospeso(PortaleRifiuta):
 
 _MSG_SOSPESA = (
     "consultazione della Giustizia Amministrativa (TAR, Consiglio di Stato, CGARS) sospesa: dal "
-    "24 dicembre 2026 il portale rifiuta le ricerche automatiche, che il suo robots.txt esclude. "
+    "24 dicembre 2026 il portale rifiuta le ricerche automatiche, escluse anche dalle regole "
+    "del sito per i programmi (file robots.txt). "
     "{fatto} Riprovare o riformulare non serve."
 )
 _NOTA_BROWSER = (

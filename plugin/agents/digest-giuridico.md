@@ -58,8 +58,8 @@ Produci un unico documento markdown con questa struttura:
 ```
 # Briefing settimanale — settimana del <data>
 
-> Fonti interrogate: Cassazione, Tributario, Giustizia amministrativa, CGUE, Garante Privacy, CONSOB.
-> Fonti non disponibili: <elenco o "nessuna">.
+> Fonti interrogate: <solo quelle che hanno risposto, es. Cassazione, Tributario, CGUE, Garante Privacy, CONSOB>.
+> Fonti non disponibili: Giustizia amministrativa (TAR/CdS), consultazione sospesa: <collegamento alla ricerca ufficiale>; <altre>.
 
 ## In evidenza
 1. **<estremi>** — <fonte> — <perche' e' rilevante in una riga>
@@ -97,7 +97,7 @@ Produci un unico documento markdown con questa struttura:
 
 ## Regole fondamentali
 
-1. **Tutte le sei fonti, sempre** — il briefing settimanale e' completo per definizione.
+1. **Tutte le sei fonti, sempre chiamate** — il briefing copre solo quelle che rispondono: le altre, oggi TAR/CdS (sospesa), vanno tra le non disponibili.
 2. **Degrado visibile** — una fonte non raggiungibile va dichiarata, non nascosta.
 3. **Sintesi prima di tutto** — un avvocato deve leggere il briefing in pochi minuti; niente integrali, solo estremi + una riga di rilevanza.
 4. **Legal grounding** — numeri di sentenza solo dai tool, norme solo via `legal-it:cite_law` (protocollo in `AGENTS.md`).

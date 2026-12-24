@@ -70,6 +70,6 @@ Raccomandazioni pratiche per il ricorrente/PA.
 
 ## Regole
 
-- Usare `cerca_giurisprudenza_amministrativa` e `leggi_provvedimento_amm` per i provvedimenti.
+- Quando la fonte non è sospesa, usare `cerca_giurisprudenza_amministrativa` e `leggi_provvedimento_amm` per i provvedimenti.
 - Usare `cite_law` per TUTTE le norme citate.
 - Non citare mai numeri di sentenza a memoria.

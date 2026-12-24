@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `giurisprudenza_amm_su_norma`, `ultimi_provvedimenti_amm` and `leggi_provvedimento_amm` keep their names and
   arguments, send nothing, and answer with the link to the official search, to open in a browser. The unified search
   reports the source as not consulted, and so does the weekly digest. The library functions answer `errore_fonte`.
+  The citation gate no longer asks to read those decisions with the suspended tools.
 - The client of that source carries the program's own name instead of a browser's, for when reading resumes.
 
 ### Added

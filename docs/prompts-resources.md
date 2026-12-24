@@ -41,7 +41,7 @@ I prompt MCP sono workflow strutturati che guidano il modello LLM in sequenze di
 | `compliance_privacy` | `titolare`, `tipo_trattamento`, `contesto` | Assessment GDPR completo | `analisi_base_giuridica` → `verifica_necessita_dpia` → `genera_dpia?` → `genera_registro_trattamenti` → `genera_informativa_privacy` → `genera_dpa?` |
 | `orientamento_giurisprudenziale` | `riferimento`, `archivio?` | Mappa descrittiva degli orientamenti di legittimità: conformi vs contrasti, interventi delle Sezioni Unite, evoluzione temporale | `orientamento_su_norma` → `mappa_orientamento` → `leggi_sentenza` |
 | `analisi_tributaria` | `tema`, `ente?` | Giurisprudenza tributaria (Cassazione, CGT I e II grado) | `cerca_giurisprudenza_tributaria` → `cerdef_leggi_provvedimento` → `cite_law` |
-| `analisi_giurisprudenza_amministrativa` | `tema`, `sede?` | Giurisprudenza TAR e Consiglio di Stato | `cerca_giurisprudenza_amministrativa` → `leggi_provvedimento_amm` → `cite_law` |
+| `analisi_giurisprudenza_amministrativa` | `tema`, `sede?` | Giurisprudenza TAR e Consiglio di Stato (fonte sospesa) | `cerca_giurisprudenza_amministrativa` → `leggi_provvedimento_amm` → `cite_law` |
 | `analisi_giurisprudenza_europea` | `tema`, `corte?` | Giurisprudenza Corte di Giustizia UE e Tribunale UE | `cerca_giurisprudenza_cgue` → `leggi_sentenza_cgue` → `cite_law` |
 | `analisi_costituzionale` | `tema`, `tipo?` | Pronunce della Consulta con i parametri costituzionali invocati | `cerca_pronuncia_costituzionale` → `leggi_pronuncia_costituzionale` → `cite_law` |
 | `attuazione_direttiva` | `direttiva` | Recepimento di una direttiva UE: atto italiano di attuazione e giurisprudenza CGUE collegata | `get_italian_implementation` → `cite_law` → `cerca_giurisprudenza_cgue` |

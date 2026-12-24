@@ -51,7 +51,7 @@ Per articoli specifici, se `cerca_brocardi` è disponibile in questa installazio
 
 ## Fase 4 — Fallback web (se necessario)
 
-Se fonti istituzionali restituiscono errore o zero risultati:
+Se fonti istituzionali restituiscono errore o zero risultati (non vale per «Fonte sospesa» di TAR/CdS: dai solo il collegamento ufficiale, senza cercare o aprire il portale con altri strumenti):
 1. Comunica: "La ricerca su [fonte] non ha prodotto risultati / non e' raggiungibile."
 2. Chiedi: "Vuoi che cerchi informazioni tramite ricerca web?"
 3. Se accetta: usa lo strumento di ricerca web disponibile nel tuo ambiente (es. una web search MCP) con query «giurisprudenza italiana Cassazione [tema]»

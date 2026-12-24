@@ -38,6 +38,7 @@ from mcp_legal_it.lib.giustizia_amm.client import (
     format_result,
 )
 
+from mcp_legal_it.lib.giustizia_amm import client as ga_client
 from mcp_legal_it.tools.giustizia_amm import (
     _cerca_giurisprudenza_amministrativa_impl,
     _giurisprudenza_amm_su_norma_impl,
@@ -46,9 +47,16 @@ from mcp_legal_it.tools.giustizia_amm import (
 )
 
 
+_live_attivo = pytest.mark.skipif(
+    ga_client.SOSPESA, reason="Giustizia amministrativa suspended: never query the portal",
+)
+
+
 @pytest.fixture(autouse=True)
-def _fonte_attiva(monkeypatch):
+def _fonte_attiva(monkeypatch, request):
     """The reader as it works when the source is not suspended (test_giustizia_amm_sospesa.py)."""
+    if request.node.get_closest_marker("live"):
+        return  # a real request: the suspension stays on
     monkeypatch.setattr("mcp_legal_it.lib.giustizia_amm.client.SOSPESA", False)
 
 
@@ -1057,6 +1065,7 @@ class TestLeggiPdfOnly:
 # ---------------------------------------------------------------------------
 
 @pytest.mark.live
+@_live_attivo
 @pytest.mark.asyncio
 async def test_live_search_returns_results():
     from mcp_legal_it.lib.giustizia_amm.client import search_provvedimenti
@@ -1068,6 +1077,7 @@ async def test_live_search_returns_results():
 
 
 @pytest.mark.live
+@_live_attivo
 @pytest.mark.asyncio
 async def test_live_full_text_roundtrip():
     from mcp_legal_it.lib.giustizia_amm.client import fetch_provvedimento_text, search_provvedimenti
@@ -1086,6 +1096,7 @@ async def test_live_full_text_roundtrip():
 
 
 @pytest.mark.live
+@_live_attivo
 @pytest.mark.asyncio
 async def test_live_sede_filter():
     from mcp_legal_it.lib.giustizia_amm.client import search_provvedimenti

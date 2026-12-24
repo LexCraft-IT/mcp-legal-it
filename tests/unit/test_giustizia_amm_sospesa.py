@@ -8,6 +8,7 @@ import httpx
 import pytest
 
 from mcp_legal_it import api
+from mcp_legal_it.lib.dpa_probe.client import motivo_rifiuto_dominio
 from mcp_legal_it.lib.giustizia_amm import client
 from mcp_legal_it.tools import giustizia_amm as tools
 from mcp_legal_it.tools.giurisprudenza_unificata import _cerca_giurisprudenza_unificata_impl
@@ -85,3 +86,9 @@ async def test_the_session_itself_is_closed(inviate):
 def test_the_client_never_poses_as_a_browser():
     agente = client._HEADERS["User-Agent"]
     assert "mcp-legal-it" in agente and "Chrome" not in agente and "Safari" not in agente
+
+
+@pytest.mark.parametrize("host", ["giustizia-amministrativa.it", "www.giustizia-amministrativa.it",
+                                  "mdp.giustizia-amministrativa.it"])
+def test_the_supplier_probe_does_not_reach_it_either(host):
+    assert "sospesa" in motivo_rifiuto_dominio(host)
