@@ -31,6 +31,7 @@ from datetime import datetime
 
 import httpx
 from mcp_legal_it.core._http import async_client
+from mcp_legal_it.core.identita import USER_AGENT
 
 from mcp_legal_it.lib._http import retry_request
 
@@ -61,7 +62,7 @@ SOSPESA = True
 
 _HEADERS = {
     # The program's own name, never a browser's.
-    "User-Agent": "Mozilla/5.0 (compatible; mcp-legal-it/3.0)",
+    "User-Agent": USER_AGENT,
     "Accept": "application/json, text/plain, */*",
     "Accept-Language": "it-IT,it;q=0.9",
 }

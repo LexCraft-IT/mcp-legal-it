@@ -25,6 +25,12 @@ and ``tools/circuit_breaker.py`` at ``eca698dc``, MPL-2.0):
   (``FontePausata``, in ``lib/_http.retry_request``) and never holds the source
   longer than the cap, so a site that comes back is read again. Our own backoff
   never pauses a source (``retry_request`` owns retries);
+* a 403 stops the requests to that host for ``PAUSA_RIFIUTO`` (300 s), always on: the
+  site said no, and asking again at once is what gets a program blocked. Meanwhile
+  every request is refused here (``FonteRifiutata``), nothing is sent. Per host, so
+  EUR-Lex's refusal leaves CELLAR readable. Not for ``corte_conti`` (a 403 there means
+  its public credentials changed, and the client reads them again once) nor for
+  ``dpa_probe`` (it tries several addresses of a supplier's site by design);
 * an optional circuit breaker (``LEGAL_CIRCUIT_BREAKER=on``; off by default):
   after 3 consecutive failures (a network error, a 5xx or a 429, never a 404 or
   another 4xx) the source is refused for 300 s (``FonteSospesa``), then one trial
@@ -64,6 +70,7 @@ __all__ = [
     "HOST_PER_FONTE",
     "MAX_ATTESA_PAUSA",
     "FontePausata",
+    "FonteRifiutata",
     "FonteSospesa",
     "HostNonConsentito",
     "Politica",
@@ -144,12 +151,17 @@ class FonteSospesa(RifiutoLocale):
     """The circuit breaker holds the source after repeated failures (``LEGAL_CIRCUIT_BREAKER=on``)."""
 
 
+class FonteRifiutata(RifiutoLocale):
+    """The host answered 403 a moment ago: no request goes to it until the pause is over."""
+
+
 @dataclass(frozen=True)
 class Politica:
     """The limits of one source. VisuaLex's defaults: 3 in flight, 0.5 s apart."""
 
     concorrenza: int = 3
     intervallo: float = 0.5
+    pausa_dopo_403: bool = True
 
 
 #: The limits every source gets unless ``POLITICHE`` names it.
@@ -157,12 +169,18 @@ POLITICA = Politica()
 #: Per-source exceptions to ``POLITICA``. The Corte dei conti's search service is credentialed
 #: with the public pair its site hands every visitor (LI-054): one request at a time, 1 s apart.
 POLITICHE: dict[str, Politica] = {
-    "corte_conti": Politica(concorrenza=1, intervallo=1.0),
+    "corte_conti": Politica(concorrenza=1, intervallo=1.0, pausa_dopo_403=False),
+    # robots.txt: «Crawl-delay: 3» (read 2026-12-12).
+    "consob": Politica(concorrenza=1, intervallo=3.0),
+    "dpa_probe": Politica(pausa_dopo_403=False),
 }
 
 #: Circuit breaker: consecutive failures that open it, and how long it stays open.
 SOGLIA_GUASTI = 3
 SOSPENSIONE = 300.0
+
+#: How long a host that answered 403 is left alone.
+PAUSA_RIFIUTO = 300.0
 
 
 def politica(fonte: str) -> Politica:
@@ -293,6 +311,8 @@ class _StatoFonte:
 #: each with its own event loop, against the same source.
 _LOCK = threading.Lock()
 _stato: dict[str, _StatoFonte] = {}
+#: (source, host) -> monotonic time before which the host that answered 403 is not asked again.
+_rifiuti: dict[tuple[str, str], float] = {}
 
 #: How often a request waiting for a free slot looks again (the slots are shared
 #: across event loops, so no asyncio primitive can wake it).
@@ -303,6 +323,7 @@ def _azzera_stato() -> None:
     """Forget every slot, pause, failure count and interval (tests)."""
     with _LOCK:
         _stato.clear()
+        _rifiuti.clear()
 
 
 def _fonte(fonte: str) -> _StatoFonte:
@@ -344,6 +365,7 @@ class _TrasportoConRegole(httpx.AsyncBaseTransport):
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         stato = _fonte(self._chiave(request))
+        self._verifica_rifiuto(request)
         await self._attendi_pausa(stato, request)
         prova = self._ammetti(stato, request)
         esito_dato = False
@@ -352,6 +374,7 @@ class _TrasportoConRegole(httpx.AsyncBaseTransport):
             rilasciato = False
             try:
                 await self._attendi_pausa(stato, request)  # a pause may have started while we queued
+                self._verifica_rifiuto(request)  # and so may a refusal
                 try:
                     response = await self.interno.handle_async_request(request)
                 except httpx.TransportError:
@@ -359,6 +382,7 @@ class _TrasportoConRegole(httpx.AsyncBaseTransport):
                     esito_dato = True
                     raise
                 self._registra_pausa(stato, response)
+                self._registra_rifiuto(request, response)
                 self._esito(stato, prova, guasto=response.status_code >= 500 or response.status_code == 429)
                 esito_dato = True
                 if not response.is_closed:
@@ -414,6 +438,23 @@ class _TrasportoConRegole(httpx.AsyncBaseTransport):
             )
         if resta > 0:
             await asyncio.sleep(resta)
+
+    def _verifica_rifiuto(self, request: httpx.Request) -> None:
+        with _LOCK:
+            resta = _rifiuti.get((self.fonte, request.url.host), 0.0) - time.monotonic()
+        if resta > 0:
+            minuti = math.ceil(resta / 60)
+            raise FonteRifiutata(
+                f"il sito {request.url.host} ha rifiutato una richiesta (HTTP 403): Legal IT non lo interroga "
+                f"per altri {minuti} {'minuto' if minuti == 1 else 'minuti'}, richiesta non inviata",
+                request=request,
+            )
+
+    def _registra_rifiuto(self, request: httpx.Request, response: httpx.Response) -> None:
+        if response.status_code != 403 or not politica(self.fonte).pausa_dopo_403:
+            return
+        with _LOCK:
+            _rifiuti[(self.fonte, request.url.host)] = time.monotonic() + PAUSA_RIFIUTO
 
     def _registra_pausa(self, stato: _StatoFonte, response: httpx.Response) -> None:
         """A stated Retry-After pauses the source, for at most ``MAX_ATTESA_PAUSA``.

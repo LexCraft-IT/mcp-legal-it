@@ -46,6 +46,7 @@ from typing import Callable
 
 import httpx
 from mcp_legal_it.core._http import async_client
+from mcp_legal_it.core.identita import USER_AGENT
 
 from mcp_legal_it.lib import _clock
 from mcp_legal_it.lib._cache import cache_enabled, cache_root
@@ -66,10 +67,7 @@ _MIN_TESTO_LENGTH = 5000
 _CACHE_TTL_SECONDS = 7 * 24 * 3600
 
 _HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    ),
+    "User-Agent": USER_AGENT,
     "Accept": "application/zip,*/*",
     "Accept-Language": "it-IT,it;q=0.9",
 }

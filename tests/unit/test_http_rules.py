@@ -20,6 +20,7 @@ from mcp_legal_it import api
 from mcp_legal_it.core import _http
 from mcp_legal_it.core._http import (
     FontePausata,
+    FonteRifiutata,
     FonteSospesa,
     HostNonConsentito,
     async_client,
@@ -370,6 +371,71 @@ class TestPausa:
 # ---------------------------------------------------------------------------
 # retry_request on top of the rules
 # ---------------------------------------------------------------------------
+
+class TestDopoUn403:
+    """A site that says no is left alone for five minutes, instead of being asked at every question."""
+
+    async def test_nothing_is_sent_after_a_403(self):
+        copione = Copione(httpx.Response(403))
+        async with cliente("normattiva", copione) as client:
+            assert (await client.get(NORMATTIVA)).status_code == 403
+            with pytest.raises(FonteRifiutata, match="per altri 5 minuti"):
+                await client.get(NORMATTIVA)
+        async with cliente("normattiva", copione) as altro:  # a new client, the next question
+            with pytest.raises(FonteRifiutata):
+                await retry_request(altro, "GET", NORMATTIVA)
+        assert len(copione.richieste) == 1
+
+    async def test_the_site_is_asked_again_when_the_pause_is_over(self, monkeypatch):
+        monkeypatch.setattr(_http, "PAUSA_RIFIUTO", 0.05)
+        copione = Copione(httpx.Response(403), httpx.Response(200, text="ok"))
+        async with cliente("normattiva", copione) as client:
+            await client.get(NORMATTIVA)
+            await asyncio.sleep(0.06)
+            assert (await client.get(NORMATTIVA)).status_code == 200
+
+    async def test_other_hosts_and_sources_go_on(self):
+        async with cliente("eur_lex", Copione(httpx.Response(403), httpx.Response(200))) as client:
+            await client.get("https://eur-lex.europa.eu/x")
+            assert (await client.get("https://publications.europa.eu/x")).status_code == 200
+        async with cliente("italgiure", Copione()) as client:
+            assert (await client.get("https://www.italgiure.giustizia.it/sncass/")).status_code == 200
+
+    @pytest.mark.parametrize("stato", [401, 404, 429, 500])
+    async def test_only_a_403_counts(self, stato):
+        copione = Copione(httpx.Response(stato), httpx.Response(200))
+        async with cliente("normattiva", copione) as client:
+            await client.get(NORMATTIVA)
+            assert (await client.get(NORMATTIVA)).status_code == 200
+
+    async def test_a_queued_request_is_refused_too(self):
+        async def lento(request):
+            await asyncio.sleep(0.03)
+            return httpx.Response(403)
+
+        inviate = []
+
+        async def conta(request):
+            inviate.append(request)
+            return await lento(request)
+
+        client = async_client("consob")  # one request at a time
+        client._transport.interno = httpx.MockTransport(conta)
+        async with client:
+            esiti = await asyncio.gather(*(client.get("https://www.consob.it/x") for _ in range(4)),
+                                         return_exceptions=True)
+        assert len(inviate) == 1 and sum(isinstance(e, FonteRifiutata) for e in esiti) == 3
+        assert _http._fonte("consob").in_volo == 0
+
+    @pytest.mark.parametrize("fonte, url", [
+        ("corte_conti", "https://corteconti-iit.almawave.cloud/api/x"), ("dpa_probe", "https://fornitore.example/dpa"),
+    ])
+    async def test_the_two_exceptions(self, fonte, url):
+        copione = Copione(httpx.Response(403), httpx.Response(200))
+        async with cliente(fonte, copione) as client:
+            await client.get(url)
+            assert (await client.get(url)).status_code == 200
+
 
 class TestRetryRequest:
     async def test_a_429_is_retried_after_the_stated_wait(self):

@@ -19,6 +19,7 @@ from pathlib import Path
 import certifi
 import httpx
 from mcp_legal_it.core._http import async_client
+from mcp_legal_it.core.identita import USER_AGENT
 
 from mcp_legal_it.lib._http import retry_request
 from mcp_legal_it.lib.visualex.article_suffixes import ARTICLE_SUFFIX_ALTERNATION
@@ -29,10 +30,7 @@ _SOLR_URL = f"{_BASE}/isapi/hc.dll/sn.solr/sn-collection/select?app.query"
 _HOMEPAGE = f"{_BASE}/"
 
 _HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    ),
+    "User-Agent": USER_AGENT,
     "Referer": _HOMEPAGE,
     "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
     "X-Requested-With": "XMLHttpRequest",

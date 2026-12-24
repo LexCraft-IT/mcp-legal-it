@@ -175,7 +175,13 @@ that name (VisuaLex's rules, ported):
   source longer than 30 s, so a site that comes back is read again; with
   `LEGAL_CIRCUIT_BREAKER=on` (off by default) 3 consecutive failures (network
   error, 5xx, 429; never a 404) suspend the source for 5 minutes
-  (`FonteSospesa`). Retries are `retry_request`'s, at most two.
+  (`FonteSospesa`). A 403 stops the requests to that host for 5 minutes, always
+  on (`FonteRifiutata`, nothing is sent), except for `corte_conti` and
+  `dpa_probe`; CONSOB is asked once every 3 s, as its robots.txt says. Retries are `retry_request`'s, at most two.
+
+**The name.** Sources are asked under the program's own name,
+`core/identita.USER_AGENT`, never a browser's. The clients still to be moved are
+listed in `tests/unit/test_nome_vero.py`; the list only gets shorter.
 
 **The limits hold within one process.** N processes against the same source
 (a server, a worker and a command-line tool on one machine) make N times the
