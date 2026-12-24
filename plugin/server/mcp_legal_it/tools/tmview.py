@@ -12,6 +12,7 @@ from mcp_legal_it.lib.tmview.client import (
     TMviewBlockedError,
     TMviewNotFoundError,
     TMviewRefusedError,
+    TMviewSospesoError,
     St13Lookup,
     TrademarkResult,
     _normalize_name,
@@ -40,6 +41,11 @@ def _rifiuto(exc: TMviewRefusedError) -> SearchResult:
             "www.tmdn.org."
         ),
     )
+
+
+def _sospeso(exc: TMviewSospesoError) -> SearchResult:
+    return SearchResult(success=False, source="tmview", error_type="suspended",
+                        results_text=f"**Fonte sospesa**: {exc}")
 
 
 _DISCLAIMER_ANTERIORITA = (
@@ -149,6 +155,8 @@ async def _cerca_marchi_impl(
             statuses=statuses,
             page_size=max_risultati,
         )
+    except TMviewSospesoError as exc:
+        return _sospeso(exc)
     except TMviewBlockedError:
         return SearchResult(success=False, source="tmview", error_type="source_down", error_message=_WAF_HINT)
     except TMviewRefusedError as exc:
@@ -176,6 +184,8 @@ async def _leggi_marchio_impl(st13: str) -> SearchResult:
     st13 = st13.strip()
     try:
         detail = await fetch_trademark(st13)
+    except TMviewSospesoError as exc:
+        return _sospeso(exc)
     except TMviewBlockedError:
         return SearchResult(success=False, source="tmview", error_type="source_down", error_message=_WAF_HINT)
     except TMviewRefusedError as exc:
@@ -247,6 +257,8 @@ async def _verifica_anteriorita_marchio_impl(
             nice_classes=classi,
             page_size=max_risultati,
         )
+    except TMviewSospesoError as exc:
+        return _sospeso(exc)
     except TMviewBlockedError:
         return SearchResult(success=False, source="tmview", error_type="source_down", error_message=_WAF_HINT)
     except TMviewRefusedError as exc:
@@ -298,6 +310,9 @@ async def cerca_marchi(
 ) -> str:
     """Cerca marchi registrati o depositati su TMview (EUIPO/TMDN) — UIBM, EUIPO, WIPO e ~75 uffici nazionali.
 
+    SOSPESO dal 24/12/2026: TMview respinge le richieste automatiche. Il tool non lo interroga
+    e risponde con il collegamento alla ricerca ufficiale, da aprire nel browser.
+
     USARE quando si parla di: ricerca marchi, marchio registrato, brand, marchi UIBM,
     marchi UE, marchi internazionali, chi è il titolare di un marchio, classi di Nizza.
     Dopo aver trovato un marchio, usare leggi_marchio(st13) per la scheda completa.
@@ -322,6 +337,9 @@ async def cerca_marchi(
 @mcp.tool(tags={"registri", "marchi"}, output_schema=None)
 async def leggi_marchio(st13: str) -> str:
     """Legge la scheda completa di un marchio da TMview tramite identificativo ST13.
+
+    SOSPESO dal 24/12/2026: TMview respinge le richieste automatiche. Il tool non lo interroga
+    e risponde con il collegamento alla scheda ufficiale, da aprire nel browser.
 
     Usare dopo cerca_marchi() o verifica_anteriorita_marchio() per i dettagli completi:
     titolare con nazionalità, rappresentante, descrizione prodotti/servizi per classe
@@ -351,6 +369,9 @@ async def verifica_anteriorita_marchio(
     max_risultati: int = 50,
 ) -> str:
     """Verifica preliminare di anteriorità: cerca su TMview marchi identici o simili a un nome.
+
+    SOSPESO dal 24/12/2026: TMview respinge le richieste automatiche. Il tool non lo interroga
+    (nessuna verifica viene svolta) e risponde con il collegamento alla ricerca ufficiale, da aprire nel browser.
 
     USARE quando si parla di: disponibilità di un nome o brand, registrare un marchio,
     conflitto tra marchi, anteriorità, rischio di opposizione. Separa i marchi IDENTICI

@@ -23,7 +23,7 @@ il rispettivo `client.py`, che espone le funzioni pubbliche via `__init__.py`:
 | `eu_implementation/` | EUR-Lex | `get_national_measures` |
 | `parlamento/` | dati.senato.it, dati.camera.it | `search_ddl`, `fetch_iter`, `fetch_camera_iter` |
 | `vies/` | VIES | `check_vat`, `checksum_partita_iva` |
-| `tmview/` | TMview (EUIPO/TMDN) | `search_trademarks`, `fetch_trademark` |
+| `tmview/` | TMview (EUIPO/TMDN) (sospesa: `SOSPESA = True` in `client.py`) | `search_trademarks`, `fetch_trademark` |
 | `dpa_probe/` | sito del fornitore (solo host pubblici) | `sonda_dominio`, `normalizza_dominio`, `giudica_html`/`giudica_pdf`, cache 90 giorni |
 
 ## Indice

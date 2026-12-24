@@ -1,5 +1,7 @@
 """Client for TMview — the EUIPO/TMDN trademark database aggregator.
 
+SUSPENDED since 2026-12-24 (`SOSPESA`): no request is sent.
+
 Data source: https://www.tmdn.org/tmview/ — the JSON API behind the official
 SPA. No authentication; aggregates ~75 IP offices (UIBM, EUIPO, WIPO, national
 offices) for a total of 140M+ trademarks.
@@ -16,8 +18,8 @@ advanced search), and public_detail_url() gives the record's page for a browser.
 
 WAF: the site sits behind an F5/APM gate. Rapid request bursts from non-browser
 clients get connection resets or an HTML challenge page instead of JSON. The
-client mitigates with browser-like headers, a cookie warm-up GET on the home
-page, and a minimum interval between requests. A challenge response raises
+client opens the home page for its cookies and keeps a minimum interval between
+requests; it never poses as a browser. A challenge response raises
 TMviewBlockedError — callers should tell the user to retry in a minute.
 """
 
@@ -48,15 +50,20 @@ _MIN_INTERVAL = 1.0
 _last_request_at = 0.0
 _throttle_lock: asyncio.Lock | None = None
 
+#: TMview's own search page, for a person to open in a browser.
+RICERCA_UFFICIALE = _HOME_URL
+
+# Suspended on 2026-12-24. Asked once under the program's own name, the search answered
+# «Request Rejected»: it had worked only by posing as a browser, which this project no longer
+# does. While True no request leaves. There is no environment switch on purpose: reading
+# resumes with a release, once TMview accepts the program under its own name.
+SOSPESA = True
+
 _HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
-        " (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-    ),
+    # The program's own name, never a browser's.
+    "User-Agent": "Mozilla/5.0 (compatible; mcp-legal-it/3.0)",
     "Accept": "application/json, text/plain, */*",
     "Accept-Language": "it-IT,it;q=0.9",
-    "Origin": "https://www.tmdn.org",
-    "Referer": "https://www.tmdn.org/tmview/",
 }
 
 #: Italian-friendly status names → TMview status codes ("Registered" verified
@@ -75,6 +82,32 @@ STATO_LABELS_IT: dict[str, str] = {
     "Expired": "Scaduto",
     "Ended": "Terminato",
 }
+
+
+class TMviewSospesoError(Exception):
+    """Legal IT no longer queries TMview (`SOSPESA`): nothing was sent. The message is for the user."""
+
+
+def _verifica_sospensione(st13: str = "") -> None:
+    """Raise TMviewSospesoError while the source is suspended, with the official page to open."""
+    if not SOSPESA:
+        return
+    if st13:
+        fatto = "La scheda non è stata richiesta: non significa che il marchio non esista."
+        dove = f"Scheda del marchio: {public_detail_url(st13)}\n"
+    else:
+        fatto = (
+            "La ricerca non è stata inviata: non equivale a «nessun marchio trovato» e non dice nulla "
+            "sulla disponibilità del nome."
+        )
+        dove = ""
+    raise TMviewSospesoError(
+        "consultazione di TMview (marchi) sospesa dal 24 dicembre 2026: il sito respinge le richieste "
+        f"automatiche di Legal IT. {fatto} Riprovare o riformulare non serve.\n\n"
+        f"{dove}Ricerca ufficiale: {RICERCA_UFFICIALE}\n\n"
+        "La pagina va aperta dall'utente nel proprio browser, non letta da un programma o "
+        "dall'assistente. Non indicare marchi, titolari o numeri a memoria."
+    )
 
 
 class TMviewBlockedError(Exception):
@@ -356,6 +389,7 @@ async def search_trademarks(
     application_number: str = "",
 ) -> tuple[int, list[TrademarkResult]]:
     """Search TMview. Returns (total_results, results_on_page)."""
+    _verifica_sospensione()
     page_size = max(1, min(page_size, _MAX_PAGE_SIZE))
     payload = _build_search_payload(
         term, offices, nice_classes, statuses, page, page_size, application_number=application_number
@@ -391,6 +425,7 @@ async def fetch_trademark(st13: str) -> TrademarkDetail:
     reply (unknown ST13, or the origin office's record momentarily unavailable),
     without retrying it. Other transient failures are still retried.
     """
+    _verifica_sospensione(st13)
     await _throttle()
     url = _DETAIL_URL.format(st13=st13)
     async with async_client("tmview", timeout=_TIMEOUT, headers=_HEADERS, follow_redirects=True) as client:

@@ -14,7 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   arguments, send nothing, and answer with the link to the official search, to open in a browser. The unified search
   reports the source as not consulted, and so does the weekly digest. The library functions answer `errore_fonte`.
   The citation gate no longer asks to read those decisions with the suspended tools.
-- The client of that source carries the program's own name instead of a browser's, for when reading resumes.
+- **The three trademark tools are suspended.** Asked once under the program's own name, TMview answered «Request
+  Rejected»: the search had worked only by posing as a browser. `cerca_marchi`, `leggi_marchio` and
+  `verifica_anteriorita_marchio` keep their names and arguments, send nothing, and answer with the link to the
+  official page, saying that no check on the name was made.
+- The clients of these two sources carry the program's own name instead of a browser's, for when reading resumes.
 
 ### Added
 - `relata_notifica_pec` takes an optional `materia="penale"`: the relata of art. 56-bis disp. att. c.p.p., with the
