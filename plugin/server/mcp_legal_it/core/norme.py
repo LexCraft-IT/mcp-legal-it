@@ -12,6 +12,7 @@ import re
 
 import httpx
 
+from mcp_legal_it.core._http import causa
 from mcp_legal_it.lib import _clock
 from mcp_legal_it.lib.visualex import Norma, NormaVisitata
 from mcp_legal_it.lib.visualex.models import intervallo_articoli, split_annex
@@ -67,7 +68,7 @@ def _source_failure(exc: Exception) -> bool:
     """Whether an exception says the source is down, slow or limiting us (not that the norm is absent)."""
     if isinstance(exc, httpx.HTTPStatusError):
         status = exc.response.status_code if exc.response is not None else 0
-        return status == 429 or status >= 500
+        return status in (403, 429) or status >= 500  # a 403 is a refusal, not a fact about the norm
     return isinstance(exc, (httpx.TransportError, asyncio.TimeoutError))
 
 
@@ -665,8 +666,8 @@ async def con_parte(result: dict, articolo: str, *, comma: str | None = None,
             if progressivo is not None:
                 return {**out, "text": "", "esito_parte": "verifica_non_disponibile",
                         "errore_parte": (f"commi {voluta['commi_dal']}-{voluta['commi_al']} "
-                                         f"dell'art. {articolo} non letti ({type(exc).__name__})")}
-            avvisi.append(f"commi {voluta['commi_dal']}-{voluta['commi_al']} non letti ({type(exc).__name__}): "
+                                         f"dell'art. {articolo} non letti ({causa(exc)})")}
+            avvisi.append(f"commi {voluta['commi_dal']}-{voluta['commi_al']} non letti ({causa(exc)}): "
                           "il testo è un'altra parte dell'articolo")
             out["parte_non_letta"] = True
         else:

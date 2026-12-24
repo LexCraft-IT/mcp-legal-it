@@ -9,6 +9,7 @@ from typing import Iterable
 
 import httpx
 
+from mcp_legal_it.core._http import causa
 from mcp_legal_it.api._comune import fonte_giu, registra
 from mcp_legal_it.api.tipi import (
     AlberoAtto,
@@ -399,13 +400,13 @@ async def risolvi_atto(tipo_atto: str, numero_atto: str, anno_o_data: str) -> At
                 else None
             if fonte_giu(exc) or stato == 403:
                 # A 403 is a WAF or rate block, not a fact about the act.
-                motivo = f"HTTP {stato}" if stato else type(exc).__name__
+                motivo = f"HTTP {stato}" if stato else causa(exc)
                 return _atto_esito("fonte_non_raggiungibile", f"Normattiva non raggiungibile ({motivo})",
                                    tipo, numero, registro.fonti())
             if stato == 404:
                 return _atto_esito("atto_non_trovato", f"nessun atto «{tipo} n. {numero} del {anno}» su Normattiva",
                                    tipo, numero, registro.fonti())
-            motivo = f"HTTP {stato}" if stato else type(exc).__name__
+            motivo = f"HTTP {stato}" if stato else causa(exc)
             return _atto_esito("errore_fonte", f"Normattiva ha risposto con un errore ({motivo})",
                                tipo, numero, registro.fonti())
         if not data:

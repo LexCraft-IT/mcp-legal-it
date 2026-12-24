@@ -45,6 +45,7 @@ from xml.etree import ElementTree
 
 import httpx
 from mcp_legal_it.core._http import HostNonConsentito, async_client
+from mcp_legal_it.core.identita import USER_AGENT
 
 from mcp_legal_it.lib._http import retry_request
 from mcp_legal_it.lib._paging import page, resume_hint
@@ -67,11 +68,13 @@ RICERCA_UFFICIALE = f"{_BASE_SEARCH}{_SEARCH_PATH}"
 # excludes the search form's addresses («?p_p_id=»). While True no request leaves for either
 # host. There is no environment switch on purpose: reading resumes with a release, once the
 # administration allows it. Never work around the refusal.
+# Before turning it back on: the transport now raises a 403 as `FonteRifiutata`, so the 403
+# handling below must read that, and the source needs its page in `core/_http.PAGINE_UFFICIALI`.
 SOSPESA = True
 
 _HEADERS = {
     # The program's own name, never a browser's.
-    "User-Agent": "Mozilla/5.0 (compatible; mcp-legal-it/3.0)",
+    "User-Agent": USER_AGENT,
     "Accept-Language": "it-IT,it;q=0.9,en;q=0.8",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Referer": f"{_BASE_SEARCH}{_SEARCH_PATH}",

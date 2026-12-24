@@ -13,6 +13,7 @@ from datetime import date
 
 import httpx
 from mcp_legal_it.core._http import async_client
+from mcp_legal_it.core.identita import USER_AGENT
 from bs4 import BeautifulSoup
 
 from .._http import note_source
@@ -25,10 +26,7 @@ _DOC_PATH = "/web/guest/home/docweb/-/docweb-display/docweb"
 _PORTLET = "g_gpdp5_search_GGpdp5SearchPortlet"
 
 _HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    ),
+    "User-Agent": USER_AGENT,
     "Accept-Language": "it-IT,it;q=0.9,en;q=0.8",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Referer": _BASE + "/",

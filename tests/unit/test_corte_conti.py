@@ -218,8 +218,8 @@ class TestConfigurazione:
         cfg = _fixture("configuration.json")
         assert cfg["USER_IIT_PR"] == cfg["PWD_IIT_PR"] == "<scrubbed>"
 
-    def test_requests_are_serial_and_spaced(self):
-        politica = core_http.politica("corte_conti")
+    def test_requests_are_serial_and_spaced(self, politiche_vere):
+        politica = politiche_vere["corte_conti"]
         assert politica.concorrenza == 1 and politica.intervallo >= 1.0
         assert core_http.HOST_PER_FONTE["corte_conti"] == {"banchedati.corteconti.it", "corteconti-iit.almawave.cloud"}
 

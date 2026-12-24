@@ -6,6 +6,7 @@ Launches parallel searches on all (or selected) sources and merges results with 
 import asyncio
 import re
 
+from mcp_legal_it.core._http import MARCA_RIFIUTO
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._result import SearchResult
 
@@ -200,6 +201,8 @@ async def _cerca_giurisprudenza_unificata_impl(
         elif isinstance(outcome, SearchResult):
             if not outcome.success and outcome.error_type == "source_down":
                 body = "non raggiungibile"
+                if MARCA_RIFIUTO in outcome.error_message:  # the site refused: say so, with its link
+                    body += f": {outcome.error_message}"
                 footer_parts.append(f"{label} (non raggiungibile)")
             elif not outcome.success and outcome.error_type == "no_results":
                 # Keep the source's own explanation (e.g. the note on the year filter, "Nessuna

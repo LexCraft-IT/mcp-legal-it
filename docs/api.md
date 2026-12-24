@@ -175,7 +175,17 @@ that name (VisuaLex's rules, ported):
   source longer than 30 s, so a site that comes back is read again; with
   `LEGAL_CIRCUIT_BREAKER=on` (off by default) 3 consecutive failures (network
   error, 5xx, 429; never a 404) suspend the source for 5 minutes
-  (`FonteSospesa`). Retries are `retry_request`'s, at most two.
+  (`FonteSospesa`). A 403 is raised as `FonteRifiutata` (a transport error whose
+  Italian message carries the official page) and stops that source's requests to
+  that host for 5 minutes, always on, except for `corte_conti` and
+  `dpa_probe`; CONSOB is asked once every 3 s, as its robots.txt says. Retries are `retry_request`'s, at most two.
+
+**The name.** Sources are asked under the program's own name,
+`core/identita.USER_AGENT`, never a browser's. The clients that still pose as a
+browser are listed in `tests/unit/test_nome_vero.py`; the list only gets shorter.
+A few others send an older form of our name (`parlamento`, `corte_conti`,
+`eu_implementation`, the CJEU search) or httpx's (`vies`, `cnf`,
+`eurlex_consolidate`).
 
 **The limits hold within one process.** N processes against the same source
 (a server, a worker and a command-line tool on one machine) make N times the
@@ -439,7 +449,7 @@ that page is Normattiva's error page (below; the check is shared per event loop)
       page that caused it), so the next call asks again.
     - `fonte_non_raggiungibile` covers:
       - a 429, 403 (a WAF or rate block, not a fact about the act) or 5xx on the act's page;
-      - a network error, and a source the limits have paused (`FontePausata`, `FonteSospesa`);
+      - a network error, and a source the limits have paused (`FontePausata`, `FonteSospesa`, `FonteRifiutata`);
       - a page that says the session expired, or announces maintenance;
       - any other answer without an act: a 2xx other than 200 (a WAF's 202 with an empty
         body), a body that does not decode, a page with neither an act nor the error notice;

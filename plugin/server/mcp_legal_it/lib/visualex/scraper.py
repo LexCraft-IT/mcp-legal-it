@@ -14,7 +14,7 @@ from html import unescape
 from urllib.parse import urljoin
 
 import httpx
-from mcp_legal_it.core._http import async_client
+from mcp_legal_it.core._http import FonteRifiutata, async_client, causa
 from bs4 import BeautifulSoup, Tag, XMLParsedAsHTMLWarning
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
@@ -400,7 +400,7 @@ async def with_full_date(norma: Norma) -> Norma:
         date, _modo, meta = await act_full_date(norma)
     except Exception as exc:  # noqa: BLE001 - identity lookup is best effort
         if per_eli:
-            raise AttoNonVerificato(_atto_non_corrispondente(norma, "", "non_letta", type(exc).__name__)) from exc
+            raise AttoNonVerificato(_atto_non_corrispondente(norma, "", "non_letta", causa(exc))) from exc
         return norma
     if not date:
         rifiuto = _rifiuto_per_anno(norma, meta, per_eli)
@@ -422,7 +422,7 @@ async def verifica_atto_per_anno(norma: Norma) -> None:
     try:
         meta = await _act_metadata(norma)
     except Exception as exc:  # noqa: BLE001 - a page not read is a page not verified
-        raise AttoNonVerificato(_atto_non_corrispondente(norma, "", "non_letta", type(exc).__name__)) from exc
+        raise AttoNonVerificato(_atto_non_corrispondente(norma, "", "non_letta", causa(exc))) from exc
     date, _modo, meta = _data_da_intestazione(norma, _tipo_urn(norma), meta)
     if not date:
         raise _rifiuto_per_anno(norma, meta, True)
@@ -1961,7 +1961,7 @@ def _errore_cellar(norma: Norma, celex: str, exc: "httpx.HTTPError") -> dict:
     if isinstance(exc, httpx.HTTPStatusError):
         come = f"CELLAR risponde HTTP {exc.response.status_code}"
     else:
-        come = f"CELLAR non risponde ({type(exc).__name__})"
+        come = f"CELLAR non risponde ({causa(exc)})"
     return {"esito": CHECK_UNAVAILABLE,
             "error": f"testo di {norma} (CELEX {celex}) non disponibile: {come}. Riprova più tardi"}
 
@@ -2377,6 +2377,9 @@ async def download_eurlex_pdf(norma: "Norma") -> bytes:
             except httpx.HTTPStatusError as exc:
                 last_error = f"CELLAR {accept}: {exc}"
                 continue
+            except FonteRifiutata as exc:
+                last_error = str(exc)
+                break  # CELLAR refuses the program: the EUR-Lex page is another site
             note_source("eur_lex", str(resp.url) if hasattr(resp, "url") else "")
             if resp.content[:5] == b"%PDF-":
                 return resp.content
