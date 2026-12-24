@@ -23,6 +23,7 @@ from typing import Optional
 import httpx
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
+from mcp_legal_it.core._http import causa
 from .map import normalize_act_type
 
 _MESI = {
@@ -374,7 +375,7 @@ class _Interrotta(Exception):
 def _motivo(exc: BaseException) -> str:
     if isinstance(exc, httpx.HTTPStatusError) and exc.response is not None:
         return f"HTTP {exc.response.status_code}"
-    return str(exc) if isinstance(exc, _Interrotta) else type(exc).__name__
+    return str(exc) if isinstance(exc, _Interrotta) else causa(exc)
 
 
 def _transitorio(exc: BaseException) -> bool:

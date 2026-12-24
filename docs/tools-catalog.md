@@ -737,7 +737,7 @@ prima dell'uso — non sono documenti legali pronti alla firma.
 **Tag:** `marchi`, `normativa`
 **API esterne:** tmdn.org (TMview — EUIPO/TMDN, JSON API)
 **Stato:** SOSPESA dal 24/12/2026. Il sito respinge le richieste automatiche: i tre tool non lo interrogano e danno il collegamento alla [ricerca ufficiale](https://www.tmdn.org/tmview/).
-**Note:** Aggrega UIBM, EUIPO, WIPO e ~75 uffici nazionali (140M+ marchi). WAF anti-bot: richieste distanziate (min 1s); su blocco, riprovare dopo ~1 minuto. Dal 29/10/2026 la scheda (`leggi_marchio`) risponde HTTP 403 alle richieste automatiche: il tool restituisce una scheda parziale dichiarata, con i dati della ricerca e il link alla scheda TMview da aprire nel browser.
+**Note:** Aggrega UIBM, EUIPO, WIPO e ~75 uffici nazionali (140M+ marchi).
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|

@@ -322,7 +322,11 @@ class SolrSession:
 
     async def __aenter__(self) -> SolrSession:
         self._client = async_client("italgiure", verify=tls_context(), timeout=_TIMEOUT, headers=_HEADERS)
-        await self._client.get(_HOMEPAGE)
+        try:
+            await self._client.get(_HOMEPAGE)
+        except BaseException:  # refused or unreachable: __aexit__ will not run
+            await self.__aexit__()
+            raise
         return self
 
     async def __aexit__(self, *exc: object) -> None:

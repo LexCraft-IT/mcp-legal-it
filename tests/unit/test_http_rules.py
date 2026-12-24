@@ -375,66 +375,146 @@ class TestPausa:
 class TestDopoUn403:
     """A site that says no is left alone for five minutes, instead of being asked at every question."""
 
+    async def test_the_refusal_is_said_in_italian_with_the_official_page(self):
+        async with cliente("normattiva", Copione(httpx.Response(403))) as client:
+            with pytest.raises(FonteRifiutata) as info:
+                await retry_request(client, "GET", NORMATTIVA)
+        testo = _http.causa(info.value)
+        assert "www.normattiva.it ha rifiutato le richieste di Legal IT (HTTP 403)" in testo
+        assert "per 5 minuti" in testo and "nel browser: https://www.normattiva.it/" in testo
+        assert "urn:nir" not in testo and _http.causa(httpx.ReadTimeout("x")) == "ReadTimeout"
+        assert _http._fonte("normattiva").in_volo == 0
+
     async def test_nothing_is_sent_after_a_403(self):
         copione = Copione(httpx.Response(403))
-        async with cliente("normattiva", copione) as client:
-            assert (await client.get(NORMATTIVA)).status_code == 403
-            with pytest.raises(FonteRifiutata, match="per altri 5 minuti"):
-                await client.get(NORMATTIVA)
-        async with cliente("normattiva", copione) as altro:  # a new client, the next question
-            with pytest.raises(FonteRifiutata):
-                await retry_request(altro, "GET", NORMATTIVA)
+        for _ in range(3):  # a new client each time, as every question does
+            async with cliente("normattiva", copione) as client:
+                with pytest.raises(FonteRifiutata):
+                    await retry_request(client, "GET", NORMATTIVA)
         assert len(copione.richieste) == 1
 
     async def test_the_site_is_asked_again_when_the_pause_is_over(self, monkeypatch):
         monkeypatch.setattr(_http, "PAUSA_RIFIUTO", 0.05)
-        copione = Copione(httpx.Response(403), httpx.Response(200, text="ok"))
-        async with cliente("normattiva", copione) as client:
-            await client.get(NORMATTIVA)
+        async with cliente("normattiva", Copione(httpx.Response(403), httpx.Response(200))) as client:
+            with pytest.raises(FonteRifiutata):
+                await client.get(NORMATTIVA)
             await asyncio.sleep(0.06)
             assert (await client.get(NORMATTIVA)).status_code == 200
 
-    async def test_other_hosts_and_sources_go_on(self):
+    @pytest.mark.parametrize("rifiutato, aperto", [
+        ("https://eur-lex.europa.eu/x", "https://publications.europa.eu/resource/celex/x"),
+        # the query service and the documents share a host, not a refusal
+        ("https://publications.europa.eu/webapi/rdf/sparql", "https://publications.europa.eu/resource/celex/x"),
+    ])
+    async def test_what_did_not_refuse_goes_on(self, rifiutato, aperto):
         async with cliente("eur_lex", Copione(httpx.Response(403), httpx.Response(200))) as client:
-            await client.get("https://eur-lex.europa.eu/x")
-            assert (await client.get("https://publications.europa.eu/x")).status_code == 200
-        async with cliente("italgiure", Copione()) as client:
-            assert (await client.get("https://www.italgiure.giustizia.it/sncass/")).status_code == 200
+            with pytest.raises(FonteRifiutata):
+                await client.get(rifiutato)
+            assert (await client.get(aperto)).status_code == 200
 
     @pytest.mark.parametrize("stato", [401, 404, 429, 500])
     async def test_only_a_403_counts(self, stato):
-        copione = Copione(httpx.Response(stato), httpx.Response(200))
-        async with cliente("normattiva", copione) as client:
-            await client.get(NORMATTIVA)
+        async with cliente("normattiva", Copione(httpx.Response(stato), httpx.Response(200))) as client:
+            assert (await client.get(NORMATTIVA)).status_code == stato
             assert (await client.get(NORMATTIVA)).status_code == 200
 
-    async def test_a_queued_request_is_refused_too(self):
+    async def test_queued_requests_are_refused_at_once(self, monkeypatch):
+        monkeypatch.setattr(_http, "POLITICHE", {"consob": _http.Politica(concorrenza=1, intervallo=3.0)})
+        inviate = []
+
         async def lento(request):
+            inviate.append(request)
             await asyncio.sleep(0.03)
             return httpx.Response(403)
 
-        inviate = []
-
-        async def conta(request):
-            inviate.append(request)
-            return await lento(request)
-
-        client = async_client("consob")  # one request at a time
-        client._transport.interno = httpx.MockTransport(conta)
+        client = async_client("consob")
+        client._transport.interno = httpx.MockTransport(lento)
+        t0 = time.monotonic()
         async with client:
             esiti = await asyncio.gather(*(client.get("https://www.consob.it/x") for _ in range(4)),
                                          return_exceptions=True)
-        assert len(inviate) == 1 and sum(isinstance(e, FonteRifiutata) for e in esiti) == 3
+        assert len(inviate) == 1 and all(isinstance(e, FonteRifiutata) for e in esiti)
+        assert time.monotonic() - t0 < 1.0  # nobody waits 3, 6, 9 seconds for a turn not used
         assert _http._fonte("consob").in_volo == 0
 
     @pytest.mark.parametrize("fonte, url", [
         ("corte_conti", "https://corteconti-iit.almawave.cloud/api/x"), ("dpa_probe", "https://fornitore.example/dpa"),
     ])
     async def test_the_two_exceptions(self, fonte, url):
-        copione = Copione(httpx.Response(403), httpx.Response(200))
-        async with cliente(fonte, copione) as client:
-            await client.get(url)
+        async with cliente(fonte, Copione(httpx.Response(403), httpx.Response(200))) as client:
+            assert (await client.get(url)).status_code == 403
             assert (await client.get(url)).status_code == 200
+
+    def test_every_page_offered_is_of_the_source_itself(self):
+        for fonte, pagina in _http.PAGINE_UFFICIALI.items():
+            assert fonte in _http.HOST_PER_FONTE and pagina.startswith("https://")
+
+
+class TestIlRifiutoNegliStrumenti:
+    """What the user reads when a site refuses: the sentence and the link, never a class name."""
+
+    @pytest.fixture
+    def rete(self, monkeypatch):
+        """The network answers what *regole* says: the first rule whose text is in the URL."""
+        regole: list[tuple[str, httpx.Response]] = []
+        inviate: list[str] = []
+
+        async def rispondi(_self, request):
+            inviate.append(str(request.url))
+            for pezzo, r in regole:
+                if pezzo in str(request.url):
+                    return httpx.Response(r.status_code, headers=r.headers, content=r.content, request=request)
+            return httpx.Response(403, request=request)
+
+        monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", rispondi)
+        monkeypatch.setenv("LEGAL_CACHE", "off")
+        return regole, inviate
+
+    async def test_the_case_law_sources(self, rete):
+        from mcp_legal_it.tools.consob import _leggi_delibera_consob_impl
+        from mcp_legal_it.tools.gazzetta import _ultime_gazzette_impl
+        from mcp_legal_it.tools.gpdp import _leggi_provvedimento_garante_impl
+        from mcp_legal_it.tools.italgiure import _leggi_sentenza_impl
+
+        for chiamata, pagina in (
+            (_leggi_delibera_consob_impl("23257"), "www.consob.it/web/area-pubblica/bollettino/ricerca"),
+            (_ultime_gazzette_impl(), "https://www.gazzettaufficiale.it/"),
+            (_leggi_provvedimento_garante_impl(9677876), "nel browser: https://www.garanteprivacy.it/"),
+            (_leggi_sentenza_impl(10787, 2024), "www.italgiure.giustizia.it/sncass/"),
+        ):
+            esito = await chiamata
+            testo = esito if isinstance(esito, str) else esito.to_str()
+            assert "ha rifiutato le richieste di Legal IT (HTTP 403)" in testo and pagina in testo, testo
+            assert "FonteRifiutata" not in testo and "Client error" not in testo
+
+    async def test_a_refused_home_page_stops_the_cassazione(self, rete):
+        """The home gives the session: when it refuses us we do not go on to the search behind it."""
+        from mcp_legal_it.tools.italgiure import _leggi_sentenza_impl
+
+        await _leggi_sentenza_impl(10787, 2024)
+        assert rete[1] == ["https://www.italgiure.giustizia.it/sncass/"]
+
+    async def test_the_pdf_of_an_eu_act_still_tries_the_other_site(self, rete):
+        from mcp_legal_it.lib.visualex.scraper import Norma, download_eurlex_pdf
+
+        rete[0].append(("eur-lex.europa.eu", httpx.Response(200, content=b"%PDF-1.7 testo")))
+        norma = Norma(tipo_atto="regolamento ue", data="2016", numero_atto="679")
+        assert (await download_eurlex_pdf(norma)).startswith(b"%PDF-")
+        assert len(rete[1]) == 2
+
+    async def test_the_unified_search_keeps_the_reason(self, rete):
+        from mcp_legal_it.tools.giurisprudenza_unificata import _cerca_giurisprudenza_unificata_impl
+
+        testo = await _cerca_giurisprudenza_unificata_impl("appalto", fonti="cassazione")
+        assert "non raggiungibile" in testo and "ha rifiutato le richieste di Legal IT" in testo
+
+    async def test_a_refused_check_is_not_a_missing_norm(self, rete):
+        from mcp_legal_it.tools import legal_citations as lc
+
+        fn = getattr(lc.verifica_citazioni, "fn", lc.verifica_citazioni)
+        testo = str(await fn("art. 2043 c.c."))
+        assert "| non verificata |" in testo and "| non trovata |" not in testo
+        assert "ha rifiutato le richieste di Legal IT" in testo and "FonteRifiutata" not in testo
 
 
 class TestRetryRequest:

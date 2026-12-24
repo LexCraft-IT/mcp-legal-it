@@ -25,7 +25,8 @@ and ``tools/circuit_breaker.py`` at ``eca698dc``, MPL-2.0):
   (``FontePausata``, in ``lib/_http.retry_request``) and never holds the source
   longer than the cap, so a site that comes back is read again. Our own backoff
   never pauses a source (``retry_request`` owns retries);
-* a 403 stops the requests to that host for ``PAUSA_RIFIUTO`` (300 s), always on: the
+* a 403 (raised as ``FonteRifiutata``) stops the source's requests to that host for
+  ``PAUSA_RIFIUTO`` (300 s), always on: the
   site said no, and asking again at once is what gets a program blocked. Meanwhile
   every request is refused here (``FonteRifiutata``), nothing is sent. Per host, so
   EUR-Lex's refusal leaves CELLAR readable. Not for ``corte_conti`` (a 403 there means
@@ -152,7 +153,47 @@ class FonteSospesa(RifiutoLocale):
 
 
 class FonteRifiutata(RifiutoLocale):
-    """The host answered 403 a moment ago: no request goes to it until the pause is over."""
+    """The site refused this program with a 403, now or in the last minutes.
+
+    Raised by the transport for the refused request itself and, until the pause is over,
+    for the next ones, which are not sent. The message is Italian and meant for the user:
+    show it (``causa``), with its link to the official page, never the class name.
+    """
+
+
+#: The words every ``FonteRifiutata`` message holds.
+MARCA_RIFIUTO = "ha rifiutato le richieste di Legal IT"
+
+#: The page a person can open in a browser when the source refuses the program.
+PAGINE_UFFICIALI: dict[str, str] = {
+    "normattiva": "https://www.normattiva.it/",
+    "eur_lex": "https://eur-lex.europa.eu/",
+    "cgue": "https://eur-lex.europa.eu/",
+    "italgiure": "https://www.italgiure.giustizia.it/sncass/",
+    "corte_cost": "https://dati.cortecostituzionale.it/",
+    "cerdef": "https://def.finanze.it/DocTribFrontend/callRicAvanzataGiurisprudenza.do",
+    "gazzetta": "https://www.gazzettaufficiale.it/",
+    "gpdp": "https://www.garanteprivacy.it/",
+    "consob": "https://www.consob.it/web/area-pubblica/bollettino/ricerca",
+    "anac": "https://www.anticorruzione.it/consulta-i-documenti",
+    "parlamento_senato": "https://dati.senato.it/",
+    "parlamento_camera": "https://dati.camera.it/",
+    "vies": "https://ec.europa.eu/taxation_customs/vies/",
+    "cnf": "https://www.consiglionazionaleforense.it/codice-deontologico-forense",
+}
+
+
+def causa(exc: BaseException) -> str:
+    """Why a request failed, in a word for a message: a refusal's own sentence, else the error's type."""
+    return str(exc) if isinstance(exc, FonteRifiutata) else type(exc).__name__
+
+
+def _area(url: httpx.URL) -> str:
+    """What a 403 closes: the host. On ``publications.europa.eu`` the queries (``/webapi/``) and the
+    documents (``/resource/``) are two services: a refused query must not take the text away."""
+    if url.host == "publications.europa.eu" and url.path.startswith("/webapi/"):
+        return "publications.europa.eu/webapi"
+    return url.host
 
 
 @dataclass(frozen=True)
@@ -311,7 +352,7 @@ class _StatoFonte:
 #: each with its own event loop, against the same source.
 _LOCK = threading.Lock()
 _stato: dict[str, _StatoFonte] = {}
-#: (source, host) -> monotonic time before which the host that answered 403 is not asked again.
+#: (source, ``_area``) -> monotonic time before which what answered 403 is not asked again.
 _rifiuti: dict[tuple[str, str], float] = {}
 
 #: How often a request waiting for a free slot looks again (the slots are shared
@@ -370,7 +411,7 @@ class _TrasportoConRegole(httpx.AsyncBaseTransport):
         prova = self._ammetti(stato, request)
         esito_dato = False
         try:
-            await self._prendi_posto(stato, politica(self.fonte))
+            await self._prendi_posto(stato, politica(self.fonte), request)
             rilasciato = False
             try:
                 await self._attendi_pausa(stato, request)  # a pause may have started while we queued
@@ -382,9 +423,9 @@ class _TrasportoConRegole(httpx.AsyncBaseTransport):
                     esito_dato = True
                     raise
                 self._registra_pausa(stato, response)
-                self._registra_rifiuto(request, response)
                 self._esito(stato, prova, guasto=response.status_code >= 500 or response.status_code == 429)
                 esito_dato = True
+                await self._registra_rifiuto(request, response)
                 if not response.is_closed:
                     # The body is still to come from the network: the slot goes with it.
                     response.stream = _FlussoCheRilascia(response.stream, stato)
@@ -402,7 +443,7 @@ class _TrasportoConRegole(httpx.AsyncBaseTransport):
     async def aclose(self) -> None:
         await self.interno.aclose()
 
-    async def _prendi_posto(self, stato: _StatoFonte, regole: Politica) -> None:
+    async def _prendi_posto(self, stato: _StatoFonte, regole: Politica, request: httpx.Request) -> None:
         """Take one of the source's slots and the next start time the interval allows, then wait for it.
 
         Both are reserved under the process lock, so they hold across threads and
@@ -411,6 +452,7 @@ class _TrasportoConRegole(httpx.AsyncBaseTransport):
         the next request a little more).
         """
         while True:
+            self._verifica_rifiuto(request)  # no wait for a turn that will not be used
             with _LOCK:
                 if stato.in_volo < max(1, regole.concorrenza):
                     stato.in_volo += 1
@@ -441,20 +483,28 @@ class _TrasportoConRegole(httpx.AsyncBaseTransport):
 
     def _verifica_rifiuto(self, request: httpx.Request) -> None:
         with _LOCK:
-            resta = _rifiuti.get((self.fonte, request.url.host), 0.0) - time.monotonic()
+            resta = _rifiuti.get((self.fonte, _area(request.url)), 0.0) - time.monotonic()
         if resta > 0:
-            minuti = math.ceil(resta / 60)
-            raise FonteRifiutata(
-                f"il sito {request.url.host} ha rifiutato una richiesta (HTTP 403): Legal IT non lo interroga "
-                f"per altri {minuti} {'minuto' if minuti == 1 else 'minuti'}, richiesta non inviata",
-                request=request,
-            )
+            raise self._rifiutata(request, resta)
 
-    def _registra_rifiuto(self, request: httpx.Request, response: httpx.Response) -> None:
+    def _rifiutata(self, request: httpx.Request, resta: float) -> FonteRifiutata:
+        minuti = math.ceil(resta / 60)
+        pagina = PAGINE_UFFICIALI.get(self.fonte)
+        return FonteRifiutata(
+            f"il sito {request.url.host} {MARCA_RIFIUTO} (HTTP 403), che non lo "
+            f"interroga per {minuti} {'minuto' if minuti == 1 else 'minuti'}"
+            + (f"; pagina ufficiale da aprire nel browser: {pagina}" if pagina else ""),
+            request=request,
+        )
+
+    async def _registra_rifiuto(self, request: httpx.Request, response: httpx.Response) -> None:
+        """A 403 starts the pause and becomes ``FonteRifiutata``, so every caller reads it the same way."""
         if response.status_code != 403 or not politica(self.fonte).pausa_dopo_403:
             return
         with _LOCK:
-            _rifiuti[(self.fonte, request.url.host)] = time.monotonic() + PAUSA_RIFIUTO
+            _rifiuti[(self.fonte, _area(request.url))] = time.monotonic() + PAUSA_RIFIUTO
+        await response.aclose()
+        raise self._rifiutata(request, PAUSA_RIFIUTO)
 
     def _registra_pausa(self, stato: _StatoFonte, response: httpx.Response) -> None:
         """A stated Retry-After pauses the source, for at most ``MAX_ATTESA_PAUSA``.

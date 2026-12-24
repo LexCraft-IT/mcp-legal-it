@@ -21,9 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Garante, CONSOB, Gazzetta Ufficiale, Cassazione and Corte costituzionale are asked under the program's own name**
   (`LegalIT/<version>` and the project's address), no longer as if by a browser. A test refuses a browser's name in
   any new client; the remaining ones move one source at a time.
-- **A site that answers 403 is left alone for five minutes**, and the answer says so, instead of being asked again at
-  every question. CONSOB is asked at most once every 3 seconds, as its robots.txt says.
-- The clients of these two sources carry the program's own name instead of a browser's, for when reading resumes.
+- **A site that answers 403 is left alone for five minutes**, and the answer says so with the link to its
+  official page, instead of being asked again at every question. `verifica_citazioni` no longer reports a norm as
+  «non trovata» when Normattiva refused the request. CONSOB is asked at most once every 3 seconds, as its robots.txt says.
+- The clients of the suspended sources (TAR / Consiglio di Stato, TMview) carry the program's own name instead of a browser's, for when reading resumes.
 
 ### Added
 - `relata_notifica_pec` takes an optional `materia="penale"`: the relata of art. 56-bis disp. att. c.p.p., with the
