@@ -1,8 +1,8 @@
 ---
 name: analisi-giurisprudenza-amministrativa
-description: Usa quando l'utente chiede sentenze TAR o CdS su appalti, urbanistica, edilizia, accesso agli atti o Adunanza Plenaria — ricerca TAR/Consiglio di Stato, lettura dei provvedimenti e sintesi.
+description: Usa quando l'utente chiede sentenze TAR o CdS su appalti, urbanistica, edilizia, accesso agli atti o Adunanza Plenaria — ricerca TAR/Consiglio di Stato (consultazione sospesa), lettura dei provvedimenti e sintesi.
 tools: [cerca_giurisprudenza_amministrativa, cite_law, giurisprudenza_amm_su_norma, leggi_provvedimento_amm]
-prompt: {"name": "analisi_giurisprudenza_amministrativa", "description": "Analisi giurisprudenza amministrativa: ricerca TAR/CdS, lettura provvedimenti e sintesi orientamenti", "args": [{"name": "tema", "type": "str"}, {"name": "sede", "type": "str", "default": ""}]}
+prompt: {"name": "analisi_giurisprudenza_amministrativa", "description": "Analisi giurisprudenza amministrativa: ricerca TAR/CdS (consultazione sospesa), lettura provvedimenti e sintesi orientamenti", "args": [{"name": "tema", "type": "str"}, {"name": "sede", "type": "str", "default": ""}]}
 ---
 
 # Analisi Giurisprudenza Amministrativa
@@ -13,6 +13,20 @@ Esegui un'analisi della giurisprudenza amministrativa sul tema indicato.
 
 - **tema** — il tema amministrativo da analizzare. Se non fornito, chiedilo.
 - **sede** (opzionale) — filtro sede: consiglio_di_stato / tar_lazio / tar_lombardia / ...
+
+## Fonte sospesa
+
+Dal 24 dicembre 2026 il portale della Giustizia Amministrativa rifiuta le ricerche automatiche: i tool TAR/CdS
+non lo interrogano e rispondono «Fonte sospesa». In questo caso:
+
+1. dillo subito all'utente e dagli il collegamento alla ricerca ufficiale, da aprire nel suo browser:
+   https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri
+2. proponi le parole da cercare e la sede;
+3. svolgi intanto la Fase 4 (quadro normativo con `cite_law`);
+4. analizza le decisioni solo se l'utente ne incolla o allega il testo.
+
+Non aprire il portale con altri strumenti (web fetch, browser automatico) e non citare decisioni a memoria.
+Le Fasi 1-3 valgono solo quando i tool restituiscono risultati.
 
 ## Workflow
 
@@ -56,6 +70,6 @@ Raccomandazioni pratiche per il ricorrente/PA.
 
 ## Regole
 
-- Usare `cerca_giurisprudenza_amministrativa` e `leggi_provvedimento_amm` per i provvedimenti.
+- Quando la fonte non è sospesa, usare `cerca_giurisprudenza_amministrativa` e `leggi_provvedimento_amm` per i provvedimenti.
 - Usare `cite_law` per TUTTE le norme citate.
 - Non citare mai numeri di sentenza a memoria.

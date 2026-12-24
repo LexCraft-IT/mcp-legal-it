@@ -3,7 +3,7 @@
 MCP server con 233 tool di calcolo e consultazione per il diritto italiano (235 con Brocardi acceso).
 Copre calcoli numerici (danni, interessi, fiscale, parcelle), consultazione normativa
 (Normattiva, EUR-Lex, Gazzetta Ufficiale; Brocardi spento per default) e ricerca giurisprudenziale
-(Cassazione, Corte Costituzionale, tributaria, TAR/CdS, CGUE, Garante Privacy, CONSOB).
+(Cassazione, Corte Costituzionale, tributaria, CGUE, Garante Privacy, CONSOB; consultazione TAR/CdS sospesa).
 
 ---
 
@@ -84,7 +84,7 @@ Client MCP (Claude Desktop / Claude Code)
   ├── italgiure.giustizia.it         sentenze Cassazione (Solr)
   ├── cortecostituzionale.it         pronunce della Consulta
   ├── def.finanze.it                 giurisprudenza tributaria (CeRDEF)
-  ├── giustizia-amministrativa.it    TAR e Consiglio di Stato
+  ├── giustizia-amministrativa.it    TAR e Consiglio di Stato (sospesa: nessuna richiesta)
   ├── publications.europa.eu         CGUE via CELLAR SPARQL
   ├── garanteprivacy.it              provvedimenti Garante (Liferay)
   ├── consob.it                      bollettino delibere (Liferay)

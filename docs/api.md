@@ -1269,6 +1269,9 @@ CeRDEF tax case law.
 
 TAR and Consiglio di Stato decisions.
 
+Suspended since 24 December 2026 (the portal refuses automated searches): no request is sent, and both
+this function and `leggi_provvedimento_amministrativo` answer `errore_fonte` with the official search page in `errore`.
+
 - The portal cannot filter by year alone. A year without a number is applied to
   the page the portal returned, so `totale` is `None` and `troncato` is `True`.
 - `sede` takes the city or the legacy code (`"Roma"`, `"CDS"`).

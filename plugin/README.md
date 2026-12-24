@@ -47,7 +47,7 @@ Il server gira **sul tuo computer** e non invia telemetria. Contatta soltanto:
 - **al primo avvio e a ogni nuova versione**: i server di `uv` per scaricare Python 3.12 (python-build-standalone, su GitHub) e PyPI per le librerie elencate in `server/uv.lock`;
 - **quando un tool lo richiede**, le fonti pubbliche che consulta per rispondere:
   - legislazione: Normattiva (`www.normattiva.it`), Gazzetta Ufficiale (`www.gazzettaufficiale.it`);
-  - giurisprudenza: Corte di cassazione (`www.italgiure.giustizia.it`), giustizia amministrativa (`www.giustizia-amministrativa.it`, `mdp.giustizia-amministrativa.it`), Corte costituzionale (`dati.cortecostituzionale.it`), CeRDEF del MEF (`def.finanze.it`), Corte dei conti (`banchedati.corteconti.it` e il servizio di ricerca `corteconti-iit.almawave.cloud`, gestito dal fornitore Almawave, con le credenziali pubbliche che il sito dà a ogni visitatore);
+  - giurisprudenza: Corte di cassazione (`www.italgiure.giustizia.it`), giustizia amministrativa (`www.giustizia-amministrativa.it`, `mdp.giustizia-amministrativa.it`; sospesa dal 24/12/2026: nessuna richiesta), Corte costituzionale (`dati.cortecostituzionale.it`), CeRDEF del MEF (`def.finanze.it`), Corte dei conti (`banchedati.corteconti.it` e il servizio di ricerca `corteconti-iit.almawave.cloud`, gestito dal fornitore Almawave, con le credenziali pubbliche che il sito dà a ogni visitatore);
   - Parlamento: `dati.senato.it`, `dati.camera.it`;
   - autorità: Garante privacy (`www.garanteprivacy.it`, `servizi.gpdp.it`), CONSOB (`www.consob.it`), ANAC (`www.anticorruzione.it`);
   - Unione europea: EUR-Lex (`eur-lex.europa.eu`), Ufficio delle pubblicazioni (`publications.europa.eu`), VIES della Commissione (`ec.europa.eu`), TMview (`www.tmdn.org`);
@@ -83,7 +83,7 @@ Il plugin avvia automaticamente il server MCP locale — nessun server remoto ri
 | Consultazione normativa | 6 (+2 con Brocardi) | `cite_law`, `verifica_citazioni`, `download_law_pdf` |
 | Giurisprudenza Cassazione (Italgiure) | 5 | `leggi_sentenza`, `cerca_giurisprudenza`, `giurisprudenza_articolo` |
 | Giurisprudenza tributaria (CeRDEF) | 3 | `cerca_giurisprudenza_tributaria`, `cerdef_leggi_provvedimento` |
-| Giustizia amministrativa (TAR/CdS) | 4 | `cerca_giurisprudenza_amministrativa`, `leggi_provvedimento_amm` |
+| Giustizia amministrativa (TAR/CdS), consultazione sospesa | 4 | `cerca_giurisprudenza_amministrativa`, `leggi_provvedimento_amm` |
 | Giurisprudenza CGUE | 4 | `cerca_giurisprudenza_cgue`, `leggi_sentenza_cgue` |
 | Corte Costituzionale | 4 | `cerca_pronuncia_costituzionale`, `leggi_pronuncia_costituzionale` |
 | Ricerca unificata e orientamenti | 4 | `cerca_giurisprudenza_unificata`, `orientamento_su_norma`, `mappa_orientamento` |
@@ -129,7 +129,7 @@ Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude.
 | `orientamento-giurisprudenziale` | Orientamento consolidato o contrasto: conformi, Sezioni Unite, evoluzione |
 | `analisi-costituzionale` | Sentenze e ordinanze della Consulta, parametri invocati |
 | `analisi-tributaria` | Giurisprudenza tributaria (CeRDEF) e Cassazione tributaria |
-| `analisi-giurisprudenza-amministrativa` | Sentenze TAR e Consiglio di Stato |
+| `analisi-giurisprudenza-amministrativa` | Quadro normativo amministrativo; ricerca TAR e Consiglio di Stato sospesa |
 | `analisi-giurisprudenza-europea` | Sentenze CGUE e Tribunale UE |
 | `ricerca-normativa` | Ricerca normativa completa su un tema |
 | `ricerca-gazzetta` | Atti pubblicati in Gazzetta Ufficiale, testo e PDF ufficiale |
@@ -178,7 +178,7 @@ Invocabili con `/legal-it:<nome>` o attivati automaticamente da Claude.
 | `privacy-specialist` | GDPR, Codice Privacy, provvedimenti Garante |
 | `redattore-atti` | Redazione atti giudiziari e stragiudiziali |
 | `ricerca-giurisprudenziale` | Ricerca sistematica su Italgiure |
-| `digest-giuridico` | Briefing giuridico settimanale: ultime novità da tutte le fonti (Cassazione, tributario, TAR/CdS, CGUE, Garante, CONSOB) raggruppate per fonte |
+| `digest-giuridico` | Briefing giuridico settimanale: ultime novità da tutte le fonti (Cassazione, tributario, CGUE, Garante, CONSOB; consultazione TAR/CdS sospesa) raggruppate per fonte |
 
 ### Hook (Legal Grounding Protocol)
 

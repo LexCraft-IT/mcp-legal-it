@@ -45,7 +45,7 @@ Strumenti di diritto italiano. Cerca i tool di questo server quando l'utente chi
 - CONSOB: delibere, provvedimenti, regolamenti mercati finanziari, intermediari, abusi di mercato
 - ANAC: cerca_atti_anac, leggi_atto_anac, ultimi_atti_anac — delibere, pareri di precontenzioso e sulla normativa, linee guida, bandi tipo (contratti pubblici, anticorruzione, trasparenza)
 - CORTE DEI CONTI (controllo): cerca_deliberazioni_corte_conti, leggi_deliberazione_corte_conti, ultime_deliberazioni_corte_conti — pareri agli enti locali, controllo preventivo di legittimità, bilanci e rendiconti degli enti (non le sentenze giurisdizionali)
-- GIUSTIZIA AMMINISTRATIVA: sentenze TAR, Consiglio di Stato, appalti, urbanistica, PA, edilizia, accesso atti
+- GIUSTIZIA AMMINISTRATIVA (TAR, Consiglio di Stato): SOSPESA, il portale rifiuta le ricerche automatiche; i tool danno solo il link alla ricerca ufficiale, da aprire nel browser
 - GIURISPRUDENZA UE: sentenze CGUE, Corte di Giustizia UE, Tribunale UE, rinvio pregiudiziale, conclusioni AG, ECLI
 - ATTUAZIONE UE→IT: get_italian_implementation()/elenco_misure_nazionali() per le misure nazionali di recepimento di una direttiva, get_eu_basis() per la base UE di un atto italiano (CELLAR/SPARQL)
 - REDAZIONE ATTI: genera_modello_atto() per catalogo 100 tipi atti (DI, precetto, procura, relata, attestazione, citazione, pignoramento, preventivo, privacy)
@@ -75,7 +75,7 @@ CONSOB → cerca_delibere_consob → leggi_delibera_consob
 Contratti pubblici/ANAC → cerca_atti_anac(query, tipologia) → leggi_atto_anac(riferimento) → cite_law
 Corte dei conti (controllo) → cerca_deliberazioni_corte_conti(query, sezione) → leggi_deliberazione_corte_conti(id) → cite_law
 Tributario → cerca_giurisprudenza_tributaria → cerdef_leggi_provvedimento → cite_law
-Amministrativo → cerca_giurisprudenza_amministrativa → leggi_provvedimento_amm → cite_law
+Amministrativo → cite_law; TAR/CdS sospesi: rinviare l'utente alla ricerca ufficiale
 Diritto UE → cerca_giurisprudenza_cgue → leggi_sentenza_cgue → cite_law
 Redazione atti → genera_modello_atto(tipo) → [raccolta dati] → [tool calcolo] → [composizione atto]
 """,

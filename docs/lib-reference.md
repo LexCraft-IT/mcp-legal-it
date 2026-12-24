@@ -16,7 +16,7 @@ il rispettivo `client.py`, che espone le funzioni pubbliche via `__init__.py`:
 | `gpdp/` | Garante Privacy | `search_provvedimenti`, `fetch_provvedimento` (dettaglio sotto) |
 | `corte_cost/` | Corte Costituzionale | `search_pronunce`, `fetch_pronuncia` |
 | `cerdef/` | CeRDEF (MEF) | `search_giurisprudenza`, `fetch_provvedimento` |
-| `giustizia_amm/` | TAR / Consiglio di Stato | `search_provvedimenti`, `fetch_provvedimento_text` |
+| `giustizia_amm/` | TAR / Consiglio di Stato (sospesa: `SOSPESA = True` in `client.py`) | `search_provvedimenti`, `fetch_provvedimento_text` |
 | `cgue/` | CGUE (CELLAR SPARQL) | `search_giurisprudenza`, `fetch_sentenza_text` |
 | `consob/` | CONSOB | `search_delibere`, `fetch_delibera` |
 | `gazzetta/` | Gazzetta Ufficiale | `search_atti`, `fetch_atto`, `fetch_sommario`, `fetch_latest` |

@@ -1,5 +1,7 @@
 """Client for Giustizia Amministrativa (giustizia-amministrativa.it).
 
+SUSPENDED since 2026-12-24 (`SOSPESA`): no request is sent to either host.
+
 Search:    https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri
 Full text: https://mdp.giustizia-amministrativa.it/visualizza/ (an HTML page since 2026-10; the
            <GA> XML before, still read when served)
@@ -58,11 +60,18 @@ _MDP_HOST = urlparse(_BASE_MDP).hostname
 # Fallback only: the live page is the authoritative source for this id.
 _PORTLET = "decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_XKc17mrB8J10"
 
+#: The portal's own search page, for a person to open in a browser.
+RICERCA_UFFICIALE = f"{_BASE_SEARCH}{_SEARCH_PATH}"
+
+# Suspended on 2026-12-24: the portal answers 403 to automated searches and its robots.txt
+# excludes the search form's addresses («?p_p_id=»). While True no request leaves for either
+# host. There is no environment switch on purpose: reading resumes with a release, once the
+# administration allows it. Never work around the refusal.
+SOSPESA = True
+
 _HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    ),
+    # The program's own name, never a browser's.
+    "User-Agent": "Mozilla/5.0 (compatible; mcp-legal-it/3.0)",
     "Accept-Language": "it-IT,it;q=0.9,en;q=0.8",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Referer": f"{_BASE_SEARCH}{_SEARCH_PATH}",
@@ -82,6 +91,41 @@ class PortaleRifiuta(Exception):
     The message is meant for the user. It never carries the request URL, whose query string
     holds the portlet id and the session's CSRF token (p_auth).
     """
+
+
+class PortaleSospeso(PortaleRifiuta):
+    """Legal IT no longer queries the portal (`SOSPESA`): nothing was sent."""
+
+
+_MSG_SOSPESA = (
+    "consultazione della Giustizia Amministrativa (TAR, Consiglio di Stato, CGARS) sospesa: dal "
+    "24 dicembre 2026 il portale rifiuta le ricerche automatiche, escluse anche dalle regole "
+    "del sito per i programmi (file robots.txt). "
+    "{fatto} Riprovare o riformulare non serve."
+)
+_NOTA_BROWSER = (
+    "La pagina va aperta dall'utente nel proprio browser, non letta da un programma o "
+    "dall'assistente. Non indicare estremi o contenuti di provvedimenti a memoria."
+)
+
+
+def _verifica_sospensione(sede: str = "", nrg: str = "", nome_file: str = "") -> None:
+    """Raise PortaleSospeso while the source is suspended, with the official page to open.
+
+    With the references of a provvedimento, the message also gives the document's own address.
+    """
+    if not SOSPESA:
+        return
+    if nome_file:
+        fatto = "Il documento non è stato richiesto."
+        dove = f"Documento sul portale: {build_document_url(sede, nrg, nome_file)}\n"
+    else:
+        fatto = "La ricerca non è stata inviata: non equivale a «nessun risultato»."
+        dove = ""
+    raise PortaleSospeso(
+        f"{_MSG_SOSPESA.format(fatto=fatto)}\n\n{dove}"
+        f"Ricerca ufficiale: {RICERCA_UFFICIALE}\n\n{_NOTA_BROWSER}"
+    )
 
 
 # The firewall in front of the portal (Azure Application Gateway) answers 403 to a search
@@ -995,6 +1039,7 @@ class GASession:
         self.portlet_id: str = _PORTLET
 
     async def __aenter__(self) -> "GASession":
+        _verifica_sospensione()
         self._client = async_client("giustizia_amm",
             timeout=_TIMEOUT,
             headers=_HEADERS,
@@ -1066,9 +1111,11 @@ async def search_provvedimenti_page(
 ) -> tuple[list[ProvvedimentoResult], int | None]:
     """Like search_provvedimenti, plus the portal's total hit count (None if absent).
 
-    Raises QueryNonSupportata (before any request) for a query the portal refuses, and
+    Raises PortaleSospeso (before anything else) while the source is suspended,
+    QueryNonSupportata (before any request) for a query the portal refuses, and
     PortaleRifiuta when the portal answers 4xx.
     """
+    _verifica_sospensione()
     check_query(query)
     rows = min(rows, 60)
     tipo_val = TIPI_PROVVEDIMENTO.get(tipo.lower().replace(" ", "_"), tipo) if tipo else ""
@@ -1116,6 +1163,7 @@ class ProvvedimentoDocument:
 
 async def fetch_provvedimento_document(sede: str, nrg: str, nome_file: str) -> ProvvedimentoDocument:
     """Fetch a provvedimento from mdp: text and citation data, or the PDF flag."""
+    _verifica_sospensione(sede, nrg, nome_file)
     async with GASession(documento=True) as session:
         content = await session.fetch_text(sede, nrg, nome_file)
     if is_document_html(content):

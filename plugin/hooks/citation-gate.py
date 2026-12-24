@@ -105,7 +105,10 @@ _HEADING = re.compile(r"^ {0,3}(#{1,6})\s")
 _DECISION_META = re.compile(r"^\s*\*\*(?:Estremi|Causa|ECLI)\*\*\s*:", re.I)
 TOOL_PER_CORTE = {
     "cass": "leggi_sentenza", "cost": "leggi_pronuncia_costituzionale",
-    "amm": "cerca_giurisprudenza_amministrativa + leggi_provvedimento_amm",
+    # Suspended since 2026-12-24: the portal refuses automated searches, no tool reads it.
+    "amm": ("decisione di TAR o Consiglio di Stato: consultazione sospesa, nessuno strumento può "
+            "leggerla; la verifica l'utente sul portale ufficiale, nel proprio browser. Scrivi "
+            "«fuori copertura»"),
     "cgue": "cerca_giurisprudenza_cgue + leggi_sentenza_cgue",
 }
 ALL_TOOLS = NORM_TOOLS.union(*DECISION_TOOLS.values(), {UNIFIED_SEARCH})

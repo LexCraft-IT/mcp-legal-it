@@ -57,10 +57,14 @@ import pytest
 
 import mcp_legal_it.server  # noqa: F401  (registers every tool module first: avoids a circular import)
 from mcp_legal_it.lib import _clock
+from mcp_legal_it.lib.giustizia_amm import client as ga_client
 from mcp_legal_it.lib.giustizia_amm.client import GASession, _parse_html_document, _parse_xml_text, is_document_html
 from mcp_legal_it.tools import giustizia_amm as ga_tools
 
 pytestmark = pytest.mark.live
+
+if ga_client.SOSPESA:
+    pytest.skip("Giustizia amministrativa suspended: never query the portal", allow_module_level=True)
 
 # Consiglio di Stato, Adunanza plenaria, sentenza 9 novembre 2021 n. 17.
 AP17_QUERY = dict(

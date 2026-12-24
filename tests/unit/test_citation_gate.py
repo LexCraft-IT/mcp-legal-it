@@ -993,3 +993,12 @@ def test_a_transcript_path_with_accents_is_read_on_a_cp1252_stdin(tmp_path):
     done = subprocess.run([sys.executable, str(HOOK)], input=payload.encode("utf-8"),
                           capture_output=True, env=env, timeout=60)
     assert done.returncode == NAGS, done.stderr[-2000:]
+
+
+def test_a_tar_decision_is_not_sent_to_the_suspended_tools(tmp_path):
+    testo = "Cons. Stato, sez. V, n. 1234/2024 ammette il soccorso istruttorio"
+    r = run({"transcript_path": str(session(tmp_path).prompt().say(testo + ".").write()),
+             "hook_event_name": "Stop"})
+    assert r.returncode == NAGS
+    assert "consultazione sospesa" in r.stderr and "cerca_giurisprudenza_amministrativa" not in r.stderr
+    assert gate(session(tmp_path, "dichiarata").prompt().say(testo + " (fuori copertura).")) == SILENT

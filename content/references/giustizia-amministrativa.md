@@ -1,6 +1,13 @@
 GIUSTIZIA AMMINISTRATIVA — GUIDA ALLA RICERCA PROVVEDIMENTI TAR/CdS
 (giustizia-amministrativa.it — mdp.giustizia-amministrativa.it)
 
+FONTE SOSPESA dal 24 dicembre 2026: il portale rifiuta le ricerche automatiche, che il suo
+robots.txt esclude. I quattro tool non lo interrogano e restituiscono il collegamento alla
+ricerca ufficiale, da aprire nel browser:
+https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri
+Sedi, tipi e workflow qui sotto restano come guida alla ricerca manuale e per quando la
+consultazione riprenderà.
+
 ═══════════════════════════════════════════════════════════
 TOOL DISPONIBILI
 ═══════════════════════════════════════════════════════════

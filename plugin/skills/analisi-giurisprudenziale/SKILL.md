@@ -42,14 +42,14 @@ Chiedi:
 Leggi SOLO le sentenze selezionate:
 - Cassazione: `legal-it:leggi_sentenza(numero, anno)`
 - CeRDEF: `legal-it:cerdef_leggi_provvedimento(guid)`
-- GA: `legal-it:leggi_provvedimento_amm(sede, nrg, nome_file)`
+- GA: `legal-it:leggi_provvedimento_amm(sede, nrg, nome_file)` (fonte sospesa: dà solo il collegamento ufficiale da aprire nel browser)
 - CGUE: `legal-it:leggi_sentenza_cgue(cellar_uri)`
 
 Per articoli specifici, se `legal-it:cerca_brocardi` è disponibile in questa installazione: `legal-it:cerca_brocardi(reference)` per la ratio legis.
 
 ## Fase 4 — Fallback web (se necessario)
 
-Se fonti istituzionali restituiscono errore o zero risultati:
+Se fonti istituzionali restituiscono errore o zero risultati (non vale per «Fonte sospesa» di TAR/CdS: dai solo il collegamento ufficiale, senza cercare o aprire il portale con altri strumenti):
 1. Comunica: "La ricerca su [fonte] non ha prodotto risultati / non e' raggiungibile."
 2. Chiedi: "Vuoi che cerchi informazioni tramite ricerca web?"
 3. Se accetta: usa lo strumento di ricerca web disponibile nel tuo ambiente (es. una web search MCP) con query «giurisprudenza italiana Cassazione [tema]»

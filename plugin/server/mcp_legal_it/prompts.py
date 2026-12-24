@@ -246,6 +246,20 @@ Esegui un'analisi della giurisprudenza amministrativa sul tema indicato.
 - **tema** — il tema amministrativo da analizzare. Se non fornito, chiedilo.
 - **sede** (opzionale) — filtro sede: consiglio_di_stato / tar_lazio / tar_lombardia / ...
 
+## Fonte sospesa
+
+Dal 24 dicembre 2026 il portale della Giustizia Amministrativa rifiuta le ricerche automatiche: i tool TAR/CdS
+non lo interrogano e rispondono «Fonte sospesa». In questo caso:
+
+1. dillo subito all'utente e dagli il collegamento alla ricerca ufficiale, da aprire nel suo browser:
+   https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri
+2. proponi le parole da cercare e la sede;
+3. svolgi intanto la Fase 4 (quadro normativo con `cite_law`);
+4. analizza le decisioni solo se l'utente ne incolla o allega il testo.
+
+Non aprire il portale con altri strumenti (web fetch, browser automatico) e non citare decisioni a memoria.
+Le Fasi 1-3 valgono solo quando i tool restituiscono risultati.
+
 ## Workflow
 
 ### Fase 1 — Ricerca provvedimenti
@@ -288,13 +302,13 @@ Raccomandazioni pratiche per il ricorrente/PA.
 
 ## Regole
 
-- Usare `cerca_giurisprudenza_amministrativa` e `leggi_provvedimento_amm` per i provvedimenti.
+- Quando la fonte non è sospesa, usare `cerca_giurisprudenza_amministrativa` e `leggi_provvedimento_amm` per i provvedimenti.
 - Usare `cite_law` per TUTTE le norme citate.
 - Non citare mai numeri di sentenza a memoria.
 """
 
 
-@mcp.prompt(description='Analisi giurisprudenza amministrativa: ricerca TAR/CdS, lettura provvedimenti e sintesi orientamenti')
+@mcp.prompt(description='Analisi giurisprudenza amministrativa: ricerca TAR/CdS (consultazione sospesa), lettura provvedimenti e sintesi orientamenti')
 def analisi_giurisprudenza_amministrativa(tema: str, sede: str = '') -> str:
     return (
         "DATI:\n"
@@ -436,14 +450,14 @@ Chiedi:
 Leggi SOLO le sentenze selezionate:
 - Cassazione: `leggi_sentenza(numero, anno)`
 - CeRDEF: `cerdef_leggi_provvedimento(guid)`
-- GA: `leggi_provvedimento_amm(sede, nrg, nome_file)`
+- GA: `leggi_provvedimento_amm(sede, nrg, nome_file)` (fonte sospesa: dà solo il collegamento ufficiale da aprire nel browser)
 - CGUE: `leggi_sentenza_cgue(cellar_uri)`
 
 Per articoli specifici, se `cerca_brocardi` è disponibile in questa installazione: `cerca_brocardi(reference)` per la ratio legis.
 
 ## Fase 4 — Fallback web (se necessario)
 
-Se fonti istituzionali restituiscono errore o zero risultati:
+Se fonti istituzionali restituiscono errore o zero risultati (non vale per «Fonte sospesa» di TAR/CdS: dai solo il collegamento ufficiale, senza cercare o aprire il portale con altri strumenti):
 1. Comunica: "La ricerca su [fonte] non ha prodotto risultati / non e' raggiungibile."
 2. Chiedi: "Vuoi che cerchi informazioni tramite ricerca web?"
 3. Se accetta: usa lo strumento di ricerca web disponibile nel tuo ambiente (es. una web search MCP) con query «giurisprudenza italiana Cassazione [tema]»

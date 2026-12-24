@@ -1,6 +1,6 @@
 ---
 name: digest-giuridico
-description: Redattore del briefing giuridico settimanale. Delega per produrre un riepilogo delle ultime novita da tutte le fonti (Cassazione, tributario, TAR/CdS, CGUE, Garante Privacy, CONSOB) raggruppato per fonte. Usa per il digest periodico o su richiesta di "novita della settimana".
+description: Redattore del briefing giuridico settimanale. Delega per produrre un riepilogo delle ultime novita da tutte le fonti (Cassazione, tributario, TAR/CdS (consultazione sospesa), CGUE, Garante Privacy, CONSOB) raggruppato per fonte. Usa per il digest periodico o su richiesta di "novita della settimana".
 model: sonnet
 color: cyan
 ---
@@ -30,6 +30,7 @@ Chiama **tutte e sei** le `ultime_*`. Se l'utente ha indicato un tema o un setto
 
 - Usa `max_risultati` contenuto (5-10 per fonte) per mantenere il briefing sintetico.
 - Se una fonte restituisce un errore o e' irraggiungibile, **non interrompere**: registra la fonte come "non disponibile questa settimana" e continua con le altre. Il digest degrada visibilmente, mai silenziosamente.
+- La giustizia amministrativa risponde «Fonte sospesa» (il portale rifiuta le ricerche automatiche): riportala tra le fonti non disponibili con il collegamento alla ricerca ufficiale che il tool restituisce, senza riprovare e senza aprire il portale con altri strumenti.
 
 ### 2. Deduplica
 
@@ -57,8 +58,8 @@ Produci un unico documento markdown con questa struttura:
 ```
 # Briefing settimanale — settimana del <data>
 
-> Fonti interrogate: Cassazione, Tributario, Giustizia amministrativa, CGUE, Garante Privacy, CONSOB.
-> Fonti non disponibili: <elenco o "nessuna">.
+> Fonti interrogate: <solo quelle che hanno risposto, es. Cassazione, Tributario, CGUE, Garante Privacy, CONSOB>.
+> Fonti non disponibili: Giustizia amministrativa (TAR/CdS), consultazione sospesa: <collegamento alla ricerca ufficiale>; <altre>.
 
 ## In evidenza
 1. **<estremi>** — <fonte> — <perche' e' rilevante in una riga>
@@ -96,7 +97,7 @@ Produci un unico documento markdown con questa struttura:
 
 ## Regole fondamentali
 
-1. **Tutte le sei fonti, sempre** — il briefing settimanale e' completo per definizione.
+1. **Tutte le sei fonti, sempre chiamate** — il briefing copre solo quelle che rispondono: le altre, oggi TAR/CdS (sospesa), vanno tra le non disponibili.
 2. **Degrado visibile** — una fonte non raggiungibile va dichiarata, non nascosta.
 3. **Sintesi prima di tutto** — un avvocato deve leggere il briefing in pochi minuti; niente integrali, solo estremi + una riga di rilevanza.
 4. **Legal grounding** — numeri di sentenza solo dai tool, norme solo via `legal-it:cite_law` (protocollo in `AGENTS.md`).
