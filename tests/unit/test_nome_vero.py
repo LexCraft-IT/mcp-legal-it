@@ -19,7 +19,7 @@ from mcp_legal_it.lib.tmview import client as tmview
 PACCHETTO = Path(mcp_legal_it.__file__).parent
 BROWSER = re.compile(r"AppleWebKit|Chrome/|Safari/|Firefox/|Gecko/|Windows NT|Macintosh|X11;")
 
-#: Clients still to be moved, one source at a time, starting with Normattiva. This list only
+#: Clients still to be moved, one source at a time. This list only
 #: gets shorter: a file that no longer poses as a browser must leave it.
 DA_CORREGGERE = {
     "lib/anac/client.py",
@@ -27,8 +27,7 @@ DA_CORREGGERE = {
     "lib/cerdef/client.py",
     "lib/cgue/client.py",  # the texts; the search already carries our name
     "lib/dpa_probe/client.py",
-    "lib/visualex/akn_fetch.py",
-    "lib/visualex/scraper.py",  # Normattiva and EUR-Lex
+    "lib/visualex/scraper.py",  # EUR-Lex and Brocardi
 }
 
 
@@ -43,6 +42,16 @@ def test_no_other_file_poses_as_a_browser():
 @pytest.mark.parametrize("client", [consob, corte_cost, gazzetta, giustizia_amm, gpdp, italgiure, tmview])
 def test_the_client_sends_our_name(client):
     assert client._HEADERS["User-Agent"] == USER_AGENT
+
+
+def test_normattiva_is_asked_under_our_name():
+    """Every request to Normattiva, in whatever file, carries these two sets of headers."""
+    from mcp_legal_it.lib.visualex import akn_fetch, scraper
+
+    assert scraper._HEADERS["User-Agent"] == akn_fetch._HEADERS["User-Agent"] == USER_AGENT
+    codice = Path(scraper.__file__).read_text(encoding="utf-8")
+    for blocco in re.findall(r'async_client\("normattiva".*?\) as client', codice, re.S):
+        assert "_HEADERS" in blocco and "_DA_CORREGGERE" not in blocco
 
 
 def test_the_name_says_who_and_where_and_nothing_about_the_user():

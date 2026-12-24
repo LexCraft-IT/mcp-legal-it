@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Normattiva is asked under the program's own name**, no longer as if by a browser. EUR-Lex, the CJEU's texts, CeRDEF,
+  ANAC, Brocardi and the suppliers' sites are still to be moved.
+
 ## [3.0.2] - 2026-12-24
 
 ### Changed
