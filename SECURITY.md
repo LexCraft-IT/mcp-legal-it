@@ -51,8 +51,8 @@ questo documento. Le due liste non possono divergere.
 | `www.normattiva.it` | Normattiva — Istituto Poligrafico e Zecca dello Stato |
 | `www.gazzettaufficiale.it` | Gazzetta Ufficiale — IPZS |
 | `www.italgiure.giustizia.it` | Corte di cassazione — Ministero della giustizia |
-| `www.giustizia-amministrativa.it` | Giustizia amministrativa (TAR e Consiglio di Stato) |
-| `mdp.giustizia-amministrativa.it` | Giustizia amministrativa — testi integrali |
+| `www.giustizia-amministrativa.it` | Giustizia amministrativa (TAR e Consiglio di Stato). Sospesa dal 24/12/2026: nessuna richiesta |
+| `mdp.giustizia-amministrativa.it` | Giustizia amministrativa — testi integrali. Sospesa dal 24/12/2026: nessuna richiesta |
 | `dati.cortecostituzionale.it` | Corte costituzionale — open data |
 | `dati.senato.it` | Senato della Repubblica — open data (SPARQL) |
 | `dati.camera.it` | Camera dei deputati — open data (SPARQL) |

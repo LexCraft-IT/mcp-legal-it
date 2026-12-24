@@ -44,7 +44,7 @@ Chiedi:
 Leggi SOLO le sentenze selezionate:
 - Cassazione: `leggi_sentenza(numero, anno)`
 - CeRDEF: `cerdef_leggi_provvedimento(guid)`
-- GA: `leggi_provvedimento_amm(sede, nrg, nome_file)`
+- GA: `leggi_provvedimento_amm(sede, nrg, nome_file)` (fonte sospesa: dà solo il collegamento ufficiale da aprire nel browser)
 - CGUE: `leggi_sentenza_cgue(cellar_uri)`
 
 Per articoli specifici, se `cerca_brocardi` è disponibile in questa installazione: `cerca_brocardi(reference)` per la ratio legis.

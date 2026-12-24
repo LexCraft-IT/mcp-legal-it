@@ -246,6 +246,20 @@ Esegui un'analisi della giurisprudenza amministrativa sul tema indicato.
 - **tema** — il tema amministrativo da analizzare. Se non fornito, chiedilo.
 - **sede** (opzionale) — filtro sede: consiglio_di_stato / tar_lazio / tar_lombardia / ...
 
+## Fonte sospesa
+
+Dal 24 dicembre 2026 il portale della Giustizia Amministrativa rifiuta le ricerche automatiche: i tool TAR/CdS
+non lo interrogano e rispondono «Fonte sospesa». In questo caso:
+
+1. dillo subito all'utente e dagli il collegamento alla ricerca ufficiale, da aprire nel suo browser:
+   https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri
+2. proponi le parole da cercare e la sede;
+3. svolgi intanto la Fase 4 (quadro normativo con `cite_law`);
+4. analizza le decisioni solo se l'utente ne incolla o allega il testo.
+
+Non aprire il portale con altri strumenti (web fetch, browser automatico) e non citare decisioni a memoria.
+Le Fasi 1-3 valgono solo quando i tool restituiscono risultati.
+
 ## Workflow
 
 ### Fase 1 — Ricerca provvedimenti
@@ -436,7 +450,7 @@ Chiedi:
 Leggi SOLO le sentenze selezionate:
 - Cassazione: `leggi_sentenza(numero, anno)`
 - CeRDEF: `cerdef_leggi_provvedimento(guid)`
-- GA: `leggi_provvedimento_amm(sede, nrg, nome_file)`
+- GA: `leggi_provvedimento_amm(sede, nrg, nome_file)` (fonte sospesa: dà solo il collegamento ufficiale da aprire nel browser)
 - CGUE: `leggi_sentenza_cgue(cellar_uri)`
 
 Per articoli specifici, se `cerca_brocardi` è disponibile in questa installazione: `cerca_brocardi(reference)` per la ratio legis.

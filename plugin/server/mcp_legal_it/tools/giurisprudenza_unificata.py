@@ -206,6 +206,9 @@ async def _cerca_giurisprudenza_unificata_impl(
                 # sentenza CGUE trovata per ..."): a bare "0 risultati" hides why.
                 body = outcome.results_text or "0 risultati"
                 footer_parts.append(f"{label} (0 risultati)")
+            elif not outcome.success and outcome.error_type == "suspended":
+                body = outcome.to_str()
+                footer_parts.append(f"{label} (non consultata: fonte sospesa)")
             elif not outcome.success:
                 # A source that answered with something unreadable failed: it is not "0 risultati".
                 body = outcome.to_str()
@@ -247,6 +250,9 @@ async def cerca_giurisprudenza_unificata(
     Lancia ricerche simultanee su Cassazione (Italgiure), giurisprudenza tributaria (CeRDEF),
     giustizia amministrativa (TAR/CdS) e Corte di Giustizia UE (CGUE).
     Restituisce risultati aggregati con indicazione della fonte per ciascuno.
+
+    La giustizia amministrativa è SOSPESA dal 24/12/2026 (il portale rifiuta le ricerche
+    automatiche): la sua sezione riporta solo il collegamento alla ricerca ufficiale.
 
     USARE per ricerche trasversali che possono coinvolgere piu' giurisdizioni.
     Per ricerche mirate su una singola fonte, usare i tool specifici.

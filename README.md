@@ -32,7 +32,7 @@ Un’IA che cita a memoria una norma può sbagliare. Con Legal IT va a leggerla 
 Mette a disposizione **233 strumenti**, che l’IA sceglie da sola quando le fai una domanda.
 
 - **Norme**: testo vigente da Normattiva ed EUR-Lex, versioni di un articolo nel tempo, Gazzetta Ufficiale, iter dei disegni di legge.
-- **Giurisprudenza**: Cassazione, Corte costituzionale, Corte di giustizia UE, TAR e Consiglio di Stato, giustizia tributaria.
+- **Giurisprudenza**: Cassazione, Corte costituzionale, Corte di giustizia UE, giustizia tributaria. Per TAR e Consiglio di Stato la consultazione è sospesa: il portale rifiuta le ricerche automatiche, e gli strumenti danno il collegamento alla ricerca ufficiale.
 - **Autorità**: Garante privacy, CONSOB, ANAC, Corte dei conti.
 - **Calcoli**: interessi, rivalutazione, termini, parcelle, contributo unificato, danni, successioni, imposte.
 - **Documenti**: 100 modelli di atti e i documenti per il GDPR.
@@ -219,7 +219,7 @@ I conteggi sono quelli di un'installazione standard, con Brocardi spento (vedi [
 | 1 | Consultazione normativa | 6 (+2 con Brocardi) | `cite_law`, `verifica_citazioni`, `download_law_pdf` |
 | 2 | Giurisprudenza Cassazione (Italgiure) | 5 | `leggi_sentenza`, `cerca_giurisprudenza`, `giurisprudenza_articolo` |
 | 3 | Giurisprudenza tributaria (CeRDEF) | 3 | `cerca_giurisprudenza_tributaria`, `cerdef_leggi_provvedimento` |
-| 4 | Giustizia amministrativa (TAR/CdS) | 4 | `cerca_giurisprudenza_amministrativa`, `leggi_provvedimento_amm` |
+| 4 | Giustizia amministrativa (TAR/CdS), consultazione sospesa | 4 | `cerca_giurisprudenza_amministrativa`, `leggi_provvedimento_amm` |
 | 5 | Giurisprudenza CGUE | 4 | `cerca_giurisprudenza_cgue`, `leggi_sentenza_cgue` |
 | 6 | Corte Costituzionale | 4 | `cerca_pronuncia_costituzionale`, `leggi_pronuncia_costituzionale` |
 | 7 | Ricerca unificata e orientamenti | 4 | `cerca_giurisprudenza_unificata`, `orientamento_su_norma`, `mappa_orientamento` |

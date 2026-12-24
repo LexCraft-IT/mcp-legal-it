@@ -42,7 +42,7 @@ Chiedi:
 Leggi SOLO le sentenze selezionate:
 - Cassazione: `legal-it:leggi_sentenza(numero, anno)`
 - CeRDEF: `legal-it:cerdef_leggi_provvedimento(guid)`
-- GA: `legal-it:leggi_provvedimento_amm(sede, nrg, nome_file)`
+- GA: `legal-it:leggi_provvedimento_amm(sede, nrg, nome_file)` (fonte sospesa: dà solo il collegamento ufficiale da aprire nel browser)
 - CGUE: `legal-it:leggi_sentenza_cgue(cellar_uri)`
 
 Per articoli specifici, se `legal-it:cerca_brocardi` è disponibile in questa installazione: `legal-it:cerca_brocardi(reference)` per la ratio legis.

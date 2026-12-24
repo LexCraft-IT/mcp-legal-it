@@ -457,6 +457,7 @@ descrizione di ogni tool.
 **Modulo:** `mcp_legal_it/tools/giustizia_amm.py`
 **Tag:** `giurisprudenza_amm`, `normativa`
 **API esterne:** giustizia-amministrativa.it + mdp.giustizia-amministrativa.it
+**Stato:** SOSPESA dal 24/12/2026. Il portale rifiuta le ricerche automatiche: i quattro tool non lo interrogano e danno il collegamento alla [ricerca ufficiale](https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri).
 **Note:** Portlet Liferay con id d'istanza letto a runtime; sedi indicate per citta; il filtro per anno vale solo insieme al numero.
 
 | Tool | Firma | Descrizione |

@@ -15,7 +15,8 @@ class SearchResult:
     source: str  # "italgiure", "cerdef", "giustizia_amm", "cgue"
     # "source_down": the source did not answer; "source_error": it answered with an
     # error page or a payload the client cannot read; "no_results": the source itself
-    # found nothing. Tools may add their own types (e.g. "bad_input") with a results_text.
+    # found nothing; "suspended": this server no longer queries the source. Tools may add
+    # their own types (e.g. "bad_input") with a results_text.
     error_type: str | None = None
     error_message: str = ""
     num_found: int = 0

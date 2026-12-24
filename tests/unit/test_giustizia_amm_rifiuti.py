@@ -25,6 +25,13 @@ from mcp_legal_it.tools.giustizia_amm import (
 
 from tests.unit.test_giustizia_amm import _SEARCH_HTML, _SEARCH_PAGE_HTML
 
+
+@pytest.fixture(autouse=True)
+def _fonte_attiva(monkeypatch):
+    """The reader as it works when the source is not suspended (test_giustizia_amm_sospesa.py)."""
+    monkeypatch.setattr("mcp_legal_it.lib.giustizia_amm.client.SOSPESA", False)
+
+
 DUE_FRASI = '"accordi tra pubbliche amministrazioni" "rinnovo tacito"'
 UNA_FRASE = '"rinnovo tacito" accordi tra pubbliche amministrazioni'
 

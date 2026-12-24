@@ -32,6 +32,7 @@ Chiama **tutte e sei** le `ultime_*`. Se l'utente ha indicato un tema o un setto
 
 - Usa `max_risultati` contenuto (5-10 per fonte) per mantenere il briefing sintetico.
 - Se una fonte restituisce un errore o e' irraggiungibile, **non interrompere**: registra la fonte come "non disponibile questa settimana" e continua con le altre. Il digest degrada visibilmente, mai silenziosamente.
+- La giustizia amministrativa risponde «Fonte sospesa» (il portale rifiuta le ricerche automatiche): riportala tra le fonti non disponibili con il collegamento alla ricerca ufficiale che il tool restituisce, senza riprovare e senza aprire il portale con altri strumenti.
 
 ### 2. Deduplica
 

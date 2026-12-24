@@ -46,6 +46,13 @@ from mcp_legal_it.tools.giustizia_amm import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _fonte_attiva(monkeypatch):
+    """The reader as it works when the source is not suspended (test_giustizia_amm_sospesa.py)."""
+    monkeypatch.setattr("mcp_legal_it.lib.giustizia_amm.client.SOSPESA", False)
+
+
+
 # ---------------------------------------------------------------------------
 # HTML/XML fixtures — trimmed from live responses
 # ---------------------------------------------------------------------------
