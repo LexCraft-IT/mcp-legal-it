@@ -39,16 +39,27 @@ _RE_ASSENTE = re.compile(
     r"da\s+(?:nominare|designare|definire|individuare|completare|indicare|verificare)|in\s+corso\s+di\s+nomina)?\W*$",
     re.IGNORECASE,
 )
-#: Any word that may turn the meaning round. Such a text decides nothing: it stays visible, to be checked.
+#: Any word that may turn the meaning round, or put it in the past or the future. No list is complete: it only
+#: ADDS doubt to the rule that matters, i.e. a sentence is declared when the text says it in a recognisable way.
 _RE_AMBIGUO = re.compile(
-    r"\b(?:non|no|nessun\w*|senza|mai|assent\w*|esclus\w*|manca\w*|né|nomina|not|none)\b(?!-)", re.IGNORECASE
-)
-_RE_SOLO_UE = re.compile(
-    r"\b(?:UE|SEE|Unione\s+europea|Europa|EU|EEA|Italia|Germania|Francia|Irlanda|Spagna|Paesi\s+Bassi|Olanda|Belgio|Austria|Polonia|Svezia|"
-    r"Finlandia|Danimarca|Portogallo|Grecia|Lussemburgo|Romania|Bulgaria|Repubblica\s+Ceca|Cechia|Slovacchia|Slovenia|Croazia|"
-    r"Ungheria|Estonia|Lettonia|Lituania|Malta|Cipro|Norvegia|Islanda|Liechtenstein)\b", re.IGNORECASE)
-_RE_UMANE = re.compile(r"\b(?:uman[aeio]|manual\w*)\b", re.IGNORECASE)
-_RE_RECAPITO = re.compile(r"\S@\S|(?:\d[\s./-]?){6,}")
+    r"\b(?:non|nn|no|nes+un\w*|nient\w*|zero|senza|mai|assen\w*|esclu\w*|manca\w*|priv[oaie]\s+di|n[eé]['’]?|viet\w*|diviet\w*|"
+    r"disattiv\w*|disabilit\w*|revoc\w*|cessat\w*|dimission\w*|scadut\w*|rifiut\w*|nomina|previst\w*|futur\w*|"
+    r"da\s+(?:nominar|designar|definir|individuar|valutar|verificar|installar|attivar|adottar|implementar|completar|indicar)\w*|"
+    r"in\s+(?:corso|fase|via)\s+di|not|none|never|without)(?![\w-])", re.IGNORECASE)
+_RE_EX = re.compile(r"\bex\b|\bp\.?\s?iva\b", re.IGNORECASE)
+_RE_UMANE = re.compile(r"\b(?:uman[aeio]|manual\w*|decide\s+sempre)\b", re.IGNORECASE)
+#: Positive evidence of a transfer outside the EEA, of an automated decision, of a contact.
+_RE_EXTRA_SEE = re.compile(
+    r"\b(?:USA|U\.S\.A\.|Stati\s+Uniti|United\s+States|America|Regno\s+Unito|UK|Inghilterra|Svizzera|India|Cina|Giappone|Canada|"
+    r"Brasile|Israele|Turchia|Serbia|Albania|Ucraina|Russia|Australia|Singapore|Corea|Messico|Argentina|Marocco|Tunisia|Egitto|"
+    r"Sudafrica|Emirati|Filippine|Vietnam|Thailandia|Hong\s+Kong|Taiwan|Nuova\s+Zelanda|paes[ei]\s+terz[oi]|extra[\s-]?(?:UE|SEE|europe\w*))\b",
+    re.IGNORECASE)
+_RE_AUTOMATIZZATA = re.compile(r"\b(?:punteggi\w*|scor\w*|rating|algoritm\w*|profil\w*|automat\w*|modell\w*|intelligenza\s+artificiale|AI|IA)\b", re.IGNORECASE)
+_RE_RECAPITO = re.compile(r"[\w.+-]+@[\w-]+\.\w|(?:\+\d{2}|\btel\w*\.?:?|\bcell\w*\.?:?)\s*\d[\d\s./-]{5,}|\b0\d{1,3}[\s./-]\d{5,}", re.IGNORECASE)
+#: A required text that is only announced.
+_RE_INCOMPLETO = re.compile(
+    r"\bnon\s+(?:è\s+|sono\s+)?(?:ancora|so)\b|\bda\s+(?:definir|individuar|completar|indicar|valutar|verificar|firmar)\w*|\bin\s+corso\s+di\b|\btbd\b|"
+    r"^\W*(?:nes+un\w*|n\.?\s?/?\s?d\.?)\W*$", re.IGNORECASE)
 
 
 def _testo_presente(valore: str | None) -> str:
@@ -64,14 +75,23 @@ def _ambiguo(testo: str) -> bool:
 
 def _dpo_certo(testo: str) -> bool:
     """A DPO is declared only with a contact (art. 13(1)(b) asks for it) and no denial in the text."""
-    return bool(_RE_RECAPITO.search(testo)) and not _ambiguo(testo)
+    return bool(_RE_RECAPITO.search(testo)) and not _ambiguo(testo) and not _RE_EX.search(testo)
+
+
+def _completo(testo: str | None) -> bool:
+    return bool(_testo_presente(testo)) and not _RE_INCOMPLETO.search(testo or "")
+
+
+def _sembra_nome(testo: str) -> bool:
+    """A name of a supplier or a cookie has a capital, a digit, a dot or an underscore; «nesuno» does not."""
+    return bool(re.search(r"[A-Z0-9._]", testo)) and not testo.isupper() or bool(re.search(r"[0-9._]", testo)) or (testo.isupper() and len(testo) > 2)
 
 
 #: A denial attached to the word that follows, or to the one before: «senza marketing», «marketing escluso».
 _NEGAZIONE_PRIMA = re.compile(
-    r"\b(?:senza|non|no|mai|nessun\w*|esclus\w*)\s+(?:(?:per|di|a|il|la|lo|le|gli|i|alcun\w*|attività|finalità|fini)\s+|l['’])*$", re.IGNORECASE
+    r"\b(?:senza|non|no|mai|niente|zero|nes+un\w*|esclus\w*|vietat\w*)\s+(?:(?:facciamo|svolgiamo|per|di|a|il|la|lo|le|gli|i|alcun\w*|attività|finalità|fini)\s+|l['’])*$", re.IGNORECASE
 )
-_NEGAZIONE_DOPO = re.compile(r"^\w*\s*[:(]?\s*(?:esclus\w*|non\s+(?:è\s+)?previst\w*|assent\w*|no)\W*(?:$|[,;.])", re.IGNORECASE)
+_NEGAZIONE_DOPO = re.compile(r"^\w*\s*[:(]?\s*(?:esclus\w*|vietat\w*|disattivat\w*|non\s+(?:è\s+)?previst\w*|assent\w*|no)\W*(?:$|[,;.])", re.IGNORECASE)
 
 _RE_LEGITTIMO_INTERESSE = re.compile(
     r"6\s*\(\s*1\s*\)\s*\(\s*f\s*\)|legittim[oi]\s+interess", re.IGNORECASE
@@ -147,8 +167,12 @@ def _genera_informativa_privacy_impl(
     # A text with a denial inside never becomes a declaration: it is shown as it is, to be checked.
     dubbi = {
         "dpo": bool(dpo) and not _dpo_certo(dpo),
-        "trasferimento_extra_ue": _ambiguo(trasferimento_extra_ue) or bool(_RE_SOLO_UE.search(trasferimento_extra_ue)),
-        "decisioni_automatizzate": _ambiguo(decisioni_automatizzate) or bool(_RE_UMANE.search(decisioni_automatizzate)),
+        "trasferimento_extra_ue": bool(trasferimento_extra_ue)
+        and (_ambiguo(trasferimento_extra_ue) or not _RE_EXTRA_SEE.search(trasferimento_extra_ue)),
+        "decisioni_automatizzate": bool(decisioni_automatizzate) and (
+            _ambiguo(decisioni_automatizzate) or bool(_RE_UMANE.search(decisioni_automatizzate))
+            or not _RE_AUTOMATIZZATA.search(decisioni_automatizzate)
+        ),
     }
     for campo, dubbio in dubbi.items():
         if dubbio:
@@ -339,22 +363,22 @@ come modificato dal D.Lgs. 101/2018.
         "base_giuridica": len(basi_giuridiche) > 0,
         "categorie_dati": len(categorie_dati) > 0,
         "destinatari": len(destinatari) > 0,
-        "periodo_conservazione": bool(periodo_conservazione),
+        "periodo_conservazione": _completo(periodo_conservazione),
         "diritti_interessato": len(diritti_esercitabili) > 0,
         "diritto_reclamo": True,
         # The DPO section appears whenever `dpo` is given: only a doubtful text is left to check.
         "dpo_se_nominato": not dubbi["dpo"],
         # Art. 13(1)(d) / 14(2)(b): only when a 6(1)(f) basis is declared.
-        "legittimi_interessi_se_art_6_1_f": (not legittimo_interesse) or bool(legittimi_interessi.strip()),
+        "legittimi_interessi_se_art_6_1_f": (not legittimo_interesse) or _completo(legittimi_interessi),
         # Art. 13(1)(f) / 14(1)(f): only when a transfer is declared.
         "trasferimento_extra_ue_se_presente": (not trasferimento_extra_ue)
-        or (bool(garanzia_trasferimento.strip()) and not dubbi["trasferimento_extra_ue"]),
+        or (_completo(garanzia_trasferimento) and not dubbi["trasferimento_extra_ue"]),
         # Art. 13(2)(f) / 14(2)(g): the text takes a position (existence or absence) unless it is doubtful.
         "decisioni_automatizzate": not dubbi["decisioni_automatizzate"],
     }
 
     if tipo == "art13":
-        elementi_obbligatori["conferimento_e_conseguenze"] = bool(conferimento.strip())
+        elementi_obbligatori["conferimento_e_conseguenze"] = _completo(conferimento)
     else:
         elementi_obbligatori["fonte_dati"] = bool(fonte_dati.strip())
         elementi_obbligatori["categorie_dati_fonte"] = len(categorie_dati) > 0
@@ -445,10 +469,8 @@ def genera_informativa_privacy(
 # ---------------------------------------------------------------------------
 
 _RE_NESSUN_COOKIE = re.compile(
-    r"^\W*(?:nessun[oa]?|non|senza|no)\s+(?:(?:si\s+)?(?:utilizzat|usat|present|previst|installat|utilizzan|usan|sono)\w*\s*)?"
-    r"(?:cookie)?\s*(?:(?:di|analitic\w*|tecnic\w*)?\s*(?:profilazione|marketing|statistic\w*|terze\s+parti)?)?\W*$",
-    re.IGNORECASE,
-)
+    r"^\W*(?:(?:nes+un[oa]?|niente|senza|assenza\s+di|zero|no)(?:\s+(?:di\s+)?(?:profilazione|marketing|statistic\w*|analitic\w*|terze\s+parti|"
+    r"cookie|utilizzat[oi]|present[ei]))*|non\s+(?:utilizzat|usat|present|previst|installat)[aeio](?:\s+cookie)?)\W*$", re.IGNORECASE)
 
 
 def _genera_informativa_cookie_impl(
@@ -468,8 +490,8 @@ def _genera_informativa_cookie_impl(
             if not _testo_presente(voce) or _RE_NESSUN_COOKIE.match(voce):
                 avvertenze.append(f"cookie {tipo}: «{voce}» letto come assenza di cookie")
                 continue
-            if _ambiguo(voce):
-                avvertenze.append(f"cookie {tipo}: «{voce}» contiene una negazione; lasciato in tabella, da verificare")
+            if _ambiguo(voce) or (tipo != "tecnici" and not _sembra_nome(voce)):
+                avvertenze.append(f"cookie {tipo}: «{voce}» non si legge come il nome di un cookie; lasciato in tabella, da verificare")
             tenute.append(voce)
         return tenute
 
@@ -1080,9 +1102,8 @@ def genera_informativa_videosorveglianza(
 # ---------------------------------------------------------------------------
 
 _RE_NESSUN_SUB = re.compile(
-    r"^\W*(?:nessun\w*|non|senza|no)\s+(?:(?:sono\s+)?(?:autorizzat|previst|present)\w*\s*)?(?:sub-?\s?responsabil\w*|sub-?processor\w*)?\W*$",
-    re.IGNORECASE,
-)
+    r"^\W*(?:nes+un\w*|niente|assenza\s+di|senza|zero|no|non)(?:\s+(?:sono\s+)?(?:sub-?\s?responsabil\w*|sub-?processor\w*|autorizzat\w*|previst\w*|present\w*))*\W*$",
+    re.IGNORECASE)
 
 
 def _genera_dpa_impl(
@@ -1095,8 +1116,9 @@ def _genera_dpa_impl(
     misure_sicurezza: list[str],
     sub_responsabili: list[str] | None = None,
 ) -> dict:
+    scartati = [x for x in (*(sub_responsabili or []), *misure_sicurezza) if not _testo_presente(x)]
     sub_responsabili = [x for x in sub_responsabili or [] if _testo_presente(x)]
-    sub_da_verificare = [x for x in sub_responsabili if _ambiguo(x)]
+    sub_da_verificare = [x for x in sub_responsabili if _ambiguo(x) or not _sembra_nome(x)]
     sub_responsabili = [
         f"[DA VERIFICARE: {x}]" if x in sub_da_verificare else x
         for x in sub_responsabili
@@ -1268,13 +1290,13 @@ Per il Responsabile: _______________________
 """
 
     clausole_obbligatorie_art28 = {k: m in testo for k, m in _marcatori_art28.items()}
-    if not misure_sicurezza:
+    if not any(not _ambiguo(m) for m in misure_sicurezza):
         clausole_obbligatorie_art28["c_misure_sicurezza_art32"] = False
     avvertenze = [
         f"sub-responsabile «{x}»: "
-        + ("letto come assenza di sub-responsabili" if _RE_NESSUN_SUB.match(x) else "il testo contiene una negazione, da verificare nell'accordo")
+        + ("letto come assenza di sub-responsabili" if _RE_NESSUN_SUB.match(x) else "non si legge come il nome di un fornitore, da verificare nell'accordo")
         for x in sub_da_verificare
-    ]
+    ] + [f"«{x}» letto come voce vuota" for x in scartati if x.strip()]
     avviso_istruzione_illecita = _marcatore_istruzione_illecita in testo
 
     return {
@@ -1568,21 +1590,14 @@ def _misure_per_rischio(desc: str, misure: list[dict], n_rischi: int) -> list[di
     return trovate
 
 
-_NON_ADOTTATA = re.compile(
-    r"\bnon\s+(?:è\s+|sono\s+)?(?:ancora\s+)?(?:adottat|attiv|implementat|present|previst)\w*|\bda\s+(?:adottare|implementare|attivare)\b|"
-    r"^\W*nessuna?\b|\bprevist[ao]\s+(?:per|entro|dal|nel)\b|\bin\s+(?:fase|corso|via)\s+di\b",
-    re.IGNORECASE,
-)
-
-
 def _livello_residuo(livello: str, misure: list[dict]) -> tuple[str, list[str]]:
     """Level left after the best measure declared for the risk, with any warning."""
     avvisi: list[str] = []
     gradini = 0
     for m in misure:
         eff = _norm_testo(m.get("efficacia", ""))
-        if _NON_ADOTTATA.search(str(m.get("misura", ""))):
-            avvisi.append(f"la misura '{m.get('misura', '')}' non risulta ancora adottata: non riduce il rischio")
+        if not _testo_presente(str(m.get("misura", ""))) or _ambiguo(str(m.get("misura", ""))):
+            avvisi.append(f"la misura '{m.get('misura', '')}' non risulta adottata in modo certo (vuota, negata, futura): non riduce il rischio")
             continue
         if eff not in _GRADINI_EFFICACIA:
             avvisi.append(
@@ -1816,7 +1831,7 @@ def _seleziona_voce_matrice(contesto: str, tipo_trattamento: str, finalita: str,
     Returns (key, matched). With no keyword match the first entry of the context is used and
     `matched` is False, so the answer can say the choice is a default.
     """
-    testo = f"{tipo_trattamento} {finalita}".lower()
+    testo = f"{tipo_trattamento}; {finalita}".lower()
     # cross-cutting entries first: their keywords are specific ("studio clinico"), those of the
     # context are generic ("clinic", "cura")
     candidate = _VOCI_TRASVERSALI + list(_CONTESTI_MAP[contesto])
@@ -2295,7 +2310,7 @@ def _valutazione_data_breach_impl(
     # (art. 34(3)(a)); la pseudonimizzazione da sola no (EDPB 9/2022 par. 112).
     # A measure that denies encryption ("dati non cifrati") must never open the exemption: in doubt, none.
     cifratura_presente = any(
-        _CIFRATURA.search(m) for m in misure_protezione
+        _CIFRATURA.search(m) and _forma_sicura(m) for m in misure_protezione
     ) and not _cifratura_smentita(misure_protezione)
     cifratura_nominata = any(_CIFRATURA.search(m) for m in misure_protezione)
     pseudonimizzazione_presente = any("pseudonimizz" in m.lower() for m in misure_protezione)
@@ -2397,7 +2412,7 @@ def _valutazione_data_breach_impl(
         "esito_comunicazione": (
             "non dovuta: dati dichiarati incomprensibili a chi li ha (art. 34(3)(a) GDPR); la notifica al Garante si valuta a parte"
             if esenzione_art34_3_a
-            else "da verificare: dati dichiarati incomprensibili, ma le misure indicate dicono il contrario; nel dubbio nessun esonero"
+            else "da verificare: dati dichiarati incomprensibili, ma una delle misure indicate non lo conferma o dice il contrario; nel dubbio nessun esonero"
             if contraddizione
             else "dovuta, salvo accertare che tutti i dati erano incomprensibili e la chiave non è stata presa"
             if comunicazione_interessati and cifratura_nominata and tipo_violazione == "confidenzialita"
@@ -2416,19 +2431,25 @@ def _valutazione_data_breach_impl(
 
 
 _CIFRATURA = re.compile(r"\b(?:cifrat|crittograf|criptat|encrypt)", re.IGNORECASE)
-_CIFRATURA_NEGATA = re.compile(
-    r"\bnon\s+(?:\w+\s+)?(?:cifrat|crittograf|criptat|encrypt|attiv|present)|"
-    r"\b(?:nessun\w*|senza|priv[oa]\s+di|assen(?:te|ti|za)|manca\w*|parzial\w*|in\s+parte|in\s+chiaro|da\s+attivare|mai|not|none|"
-    r"without|disabled|unencrypted|ransomware)\b|\b(?:disattiv|disabilit|rimoss|previst|debol|insufficient|obsolet)\w*|"
-    r"(?<!non\s)(?<!non\sè\s)(?<!non\sè\sstata\s)\b(?:compromess|sottratt|rubat|violat|espost)\w*",
-    re.IGNORECASE,
-)
-#: Only a measure that speaks of encryption, keys or the data themselves can contradict the caller.
-_PARLA_DI_CIFRATURA = re.compile(r"cifr|crittograf|cript|encrypt|\bchiav|\bin\s+chiaro\b|ransomware", re.IGNORECASE)
+#: Only these closed forms are read as encryption in place or as a safe key. Everything else that speaks of
+#: encryption, keys or legible data («chiave trafugata», «cifrato il 40%», «backup cifrato, archivio no») confirms nothing.
+_FORMA_SICURA = re.compile(
+    r"^(?:(?:tutti\s+i\s+)?dati\s+(?:tutti\s+)?(?:cifrati|crittografati|criptati)|cifratura|crittografia|encryption|encrypted|full\s+disk\s+encryption|"
+    r"chiav[ei]\s+(?:di\s+cifratura\s+)?(?:non\s+(?:è\s+(?:stata\s+)?)?(?:compromess[ae]|sottratt[ae]|rubat[ae])|integr[ae]|al\s+sicuro))"
+    r"(?:\s+(?:complet[ae]|integrale|forte|end-to-end|a\s+riposo|at\s+rest|dei\s+dischi|del\s+disco|di\s+tutti\s+i\s+dati|con|in|"
+    r"AES(?:[\s-]?(?:128|192|256))?(?:-GCM)?|RSA(?:[\s-]?\d{4})?))*$", re.IGNORECASE)
+_PARLA_DI_CIFRATURA = re.compile(
+    r"cifr|crittogr|cript|encrypt|\bchiav|\bkey|\bAES\b|in\s+chiaro|leggibil|ransomware", re.IGNORECASE)
+
+
+def _forma_sicura(misura: str) -> bool:
+    parti = [p.strip(" .") for p in re.split(r"[,;:()]|\s+e\s+", misura) if p.strip(" .")]
+    return bool(parti) and all(_FORMA_SICURA.match(p) for p in parti)
 
 
 def _cifratura_smentita(misure: list[str]) -> bool:
-    return any(_PARLA_DI_CIFRATURA.search(m) and _CIFRATURA_NEGATA.search(m) for m in misure)
+    """Whether some measure speaks of encryption, keys or legible data without a recognised safe form."""
+    return any(_PARLA_DI_CIFRATURA.search(m) and not _forma_sicura(m) for m in misure)
 
 
 @mcp.tool(tags={"calcolo", "privacy"})
@@ -2513,20 +2534,16 @@ def _punto_di_partenza_edpb(
 #: In doubt the estimate does not go down: a mitigating factor with a denial counts only if what it denies is
 #: unfavourable («assenza di precedenti») or if it is an entry of the table. An aggravating one always counts,
 #: unless the denial is attached to the unfavourable word itself («non doloso», «precedenti: nessuno»).
-_RE_NEGA = re.compile(r"\b(?:non|mai|nessun\w*|senza(?!\s+(?:indugio|ritardo))|assen\w*|manca\w*|esclus\w*|privo|priva)\b", re.IGNORECASE)
-_SFAVOREVOLI = r"(?:dol[oi]\w*|negligen\w*|precedent\w*|recidiv\w*|profitt\w*|dann\w*|reclam\w*)"
 _NEGA_SFAVOREVOLE = re.compile(
-    r"^\W*(?:(?:non|nessun\w*|assenza\s+di|senza)\s+" + _SFAVOREVOLI + r"|" + _SFAVOREVOLI + r"\s*:?\s*(?:nessun\w*|esclus\w*|assent\w*|no))\b",
-    re.IGNORECASE,
-)
+    r"^\W*(?:(?:nessun[oa]?|assenza\s+di|senza)\s+(?:precedent[ei]|dann[oi]|profitt[oi]|reclam[oi])|non\s+dolos[oa]|"
+    r"precedenti\s*:?\s*(?:nessuno|no)|dolo\s+(?:escluso|assente))\W*$", re.IGNORECASE)
 
 
 def _attenuante_dubbia(fattore: str) -> bool:
-    """True unless the factor is an entry of the table or denies an unfavourable one and nothing else."""
-    f = fattore.lower().strip()
-    if any(f in t.lower() or t.lower() in f for t in _SANZIONI["fattori_attenuanti"]):
-        return bool(_RE_NEGA.search(f)) and not any(f in t.lower() for t in _SANZIONI["fattori_attenuanti"])
-    return not (_NEGA_SFAVOREVOLE.search(f) and len(f.split()) <= 4)
+    """True unless the factor is an entry of the table, or the closed denial of an unfavourable one."""
+    f = " ".join(fattore.lower().split())
+    in_tabella = any(f == t.lower() or (len(f) >= 12 and f in t.lower()) for t in _SANZIONI["fattori_attenuanti"])
+    return not in_tabella and not _NEGA_SFAVOREVOLE.match(f)
 
 
 def _calcolo_sanzione_gdpr_impl(
@@ -2541,7 +2558,7 @@ def _calcolo_sanzione_gdpr_impl(
     fattori_attenuanti = fattori_attenuanti or []
     # A factor whose words say the opposite of the list it is in never moves the estimate
     fattori_scartati = [f for f in fattori_attenuanti if _attenuante_dubbia(f)]
-    fattori_scartati += [f for f in fattori_aggravanti if _NEGA_SFAVOREVOLE.search(f) and len(f.split()) <= 4]
+    fattori_scartati += [f for f in fattori_aggravanti if not f.strip() or _RE_ASSENTE.match(f) or _NEGA_SFAVOREVOLE.match(f)]
     fattori_attenuanti = [f for f in fattori_attenuanti if f not in fattori_scartati]
     fattori_aggravanti = [f for f in fattori_aggravanti if f not in fattori_scartati]
 
@@ -2749,6 +2766,10 @@ def calcolo_sanzione_gdpr(
 # Tool 12: genera_notifica_data_breach
 # ---------------------------------------------------------------------------
 
+_RE_NON_ADOTTATA_NOTIFICA = re.compile(
+    r"^\W*(?:nes+un\w*|niente|no|zero)\b|\bnon\s+(?:ancora\s+)?adottat|\bda\s+(?:adottar|definir|individuar)", re.IGNORECASE)
+
+
 def _genera_notifica_data_breach_impl(
     titolare: str,
     data_violazione: str,
@@ -2762,12 +2783,14 @@ def _genera_notifica_data_breach_impl(
     punto_contatto: str = "",
     n_registrazioni: int | None = None,
 ) -> dict:
+    vuoti = [v for v in (dpo, punto_contatto, conseguenze, *misure_adottate) if v.strip() and not _testo_presente(v)]
     dpo = _testo_presente(dpo)
     punto_contatto = _testo_presente(punto_contatto)
     misure_adottate = [m for m in misure_adottate if _testo_presente(m)]
     conseguenze = _testo_presente(conseguenze)
     # Art. 33(3)(b) asks for a contact, not for a word: «vacante» is none
     contatto_certo = _dpo_certo(dpo) or bool(_RE_RECAPITO.search(punto_contatto))
+    misura_certa = any(not _RE_NON_ADOTTATA_NOTIFICA.search(m) for m in misure_adottate)
     try:
         dt_scoperta = datetime.fromisoformat(data_scoperta)
     except ValueError:
@@ -2789,7 +2812,7 @@ def _genera_notifica_data_breach_impl(
     # A breach cannot come after the moment the controller became aware of it: the 72 hours of
     # art. 33(1) run from awareness. The draft is still produced (the 72 h window is short) but
     # the incoherence is flagged in the document and in `avvisi`.
-    avvisi: list[str] = []
+    avvisi: list[str] = [f"«{v}» letto come campo vuoto: se c'è un contenuto, scriverlo" for v in vuoti]
     if dt_violazione > dt_scoperta:
         avvisi.append(
             "date incoerenti: la data della violazione "
@@ -2839,8 +2862,8 @@ def _genera_notifica_data_breach_impl(
         "a_natura_violazione": bool(descrizione),
         # Art. 33(3)(b): "il responsabile della protezione dei dati o ... altro punto di contatto"
         "b_contatti_dpo": contatto_certo,
-        "c_probabili_conseguenze": bool(conseguenze),
-        "d_misure_adottate": len(misure_adottate) > 0,
+        "c_probabili_conseguenze": _completo(conseguenze),
+        "d_misure_adottate": misura_certa,
     }
 
     tutti_elementi = all(elementi_art33_3.values())
