@@ -80,7 +80,7 @@ class TestCalcoloEredita:
 
     def test_solo_fratelli(self):
         r = _call("calcolo_eredita", massa_ereditaria=120000, eredi={"fratelli": 3})
-        assert r["quota_disponibile"] == 0.0
+        assert r["percentuale_disponibile"] == "100.0%"  # no forced heir (art. 536 c.c.)
         fratelli_q = [q for q in r["quote"] if q["erede"].startswith("fratello_")]
         assert len(fratelli_q) == 3
         for q in fratelli_q:

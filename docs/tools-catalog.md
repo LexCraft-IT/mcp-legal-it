@@ -296,7 +296,7 @@ descrizione di ogni tool.
 | `aumenti_riduzioni_pena` | `aumenti_riduzioni_pena(pena_base_mesi: float, aggravanti: list \| None = None, attenuanti: list \| None = None, recidiva: bool = False)` | Calcola pena definitiva applicando aggravanti, attenuanti e recidiva. |
 | `conversione_pena` | `conversione_pena(importo: float, direzione: str = "detentiva_a_pecuniaria", tipo_pena: str = "reclusione")` | Conversione pena detentiva in pecuniaria e viceversa (art. 135 c.p.). |
 | `fine_pena` | `fine_pena(data_inizio_pena: str, pena_totale_mesi: float, liberazione_anticipata: bool = True, giorni_presofferto: int = 0)` | Calcola la data di fine pena con liberazione anticipata e presofferto. |
-| `prescrizione_reato` | `prescrizione_reato(pena_massima_anni: float, data_commissione: str, interruzioni_giorni: int = 0, sospensioni_giorni: int = 0, tipo_reato: str = "delitto")` | Calcola la data di prescrizione del reato (artt. 157-161 c.p., Riforma Cartabia). |
+| `prescrizione_reato` | `prescrizione_reato(pena_massima_anni: float, data_commissione: str, interruzioni_giorni: int = 0, sospensioni_giorni: int = 0, tipo_reato: str = "delitto", recidiva: str = "nessuna", ..., aumento_effetto_speciale_pct: float = 0)` | Calcola la data di prescrizione del reato (artt. 157-161 c.p., Riforma Cartabia). |
 | `pena_concordata` | `pena_concordata(pena_base_mesi: float, attenuanti_generiche: bool = True, diminuente_rito: bool = True)` | Calcola pena patteggiata con diminuzioni ex art. 444 c.p.p. |
 
 ---
@@ -553,7 +553,7 @@ descrizione di ogni tool.
 | `indennita_licenziamento` | `indennita_licenziamento(anni_servizio: float, retribuzione_mensile: float, dimensione_azienda: str = 'grande', tipo: str = 'indennitario')` | Calcola la forbice dell'indennità di licenziamento per tutele crescenti (D.Lgs. 23/2015). |
 | `indennita_preavviso` | `indennita_preavviso(ccnl: str, livello: str, anzianita_anni: float, retribuzione_mensile: float, tipo: str = 'licenziamento')` | Calcola l'indennità sostitutiva del preavviso per CCNL principali. |
 | `offerta_conciliativa` | `offerta_conciliativa(anni_servizio: float, retribuzione_mensile: float, dimensione_azienda: str = 'grande')` | Calcola l'offerta conciliativa esente da IRPEF e contributi (art. 6 D.Lgs. 23/2015). |
-| `scadenze_licenziamento` | `scadenze_licenziamento(data_licenziamento: str)` | Calcola le scadenze perentorie per l'impugnazione del licenziamento. |
+| `scadenze_licenziamento` | `scadenze_licenziamento(data_licenziamento: str, data_impugnazione: str = None, data_rifiuto_conciliazione: str = None)` | Calcola le scadenze perentorie per l'impugnazione del licenziamento. |
 
 ---
 

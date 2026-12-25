@@ -490,7 +490,8 @@ def fattura_avvocato(
         ritenuta_importo = _pct(imponibile, "20")
         voci.append({"descrizione": "IVA 22%", "importo": iva_importo})
         voci.append({"descrizione": "Ritenuta d'acconto 20% (su compenso)", "importo": -ritenuta_importo})
-        totale = _q(Decimal(str(imponibile_iva)) + Decimal(str(iva_importo)) - Decimal(str(ritenuta_importo)))
+        totale = _q(Decimal(str(imponibile_iva)) + Decimal(str(iva_importo)))
+        netto = _q(Decimal(str(totale)) - Decimal(str(ritenuta_importo)))
     else:
         voci.append({"descrizione": "IVA: esente (regime forfettario art. 1 c. 54-89 L. 190/2014)", "importo": 0.0})
         # Fattura senza IVA di importo superiore a 77,47 euro: imposta di bollo di 2 euro
@@ -499,6 +500,7 @@ def fattura_avvocato(
             bollo = 2.0
             voci.append({"descrizione": "Imposta di bollo (DPR 642/1972)", "importo": bollo})
         totale = _q(Decimal(str(imponibile_iva)) + Decimal(str(bollo)))
+        netto = totale
 
     return {
         "regime": regime,
@@ -509,7 +511,7 @@ def fattura_avvocato(
         "ritenuta_acconto_20pct": ritenuta_importo,
         "bollo": bollo,
         "totale_fattura": totale,
-        "netto_a_pagare": totale,
+        "netto_a_pagare": netto,
         "voci": voci,
     }
 

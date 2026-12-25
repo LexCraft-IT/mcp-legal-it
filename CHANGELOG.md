@@ -34,6 +34,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   list of the required items not given and a warning that an appeal is filed, not sent by PEC.
 
 ### Fixed
+- **`prescrizione_reato`: qualified recidivism now raises the base term too.** Artt. 157 co. 2, 63 co. 3 and 99 c.p.: a
+  circumstance that adds more than a third counts in the term itself, not only in the increase for interruptions. With a
+  six-year maximum, interruptions and art. 99 co. 2 the term is 13 years and 6 months, not 9: the tool could say
+  «prescritto» years too early. New optional `aumento_effetto_speciale_pct` for the other circumstances of that kind.
+  The answer now has `esito`, «prescritto» only after the last date that can be maintained and «non prescritto» only
+  up to the first (`prima_data_sostenibile`, `data_prudente`); in between it is «da verificare». Interrupting acts not
+  given, a conviction for facts of 2017-2019, the first-instance judgment for facts from 2020 and facts before L. 251/2005
+  count as doubts; `non_verificato` lists the rest. `prescritto` follows `esito`. The first date leaves out recidivism and the increase for
+  interruptions, since the term starts again from the last act (art. 160 c.p.) and the tool does not know its date.
+  **Check again every «prescritto» obtained so far, and every date obtained with `recidiva` set to `aggravata` or
+  `reiterata`.**
+- **`scadenze_licenziamento` no longer calls out of time a challenge sent on the first working day after a sixtieth day
+  that is a Sunday or a holiday.** The extension of art. 2963 co. 3 c.c. is written for limitation, and the law does not say
+  whether it covers this forfeiture: the answer keeps the sixtieth day as the prudent date and reports the doubt. The same for
+  the later terms of 180 and 60 days when they end on a Saturday or a holiday: they move only if they are procedural terms
+  (art. 155 co. 4-5 c.p.c.). A timely challenge reads «rispettata», the 180 days are no longer called expired when the refusal
+  of conciliation is given, and a late or missing challenge mentions the incapable worker's 240 days (Corte cost. 111/2025).
+- `fattura_avvocato`: `totale_fattura` is the invoice total (fee, CPA and VAT); it repeated `netto_a_pagare`, which was
+  and stays right. `calcolo_eredita`: with siblings only, the whole estate is disposable (art. 536 c.c.), not zero.
+- `scadenze_societarie` flags midweek holidays too, not only Saturdays and Sundays.
 - **`relata_pec_penale` no longer leads to the wrong act.** It spoke of «opposizione, impugnazione», which the defence
   files and does not serve, and sent to a relata under L. 53/1994, which does not cover criminal matters (art. 1). It now
   gives the relata of art. 56-bis and says that an appeal sent by PEC is inadmissible where telematic filing is

@@ -94,7 +94,9 @@
     "prescrizione_diritti",
     "scadenza_processuale",
     "scadenze_impugnazioni",
+    "scadenze_licenziamento",
     "scadenze_multe",
+    "scadenze_societarie",
     "termini_183_190_cpc",
     "termini_deposito_atti_appello",
     "termini_deposito_ctu",
@@ -303,8 +305,6 @@
     "rendimento_btp",
     "risarcimento_inail",
     "ritenuta_acconto",
-    "scadenze_licenziamento",
-    "scadenze_societarie",
     "scorporo_iva",
     "sfratto_morosita",
     "soglie_organo_controllo_srl",
@@ -706,11 +706,15 @@
   "scadenze_impugnazioni": [
    "festivita"
   ],
-  "scadenze_licenziamento": [],
+  "scadenze_licenziamento": [
+   "festivita"
+  ],
   "scadenze_multe": [
    "festivita"
   ],
-  "scadenze_societarie": [],
+  "scadenze_societarie": [
+   "festivita"
+  ],
   "scorporo_iva": [],
   "sfratto_morosita": [],
   "soglie_organo_controllo_srl": [],

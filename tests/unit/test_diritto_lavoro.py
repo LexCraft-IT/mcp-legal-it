@@ -332,7 +332,9 @@ class TestScadenzeLicenziamento:
     def test_calcolo_date(self):
         r = _call("scadenze_licenziamento", data_licenziamento="2025-01-01")
         s = r["scadenze"]
-        assert s["impugnazione_stragiudiziale"]["data"] == "2025-03-02"  # +60
+        # +60 = Sunday 2 March 2025: the prudent date stays, the possible extension is shown
+        assert s["impugnazione_stragiudiziale"]["data"] == "2025-03-02"
+        assert s["impugnazione_stragiudiziale"]["data_se_prorogata_per_festivo"] == "2025-03-03"
         assert s["deposito_ricorso"]["termine_giorni"] == 180
         assert s["post_conciliazione"]["termine_giorni"] == 60
 
@@ -349,11 +351,11 @@ class TestScadenzeLicenziamento:
         r2 = _call("scadenze_licenziamento", data_licenziamento="2025-06-01",
                    data_rifiuto_conciliazione="2025-10-01")
         # Art. 6 co. 2 L. 604/1966: 60 giorni dal rifiuto o dal mancato accordo
-        assert r2["scadenze"]["post_conciliazione"]["data"] == "2025-11-30"
+        assert r2["scadenze"]["post_conciliazione"]["data"] == "2025-11-30"  # a Sunday: kept, with a warning
 
     def test_deposito_decorre_dall_impugnazione_effettiva(self):
         r = _call("scadenze_licenziamento", data_licenziamento="2025-06-01", data_impugnazione="2025-06-10")
-        assert r["scadenze"]["deposito_ricorso"]["data"] == "2025-12-07"
+        assert r["scadenze"]["deposito_ricorso"]["data"] == "2025-12-07"  # a Sunday: kept, with a warning
         assert r["scadenze"]["deposito_ricorso"]["decorre_da"] == "2025-06-10"
         tardiva = _call("scadenze_licenziamento", data_licenziamento="2025-06-01", data_impugnazione="2025-09-01")
         assert any("decadenza" in a for a in tardiva["avvertimenti"])

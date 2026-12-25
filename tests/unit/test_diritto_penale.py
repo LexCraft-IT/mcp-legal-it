@@ -341,7 +341,7 @@ class TestPrescrizioneReato:
         result = _call(
             "prescrizione_reato",
             pena_massima_anni=2.0,
-            data_commissione="2000-01-01",
+            data_commissione="2007-01-01",
             tipo_reato="delitto",
         )
         assert result["prescritto"] is True
@@ -535,8 +535,11 @@ class TestPrescrizioneRegimi:
     def test_recidiva_reiterata_aumento_due_terzi(self):
         r = _call("prescrizione_reato", pena_massima_anni=6.0, data_commissione="2015-01-01",
                   interruzioni_giorni=10, recidiva="reiterata")
-        assert r["aumento_interruzione_anni"] == pytest.approx(4.0, abs=0.01)
-        assert r["termine_totale_anni"] == pytest.approx(10.0, abs=0.01)
+        # Two thirds on the base term too (artt. 157 co. 2, 63 co. 3 and 99 co. 4 c.p.): 6 -> 10,
+        # then two thirds for the interruptions (art. 161 co. 2). Until 3.0.1 the base stayed at 6.
+        assert r["termine_base_anni"] == pytest.approx(10.0, abs=0.01)
+        assert r["aumento_interruzione_anni"] == pytest.approx(6.67, abs=0.01)
+        assert r["termine_totale_anni"] == pytest.approx(16.67, abs=0.01)
 
     def test_recidiva_non_valida(self):
         with pytest.raises(ValueError, match="recidiva"):

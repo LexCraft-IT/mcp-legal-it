@@ -27,7 +27,9 @@ Verifica sospensione (artt. 2941-2942) e interruzione (art. 2943 c.c.): messa in
 Identifica anzitutto il reato (titolo e articolo c.p.): è il presupposto per calcolare il massimo edittale.
 
 Chiama `legal-it:prescrizione_reato`:
-- Termine = massimo edittale (min 6 anni delitto, 4 contravvenzione)
+- Termine = massimo edittale (min 6 anni delitto, 4 contravvenzione), aumentato per le aggravanti ad effetto speciale, cioè oltre un terzo (artt. 157 co. 2 e 63 co. 3 c.p.)
+- Recidiva: chiedi se è contestata o ritenuta quella dell'art. 99 co. 2-4 c.p. e passa `recidiva`: alza sia il termine base sia l'aumento per le interruzioni. Per le altre aggravanti ad effetto speciale passa `aumento_effetto_speciale_pct`
+- Leggi `esito`, non solo la data: con «da verificare» non scrivere PRESCRITTA; riporta `data_prudente`, `avvertenze` e `non_verificato`
 - Sospensione (art. 159 c.p.), interruzione (art. 160 c.p.) e termine massimo con interruzioni (art. 161 c.p.)
 - Riforma Cartabia: improcedibilita in appello/cassazione — per il regime applicabile in base alla data del fatto, vedi «Avvertenze»
 
@@ -36,11 +38,11 @@ Chiama `legal-it:prescrizione_reato`:
 - Data decorrenza: la data del fatto indicata
 - Data odierna: calcola il tempo trascorso
 - Data prescrizione: indica la scadenza esatta
-- Stato: PRESCRITTA / NON PRESCRITTA / IN SCADENZA (ultimi 6 mesi)
+- Stato: PRESCRITTA / NON PRESCRITTA / IN SCADENZA (ultimi 6 mesi) / DA VERIFICARE (se `legal-it:prescrizione_reato` risponde così)
 
 ## Formato output
 
-Stato PRESCRITTA / NON PRESCRITTA / IN SCADENZA con data esatta, presentato in tabella:
+Stato PRESCRITTA / NON PRESCRITTA / IN SCADENZA / DA VERIFICARE con data esatta, presentato in tabella:
 
 ### Verifica Prescrizione — civile o penale
 

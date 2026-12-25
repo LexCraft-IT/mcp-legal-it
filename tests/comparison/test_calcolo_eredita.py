@@ -266,11 +266,11 @@ class TestCalcoloEreditaVsSito:
 
     def test_soli_fratelli_quota_disponibile(self, page):
         """Piano: successione necessaria, nessun legittimario -> disponibile 100.000
-        (i fratelli non sono legittimari: art. 536 c.c.). Il tool restituisce
-        quota_disponibile 0 perche' mescola il piano della successione legittima
-        (art. 570): incoerenza attesa, il confronto con il sito (con testamento) la misura."""
+        (i fratelli non sono legittimari: art. 536 c.c.). Fino alla 3.0.1 il tool dava 0,
+        mescolando il piano della successione legittima (art. 570)."""
         massa = 100000
         res = _tool(massa, fratelli=2)
+        assert res["quota_disponibile"] == massa
         site = _site(page, CON, massa, fratelli=2)
         if site.get("_no_calc"):
             pytest.skip(

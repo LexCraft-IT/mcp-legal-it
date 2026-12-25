@@ -122,7 +122,7 @@ def calcolo_eredita(
                 "valore": round(quota_per_fratello, 2),
                 "nota": "Quota per successione legittima (senza testamento). I fratelli non sono legittimari.",
             })
-        disponibile = 0.0
+        # Siblings are not forced heirs (art. 536 c.c.): the whole estate stays disposable by will
 
     return {
         "massa_ereditaria": massa_ereditaria,
