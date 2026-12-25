@@ -223,15 +223,15 @@ _NEGATO_PRIMA = re.compile(
 )
 #: The page itself says that there is no such agreement: one direct denial settles it, whatever the title.
 #: Only the offer of the agreement counts, not any «non» near its name: real clauses are full of them.
-_STATO = r"(?:disponibil\w*|pront[oa]|offert[oa]|rilasciat[oa]|pubblicat[oa]|predispost[oa]|available|offered|provided|published|ready)"
+_STATO = r"(?:disponibil\w*|pront[oa]|offert[oa]|rilasciat[oa]|pubblicat[oa]|predispost[oa]|available|offered|provided|published|ready)(?!\s+(?:in\s+(?:other|altre)|anche))"
 _SMENTITA_DOPO = re.compile(
     r"^\s*(?::|\(|(?:ex|ai\s+sensi)[^.;!?|]{0,30})?\s*(?:(?:non\s+(?:è|viene|è\s+stat[oa])|(?:is|has|was)\s+not(?:\s+been)?|isn['’]t|hasn['’]t\s+been|non|not)"
     r"\s+(?:(?:ancora|al\s+momento|attualmente|stat[oa]|yet|currently|been)\s+){0,2}" + _STATO + r"|non\s+esiste|does\s+not\s+exist|(?:sarà|verrà|saranno|will\s+be)\s+"
-    r"(?:presto\s+|soon\s+)?" + _STATO + r"|unavailable|coming\s+soon|in\s+arrivo|a\s+breve|in\s+preparazione)\b", re.I
+    r"(?:presto\s+|soon\s+)?" + _STATO + r"|(?:has|have)\s+been\s+withdrawn|è\s+stato\s+ritirato|tbd|unavailable|coming\s+soon|in\s+arrivo|a\s+breve|in\s+preparazione)\b", re.I
 )
 _SMENTITA_PRIMA = re.compile(
     r"\b(?:non\s+(?:offriamo|forniamo|rilasciamo|pubblichiamo|costituisce|sottoscriviamo|stipuliamo|concludiamo|abbiamo|esiste|è|(?:abbiamo|è\s+stato)\s+(?:ancora\s+)?(?:predisposto|pubblicato))|"
-    r"(?:we|they)\s+(?:do\s+not|don['’]t|cannot)\s+(?:provide|offer|publish|have|sign)|(?:we|they)?\s*(?:have|has|offer|offers)\s+no|there\s+is\s+no|"
+    r"(?:we|they)\s+(?:do\s+not|don['’]t|cannot)\s+(?:provide|offer|publish|have|sign)|(?:we|they)\s+(?:have|offer)\s+no|there\s+is\s+no|"
     r"nessun|(?:is|does)\s+not\s+(?:constitute\s+)?)"
     r"\s*(?:an?|the|un|uno|una|il|lo|l['’]|alcun\w*)?\s*$", re.I
 )
@@ -346,6 +346,10 @@ def giudica_html(html: str, url: str = "") -> Giudizio:
     # Anchoring: the document must be ABOUT the designation, not merely contain
     # one. Either it says so in its title/headings, or it is served from a
     # conventional DPA URL.
+    # A document of its own spells out the duties of art. 28(3): one in passing is not enough
+    if len(supporting) < 2:
+        return Giudizio(VERDETTO_NON_TROVATO, [])
+
     if _strong_markers(heading) or (url and _URL_DPA.search(url)):
         return Giudizio(VERDETTO_DEDICATO, marcatori)
 

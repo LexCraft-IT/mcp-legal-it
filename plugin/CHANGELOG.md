@@ -68,14 +68,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   data are unintelligible to whoever has them, which the caller states with the new optional `dati_incomprensibili=True`.
   The notification to the Garante (art. 33) is assessed apart. **Check again any assessment where the measures mentioned
   encryption.**
-- **The privacy documents declare only what a free text says in a recognisable positive way.** A transfer needs a country or
-  «paesi terzi», an automated decision a description of the logic, a DPO a contact. A plain «nessuno» or «n/d» is an empty
-  field, and the answer says so; any other text stays in the document as «[DA VERIFICARE: …]» and the element is not complete.
-  The same for sub-processors in `genera_dpa`, contacts and measures in `genera_notifica_data_breach`, measures in
-  `genera_dpia` (denied or future ones do not lower the risk). `analisi_base_giuridica` does not choose a basis from a denied
-  word and says when the text has a denial. `calcolo_sanzione_gdpr` counts only the mitigating factors of its table
-  (`non_contati` lists the others). `verifica_dpa_fornitore` reads the usual ways of saying that there is no DPA. Words are
-  still words: read the document before using it.
+- **The privacy documents report a free text, they no longer build a statement on it.** DPO, transfers to third countries,
+  automated decisions and sub-processors appear under a neutral heading with the caller's words: «trasferimenti: nessuno» no
+  longer becomes a transfer. A plain «nessuno» or «n/d» is an empty field, and the answer says so. `genera_dpa` authorises only
+  the sub-processors identified by name in the list. `genera_dpia` says that the residual risk assumes measures already adopted;
+  `"adottata": false` in a measure leaves it out. `genera_notifica_data_breach` needs an e-mail or a phone number for the contact.
+  `analisi_base_giuridica` does not choose a basis from a word denied next to it, and says when the text has a denial.
+  `calcolo_sanzione_gdpr` counts only the mitigating factors of its table (`non_contati` lists the others).
+- `verifica_dpa_fornitore`: a page must state at least two duties of art. 28(3) to pass for an agreement of its own, the usual
+  ways of saying that there is none are read, and `avvertenza` says to open and read the document before leaving out the
+  appointment.
 - `decurtazione_punti_patente`: for red light, seat belt, right of way and collision for lack of distance the licence is
   suspended from the second violation in two years, not from the first; short suspension of art. 218-ter, art. 222 for
   serious injuries and the current fine for driving uninsured added.

@@ -201,9 +201,10 @@ class TestGeneraInformativaPrivacy:
         con = _genera_informativa_privacy_impl(
             **base, decisioni_automatizzate="punteggio di affidabilita' calcolato sul pagamento storico"
         )
-        assert "Il Titolare adotta un processo decisionale automatizzato" in con["testo"]
+        # The caller's words under a neutral heading, not a statement built on them
+        assert "Processi decisionali automatizzati" in con["testo"] and "non adotta alcun" not in con["testo"]
         assert "punteggio di affidabilita' calcolato sul pagamento storico" in con["testo"]
-        assert con["avvertenze"] == []
+        assert len(con["avvertenze"]) == 1 and "rileggerlo" in con["avvertenze"][0]
 
     def test_art14_fonte_dati_art14_2_f(self):
         # Art. 14(2)(f) GDPR: the specific source of the data and whether it is publicly
@@ -319,7 +320,7 @@ class TestGeneraInformativaPrivacy:
             periodo_conservazione=_PERIODO,
             trasferimento_extra_ue="Trasferimento verso USA sulla base di SCC",
         )
-        assert "TRASFERIMENTO VERSO PAESI TERZI" in r["testo"]
+        assert "TRASFERIMENTI VERSO PAESI TERZI" in r["testo"]
 
 
 # ---------------------------------------------------------------------------
