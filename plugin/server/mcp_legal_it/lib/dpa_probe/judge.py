@@ -221,13 +221,17 @@ _NEGATO_PRIMA = re.compile(
     r"[^.;:!?|]{0,60}$",
     re.I,
 )
-_OFFERTA = (
-    r"(?:disponibil|offr|offer|forni|pubblic|rilasci|predispost|predisponi|pront|previst|costitui|available|provide|publish|release|ready|constitute)"
-)
-#: The page itself says that there is no such agreement: one such sentence settles it, whatever the title.
-_SMENTITA_PRIMA = re.compile(r"\b(?:non|not|cannot|don['’]t|doesn['’]t)\b[^.;!?|]{0,30}\b" + _OFFERTA + r"\w*[^.;!?|]{0,30}$", re.I)
+#: The page itself says that there is no such agreement: one direct denial settles it, whatever the title.
+#: Only the offer of the agreement counts, not any «non» near its name: real clauses are full of them.
+_STATO = r"(?:disponibil\w*|pront[oa]|offert[oa]|rilasciat[oa]|pubblicat[oa]|predispost[oa]|available|offered|provided|published|ready)"
 _SMENTITA_DOPO = re.compile(
-    r"^[^.;!?|]{0,30}?(?:\b(?:non|not)\b[^.;!?|]{0,30}\b" + _OFFERTA + r"|\bunavailable\b|\bcoming\s+soon\b|\bin\s+arrivo\b)", re.I
+    r"^\s*(?::|(?:ex|ai\s+sensi)[^.;!?|]{0,30})?\s*(?:(?:non\s+(?:è|viene|è\s+stat[oa])|(?:is|has|was)\s+not(?:\s+been)?|isn['’]t|hasn['’]t\s+been|non|not)"
+    r"\s+(?:(?:ancora|al\s+momento|attualmente|stat[oa]|yet|currently|been)\s+){0,2}" + _STATO + r"|unavailable|coming\s+soon|in\s+arrivo)\b", re.I
+)
+_SMENTITA_PRIMA = re.compile(
+    r"\b(?:non\s+(?:offriamo|forniamo|rilasciamo|pubblichiamo|costituisce|è|(?:abbiamo|è\s+stato)\s+(?:ancora\s+)?(?:predisposto|pubblicato))|"
+    r"(?:we|they)\s+(?:do\s+not|don['’]t|cannot)\s+(?:provide|offer|publish|have)|(?:is|does)\s+not\s+(?:constitute\s+)?)"
+    r"\s*(?:an?|the|un|uno|una|il|lo|l['’]|alcun\w*)?\s*$", re.I
 )
 
 

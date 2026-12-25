@@ -236,6 +236,10 @@ def test_child_allowance_from_18_to_21_has_conditions():
     ("L'accordo sul trattamento dei dati non è ancora pronto.", False),
     ("Data Processing Agreement: coming soon", False),
     ("No-code Platform Data Processing Agreement.", True),
+    ("This Data Processing Agreement does not apply to services provided free of charge.", True),
+    ("Il presente accordo sul trattamento dei dati non modifica il contratto di fornitura.", True),
+    ("Per quanto non previsto dal presente accordo sul trattamento dei dati si applica il contratto.", True),
+    ("Ai sensi dell'art. 28 GDPR il Responsabile non comunica i dati salvo quanto previsto dalla legge.", True),
     ("Do Not Sell My Info | Data Processing Addendum applies to art. 28 GDPR.", True),
     ("Non offriamo un Data Processing Agreement né un accordo ai sensi dell'art. 28 GDPR.", False),
 ])
@@ -246,10 +250,27 @@ def test_a_page_that_denies_the_dpa_is_not_a_dpa(frase, trovato):
     assert (giudica_html(html, "https://esempio.it/dpa").verdetto != "non_trovato") is trovato
 
 
+@pytest.mark.parametrize("cookie", [
+    "_fbp (Meta, attivo mai prima del consenso)", "Matomo senza cookie di terze parti", "_ga (IP non anonimizzato)",
+])
+def test_a_real_cookie_described_with_a_denial_stays(cookie):
+    r = _call(privacy_gdpr, "genera_informativa_cookie", titolare="X", cookie_tecnici=["PHPSESSID (non persistente)"],
+              sito_web="x.it", cookie_profilazione=[cookie])
+    assert cookie in str(r["tabella_cookie"]) and "PHPSESSID" in str(r["tabella_cookie"])
+    assert "Non utilizziamo cookie di profilazione" not in str(r) and len(r["avvertenze"]) == 2
+
+
+@pytest.mark.parametrize("voce", ["nessun cookie", "non utilizzati", "nessuno", "nessun cookie di profilazione"])
+def test_a_denied_cookie_is_not_declared(voce):
+    r = _call(privacy_gdpr, "genera_informativa_cookie", titolare="X", cookie_tecnici=["sessione"], sito_web="x.it",
+              cookie_profilazione=[voce])
+    assert len(r["tabella_cookie"]) == 1 and "assenza" in r["avvertenze"][0]
+
+
 def test_a_list_that_holds_only_a_denial_is_empty():
     r = _call(privacy_gdpr, "genera_informativa_cookie", titolare="X", cookie_tecnici=["sessione"], sito_web="x.it",
               cookie_analytics=["nessuno"], cookie_profilazione=["nessuno"])
-    assert "nessuno" not in str(r).lower().replace("nessuno dei", "")
+    assert len(r["tabella_cookie"]) == 1
 
 
 def test_a_denied_sub_processor_is_not_authorised():
@@ -260,6 +281,8 @@ def test_a_denied_sub_processor_is_not_authorised():
                    for k, v in inspect.signature(fn).parameters.items() if v.default is v.empty}
     r = fn(**{**obbligatori, "sub_responsabili": ["nessun sub-responsabile"], "misure_sicurezza": ["nessuna"]})
     assert "nessun sub-responsabile" not in r["testo"] and r["avvertenze"]
+    vero = fn(**{**obbligatori, "sub_responsabili": ["AWS Irlanda (nessun accesso in chiaro)"]})
+    assert "[DA VERIFICARE: AWS Irlanda" in vero["testo"] and vero["tutte_clausole_presenti"] is False
     assert r["tutte_clausole_presenti"] is False and "[DA COMPLETARE: indicare le misure" in r["testo"]
 
 

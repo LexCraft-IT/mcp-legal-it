@@ -44,8 +44,9 @@ _RE_AMBIGUO = re.compile(
     r"\b(?:non|no|nessun\w*|senza|mai|assent\w*|esclus\w*|manca\w*|né|nomina|not|none)\b(?!-)", re.IGNORECASE
 )
 _RE_SOLO_UE = re.compile(
-    r"\b(?:UE|SEE|Unione\s+europea|Europa|Italia|Germania|Francia|Irlanda|Spagna|Paesi\s+Bassi|Olanda|Belgio|Austria|Polonia|Svezia|"
-    r"Finlandia|Danimarca|Portogallo|Grecia|Lussemburgo)\b", re.IGNORECASE)
+    r"\b(?:UE|SEE|Unione\s+europea|Europa|EU|EEA|Italia|Germania|Francia|Irlanda|Spagna|Paesi\s+Bassi|Olanda|Belgio|Austria|Polonia|Svezia|"
+    r"Finlandia|Danimarca|Portogallo|Grecia|Lussemburgo|Romania|Bulgaria|Repubblica\s+Ceca|Cechia|Slovacchia|Slovenia|Croazia|"
+    r"Ungheria|Estonia|Lettonia|Lituania|Malta|Cipro|Norvegia|Islanda|Liechtenstein)\b", re.IGNORECASE)
 _RE_UMANE = re.compile(r"\b(?:uman[aeio]|manual\w*)\b", re.IGNORECASE)
 _RE_RECAPITO = re.compile(r"\S@\S|(?:\d[\s./-]?){6,}")
 
@@ -443,6 +444,13 @@ def genera_informativa_privacy(
 # Tool 2: genera_informativa_cookie
 # ---------------------------------------------------------------------------
 
+_RE_NESSUN_COOKIE = re.compile(
+    r"^\W*(?:nessun[oa]?|non|senza|no)\s+(?:(?:si\s+)?(?:utilizzat|usat|present|previst|installat|utilizzan|usan|sono)\w*\s*)?"
+    r"(?:cookie)?\s*(?:(?:di|analitic\w*|tecnic\w*)?\s*(?:profilazione|marketing|statistic\w*|terze\s+parti)?)?\W*$",
+    re.IGNORECASE,
+)
+
+
 def _genera_informativa_cookie_impl(
     titolare: str,
     cookie_tecnici: list[str],
@@ -450,9 +458,24 @@ def _genera_informativa_cookie_impl(
     cookie_analytics: list[str] | None = None,
     cookie_profilazione: list[str] | None = None,
 ) -> dict:
-    cookie_tecnici = [c for c in cookie_tecnici if _testo_presente(c) and not _ambiguo(c)]
-    cookie_analytics = [c for c in cookie_analytics or [] if _testo_presente(c) and not _ambiguo(c)]
-    cookie_profilazione = [c for c in cookie_profilazione or [] if _testo_presente(c) and not _ambiguo(c)]
+    # Only a plain denial leaves the table, and the answer says so: a real cookie described with a «non»
+    # stays, or the banner would declare that there is none.
+    avvertenze: list[str] = []
+
+    def _cookie(voci: list[str] | None, tipo: str) -> list[str]:
+        tenute = []
+        for voce in voci or []:
+            if not _testo_presente(voce) or _RE_NESSUN_COOKIE.match(voce):
+                avvertenze.append(f"cookie {tipo}: «{voce}» letto come assenza di cookie")
+                continue
+            if _ambiguo(voce):
+                avvertenze.append(f"cookie {tipo}: «{voce}» contiene una negazione; lasciato in tabella, da verificare")
+            tenute.append(voce)
+        return tenute
+
+    cookie_tecnici = _cookie(cookie_tecnici, "tecnici")
+    cookie_analytics = _cookie(cookie_analytics, "analitici")
+    cookie_profilazione = _cookie(cookie_profilazione, "di profilazione")
 
     tabella_cookie = []
 
@@ -614,6 +637,7 @@ e delle Linee Guida del Garante del 10/06/2021.
         # par. 7.2 (listed in `condizioni_equiparazione_analytics`) are all verified by the owner.
         "consenso_richiesto_analytics": ha_analytics,
         "consenso_richiesto_profilazione": ha_profilazione,
+        "avvertenze": avvertenze,
         "riferimento_normativo": "Art. 122 D.Lgs. 196/2003; Linee Guida Garante 10/06/2021 (doc. web 9677876); Art. 6(1)(a) GDPR",
     }
     if ha_analytics:
@@ -1055,6 +1079,12 @@ def genera_informativa_videosorveglianza(
 # Tool 5: genera_dpa
 # ---------------------------------------------------------------------------
 
+_RE_NESSUN_SUB = re.compile(
+    r"^\W*(?:nessun\w*|non|senza|no)\s+(?:(?:sono\s+)?(?:autorizzat|previst|present)\w*\s*)?(?:sub-?\s?responsabil\w*|sub-?processor\w*)?\W*$",
+    re.IGNORECASE,
+)
+
+
 def _genera_dpa_impl(
     titolare: str,
     responsabile: str,
@@ -1067,7 +1097,11 @@ def _genera_dpa_impl(
 ) -> dict:
     sub_responsabili = [x for x in sub_responsabili or [] if _testo_presente(x)]
     sub_da_verificare = [x for x in sub_responsabili if _ambiguo(x)]
-    sub_responsabili = [x for x in sub_responsabili if x not in sub_da_verificare]
+    sub_responsabili = [
+        f"[DA VERIFICARE: {x}]" if x in sub_da_verificare else x
+        for x in sub_responsabili
+        if not _RE_NESSUN_SUB.match(x)
+    ]
     misure_sicurezza = [m for m in misure_sicurezza if _testo_presente(m)]
 
     # Label each clause of art. 28(3) carries in the generated text: the checklist below is
@@ -1237,7 +1271,8 @@ Per il Responsabile: _______________________
     if not misure_sicurezza:
         clausole_obbligatorie_art28["c_misure_sicurezza_art32"] = False
     avvertenze = [
-        f"sub-responsabile «{x}»: il testo contiene una negazione, non è stato autorizzato nell'accordo; verificare"
+        f"sub-responsabile «{x}»: "
+        + ("letto come assenza di sub-responsabili" if _RE_NESSUN_SUB.match(x) else "il testo contiene una negazione, da verificare nell'accordo")
         for x in sub_da_verificare
     ]
     avviso_istruzione_illecita = _marcatore_istruzione_illecita in testo
@@ -1247,7 +1282,8 @@ Per il Responsabile: _______________________
         "clausole_obbligatorie_art28": clausole_obbligatorie_art28,
         # Art. 28(3), second sub-paragraph (immediate notice of an unlawful instruction)
         "avviso_istruzione_illecita_art28_3": avviso_istruzione_illecita,
-        "tutte_clausole_presenti": all(clausole_obbligatorie_art28.values()) and avviso_istruzione_illecita,
+        "tutte_clausole_presenti": all(clausole_obbligatorie_art28.values()) and avviso_istruzione_illecita
+        and "[DA VERIFICARE" not in testo,
         "avvertenze": avvertenze,
         "riferimento_normativo": "Art. 28 Reg. UE 2016/679 (GDPR), parr. 2, 3, 4 e 10",
     }
@@ -2381,7 +2417,7 @@ def _valutazione_data_breach_impl(
 
 _CIFRATURA = re.compile(r"\b(?:cifrat|crittograf|criptat|encrypt)", re.IGNORECASE)
 _CIFRATURA_NEGATA = re.compile(
-    r"\bnon\s+(?:\w+\s+)?(?:cifrat|crittograf|criptat|encrypt|attiv)|"
+    r"\bnon\s+(?:\w+\s+)?(?:cifrat|crittograf|criptat|encrypt|attiv|present)|"
     r"\b(?:nessun\w*|senza|priv[oa]\s+di|assen(?:te|ti|za)|manca\w*|parzial\w*|in\s+parte|in\s+chiaro|da\s+attivare|mai|not|none|"
     r"without|disabled|unencrypted|ransomware)\b|\b(?:disattiv|disabilit|rimoss|previst|debol|insufficient|obsolet)\w*|"
     r"(?<!non\s)(?<!non\sè\s)(?<!non\sè\sstata\s)\b(?:compromess|sottratt|rubat|violat|espost)\w*",
@@ -2730,10 +2766,8 @@ def _genera_notifica_data_breach_impl(
     punto_contatto = _testo_presente(punto_contatto)
     misure_adottate = [m for m in misure_adottate if _testo_presente(m)]
     conseguenze = _testo_presente(conseguenze)
-    contatto_certo = any(
-        testo and ("@" in testo or re.search(r"\d{6}", testo.replace(" ", "")) or not _ambiguo(testo))
-        for testo in (dpo, punto_contatto)
-    )
+    # Art. 33(3)(b) asks for a contact, not for a word: «vacante» is none
+    contatto_certo = _dpo_certo(dpo) or bool(_RE_RECAPITO.search(punto_contatto))
     try:
         dt_scoperta = datetime.fromisoformat(data_scoperta)
     except ValueError:
