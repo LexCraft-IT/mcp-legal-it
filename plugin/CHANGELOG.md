@@ -2547,4 +2547,4 @@ Thanks to Felix85397 for the report and the diagnosis.
 ## Earlier versions
 
 The entries from 1.0.0 to 2.16.1 are in
-[`docs/changelog-plugin-1.0-2.16.md`](https://github.com/LexCraft-IT/mcp-legal-it/blob/main/docs/changelog-plugin-1.0-2.16.md).
+[`docs/CHANGELOG-plugin-1.0-2.16.md`](https://github.com/LexCraft-IT/mcp-legal-it/blob/main/docs/CHANGELOG-plugin-1.0-2.16.md).
