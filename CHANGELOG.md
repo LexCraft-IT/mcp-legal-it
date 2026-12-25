@@ -7,38 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- `fattura_professionista` takes an optional `prestazione_sanitaria`: for psychologists and doctors it says whether the
-  service is exempt from IVA (art. 10 no. 18 DPR 633/1972). Not given, the service is treated as health care and the
-  answer says so.
-
-### Fixed
-Every calculator never tried before was recomputed blind from the law (243 cases), and the drafts were read against the
-law by someone who had not seen the code.
-- **Flat-rate coefficients of seven ATECO codes** follow annex 4 of L. 190/2014: letting of own property was 40%
-  instead of 86%, nurseries 67% instead of 78%, vehicle repair 67% instead of 40%; also 01, 25, 77 and 79.
-- **`fattura_professionista`**: ENPAP is 2% until 31/12/2026 and 4% from 2027 (it was 5%), CIPAG 5% (it was 4%), and doctors charge no ENPAM contribution. Health services carried 22% IVA: they are exempt.
-- **`note_iscrizione_ruolo`** read any unknown rite as an ordinary case: an eviction got the full contributo instead of
-  half. Unknown values are now refused with the list; `sfratto`, `cognizione` and `decreto_ingiuntivo` are understood.
-- **`calcolo_maggior_danno`** says that the FOI comparison is an estimate, not the criterion of Cass. SU 19499/2008.
-- **`sollecito_pagamento`, `cedolare_secca`, `sfratto_morosita`, `interessi_tasso_fisso`, `calcolo_surroga_mutuo`,
-  `adeguamento_canone_locazione`, `quorum_assembleari`, `compenso_occ`, `compenso_mediatore_familiare`,
-  `rivalutazione_tfr`, `spese_trasferta_avvocati`** state the facts the answer rests on and that were not asked.
-- `lettera_adeguamento_canone` writes no letter when the index falls: it announced a lower rent.
-- `risarcimento_inail`: the daily pay of temporary disability is a sixth of the week (artt. 116-117 DPR 1124/1965).
-- `rendimento_bot` and `rendimento_btp` refuse a quote per 100 given as an amount: they answered thousands per cent.
-- `verifica_partita_iva` accepts the IT prefix; `cerca_codice_tributo` matches the words in any order;
-  `danno_parentale` accepts cohabitants; `decodifica_codice_fiscale` says when the century is open or the code invalid.
-- **Court drafts**: `atto_di_precetto` is refused without a sum and asks for the transcription of the title;
-  `procura_alle_liti` excludes the Cassazione; `relata_notifica_pec` does not certify an address taken from a source
-  that is not a public register; `note_trattazione_scritta` flags a term under fifteen days.
-- **Privacy documents** no longer state agreements, durations, suppliers or places nobody gave; the video surveillance
-  notice stops at the monitoring of workers and at private places; `genera_dpia` never drops the text of a risk.
-- **Catalogue of deeds**: 45 types state the terms and requirements whose loss is final (constitution of the opponent,
-  grounds of appeal, registration of attachments, forty-five days for the sale) and no longer say that the old rules on
-  certified copies apply to the cases pending on 28/02/2023.
-
-## [3.0.2] - 2026-12-24
+## [3.0.2] - 2026-12-25
 
 ### Changed
 - **The four TAR / Consiglio di Stato tools are suspended.** Since 24 December 2026 the portal answers 403 to
@@ -61,6 +30,9 @@ law by someone who had not seen the code.
 - The clients of the suspended sources (TAR / Consiglio di Stato, TMview) carry the program's own name instead of a browser's, for when reading resumes.
 
 ### Added
+- `fattura_professionista` takes an optional `prestazione_sanitaria`: for psychologists and doctors it says whether the
+  service is exempt from IVA (art. 10 no. 18 DPR 633/1972). Not given, the service is treated as health care and the
+  answer says so.
 - `relata_notifica_pec` takes an optional `materia="penale"`: the relata of art. 56-bis disp. att. c.p.p., with the
   list of the required items not given and a warning that an appeal is filed, not sent by PEC.
 
@@ -123,6 +95,31 @@ law by someone who had not seen the code.
   and the plugin archive names the script that builds it.
 - **Installation guide and privacy page: the fonts are served from the site.** They came from Google Fonts, which
   received the IP address of every reader.
+
+Every calculator never tried before was recomputed blind from the law (243 cases), and the drafts were read against the
+law by someone who had not seen the code.
+- **Flat-rate coefficients of seven ATECO codes** follow annex 4 of L. 190/2014: letting of own property was 40%
+  instead of 86%, nurseries 67% instead of 78%, vehicle repair 67% instead of 40%; also 01, 25, 77 and 79.
+- **`fattura_professionista`**: ENPAP is 2% until 31/12/2026 and 4% from 2027 (it was 5%), CIPAG 5% (it was 4%), and doctors charge no ENPAM contribution. Health services carried 22% IVA: they are exempt.
+- **`note_iscrizione_ruolo`** read any unknown rite as an ordinary case: an eviction got the full contributo instead of
+  half. Unknown values are now refused with the list; `sfratto`, `cognizione` and `decreto_ingiuntivo` are understood.
+- **`calcolo_maggior_danno`** says that the FOI comparison is an estimate, not the criterion of Cass. SU 19499/2008.
+- **`sollecito_pagamento`, `cedolare_secca`, `sfratto_morosita`, `interessi_tasso_fisso`, `calcolo_surroga_mutuo`,
+  `adeguamento_canone_locazione`, `quorum_assembleari`, `compenso_occ`, `compenso_mediatore_familiare`,
+  `rivalutazione_tfr`, `spese_trasferta_avvocati`** state the facts the answer rests on and that were not asked.
+- `lettera_adeguamento_canone` writes no letter when the index falls: it announced a lower rent.
+- `risarcimento_inail`: the daily pay of temporary disability is a sixth of the week (artt. 116-117 DPR 1124/1965).
+- `rendimento_bot` and `rendimento_btp` refuse a quote per 100 given as an amount: they answered thousands per cent.
+- `verifica_partita_iva` accepts the IT prefix; `cerca_codice_tributo` matches the words in any order;
+  `danno_parentale` accepts cohabitants; `decodifica_codice_fiscale` says when the century is open or the code invalid.
+- **Court drafts**: `atto_di_precetto` is refused without a sum and asks for the transcription of the title;
+  `procura_alle_liti` excludes the Cassazione; `relata_notifica_pec` does not certify an address taken from a source
+  that is not a public register; `note_trattazione_scritta` flags a term under fifteen days.
+- **Privacy documents** no longer state agreements, durations, suppliers or places nobody gave; the video surveillance
+  notice stops at the monitoring of workers and at private places; `genera_dpia` never drops the text of a risk.
+- **Catalogue of deeds**: 45 types state the terms and requirements whose loss is final (constitution of the opponent,
+  grounds of appeal, registration of attachments, forty-five days for the sale) and no longer say that the old rules on
+  certified copies apply to the cases pending on 28/02/2023.
 
 ### Security
 - pypdf 7.2.0 in the plugin's lock (CVE-2026-150312: a crafted PDF could take too much memory). Only the bar
