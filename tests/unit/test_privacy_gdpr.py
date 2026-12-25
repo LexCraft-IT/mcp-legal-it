@@ -1054,7 +1054,11 @@ class TestValutazioneDataBreach:
 
     def test_cifratura_esclude_comunicazione_per_riservatezza(self):
         # Art. 34(3)(a) + EDPB 9/2022 par. 76: encrypted data with the key intact are unintelligible.
-        r = self._caso_sanitario("confidenzialita", ["cifratura AES-256"])
+        # Only the caller can say so: since 3.0.2 the words of a measure never open the exemption.
+        assert self._caso_sanitario("confidenzialita", ["cifratura AES-256"])["comunicazione_interessati"] is True
+        r = _valutazione_data_breach_impl(
+            tipo_violazione="confidenzialita", categorie_dati=["dati sanitari"], n_interessati=100, dati_particolari=True,
+            misure_protezione=["cifratura AES-256"], impatto="alto", dati_incomprensibili=True)
         assert r["comunicazione_interessati"] is False
         assert r["esenzione_art34_3_a"] is True
         assert r["notifica_garante"] is True  # prudential: the tool cannot know the key is intact
@@ -1069,10 +1073,10 @@ class TestValutazioneDataBreach:
         assert any("112" in a for a in r["azioni_consigliate"])
 
     def test_pseudonimizzazione_e_cifratura_insieme_riservatezza(self):
-        # The encryption alone carries the exemption; pseudonymisation next to it changes nothing.
+        # Neither word carries the exemption (it takes dati_incomprensibili=True).
         r = self._caso_sanitario("confidenzialita", ["pseudonimizzazione", "cifratura AES-256"])
-        assert r["comunicazione_interessati"] is False
-        assert r["esenzione_art34_3_a"] is True
+        assert r["comunicazione_interessati"] is True
+        assert r["esenzione_art34_3_a"] is False
 
     def test_soglia_100000_interessati_e_convenzione_del_tool(self):
         # Neither art. 33-34 nor EDPB 9/2022 par. 118 fixes a numeric threshold: the +1 above

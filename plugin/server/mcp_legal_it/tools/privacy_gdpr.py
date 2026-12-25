@@ -2391,6 +2391,12 @@ def _calcolo_sanzione_gdpr_impl(
 ) -> dict:
     fattori_aggravanti = fattori_aggravanti or []
     fattori_attenuanti = fattori_attenuanti or []
+    # A factor whose words say the opposite of the list it is in never moves the estimate
+    fattori_scartati = [f for f in fattori_attenuanti if _FAVOREVOLE_NEGATO.search(f)]
+    fattori_scartati += [f for f in fattori_aggravanti if _SFAVOREVOLE_NEGATO.search(f)]
+    fattori_attenuanti = [f for f in fattori_attenuanti if f not in fattori_scartati]
+    fattori_aggravanti = [f for f in fattori_aggravanti if f not in fattori_scartati]
+
 
     tipi_validi = ("art83_4", "art83_5", "art83_6")
     if tipo_violazione not in tipi_validi:
@@ -2465,12 +2471,6 @@ def _calcolo_sanzione_gdpr_impl(
             "Fatturato non indicato: si applica il massimale fisso e non la rettifica dimensionale "
             "dell'EDPB (par. 65-66), che dipende dal fatturato dell'impresa."
         )
-
-    # A factor whose words say the opposite of the list it is in never moves the estimate
-    fattori_scartati = [f for f in fattori_attenuanti if _FAVOREVOLE_NEGATO.search(f)]
-    fattori_scartati += [f for f in fattori_aggravanti if _SFAVOREVOLE_NEGATO.search(f)]
-    fattori_attenuanti = [f for f in fattori_attenuanti if f not in fattori_scartati]
-    fattori_aggravanti = [f for f in fattori_aggravanti if f not in fattori_scartati]
 
     # Analisi fattori
     fattori_aggravanti_match = []

@@ -25,7 +25,8 @@ def test_suspended_sentence_depends_on_age_up_to_three_years():
     assert pena(24)["sospendibile"] is True
     assert pena(30)["sospendibile"] is None and "70 anni" in pena(30)["nota_sospensione"]
     # three years are for minors, and plea bargaining is excluded before the juvenile court
-    assert pena(31)["sospendibile"] is False
+    r = _call(diritto_penale, "pena_concordata", pena_base_mesi=46.5, attenuanti_generiche=False)  # 31 months
+    assert r["pena_finale_mesi"] == 31 and r["sospendibile"] is False
 
 
 def test_plea_bargain_without_the_reduction_is_not_refused_outright():
@@ -158,3 +159,16 @@ def test_divorce_needs_more_than_the_time():
 def test_child_allowance_from_18_to_21_has_conditions():
     r = _call(dichiarazione_redditi, "assegno_unico", isee=20000, n_figli=1, eta_figli=[20], anno=2026)
     assert "studia" in r["dettaglio_figli"][0]["nota"] and r["condizioni_da_verificare"]
+
+
+@pytest.mark.parametrize("frase,trovato", [
+    ("Questo Data Processing Agreement ex art. 28 GDPR vincola le parti.", True),
+    ("Questo documento non costituisce un accordo sul trattamento dei dati.", False),
+    ("We do not provide a Data Processing Addendum.", False),
+    ("Non offriamo un Data Processing Agreement né un accordo ai sensi dell'art. 28 GDPR.", False),
+])
+def test_a_page_that_denies_the_dpa_is_not_a_dpa(frase, trovato):
+    from mcp_legal_it.lib.dpa_probe.judge import giudica_html
+    titolo = "Data Processing Agreement" if trovato else "Assistenza"
+    html = f"<html><head><title>{titolo}</title></head><body><p>{frase}</p><p>Le istruzioni documentate e i sub-responsabili sono spiegati a parte.</p></body></html>"
+    assert (giudica_html(html, "https://esempio.it/dpa").verdetto != "non_trovato") is trovato

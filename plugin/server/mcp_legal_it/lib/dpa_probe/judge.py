@@ -214,8 +214,19 @@ def _has_notice_heading(heading_parts: list[str]) -> bool:
     return any(_INTESTAZIONE_INFORMATIVA.search(part) for part in heading_parts)
 
 
+#: «Questo documento non costituisce un accordo sul trattamento», «we do not provide a DPA»: a marker
+#: denied in its own clause is no marker. A real DPA names itself many times without a denial.
+_NEGATO = re.compile(
+    r"\b(?:non|né|senza|nessun\w*|not|no|without|cannot|don['’]t|doesn['’]t)\b[^.;:!?]{0,60}$", re.I
+)
+
+
 def _strong_markers(text: str) -> list[str]:
-    return [name for name, rx in _FORTI.items() if rx.search(text)]
+    return [
+        name
+        for name, rx in _FORTI.items()
+        if any(not _NEGATO.search(text[max(0, m.start() - 90): m.start()]) for m in rx.finditer(text))
+    ]
 
 
 def _supporting_markers(text: str) -> list[str]:

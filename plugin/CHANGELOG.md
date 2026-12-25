@@ -64,8 +64,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   conditions from 18 to 21. `test_crisi_impresa`: signals without data were not assessed.
   `obbligo_nomina` and `sospendibile` may now be null instead of false.
 - **`valutazione_data_breach` read «dati non cifrati» as encryption** and excluded the communication to the people
-  concerned. A measure that denies encryption, or says it is partial, no longer opens the exemption. **Check again any
-  assessment where the measures mentioned encryption.**
+  concerned. No wording of a measure excludes it any more, not even «cifratura AES-256»: art. 34(3)(a) GDPR applies only if the
+  data are unintelligible to whoever has them, which the caller states with the new optional `dati_incomprensibili=True`.
+  The notification to the Garante (art. 33) is assessed apart. **Check again any assessment where the measures mentioned
+  encryption.**
+- **A free text no longer counts for the opposite of what it says.** «DPO: non nominato» is not a contact in
+  `genera_notifica_data_breach`; «nessuno» or «non previsto» no longer writes a transfer to third countries, an automated
+  decision or a DPO into the privacy notices; `analisi_base_giuridica` does not choose marketing for «senza marketing»;
+  `calcolo_sanzione_gdpr` leaves out a factor that denies itself (`non_contati`); `verifica_dpa_fornitore` does not take for
+  a DPA a page that says it is not one.
 - `decurtazione_punti_patente`: for red light, seat belt, right of way and collision for lack of distance the licence is
   suspended from the second violation in two years, not from the first; short suspension of art. 218-ter, art. 222 for
   serious injuries and the current fine for driving uninsured added.
