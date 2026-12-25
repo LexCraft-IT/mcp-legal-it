@@ -109,19 +109,24 @@ law by someone who had not seen the code.
 - **`sollecito_pagamento`, `cedolare_secca`, `sfratto_morosita`, `interessi_tasso_fisso`, `calcolo_surroga_mutuo`,
   `adeguamento_canone_locazione`, `quorum_assembleari`, `compenso_occ`, `compenso_mediatore_familiare`,
   `rivalutazione_tfr`, `spese_trasferta_avvocati`** state the facts the answer rests on and that were not asked.
+  The amounts do not change: a payment reminder still carries the commercial rate and the 40 euro, not due by a consumer.
 - `lettera_adeguamento_canone` writes no letter when the index falls: it announced a lower rent.
 - `risarcimento_inail`: the daily pay of temporary disability is a sixth of the week (artt. 116-117 DPR 1124/1965).
 - `rendimento_bot` and `rendimento_btp` refuse a quote per 100 given as an amount: they answered thousands per cent.
 - `verifica_partita_iva` accepts the IT prefix; `cerca_codice_tributo` matches the words in any order;
   `danno_parentale` accepts cohabitants; `decodifica_codice_fiscale` says when the century is open or the code invalid.
-- **Court drafts**: `atto_di_precetto` is refused without a sum and asks for the transcription of the title;
+- **Court drafts**: `atto_di_precetto` is refused without a sum, asks for the transcription of the title and for the act
+  that made a payment order enforceable (art. 654 co. 2 c.p.c.), and no longer says that the opposition to enforcement has
+  no time limit (art. 615 co. 2 c.p.c.). A precetto for delivery or eviction is not supported: with a sum, the draft
+  still only demands payment;
   `procura_alle_liti` excludes the Cassazione; `relata_notifica_pec` does not certify an address taken from a source
   that is not a public register; `note_trattazione_scritta` flags a term under fifteen days.
 - **Privacy documents** no longer state agreements, durations, suppliers or places nobody gave; the video surveillance
   notice stops at the monitoring of workers and at private places; `genera_dpia` never drops the text of a risk.
 - **Catalogue of deeds**: 45 types state the terms and requirements whose loss is final (constitution of the opponent,
   grounds of appeal, registration of attachments, forty-five days for the sale) and no longer say that the old rules on
-  certified copies apply to the cases pending on 28/02/2023.
+  certified copies apply to the cases pending on 28/02/2023. `termine_efficacia_titolo` said that the title loses effect:
+  it is the precetto (art. 481 c.p.c.); `istanza_esecutorieta` added ten days that no rule provides.
 
 ### Security
 - pypdf 7.2.0 in the plugin's lock (CVE-2026-150312: a crafted PDF could take too much memory). Only the bar
