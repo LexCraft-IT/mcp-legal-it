@@ -729,18 +729,26 @@ def pena_concordata(
             "dell'art. 164 c.p. (precedenti condanne, sospensioni già concesse)"
         )
 
-    # Over two years the length of the sentence is not enough: the offence and the recidivism decide. Without the
-    # reduction applied, what counts is the sentence after it (up to a third).
+    # Over two years the length of the sentence is not enough: the offence and the recidivism decide (co. 1-bis).
+    # Without the reduction applied what counts is the sentence after it, and the reduction is «up to» a third.
     pena_ridotta = pena if diminuente_rito else pena * 2 / 3
-    if 24 < pena_ridotta <= 60:
-        if esclusione_comma_1_bis:
-            patteggiamento_possibile = False
-            esito_patteggiamento = "non ammissibile: oltre due anni il patteggiamento è escluso (art. 444 co. 1-bis c.p.p.)"
-            condizioni = []
-        elif esclusione_comma_1_bis is None and patteggiamento_possibile:
-            patteggiamento_possibile = None
-        elif esclusione_comma_1_bis is False and condizioni:
+    if pena_ridotta <= 60:
+        patteggiamento_possibile = True
+        if pena > 24 and esclusione_comma_1_bis is False:
             condizioni.pop(0)  # the line on co. 1-bis, answered by the caller
+        elif pena_ridotta > 24:
+            patteggiamento_possibile = False if esclusione_comma_1_bis else None
+            if esclusione_comma_1_bis:
+                esito_patteggiamento = (
+                    "non ammissibile: oltre due anni il patteggiamento è escluso (art. 444 co. 1-bis c.p.p.)"
+                )
+                condizioni = []
+        elif pena > 24:
+            patteggiamento_possibile = None
+            condizioni.insert(0, (
+                f"Possibile solo se la riduzione, che è FINO A un terzo, porta la pena a non più di due anni (con un terzo "
+                f"pieno: {numero_it(round(pena_ridotta, 2))} mesi)."
+            ))
 
     return {
         "esito_patteggiamento": esito_patteggiamento,

@@ -861,6 +861,8 @@ def cedolare_secca(
     tipo = tipo_contratto.lower()
     if tipo not in ("libero", "concordato", "brevi"):
         return {"errore": "tipo_contratto deve essere 'libero', 'concordato' o 'brevi'"}
+    if unita_individuata is not None and tipo != "brevi":
+        return {"errore": "unita_individuata vale solo con tipo_contratto='brevi'"}
 
     if tipo == "libero":
         aliquota_cedolare = 21.0
@@ -912,8 +914,18 @@ def cedolare_secca(
 
 def _condizioni_cedolare(tipo: str, canone_annuo: float, unita_individuata: bool | None = None) -> dict:
     """What the rate applied depends on and the caller was not asked."""
+    limite = (
+        "Dal 2026 il regime delle locazioni brevi vale solo se nell'anno non vi si destinano più di due appartamenti: oltre, "
+        "l'attività si presume d'impresa e la cedolare non spetta (art. 1 co. 595 L. 178/2020)."
+    )
     if tipo == "brevi" and unita_individuata is not None:
-        return {}
+        return {
+            "condizioni_da_verificare": [
+                *(["Il 21% spetta per una sola unità, da indicare nella dichiarazione dei redditi (art. 4 co. 2 D.L. 50/2017)."]
+                  if unita_individuata else []),
+                limite,
+            ],
+        }
     if tipo == "brevi":
         return {
             "cedolare_unita_individuata": {"aliquota_pct": 21.0, "imposta": round(canone_annuo * 0.21, 2)},
@@ -921,6 +933,7 @@ def _condizioni_cedolare(tipo: str, canone_annuo: float, unita_individuata: bool
                 "Il 26% è ridotto al 21% per i redditi di UNA unità immobiliare, che il contribuente individua "
                 "nella dichiarazione dei redditi (art. 4 co. 2 D.L. 50/2017): chi affitta un solo appartamento "
                 "paga l'importo di `cedolare_unita_individuata`.",
+                limite,
             ],
         }
     if tipo == "concordato":

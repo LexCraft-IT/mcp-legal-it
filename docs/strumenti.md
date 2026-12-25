@@ -315,7 +315,7 @@ _Calcola il maggior danno ex art. 1224 co. 2 c.c.: confronta rivalutazione ISTAT
 - `capitale` (float, obbligatorio) — importo del credito originario in euro.
 - `data_inizio` (str, obbligatorio) — data dell'inadempimento (YYYY-MM-DD).
 - `data_fine` (str, obbligatorio) — data di liquidazione (YYYY-MM-DD).
-- `rendimento_titoli_stato_pct` (float, opzionale) — rendimento medio annuo netto dei titoli di Stato fino a dodici mesi: applica il criterio di Cass. SU 19499/2008. Senza, il risultato è solo una stima ISTAT.
+- `rendimenti_titoli_stato` (dict, opzionale) — rendimento medio annuo netto dei titoli di Stato fino a dodici mesi per ogni anno, es. `{"2023": 3.3}`: applica il criterio di Cass. SU 19499/2008. Senza, il risultato è solo una stima ISTAT.
 
 **Quando usare**: obbligazioni pecuniarie inadempiute da privati; quando l'inflazione supera gli interessi legali il creditore ha diritto alla differenza.
 

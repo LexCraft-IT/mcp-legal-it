@@ -21,6 +21,7 @@ def test_precetto_di_rilascio_ordina_il_rilascio():
                                 termine_titolo="31/03/2027")
     testo = r["testo"]
     assert "di rilasciare" in testo and "appartamento in Roma, via X 1" in testo and "31/03/2027" in testo
+    assert "entro il termine fissato dal titolo esecutivo (31/03/2027)" in testo and "non prima" not in testo
     assert testo.index("di rilasciare") < testo.index("di pagare")
     assert "500,00" in testo and "605" in r["riferimento_normativo"]
 
@@ -77,7 +78,8 @@ def test_ogni_procura_esclude_la_cassazione(tipo):
 @pytest.mark.parametrize("base, diminuente, escluso, atteso", [
     (63, True, None, None), (63, True, False, True), (63, True, True, False),
     (42, True, True, True),       # 18.67 months: co. 1-bis does not matter
-    (45, False, True, True),      # 30 months, 20 after the reduction
+    (45, False, True, None),      # 30 months, 20 with a full third: the reduction is «up to» a third
+    (45, False, False, True), (99, False, False, True), (99, False, None, None),  # 66 months, 44 after the reduction
     (90, False, True, False),     # 60 months, 40 after the reduction
     (200, True, False, False),    # over five years
 ])
@@ -110,12 +112,37 @@ def test_istat_con_cedolare_secca():
     assert not any("cedolare" in v for v in chiusa["da_verificare_prima_dell_invio"])
 
 
-def test_maggior_danno_delle_sezioni_unite():
-    # 2023: legal rate 5%, 365 days from 31/12/2022
-    f, periodo = _f(ti.calcolo_maggior_danno), {"data_inizio": "2022-12-31", "data_fine": "2023-12-31"}
-    r = f(10000, **periodo, rendimento_titoli_stato_pct=6)
-    assert (r["interessi_legali"], r["rendimento_titoli_stato"], r["maggior_danno"]) == (500.0, 600.0, 100.0)
-    assert r["totale_dovuto"] == 10600.0
-    basso = f(10000, **periodo, rendimento_titoli_stato_pct=3)
-    assert basso["maggior_danno"] == 0 and basso["totale_dovuto"] == 10500.0
-    assert "criterio_da_non_usare_in_giudizio" in f(10000, **periodo)
+def test_maggior_danno_delle_sezioni_unite_anno_per_anno():
+    f = _f(ti.calcolo_maggior_danno)
+    biennio = {"data_inizio": "2021-12-31", "data_fine": "2023-12-31"}
+    r = f(10000, **biennio, rendimenti_titoli_stato={"2022": 2.0, "2023": 3.3})  # legal rate 1.25% and 5%
+    assert [a["maggior_danno"] for a in r["per_anno"]] == [75.0, 0]
+    assert (r["interessi_legali"], r["maggior_danno"], r["totale_dovuto"]) == (625.0, 75.0, 10700.0)
+    assert "criterio_da_non_usare_in_giudizio" in f(10000, **biennio)
+
+
+@pytest.mark.parametrize("fine, dati, parola", [
+    ("2023-12-31", {"2022": 2.0}, "2023"), ("2022-12-31", {"2022": 240}, "plausibile"),
+    ("2022-12-31", {"2022": float("nan")}, "plausibile"), ("2099-12-31", {"2022": 2.0}, "Saggio legale"),
+])
+def test_maggior_danno_rifiuta_dati_mancanti_o_non_plausibili(fine, dati, parola):
+    r = _f(ti.calcolo_maggior_danno)(10000, "2021-12-31", fine, rendimenti_titoli_stato=dati)
+    assert parola in r["errore"]
+
+
+def test_argomenti_ignorati_in_silenzio_sono_rifiutati():
+    assert "errore" in _f(ag.sollecito_pagamento)(**SOLLECITO, rapporto="non_commerciale", data_contratto="2024-01-01")
+    assert "errore" in _f(ps.cedolare_secca)(10000, "libero", unita_individuata=True)
+    assert "365" in _f(ag.procura_alle_liti)("A", "B", "C", "Roma", "credito", tipo="cassazione")["errore"]
+
+
+def test_tasso_pattuito_tra_imprese_non_toglie_i_40_euro():
+    f = _f(ag.sollecito_pagamento)
+    assert "40,00" in f(**SOLLECITO, tasso_mora=5, rapporto="commerciale")["testo_lettera"]
+    assert "40,00" not in f(**SOLLECITO, tasso_mora=5, rapporto="commerciale", data_contratto="2012-01-01")["testo_lettera"]
+    assert "40,00" not in f(**SOLLECITO, tasso_mora=5, rapporto="non_commerciale")["testo_lettera"]
+
+
+@pytest.mark.parametrize("unita", [None, True, False])
+def test_affitti_brevi_ricordano_il_limite_di_due_appartamenti(unita):
+    assert any("due appartamenti" in c for c in _f(ps.cedolare_secca)(10000, "brevi", unita_individuata=unita)["condizioni_da_verificare"])
