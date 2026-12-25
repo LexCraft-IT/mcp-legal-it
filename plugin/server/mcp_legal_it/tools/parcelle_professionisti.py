@@ -28,8 +28,9 @@ def _q2(valore) -> float:
 # Due regimi diversi: la rivalsa INPS 4% della gestione separata (professionisti senza cassa,
 # art. 1 co. 212 L. 662/1996) e' parte del compenso e quindi soggetta a ritenuta d'acconto;
 # il contributo integrativo delle casse di categoria (Inarcassa, CIPAG, CNPADC, ENPACL,
-# ENPAP) e' soggetto a IVA ma NON a ritenuta d'acconto. CIPAG: 5% dal 1/1/2015, 4% verso le PA.
+# ENPAP) e' soggetto a IVA ma NON a ritenuta d'acconto. CIPAG: 5%, dal 2021 anche verso le PA (cassageometri.it).
 # ENPAP: 2% fino al 31/12/2026, 4% per le fatture dal 1/1/2027 (enpap.it, letto il 25/12/2026).
+# Inarcassa, CNPADC ed ENPACL: 4% (siti delle casse, letti il 25/12/2026).
 # ENPAM: il medico non addebita al cliente un contributo integrativo.
 _CONTRIBUTO_PREVIDENZIALE = {
     "gestione_separata": {"cassa": "INPS Gestione separata (rivalsa)", "aliquota": 4.0, "ritenuta": True},
@@ -245,7 +246,7 @@ def fattura_professionista(
     a ritenuta); leggi istitutive delle casse per il contributo integrativo (non soggetto a ritenuta).
     Precisione: ESATTO per IVA 22%, ritenuta 20% e rivalsa INPS 4%, con arrotondamento commerciale al
     centesimo (mezzo centesimo per eccesso); INDICATIVO per le aliquote del contributo integrativo delle
-    casse di categoria (geometri 5%, 4% verso le PA; psicologi 2% fino al 31/12/2026 e 4% dal 2027; medici
+    casse di categoria (geometri 5%; psicologi 2% fino al 31/12/2026 e 4% dal 2027; medici
     nessun contributo in fattura; altri 4%), da verificare sul regolamento della cassa, e per il forfettario, dove il
     bollo di 2 euro riaddebitato non entra nella base del contributo (la prassi lo include: da chiarire).
 
@@ -281,7 +282,10 @@ def fattura_professionista(
             "imponibili al 22%: in quel caso passare prestazione_sanitaria=False."
         )
     if tipo == "geometra":
-        da_verificare.append("CIPAG: 5% verso i privati; verso le pubbliche amministrazioni il contributo e' del 4%.")
+        da_verificare.append(
+            "CIPAG: 5% per tutti i committenti; il 4% verso le pubbliche amministrazioni valeva solo per le fatture dal "
+            "1/1/2015 al 31/12/2020."
+        )
     if tipo == "psicologo":
         da_verificare.append(
             "ENPAP: 2% per le fatture emesse fino al 31/12/2026, 4% per quelle emesse dal 1/1/2027 "

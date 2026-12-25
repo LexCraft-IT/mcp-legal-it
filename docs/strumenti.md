@@ -1069,11 +1069,11 @@ _Strumenti per calcolare compensi e fatture di professionisti non avvocati: inge
 ### `fattura_professionista`
 _Calcola l'importo netto a pagare di una fattura professionale con rivalsa INPS, IVA 22% e ritenuta d'acconto._
 
-**Parametri**: `imponibile` (float, obbligatorio) — compenso professionale in €. `tipo` (str, opzionale, default `"ingegnere"`) — categoria: `ingegnere`, `architetto`, `geometra`, `commercialista`, `consulente_lavoro`, `psicologo`, `medico`. `regime` (str, opzionale, default `"ordinario"`) — `"ordinario"` (IVA 22% + ritenuta 20%) o `"forfettario"` (no IVA, no ritenuta, bollo se >€77,47).
+**Parametri**: `imponibile` (float, obbligatorio) — compenso professionale in €. `tipo` (str, opzionale, default `"ingegnere"`) — categoria: `ingegnere`, `architetto`, `geometra`, `commercialista`, `consulente_lavoro`, `psicologo`, `medico`. `regime` (str, opzionale, default `"ordinario"`) — `"ordinario"` (IVA 22% + ritenuta 20%) o `"forfettario"` (no IVA, no ritenuta, bollo se >€77,47). `prestazione_sanitaria` (bool, opzionale) — solo psicologo e medico: `True` se è diagnosi, cura o riabilitazione (esente da IVA), `False` se non lo è; se omesso è trattata come sanitaria e la risposta lo dice.
 
 **Quando usare**: per emettere o controllare una parcella di un professionista non avvocato, verificando rivalsa e ritenuta corrette.
 
-**Esempio**: `fattura_professionista(imponibile=5000, tipo="commercialista", regime="ordinario")` → netto da pagare €5.264 (rivalsa 4%, IVA 22%, ritenuta 20%).
+**Esempio**: `fattura_professionista(imponibile=5000, tipo="commercialista", regime="ordinario")` → netto da pagare €5.344 (contributo 4%, IVA 22%, ritenuta 20%).
 
 ---
 

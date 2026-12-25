@@ -47,10 +47,10 @@ class TestFatturaProfessionista:
         assert r["contributo_previdenziale"] == 0.0
         assert not any("ENPAM" in v["voce"] for v in r["voci"])
 
-    def test_geometra_5_per_cent_and_4_towards_the_public_administration(self):
+    def test_geometra_5_per_cent_for_every_client_since_2021(self):
         r = _call("fattura_professionista", imponibile=1000.0, tipo="geometra")
         assert r["contributo_previdenziale"] == pytest.approx(50.0)
-        assert any("4%" in v for v in r["da_verificare"])
+        assert any("31/12/2020" in v for v in r["da_verificare"])
 
     def test_prestazione_sanitaria_is_ignored_for_the_other_professions(self):
         r = _call("fattura_professionista", imponibile=1000.0, tipo="ingegnere", prestazione_sanitaria=True)
