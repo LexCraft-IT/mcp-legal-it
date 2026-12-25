@@ -5,6 +5,7 @@ procura alle liti, attestazione conformità PCT, relata PEC, note trattazione sc
 
 import hashlib
 import json
+import re
 import unicodedata
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -1341,14 +1342,14 @@ FASCICOLO DI PARTE
 {rg_line}
 
 {parte.upper()}
-(parte attrice/ricorrente)
+([parte attrice / ricorrente / convenuta / resistente: indicare])
 
 rappresentata e difesa dall'Avv. {avvocato}
 
 CONTRO
 
 {controparte.upper()}
-(parte convenuta/resistente)
+([ruolo processuale della controparte: indicare])
 
 OGGETTO: _______________________________________________
 
@@ -1358,14 +1359,14 @@ UDIENZA: _______________________________________________
 
 INDICE DOCUMENTI:
 1. Procura alle liti
-2. Atto introduttivo
+2. [Atto introduttivo / comparsa di risposta]
 3. _______________________________________________
 """
 
     return {
         "testo": testo,
         "tipo_atto": "fascicolo_di_parte",
-        "riferimento_normativo": "Art. 165 c.p.c. — Costituzione dell'attore",
+        "riferimento_normativo": "Artt. 165 (attore), 166 (convenuto) e 319 (giudice di pace) c.p.c. — Costituzione delle parti",
     }
 
 
@@ -1400,12 +1401,15 @@ def procura_alle_liti(
         intestazione = "PROCURA SPECIALE ALLE LITI PER L'APPELLO"
         clausola_tipo = "con ogni più ampio potere per il giudizio di appello avverso la sentenza n. ___ del ___, ivi compreso il potere di conciliare, transigere, incassare, rinunciare agli atti e accettare la rinuncia"
     else:
-        intestazione = "PROCURA ALLE LITI"
-        clausola_tipo = "con ogni più ampio potere in ogni stato e grado del giudizio, ivi compreso il potere di conciliare, transigere, incassare, rinunciare agli atti e accettare la rinuncia, chiamare in causa terzi, proporre domande riconvenzionali e impugnare"
+        # A lawyer may certify the signature only of a special power of attorney (art. 83 co. 3): this one is
+        # special for the proceeding named, and says that it covers every grade (co. 4) except the Cassazione.
+        intestazione = "PROCURA ALLE LITI\n(speciale per il giudizio indicato, estesa a ogni grado: art. 83 co. 3 e 4 c.p.c.)"
+        clausola_tipo = "con ogni più ampio potere in ogni stato e grado del giudizio, escluso il ricorso per cassazione, che richiede una nuova procura speciale successiva alla sentenza impugnata (art. 365 c.p.c.), ivi compreso il potere di conciliare, transigere, incassare, rinunciare agli atti e accettare la rinuncia, chiamare in causa terzi, proporre domande riconvenzionali e impugnare"
 
     testo = f"""{intestazione}
 
 Il/La sottoscritto/a {parte}, nato/a a ___ il ___, C.F. ___, residente in ___,
+[SE LA PARTE È UNA SOCIETÀ O UN ENTE, in luogo dei dati anagrafici: con sede in ___, C.F./P.IVA ___, in persona del legale rappresentante ___ (nome, cognome e carica: art. 75 co. 3 c.p.c.)]
 
 DELEGA
 
@@ -1419,7 +1423,7 @@ Dichiara di essere stato/a informato/a che, ove l'incarico comprenda prestazioni
 
 Prende atto che i dati personali sono trattati dal difensore per l'esecuzione dell'incarico professionale (art. 6 par. 1 lett. b Reg. UE 2016/679) e, per le categorie particolari di dati eventualmente coinvolte, per l'accertamento, l'esercizio o la difesa di un diritto in sede giudiziaria (art. 9 par. 2 lett. f Reg. UE 2016/679), senza necessità di consenso.
 
-Dichiara di aver ricevuto l'informativa ai sensi dell'art. 13 del Reg. UE 2016/679.
+[SOLO SE CONSEGNATA: Dichiara di aver ricevuto l'informativa ai sensi dell'art. 13 del Reg. UE 2016/679.]
 
 Luogo e data _______________
 
@@ -1433,7 +1437,15 @@ Avv. {avvocato}"""
         "testo": testo,
         "tipo_atto": "procura_alle_liti",
         "tipo_procura": tipo,
-        "riferimento_normativo": "Art. 83 c.p.c. — Procura alle liti",
+        "da_verificare": [
+            "NON usare questa bozza per il ricorso per cassazione: serve una procura speciale, rilasciata dopo la "
+            "sentenza e che la indichi, a un avvocato iscritto nell'albo speciale, a pena d'inammissibilità (art. 365 c.p.c.).",
+            "L'avvocato può certificare la firma solo se la procura è in calce, a margine o congiunta a uno degli atti "
+            "dell'art. 83 co. 3 c.p.c.; una procura generale vuole l'atto pubblico o la scrittura privata autenticata (co. 2).",
+            "Nelle materie della mediazione il cliente va informato per iscritto, con documento a parte sottoscritto e "
+            "allegato all'atto introduttivo: senza, il contratto con l'avvocato è annullabile (art. 4 co. 3 D.Lgs. 28/2010).",
+        ],
+        "riferimento_normativo": "Artt. 83 e 365 c.p.c. — Procura alle liti",
     }
 
 
@@ -1461,13 +1473,13 @@ def attestazione_conformita(
                   'copia_informatica' (copia da originale analogico), 'duplicato' (duplicato informatico)
     """
     if modalita == "copia_informatica":
-        tipo_attestazione = "copia informatica di documento analogico"
+        tipo_attestazione = "la copia informatica di documento analogico"
         norma_specifica = "art. 196-novies disp. att. c.p.c. (copia informatica di atto analogico depositata dal difensore)"
     elif modalita == "duplicato":
-        tipo_attestazione = "duplicato informatico"
+        tipo_attestazione = "il duplicato informatico"
         norma_specifica = "art. 196-octies disp. att. c.p.c. (duplicato informatico)"
     else:
-        tipo_attestazione = "copia informatica estratta dal fascicolo informatico"
+        tipo_attestazione = "la copia informatica estratta dal fascicolo informatico"
         norma_specifica = "art. 196-octies disp. att. c.p.c. (copia estratta dal fascicolo informatico)"
 
     testo = f"""ATTESTAZIONE DI CONFORMITA'
@@ -1477,7 +1489,7 @@ Il sottoscritto Avv. {avvocato}, in qualità di difensore di parte nel procedime
 
 ATTESTA
 
-ai sensi dell'{norma_specifica}, che la {tipo_attestazione} del seguente documento:
+ai sensi dell'{norma_specifica}, che {tipo_attestazione} del seguente documento:
 
 {tipo_documento}
 
@@ -1496,6 +1508,17 @@ Avv. {avvocato}
         "testo": testo,
         "tipo_atto": "attestazione_conformita",
         "modalita": modalita,
+        "da_verificare": {
+            "duplicato": ["Il duplicato informatico non ha bisogno di attestazione: ha lo stesso valore del documento da "
+                          "cui è tratto, e l'art. 196-octies disp. att. chiede l'attestazione solo per le copie."],
+            "copia_informatica": ["L'art. 196-novies riguarda gli atti processuali di parte e i provvedimenti del giudice "
+                                  "formati su carta: per un documento qualsiasi (contratto, fattura) questa attestazione "
+                                  "non è il fondamento della conformità."],
+        }.get(modalita, []) + [
+            "L'attestazione di una copia informatica sta nello stesso documento informatico della copia o, in "
+            "alternativa, su un documento separato con le modalità delle specifiche tecniche (art. 196-undecies co. 2-3 "
+            "disp. att. c.p.c.): questa bozza da sola, non collegata alla copia, non basta."
+        ],
         "riferimento_normativo": "Artt. 196-octies, 196-novies e 196-undecies disp. att. c.p.c. (D.Lgs. 149/2022)",
     }
 
@@ -1626,6 +1649,13 @@ Avv. {avvocato or _}
     }
 
 
+_RE_ELENCO_PUBBLICO = re.compile(
+    r"(?:ini-?\s?pec|re\.?g\.?ind\.?e|registro(?: generale)?(?: delle)? imprese|registro(?: delle)? (?:pp\.? ?aa\.?|"
+    r"pubbliche amministrazioni)|i\.?p\.?a\.?|indice(?: delle)? (?:pp\.? ?aa\.?|pubbliche amministrazioni)|inad|anpr)",
+    re.IGNORECASE,
+)
+
+
 @mcp.tool(tags={"redazione", "giudiziario"})
 def relata_notifica_pec(
     avvocato: str,
@@ -1689,6 +1719,22 @@ def relata_notifica_pec(
     parte = parte_assistita or _
     cfp = cf_parte or _
     elenco = elenco_pubblico or "INI-PEC, ReGIndE o Registro Imprese (indicare quello effettivo)"
+    da_verificare = []
+    if elenco_pubblico and not _RE_ELENCO_PUBBLICO.fullmatch(" ".join(elenco_pubblico.split()).rstrip(".")):
+        # A closed list: a website, a letterhead or a contract is not a public register (co. 1 and 1-bis).
+        elenco = f"[NON È UN PUBBLICO ELENCO TRA QUELLI RICONOSCIUTI: {elenco_pubblico.strip()} — verificare prima di notificare]"
+        da_verificare.append(
+            f"«{elenco_pubblico.strip()}» non corrisponde a un pubblico elenco: la notifica PEC vale solo all'indirizzo "
+            "risultante da INI-PEC, ReGIndE, Registro delle imprese, INAD, dal registro PP.AA. del Ministero della "
+            "giustizia o, in mancanza, dall'IPA (artt. 3-bis co. 1 e 1-bis L. 53/1994; art. 16-ter D.L. 179/2012). Un "
+            "indirizzo preso dal sito dell'ente o dalla carta intestata espone alla nullità della notifica."
+        )
+    da_verificare += [
+        "Se si notifica una sentenza per far decorrere il termine breve, il destinatario è il procuratore costituito "
+        "della controparte, non la parte (artt. 285 e 170 c.p.c.).",
+        "Il punto 5 dichiara la natura del documento: se l'atto è una copia, anche estratta dal fascicolo, serve "
+        "l'attestazione di conformità (art. 3-bis co. 2; per la copia di un atto su carta passare atto_analogico=True).",
+    ]
     if atto_analogico:
         attestazione = (
             "5. Che l'atto notificato è copia informatica di un documento formato su supporto analogico e ne attesto "
@@ -1727,7 +1773,7 @@ DICHIARA
 
 1. Che il messaggio di posta elettronica certificata è stato inviato da un indirizzo PEC del sottoscritto risultante da pubblici elenchi, con l'oggetto «notificazione ai sensi della legge n. 53 del 1994»;
 2. Che la presente relazione è redatta su documento informatico separato, sottoscritto con firma digitale e allegato al messaggio;
-3. Che la ricevuta di accettazione e la ricevuta di avvenuta consegna sono conservate agli atti;
+3. Che la ricevuta di accettazione e la ricevuta di avvenuta consegna, una volta generate, saranno conservate e depositate a prova della notificazione;
 4. Che l'atto è allegato al messaggio di posta elettronica certificata;
 {attestazione}
 
@@ -1744,6 +1790,7 @@ Avv. {avvocato}
         "data_invio": data_invio,
         "destinatario": destinatario,
         "pec_destinatario": pec_destinatario,
+        "da_verificare": da_verificare,
         "riferimento_normativo": "L. 53/1994, art. 3-bis co. 3, 5 e 6; art. 147 c.p.c.; art. 196-undecies disp. att. c.p.c.",
     }
 
@@ -1775,6 +1822,9 @@ def indice_documenti(documenti: list[dict]) -> dict:
         totale_pagine += pag
         righe.append(f"Doc. {num:>3}  —  {desc:<60s}  (pagg. {pag})")
 
+    numeri = [str(d.get("numero", 0)) for d in documenti]
+    ripetuti = sorted({n for n in numeri if numeri.count(n) > 1})
+
     intestazione = "INDICE DEI DOCUMENTI ALLEGATI\n" + "=" * 80
     footer = f"\n{'=' * 80}\nTotale documenti: {len(documenti)} — Totale pagine: {totale_pagine}"
 
@@ -1785,6 +1835,7 @@ def indice_documenti(documenti: list[dict]) -> dict:
         "tipo_atto": "indice_documenti",
         "totale_documenti": len(documenti),
         "totale_pagine": totale_pagine,
+        "avvertenza": f"Numero assegnato a più documenti: {', '.join(ripetuti)}. Rinumerare prima del deposito." if ripetuti else None,
         "riferimento_normativo": "Specifiche tecniche PCT — DM 44/2011",
     }
 
@@ -1823,6 +1874,28 @@ def note_trattazione_scritta(
         data_udienza_sostituita: Data dell'udienza sostituita (facoltativa)
     """
     _ = "___"
+    da_verificare = [
+        "L'udienza non si può sostituire se richiede la presenza personale delle parti (interrogatorio libero o formale, "
+        "tentativo di conciliazione): in quel caso ciascuna parte può opporsi entro cinque giorni dalla comunicazione e "
+        "decide il giudice (art. 127-ter co. 1 e 2 c.p.c.).",
+        "Se nessuna delle parti deposita le note nel termine il giudice assegna un nuovo termine o fissa udienza; se "
+        "ancora nessuno deposita o compare, la causa è cancellata dal ruolo e il processo estinto (co. 4).",
+    ]
+    date_note = {}
+    for nome, valore in (("provvedimento", data_provvedimento), ("termine", termine_deposito), ("udienza", data_udienza_sostituita)):
+        try:
+            date_note[nome] = _parse_date(valore) if valore else None
+        except ValueError:
+            date_note[nome] = None
+    if date_note["provvedimento"] and date_note["termine"] and (date_note["termine"] - date_note["provvedimento"]).days < 15:
+        da_verificare.insert(0, (
+            "Il termine indicato è a meno di quindici giorni dal provvedimento: la legge vuole un termine non inferiore a "
+            "quindici giorni, salvo l'abbreviazione per urgenza (art. 127-ter co. 2 c.p.c.). Controllare le date."
+        ))
+    data_provvedimento, termine_deposito, data_udienza_sostituita = (
+        date_note[nome].strftime("%d/%m/%Y") if date_note[nome] else valore
+        for nome, valore in (("provvedimento", data_provvedimento), ("termine", termine_deposito), ("udienza", data_udienza_sostituita))
+    )
     testo = f"""{tribunale.upper()}
 Sezione ___
 
@@ -1865,6 +1938,7 @@ Avv. {avvocato}"""
         "testo": testo,
         "tipo_atto": "note_trattazione_scritta",
         "rg_numero": rg_numero,
+        "da_verificare": da_verificare,
         "riferimento_normativo": "Art. 127-ter c.p.c. — Deposito di note scritte in sostituzione dell'udienza",
     }
 
@@ -1915,8 +1989,8 @@ PREMESSO
 
 — che in data {dt_contratto.strftime('%d/%m/%Y')} è stato stipulato un contratto di locazione avente ad oggetto l'immobile sito in {immobile};
 — che il canone mensile pattuito ammonta ad Euro {numero_it(canone_mensile)};
-— che il/la conduttore/trice {conduttore} si è reso/a moroso/a nel pagamento di n. {mensilita_insolute} mensilità, per un importo complessivo di Euro {numero_it(totale_dovuto)};
-— che, nonostante i solleciti, il/la conduttore/trice non ha provveduto al pagamento;
+— che il/la conduttore/trice {conduttore} si è reso/a moroso/a nel pagamento di n. {mensilita_insolute} mensilità, per un importo complessivo di Euro {numero_it(totale_dovuto)}, relative ai mesi di ___________, scadute il ___________;
+— che il/la conduttore/trice non ha provveduto al pagamento;
 
 INTIMA
 
@@ -1930,8 +2004,8 @@ il/la medesimo/a {conduttore} a comparire avanti al Tribunale di ___, all'udienz
 
 Con espresso avvertimento che:
 1. Se il/la convenuto/a non comparirà o comparendo non si opporrà, il Giudice convaliderà lo sfratto (art. 663 co. 1 c.p.c.);
-2. Il/La convenuto/a potrà evitare la convalida pagando, prima dell'udienza, tutti i canoni scaduti e le spese del procedimento;
-3. Il Giudice potrà concedere al conduttore un termine non superiore a 90 giorni (cd. "termine di grazia") per il pagamento dei canoni scaduti (art. 55 L. 392/1978);
+2. [SOLO LOCAZIONE ABITATIVA] Il/La convenuto/a potrà sanare la morosità, per non più di tre volte in un quadriennio, versando alla prima udienza tutti i canoni scaduti, gli oneri accessori maturati fino a tale data, gli interessi legali e le spese processuali liquidate dal giudice (art. 55 co. 1 L. 392/1978);
+3. [SOLO LOCAZIONE ABITATIVA] In presenza di comprovate condizioni di difficoltà, il Giudice potrà assegnare un termine non superiore a novanta giorni per il pagamento (cd. "termine di grazia", art. 55 co. 2 L. 392/1978);
 4. Sussistendo i presupposti di legge, la parte può presentare istanza per l'ammissione al patrocinio a spese dello Stato (art. 660 co. 3 c.p.c.);
 5. Tra la notificazione e l'udienza debbono intercorrere termini liberi non minori di venti giorni (art. 660 co. 4 c.p.c.).
 
@@ -1940,9 +2014,11 @@ Si chiede inoltre l'ingiunzione di pagamento ai sensi degli artt. 658 co. 1 e 66
 — canoni a scadere fino all'esecuzione dello sfratto;
 — spese e competenze del procedimento.
 
+Ai fini del contributo unificato si dichiara che il valore della controversia è di Euro {numero_it(totale_dovuto)}, pari ai canoni non corrisposti alla data di notifica (artt. 13 co. 3 e 14 co. 2 DPR 115/2002).
+
 Si allegano:
-1. Contratto di locazione
-2. Diffida al pagamento
+1. Contratto di locazione registrato
+2. [Eventuale diffida al pagamento, se inviata]
 3. Procura alle liti
 
 [Luogo], [Data]
@@ -1958,7 +2034,10 @@ Avv. _______________"""
             "Abitazione: la morosità è motivo di risoluzione solo decorsi venti giorni dalla scadenza del canone, o "
             "per oneri accessori oltre due mensilità (art. 5 L. 392/1978): controllare la data di scadenza dell'ultimo "
             "canone.",
-            "Uso diverso dall'abitazione: l'art. 5 non fissa la gravità, che il giudice valuta ex art. 1455 c.c.",
+            "Uso diverso dall'abitazione: l'art. 5 non fissa la gravità, che il giudice valuta ex art. 1455 c.c.; togliere "
+            "gli avvertimenti 2 e 3, che riguardano la sanatoria delle locazioni abitative.",
+            "L'intimazione non si notifica al domicilio eletto (art. 660 co. 1 c.p.c.); se la notifica non è a mani "
+            "proprie serve anche l'avviso con raccomandata (art. 660, ultimo comma).",
         ],
         "riferimento_normativo": "Artt. 658-669 c.p.c. — Artt. 5 e 55 L. 392/1978",
     }
@@ -1990,6 +2069,13 @@ def atto_di_precetto(
         spese: Spese legali e di procedimento in euro (€)
     """
     totale = round(importo_capitale + interessi + spese, 2)
+    if totale <= 0:
+        return {
+            "errore": "Questa bozza intima il pagamento di una somma: con importo zero il precetto sarebbe senza oggetto. "
+                      "Per la consegna di beni o il rilascio di un immobile il precetto intima la consegna o il rilascio, "
+                      "descrive sommariamente i beni e richiama il termine fissato dal titolo (art. 605 c.p.c.); per gli "
+                      "obblighi di fare intima l'adempimento (art. 612 c.p.c.). Lo strumento non genera questi atti.",
+        }
 
     testo = f"""ATTO DI PRECETTO
 (Art. 480 c.p.c.)
@@ -2000,6 +2086,8 @@ PREMESSO
 
 — che è in possesso del seguente titolo esecutivo: {titolo_esecutivo};
 — che il predetto titolo è stato notificato in data ___________ (art. 479 c.p.c.);
+[SE IL TITOLO È UN DECRETO INGIUNTIVO: — che il decreto è esecutivo in forza del provvedimento ___________ del ___________, apposta la formula se prevista (art. 654 co. 2 c.p.c.);]
+[SE IL TITOLO È UNA CAMBIALE, UN ASSEGNO O UNA SCRITTURA PRIVATA AUTENTICATA: TRASCRIZIONE INTEGRALE DEL TITOLO, a pena di nullità (art. 480 co. 2 c.p.c.; art. 63 R.D. 1669/1933; art. 474 co. 2 e 3 c.p.c.): ___________]
 — che il/la debitore/trice non ha ancora provveduto al pagamento delle somme dovute;
 
 INTIMA
@@ -2017,7 +2105,7 @@ oltre interessi dalla data odierna al saldo effettivo, oltre spese del presente 
 
 AVVERTE
 
-il debitore che, in mancanza di pagamento nel termine suindicato, si procederà ad esecuzione forzata; che l'opposizione agli atti esecutivi per vizi del titolo o del precetto va proposta nel termine perentorio di venti giorni dalla notificazione del presente atto (art. 617 c.p.c.), mentre l'opposizione all'esecuzione ex art. 615 c.p.c. non è soggetta a termine; e che, ai sensi dell'art. 480 co. 2 c.p.c., può porre rimedio alla situazione di sovraindebitamento concludendo con i creditori un accordo di composizione della crisi o proponendo un piano del consumatore, con l'ausilio di un organismo di composizione della crisi o di un professionista nominato dal giudice (D.Lgs. 14/2019).
+il debitore che, in mancanza di pagamento nel termine suindicato, si procederà ad esecuzione forzata; che l'opposizione agli atti esecutivi per vizi del titolo o del precetto va proposta nel termine perentorio di venti giorni dalla notificazione del presente atto (art. 617 c.p.c.), mentre l'opposizione all'esecuzione ex art. 615 c.p.c., nell'espropriazione, è inammissibile dopo che è stata disposta la vendita o l'assegnazione, salvi i fatti sopravvenuti e la causa non imputabile (art. 615 co. 2 c.p.c.); e che, ai sensi dell'art. 480 co. 2 c.p.c., può porre rimedio alla situazione di sovraindebitamento concludendo con i creditori un accordo di composizione della crisi o proponendo un piano del consumatore, con l'ausilio di un organismo di composizione della crisi o di un professionista nominato dal giudice (D.Lgs. 14/2019).
 
 Giudice competente per l'esecuzione: ___________________ (art. 480 co. 3 c.p.c.).
 
@@ -2037,6 +2125,12 @@ Avv. _______________
         "interessi": interessi,
         "spese": spese,
         "totale_intimato": totale,
+        "da_verificare_prima_della_notifica": [
+            "Cambiale, assegno e scrittura privata autenticata vanno trascritti per intero nel precetto, a pena di "
+            "nullità (art. 480 co. 2 c.p.c.; art. 63 R.D. 1669/1933): togliere o completare la riga tra parentesi quadre.",
+            "Decreto ingiuntivo: indicare il provvedimento che lo ha reso esecutivo (art. 654 co. 2 c.p.c.).",
+            "Il precetto perde efficacia se l'esecuzione non comincia entro novanta giorni (art. 481 c.p.c.).",
+        ],
         "riferimento_normativo": "Artt. 475, 479 e 480 c.p.c. — forma e contenuto del precetto",
     }
 
@@ -2092,7 +2186,7 @@ il proprio credito come segue, aggiornato alla data odierna:
    ——————————————————————————————————————
    TOTALE:                    Euro {numero_it(totale):>12}
 
-Oltre ulteriori interessi dalla data odierna al saldo effettivo al tasso legale vigente.
+Oltre ulteriori interessi dalla data odierna al saldo effettivo, al tasso stabilito dal titolo esecutivo (___%) o, se il titolo non dispone, al saggio legale.
 
 Si allegano:
 1. Conteggio analitico degli interessi
@@ -2113,6 +2207,12 @@ Avv. _______________"""
         "spese_legali": spese_legali,
         "spese_esecuzione": spese_esecuzione,
         "totale_credito": totale,
+        "da_verificare": [
+            "Espropriazione immobiliare: non oltre trenta giorni prima dell'udienza dell'art. 569 c.p.c. va depositato un "
+            "atto con il residuo credito, gli interessi, il loro criterio di calcolo e le spese, SOTTOSCRITTO PERSONALMENTE "
+            "dal creditore e prima NOTIFICATO al debitore (art. 569 co. 1). Questa bozza, firmata dal difensore, non lo "
+            "sostituisce: senza quell'atto il credito resta quello del pignoramento o dell'intervento, con i soli accessori.",
+        ],
         "riferimento_normativo": "Artt. 510, 553 e 596 c.p.c. — precisazione del credito ai fini dell'assegnazione o distribuzione (atto di prassi)",
     }
 
@@ -2164,7 +2264,7 @@ def dichiarazione_553_cpc(
 
 2. Che la retribuzione netta mensile ammonta a Euro ___________.
 
-3. Che la quota pignorabile ai sensi dell'art. 545 c.p.c. è pari a Euro ___________ (1/5 dello stipendio netto).
+3. Che la quota pignorabile ai sensi dell'art. 545 c.p.c. è pari a Euro ___________ (un quinto dello stipendio netto; quota diversa per crediti alimentari, stabilita dal giudice, o se concorrono più cause).
 
 4. Che il TFR maturato alla data del pignoramento ammonta a Euro ___________.
 
@@ -2190,7 +2290,7 @@ Procedura esecutiva n. {procedura}
 
 ***
 
-Il/La sottoscritto/a, in qualità di legale rappresentante / responsabile dell'ufficio competente di:
+Il/La sottoscritto/a, in proprio / in qualità di legale rappresentante / di procuratore speciale (art. 547 co. 1 c.p.c.) di:
 
 {terzo_pignorato}
 
@@ -2202,7 +2302,7 @@ Il terzo specifica altresì (art. 547 c.p.c.):
 - di quali somme o cose è debitore o si trova in possesso e quando ne deve eseguire il pagamento o la consegna: ___________;
 - i sequestri precedentemente eseguiti presso di sé e le cessioni che gli sono state notificate o che ha accettato: [ ] nessuno  [ ] i seguenti: ___________.
 
-La presente dichiarazione è resa con raccomandata inviata al creditore procedente o trasmessa a mezzo di posta elettronica certificata (PEC) entro dieci giorni dalla notifica del pignoramento (art. 547 co. 1 c.p.c.).
+La presente dichiarazione è resa con raccomandata inviata al creditore procedente o trasmessa a mezzo di posta elettronica certificata (PEC) entro dieci giorni dalla notifica del pignoramento (artt. 543 co. 2 n. 4 e 547 co. 1 c.p.c.).
 
 Ai sensi dell'art. 548 c.p.c., in caso di mancata dichiarazione e di mancata comparizione all'udienza fissata dal giudice, il credito pignorato si considera non contestato nei termini indicati dal creditore procedente.
 
@@ -2298,7 +2398,8 @@ Firma del teste: {_}
 
 GENERALITÀ E RAPPORTI CON LE PARTI (art. 252 co. 1 c.p.c.)
 
-Indicare eventuali rapporti di parentela, affinità, convivenza, lavoro o altri rapporti personali con le parti: {_}
+Indicare eventuali rapporti di parentela, affinità, affiliazione, dipendenza, convivenza, lavoro o altri rapporti personali con le parti: {_}
+Indicare se si ha interesse nella causa: {_}
 
 ***
 
@@ -2324,11 +2425,22 @@ AUTENTICAZIONE DELLE SOTTOSCRIZIONI
 
 Certifico che le sottoscrizioni apposte su ciascuna facciata sono state apposte in mia presenza da persona della cui identità mi sono accertato.
 
-Timbro e firma: {_}"""
+Timbro e firma: {_}
+
+***
+
+Firma, su ogni facciata, della parte che ha chiesto l'assunzione (art. 103-bis co. 1 disp. att. c.p.c.): {_}"""
 
     return {
         "testo": testo,
         "tipo_atto": "testimonianza_scritta",
+        "da_verificare": [
+            "La testimonianza si raccoglie sul modello approvato con decreto del Ministro della giustizia (art. 103-bis "
+            "co. 1 disp. att. c.p.c.; D.M. 17 febbraio 2010): riportare lì i quesiti. Questa bozza ne segue il contenuto "
+            "minimo ma non è il modello ministeriale.",
+            "Serve l'accordo delle parti e il provvedimento del giudice, che fissa il termine per la risposta (art. "
+            "257-bis co. 1 c.p.c.).",
+        ],
         "numero_capitoli": len(capitoli_prova),
         "riferimento_normativo": "Art. 257-bis c.p.c.; art. 103-bis disp. att. c.p.c.; art. 251 c.p.c. (Corte cost. 149/1995)",
     }
