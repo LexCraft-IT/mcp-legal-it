@@ -216,17 +216,26 @@ def _has_notice_heading(heading_parts: list[str]) -> bool:
 
 #: «Questo documento non costituisce un accordo sul trattamento», «we do not provide a DPA»: a marker
 #: denied in its own clause is no marker. A real DPA names itself many times without a denial.
-_NEGATO = re.compile(
-    r"\b(?:non|né|senza|nessun\w*|not|no|without|cannot|don['’]t|doesn['’]t)\b[^.;:!?]{0,60}$", re.I
+_NEGATO_PRIMA = re.compile(
+    r"\b(?:non|né|senza|nessun\w*|without|cannot|no(?!-)|(?:do(?:es)?\s+not|don['’]t|doesn['’]t|not)(?!\s+(?:sell|share)))\b"
+    r"[^.;:!?|]{0,60}$",
+    re.I,
+)
+_NEGATO_DOPO = re.compile(
+    r"^[^.;:!?|]{0,30}\b(?:non|not|isn['’]t|unavailable)\b[^.;:!?|]{0,25}(?:disponibil|offert|fornit|previst|available|offered|provided|\b)",
+    re.I,
 )
 
 
+def _affermato(text: str, inizio: int, fine: int) -> bool:
+    if _NEGATO_PRIMA.search(text[max(0, inizio - 90): inizio]):
+        return False
+    dopo = _NEGATO_DOPO.search(text[fine: fine + 90])
+    return not (dopo and re.search(r"disponibil|offert|fornit|previst|available|offered|provided|unavailable", dopo.group(0), re.I))
+
+
 def _strong_markers(text: str) -> list[str]:
-    return [
-        name
-        for name, rx in _FORTI.items()
-        if any(not _NEGATO.search(text[max(0, m.start() - 90): m.start()]) for m in rx.finditer(text))
-    ]
+    return [name for name, rx in _FORTI.items() if any(_affermato(text, m.start(), m.end()) for m in rx.finditer(text))]
 
 
 def _supporting_markers(text: str) -> list[str]:

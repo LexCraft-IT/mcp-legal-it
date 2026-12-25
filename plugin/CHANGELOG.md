@@ -68,11 +68,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   data are unintelligible to whoever has them, which the caller states with the new optional `dati_incomprensibili=True`.
   The notification to the Garante (art. 33) is assessed apart. **Check again any assessment where the measures mentioned
   encryption.**
-- **A free text no longer counts for the opposite of what it says.** «DPO: non nominato» is not a contact in
-  `genera_notifica_data_breach`; «nessuno» or «non previsto» no longer writes a transfer to third countries, an automated
-  decision or a DPO into the privacy notices; `analisi_base_giuridica` does not choose marketing for «senza marketing»;
-  `calcolo_sanzione_gdpr` leaves out a factor that denies itself (`non_contati`); `verifica_dpa_fornitore` does not take for
-  a DPA a page that says it is not one.
+- **A free text no longer counts for the opposite of what it says.** In the privacy notices a field that only says
+  «nessuno», «non previsto» or «n/d» is empty, and the answer says so; a text with a denial inside («nessun trasferimento
+  salvo Stati Uniti») is neither declared nor dropped: it stays in the document as «[DA VERIFICARE: …]» and the element is
+  not complete. `genera_notifica_data_breach`: «non nominato» is not a contact. `genera_dpa` and `genera_informativa_cookie`:
+  «nessuno» is not a sub-processor or a cookie. `genera_dpia`: a measure not yet adopted does not lower the risk.
+  `analisi_base_giuridica`: «senza marketing» does not choose marketing. `calcolo_sanzione_gdpr`: a mitigating factor that
+  denies itself is not counted (`non_contati`). `verifica_dpa_fornitore`: a page saying that there is no DPA is not one.
 - `decurtazione_punti_patente`: for red light, seat belt, right of way and collision for lack of distance the licence is
   suspended from the second violation in two years, not from the first; short suspension of art. 218-ter, art. 222 for
   serious injuries and the current fine for driving uninsured added.

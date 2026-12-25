@@ -96,6 +96,10 @@ def test_no_wording_of_a_measure_excludes_the_communication(misure):
 def test_only_the_declared_unintelligibility_excludes_it():
     r = _breach(["cifratura AES-256"], dati_incomprensibili=True)
     assert r["comunicazione_interessati"] is False and r["notifica_garante"] is True  # art. 33 stays separate
+    for misura in ("dati non cifrati", "chiave compromessa", "archivio in chiaro"):
+        r = _breach(["cifratura", misura], dati_incomprensibili=True)
+        assert r["comunicazione_interessati"] is True and "contrario" in r["esito_comunicazione"]
+    assert _breach(["cifratura, chiave non compromessa"], dati_incomprensibili=True)["comunicazione_interessati"] is False
     assert _breach([], dati_incomprensibili=True, tipo_violazione="disponibilita")["comunicazione_interessati"] is True
     assert "dati_incomprensibili=True" in " ".join(_breach(["cifratura AES-256"])["azioni_consigliate"])
 
@@ -108,34 +112,66 @@ def test_a_dpo_that_does_not_exist_is_not_a_contact(dpo):
     assert r["elementi_art33_3"]["b_contatti_dpo"] is False and r["tutti_elementi_presenti"] is False
     vero = _call(privacy_gdpr, "genera_notifica_data_breach", titolare="X", dpo="Nora Nonni, dpo@studio.it", **base)
     assert vero["elementi_art33_3"]["b_contatti_dpo"] is True
+    altro = _call(privacy_gdpr, "genera_notifica_data_breach", titolare="X", dpo=dpo,
+                  punto_contatto="DPO non nominato; scrivere a privacy@studio.it",
+                  **{**base, "misure_adottate": ["Non sono state riattivate le credenziali rubate", "nessuna"]})
+    assert altro["elementi_art33_3"]["b_contatti_dpo"] is True and "credenziali rubate" in altro["testo"]
+
+
+def _informativa_r(**kw):
+    base = dict(titolare="X", finalita=["a"], basi_giuridiche=["contratto"], categorie_dati=["b"], destinatari=["c"],
+                periodo_conservazione="1 anno")
+    return _call(privacy_gdpr, "genera_informativa_privacy", **{**base, **kw})
 
 
 def _informativa(**kw):
-    base = dict(titolare="X", finalita=["a"], basi_giuridiche=["contratto"], categorie_dati=["b"], destinatari=["c"],
-                periodo_conservazione="1 anno")
-    return _call(privacy_gdpr, "genera_informativa_privacy", **{**base, **kw})["testo"]
+    return _informativa_r(**kw)["testo"]
 
 
-@pytest.mark.parametrize("valore", ["nessuno", "non previsto", "no", "Non sono previsti trasferimenti", "nessun trasferimento"])
-def test_a_notice_never_declares_what_the_field_denies(valore):
-    assert "PAESI TERZI" not in _informativa(trasferimento_extra_ue=valore)
-    assert "adotta un processo decisionale" not in _informativa(decisioni_automatizzate=valore)
-    assert "ha designato" not in _informativa(dpo=valore)
+DICHIARAZIONI = ("potranno essere trasferiti verso paesi terzi", "Il Titolare adotta un processo", "Il titolare ha designato")
+
+
+@pytest.mark.parametrize("valore", ["nessuno", "non previsto", "no", "n/d", "-", "DPO: non nominato", "in corso di nomina"])
+def test_a_plain_denial_is_an_empty_field_and_the_answer_says_so(valore):
+    r = _informativa_r(trasferimento_extra_ue=valore, decisioni_automatizzate=valore, dpo=valore)
+    assert not any(d in r["testo"] for d in DICHIARAZIONI) and "PAESI TERZI" not in r["testo"]
+    assert sum("letto come campo vuoto" in a for a in r["avvertenze"]) == 3
+
+
+@pytest.mark.parametrize("campo,valore", [
+    ("trasferimento_extra_ue", "Nessun trasferimento salvo Stati Uniti (Google)"),
+    ("trasferimento_extra_ue", "Non previsto, ma il fornitore ha sede in USA"),
+    ("trasferimento_extra_ue", "i dati restano nell'UE"),
+    ("trasferimento_extra_ue", "non vengono trasferiti dati"),
+    ("decisioni_automatizzate", "Nessuna decisione automatizzata salvo lo scoring del credito"),
+    ("decisioni_automatizzate", "il titolare non adotta decisioni automatizzate"),
+    ("dpo", "non abbiamo un DPO"),
+])
+def test_an_ambiguous_text_stays_visible_and_decides_nothing(campo, valore):
+    r = _informativa_r(garanzia_trasferimento="clausole standard", conferimento="facoltativo", **{campo: valore})
+    assert f"{valore}]" in r["testo"] and "[DA VERIFICARE" in r["testo"]
+    assert campo in r["campi_da_completare"] and r["tutti_elementi_presenti"] is False
+    assert not any(d in r["testo"] for d in DICHIARAZIONI)
+    assert campo != "decisioni_automatizzate" or "non adotta alcun processo" not in r["testo"]
 
 
 def test_a_notice_keeps_what_the_field_states():
     assert "PAESI TERZI" in _informativa(trasferimento_extra_ue="Stati Uniti (fornitore cloud)")
-    assert "PAESI TERZI" in _informativa(trasferimento_extra_ue="Non solo UE: anche India")
+    assert "Non solo UE: anche India" in _informativa(trasferimento_extra_ue="Non solo UE: anche India")
+    assert "Il titolare ha designato" in _informativa(dpo="Studio Rossi, no-reply@studio.it")
     assert "adotta un processo decisionale" in _informativa(decisioni_automatizzate="punteggio di credito")
 
 
 @pytest.mark.parametrize("tipo,finalita,vietata", [
     ("gestione clienti", "invio ordini, senza marketing", "B2C_marketing"),
     ("studio", "nessuna ricerca scientifica", "ricerca_scientifica"),
+    ("gestione clienti", "marketing escluso", "B2C_marketing"),
+    ("gestione clienti", "newsletter: no", "B2C_marketing"),
+    ("gestione clienti", "mai per marketing", "B2C_marketing"),
 ])
 def test_a_denied_purpose_does_not_choose_the_legal_basis(tipo, finalita, vietata):
     r = _call(privacy_gdpr, "analisi_base_giuridica", tipo_trattamento=tipo, contesto="B2C", finalita=finalita)
-    assert r["voce_matrice"] != vietata or "Nessuna parola chiave" in r["selezione_voce"]
+    assert r["voce_matrice"] != vietata
 
 
 @pytest.mark.parametrize("lista,voce,conta", [
@@ -144,6 +180,13 @@ def test_a_denied_purpose_does_not_choose_the_legal_basis(tipo, finalita, vietat
     ("fattori_attenuanti", "Assenza di profitto dalla violazione", True),
     ("fattori_aggravanti", "non doloso", False),
     ("fattori_aggravanti", "Mancata cooperazione con il Garante", True),
+    ("fattori_attenuanti", "cooperazione assente", False),
+    ("fattori_attenuanti", "misure correttive non adottate", False),
+    ("fattori_attenuanti", "adottate senza indugio misure correttive", True),
+    ("fattori_attenuanti", "assenza di precedenti", True),
+    ("fattori_aggravanti", "Trattamento senza consenso di dati particolari", True),
+    ("fattori_aggravanti", "non solo negligenza ma dolo", True),
+    ("fattori_aggravanti", "precedenti: nessuno", False),
 ])
 def test_a_factor_that_says_the_opposite_does_not_move_the_fine(lista, voce, conta):
     r = _call(privacy_gdpr, "calcolo_sanzione_gdpr", tipo_violazione="art83_5", fatturato_annuo=1e7, gravita="media",
@@ -165,6 +208,10 @@ def test_child_allowance_from_18_to_21_has_conditions():
     ("Questo Data Processing Agreement ex art. 28 GDPR vincola le parti.", True),
     ("Questo documento non costituisce un accordo sul trattamento dei dati.", False),
     ("We do not provide a Data Processing Addendum.", False),
+    ("The Data Processing Agreement is not available.", False),
+    ("Un accordo sul trattamento dei dati non è al momento disponibile.", False),
+    ("No-code Platform Data Processing Agreement.", True),
+    ("Do Not Sell My Info | Data Processing Addendum applies to art. 28 GDPR.", True),
     ("Non offriamo un Data Processing Agreement né un accordo ai sensi dell'art. 28 GDPR.", False),
 ])
 def test_a_page_that_denies_the_dpa_is_not_a_dpa(frase, trovato):
@@ -172,3 +219,18 @@ def test_a_page_that_denies_the_dpa_is_not_a_dpa(frase, trovato):
     titolo = "Data Processing Agreement" if trovato else "Assistenza"
     html = f"<html><head><title>{titolo}</title></head><body><p>{frase}</p><p>Le istruzioni documentate e i sub-responsabili sono spiegati a parte.</p></body></html>"
     assert (giudica_html(html, "https://esempio.it/dpa").verdetto != "non_trovato") is trovato
+
+
+def test_a_list_that_holds_only_a_denial_is_empty():
+    r = _call(privacy_gdpr, "genera_informativa_cookie", titolare="X", cookie_tecnici=["sessione"], sito_web="x.it",
+              cookie_analytics=["nessuno"], cookie_profilazione=["nessuno"])
+    assert "nessuno" not in str(r).lower().replace("nessuno dei", "")
+
+
+def test_a_measure_not_yet_adopted_does_not_lower_the_risk():
+    base = dict(titolare="X", descrizione="d", finalita="f", necessita_proporzionalita="n",
+                rischi=[{"desc": "accesso", "probabilita": "alta", "gravita": "alta"}])
+    si = _call(privacy_gdpr, "genera_dpia", misure_mitigazione=[{"misura": "cifratura", "efficacia": "alta"}], **base)
+    no = _call(privacy_gdpr, "genera_dpia", misure_mitigazione=[{"misura": "cifratura non ancora adottata", "efficacia": "alta"}], **base)
+    assert si["matrice_rischi"][0]["livello_residuo"] != no["matrice_rischi"][0]["livello_residuo"]
+    assert any("non risulta ancora adottata" in a for a in no["matrice_rischi"][0]["avvisi"])
