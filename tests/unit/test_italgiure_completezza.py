@@ -20,6 +20,9 @@ CHIUSA = " Così deciso in Roma, nella camera di consiglio della Seconda Sezione
     (MOTIVI + "La Corte rigettail ricorso.\n\n2026Così deciso in Roma, nella camera di consiglio", "completo"),
     # a page missing before the closing formula: the end is there, the outcome is not
     (MOTIVI + "avendo il ripristino carattere parziale, essendo\n\nCosì deciso in Roma, il 12/02/2026.", "senza_esito"),
+    (MOTIVI + "impugna l'ordinanza del tribunale ordinario, essendo\n\nCosì deciso in Roma, il 12/02/2026.", "senza_esito"),
+    (MOTIVI + "la somma in favore della Cassa delle ammende\n\nCosì deciso in Roma, il 12/02/2026.", "senza_esito"),
+    (MOTIVI + "P.Q.M. La Corte, pronunciando sul ricorso avverso l'ordinanza in epigrafe,", "senza_esito"),
     # turns of phrase of the reasoning
     (MOTIVI + "Così decidendo, la Corte territoriale si è attenuta al principio. Il ricorrente deduce poi che", "senza_esito"),
     (MOTIVI + "Per tali ragioni, allora, il primo motivo di ricorso deve essere disatteso. Con il secondo mot", "senza_esito"),

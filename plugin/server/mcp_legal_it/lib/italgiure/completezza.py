@@ -2,12 +2,15 @@
 
 The public archive serves many decisions cut: of 523 civil texts kept at home (25 December 2026) 371 are not
 recognised as whole. In 321 the outcome starts and is cut, in its first words or in the part on costs and fees;
-in 50 it cannot be read. The ``ocrdis`` field is no remedy: it is the tail of the same text, cut at the same point.
+in 50 it is not recognised (in a few its
+first words can be read). The ``ocrdis`` field is no remedy: it is the tail of the same text, cut at the same point.
 
 A text is complete only when both its end (closing formula or signature) and a decision before it are recognised.
 A text cut inside the closing formula itself passes: only the date or the signatures are missing. Measured on 537
 decisions read from the court's own PDF: 530 pass; of the other seven, five miss a part, one has an illegible
 signature and one a misprint in its operative part. Cut by 300 characters or more, none of the 530 passes.
+Known limit: when a page is missing BEFORE the closing formula, a verb of decision used in the reasoning («dispone
+che») can still make the text pass (about one in ten of 501 texts tried with the operative part taken out).
 When in doubt the reader is told that the end is missing: a needless warning costs less than an outcome made up.
 """
 
@@ -30,7 +33,7 @@ _VICINO = 120
 #: the source often joins words («Corterigetta ilricorso»).
 _NON_VERBO = r"(?!z|re\b|rsi\b|t[aoie]\b|t[aoie]\W|men|ndo|bil|tor|nt)"
 _ESITO = re.compile(
-    r"(?:r\s?igetta|(?<!in)cassa|dichiara|annulla|rinvia|revoca|solleva|(?<!ri)(?<!sub)ordina|trasferisce)" + _NON_VERBO
+    r"(?:r\s?igetta|(?<!in)cassa(?!\s*(?:delle|di|forense|edile)\b)|dichiara|annulla|rinvia|revoca|solleva|(?<!ri)(?<!sub)ordina(?![nr])|trasferisce)" + _NON_VERBO
     + r"|(?:respinge|accoglie|rimette|corregge|sospende)(?!re\b)|dispone(?!n)|\benuncia" + _NON_VERBO,
     re.IGNORECASE,
 )
@@ -104,7 +107,7 @@ def avviso_incompleto(stato: StatoTesto, pdf: str | None, solo_dispositivo: bool
     ) + "https://www.italgiure.giustizia.it/sncass/)"
     if stato == "assente" and solo_dispositivo:
         titolo, cosa = "Testo incompleto alla fonte", (
-            "c'è solo il dispositivo, manca la motivazione. Riportare le sole parole del dispositivo, senza dedurre i motivi"
+            "c'è solo il dispositivo, manca la motivazione. Riportare le sole parole del dispositivo, senza completarlo né dedurre i motivi"
         )
     elif stato == "assente":
         titolo, cosa = "Testo non disponibile alla fonte", "non indicare contenuto né esito della decisione: qui non ci sono"
