@@ -746,7 +746,8 @@ def pena_concordata(
         elif pena > 24:
             patteggiamento_possibile = None
             condizioni.insert(0, (
-                f"Possibile solo se la riduzione, che è FINO A un terzo, porta la pena a non più di due anni (con un terzo "
+                ("" if esclusione_comma_1_bis else "Se ricorre l'esclusione dell'art. 444 co. 1-bis c.p.p.: ")
+                + f"possibile solo se la riduzione, che è FINO A un terzo, porta la pena a non più di due anni (con un terzo "
                 f"pieno: {numero_it(round(pena_ridotta, 2))} mesi)."
             ))
 

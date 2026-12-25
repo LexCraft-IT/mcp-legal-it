@@ -677,6 +677,16 @@ Distinti saluti,
         calcoli["maggiorazione_punti"] = punti
     risposta = {"testo_lettera": testo, "calcoli": calcoli}
     avvertenza = _avvertenza_mora(tasso_mora, rapporto)
+    if data_contratto is None and forfettario:
+        avvertenza.append(
+            "I 40 euro spettano solo per i contratti conclusi dal 1° gennaio 2013 (art. 3 D.Lgs. 192/2012): la data del "
+            "contratto non è indicata e lo strumento la presume. Se è anteriore, rifare la lettera con data_contratto."
+        )
+    if tasso_mora is not None and rapporto is None:
+        avvertenza.append(
+            "Tra imprese o professionisti, o con una pubblica amministrazione, spettano anche 40 euro forfettari (art. 6 "
+            "D.Lgs. 231/2002), che questa lettera non chiede: per includerli rifarla con rapporto='commerciale'."
+        )
     if avvertenza:
         risposta["da_verificare_prima_dell_invio"] = avvertenza
     return risposta
@@ -709,8 +719,9 @@ def _avvertenza_mora(tasso_mora: float | None, rapporto: str | None) -> list[str
         return [
             "Saggio legale dell'art. 1284 co. 1 c.c.: un tasso più alto spetta solo se pattuito per iscritto (co. 3) e va "
             "indicato in tasso_mora. Gli interessi sono contati dal giorno dopo la scadenza: vale per i crediti liquidi ed "
-            "esigibili (art. 1282 co. 1 c.c.). Per fitti e pigioni, salvo patto contrario, decorrono solo dalla messa in "
-            "mora (art. 1282 co. 2 c.c.): in quel caso rifare il conto da quella data."
+            "esigibili (art. 1282 co. 1 c.c.). Per fitti e pigioni, salvo patto contrario, decorrono dalla costituzione in mora "
+            "(art. 1282 co. 2 c.c.), che è automatica alla scadenza se il canone va pagato al domicilio del creditore (art. "
+            "1219 co. 2 n. 3 c.c.); altrimenti rifare il conto dalla richiesta scritta."
         ]
     if rapporto == "commerciale":
         return []
@@ -2253,8 +2264,8 @@ def _precetto_consegna_rilascio(
     descrizione = (beni or "").strip() or "[DA COMPLETARE: descrizione sommaria dei beni, art. 605 co. 1 c.p.c.]"
     termine = (termine_titolo or "").strip()
     entro = (
-        f"entro il termine fissato dal titolo esecutivo ({termine}) ovvero, se questo è già scaduto o scade prima, entro "
-        "dieci giorni dalla notificazione del presente atto"
+        f"entro il termine fissato dal titolo esecutivo ({termine}) ovvero, se questo è già scaduto o scade prima di "
+        "dieci giorni dalla notificazione del presente atto, entro dieci giorni dalla stessa"
         if termine else "entro il termine di dieci giorni dalla notificazione del presente atto"
     )
     ordine = (

@@ -309,7 +309,7 @@ _Interessi legali con acconti intermedi: ogni pagamento parziale è imputato pri
 ---
 
 ### `calcolo_maggior_danno`
-_Calcola il maggior danno ex art. 1224 co. 2 c.c.: confronta rivalutazione ISTAT e interessi legali, applica il criterio Cass. SU 19499/2008._
+_Calcola il maggior danno ex art. 1224 co. 2 c.c.: con i rendimenti dei titoli di Stato applica il criterio di Cass. SU 19499/2008; senza, dà una stima ISTAT._
 
 **Parametri**:
 - `capitale` (float, obbligatorio) — importo del credito originario in euro.
@@ -317,9 +317,9 @@ _Calcola il maggior danno ex art. 1224 co. 2 c.c.: confronta rivalutazione ISTAT
 - `data_fine` (str, obbligatorio) — data di liquidazione (YYYY-MM-DD).
 - `rendimenti_titoli_stato` (dict, opzionale) — rendimento medio annuo netto dei titoli di Stato fino a dodici mesi per ogni anno, es. `{"2023": 3.3}`: applica il criterio di Cass. SU 19499/2008. Senza, il risultato è solo una stima ISTAT.
 
-**Quando usare**: obbligazioni pecuniarie inadempiute da privati; quando l'inflazione supera gli interessi legali il creditore ha diritto alla differenza.
+**Quando usare**: obbligazioni pecuniarie inadempiute, se la misura degli interessi moratori non era pattuita. Per un atto indicare i rendimenti: la stima ISTAT non è il criterio delle Sezioni Unite.
 
-**Esempio**: `calcolo_maggior_danno(capitale=30000, data_inizio="2015-01-01", data_fine="2025-01-01")` → maggior danno = rivalutazione - interessi legali se positivo; totale dovuto con criterio applicato.
+**Esempio**: `calcolo_maggior_danno(capitale=30000, data_inizio="2015-01-01", data_fine="2025-01-01")` → stima ISTAT, da non usare in giudizio.
 
 ---
 

@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that it does not order a delivery or a release; the reminder at the commercial rate and the rent letter open with a line
   to check and remove. With cedolare secca the rent increase is refused. `patteggiamento_possibile` is null between two
   and five years when the offence and the recidivism are not known. Every `procura_alle_liti` excludes the Cassazione,
-  and an unknown `tipo` is refused. Short lets recall the limit of two flats (art. 1 co. 595 L. 178/2020).
+  and an unknown `tipo` is refused; four types of the catalogue sent one, and the
+  professional engagement is no longer sent to that tool. Short lets recall the limit of two flats (art. 1 co. 595 L. 178/2020).
 
 ## [3.0.2] - 2026-12-25
 

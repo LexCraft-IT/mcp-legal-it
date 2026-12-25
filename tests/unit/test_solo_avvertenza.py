@@ -64,7 +64,9 @@ def test_sollecito_senza_rapporto_porta_l_avviso_nella_lettera():
     r = _f(ag.sollecito_pagamento)(**SOLLECITO)
     assert r["testo_lettera"].startswith("[DA VERIFICARE PRIMA DELL'INVIO")
     c = _f(ag.sollecito_pagamento)(**SOLLECITO, rapporto="commerciale")
-    assert c["testo_lettera"].startswith("Egr.") and "da_verificare_prima_dell_invio" not in c
+    assert c["testo_lettera"].startswith("Egr.") and len(c["da_verificare_prima_dell_invio"]) == 1
+    assert "da_verificare_prima_dell_invio" not in _f(ag.sollecito_pagamento)(
+        **SOLLECITO, rapporto="commerciale", data_contratto="2024-01-01")
     assert c["calcoli"] == r["calcoli"]
     assert "errore" in _f(ag.sollecito_pagamento)(**SOLLECITO, rapporto="privato")
 
@@ -146,3 +148,23 @@ def test_tasso_pattuito_tra_imprese_non_toglie_i_40_euro():
 @pytest.mark.parametrize("unita", [None, True, False])
 def test_affitti_brevi_ricordano_il_limite_di_due_appartamenti(unita):
     assert any("due appartamenti" in c for c in _f(ps.cedolare_secca)(10000, "brevi", unita_individuata=unita)["condizioni_da_verificare"])
+
+
+def test_il_catalogo_manda_alla_procura_solo_tipi_accettati():
+    from mcp_legal_it.tools.modelli_atti import _CATALOGO
+
+    voci = {k: v for k, v in _CATALOGO.items() if isinstance(v, dict) and v.get("routing", {}).get("tool") == "procura_alle_liti"}
+    assert len(voci) == 7 and "procura_incarico_professionale" not in voci
+    for nome, voce in voci.items():
+        r = _f(ag.procura_alle_liti)("A", "B", "C", "Roma", "credito", **voce["routing"]["parametri_fissi"])
+        assert "testo" in r, nome
+
+
+def test_tasso_pattuito_senza_rapporto_dice_dei_40_euro():
+    avvisi = _f(ag.sollecito_pagamento)(**SOLLECITO, tasso_mora=5)["da_verificare_prima_dell_invio"]
+    assert any("40 euro" in a and "rapporto='commerciale'" in a for a in avvisi)
+
+
+def test_la_riduzione_fino_a_un_terzo_conta_solo_se_ricorre_l_esclusione():
+    prima = lambda e: _f(dp.pena_concordata)(45, diminuente_rito=False, esclusione_comma_1_bis=e)["condizioni_da_verificare"][0]
+    assert prima(None).startswith("Se ricorre l'esclusione") and prima(True).startswith("possibile solo se")
