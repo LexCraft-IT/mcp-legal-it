@@ -1,11 +1,13 @@
 """Does the text of a Cassazione decision reach its end?
 
-The public archive serves many decisions cut: on 523 civil texts kept at home (25 December 2026) 377 stop
-before the closing formula, usually a few hundred characters from the end, and 58 of them before the outcome.
-The ``ocrdis`` field is no remedy: it is the tail of the same text, cut at the same point.
+The public archive serves many decisions cut: of 523 civil texts kept at home (25 December 2026) 371 are not
+recognised as whole. In 321 the outcome starts and is cut, in its first words or in the part on costs and fees;
+in 50 it cannot be read. The ``ocrdis`` field is no remedy: it is the tail of the same text, cut at the same point.
 
-A text is complete only when its end is recognised (closing formula or signature). Measured on the 537
-decisions read from the court's own PDF: 532 are recognised as whole, and the five others do stop halfway.
+A text is complete only when both its end (closing formula or signature) and a decision before it are recognised.
+A text cut inside the closing formula itself passes: only the date or the signatures are missing. Measured on 537
+decisions read from the court's own PDF: 530 pass; of the other seven, five miss a part, one has an illegible
+signature and one a misprint in its operative part. Cut by 300 characters or more, none of the 530 passes.
 When in doubt the reader is told that the end is missing: a needless warning costs less than an outcome made up.
 """
 
@@ -16,20 +18,25 @@ from typing import Literal
 
 StatoTesto = Literal["completo", "senza_fine", "senza_esito", "assente"]
 
+#: The heading of the operative part. In small letters it is also a turn of phrase of the reasoning («per questi
+#: motivi il ricorso va accolto»), so there it counts only with a verb of decision right after it.
 _PQM = re.compile(
     r"\bP\s*\.\s*Q\s*\.\s*M|\bP\s?Q\s?M(?![a-z])"
-    r"|\bP\s?[Ee]\s?[Rr]\s+(?:[Qq]\s?[Uu]\s?[Ee]\s?[Ss]\s?[Tt]\s?[IiEe]|[Tt][Aa][Ll][Ii])\s*"
-    r"(?:[Mm]\s?[Oo]\s?[Tt]\s?[Ii]\s?[Vv]\s?[Ii]|[Rr][Aa][Gg][Ii][Oo][Nn][Ii])"
+    r"|\bP\s?E\s?R\s+(?:Q\s?U\s?E\s?S\s?T\s?[IE]|T\s?A\s?L\s?I)\s*(?:M\s?O\s?T\s?I\s?V\s?I|R\s?A\s?G\s?I\s?O\s?N\s?I)"
 )
+_PQM_MINUSCOLO = re.compile(r"\bp\s*\.\s*q\s*\.\s*m|\bper\s+(?:questi|tali)\s+motivi", re.IGNORECASE)
+_VICINO = 120
+#: The verbs that decide, in the present tense: «va rigettato» belongs to the reasoning. No word boundary, because
+#: the source often joins words («Corterigetta ilricorso»).
+_NON_VERBO = r"(?!z|re\b|rsi\b|t[aoie]\b|t[aoie]\W|men|ndo|bil|tor|nt)"
 _ESITO = re.compile(
-    r"rigett|respin|accogli|inammissibil|improcedibil|improseguibil|inefficac|estint|estinzion|cassa\s|annulla"
-    r"|corregge|revoca|enunci|rimett|rinvia|solleva|sospend|competen|cessat|qualific"
-    r"|difetto\s+(?:assoluto\s+)?(?:di\s+)?giurisdizion",
+    r"(?:r\s?igetta|(?<!in)cassa|dichiara|annulla|rinvia|revoca|solleva|(?<!ri)(?<!sub)ordina|trasferisce)" + _NON_VERBO
+    + r"|(?:respinge|accoglie|rimette|corregge|sospende)(?!re\b)|dispone(?!n)|\benuncia" + _NON_VERBO,
     re.IGNORECASE,
 )
 _CHIUSA = re.compile(
-    r"\bC\s?os[iìíÌI][’'`´]?\s*(?:è\s+)?(?:stato\s+)?(?:deciso|decisa|decide|provveduto|deliberato|statuito|disposto)"
-    r"|\bCOS[IÌ][’'`´]?\s+(?:DECISO|PROVVEDUTO|DELIBERATO)"
+    r"C\s?os[iìíÌI][’'`´]?\s*(?:è\s+)?(?:stato\s+)?(?:deciso|decisa|decide\b|provveduto|deliberato|statuito|disposto)"
+    r"|COS[IÌ][’'`´]?\s+(?:DECISO|PROVVEDUTO|DELIBERATO)"
     r"|(?:^|[.;:)]\s*)(?:Deciso|Decisa|DECISO)\s+(?:in|a|il|nella)\b"
     r"|\bDepositat[oa]\s+in\s+[Cc]ancelleria"
 )
@@ -43,15 +50,30 @@ _CODA_CHIUSA, _CODA_FIRMA = 1500, 300
 _DISPOSITIVO_MAX = 6000
 
 
+def _dispositivo(t: str) -> str:
+    """What follows the last heading of an operative part near the end; '' without one."""
+    inizi = [m.end() for m in _PQM.finditer(t)]
+    inizi += [m.end() for m in _PQM_MINUSCOLO.finditer(t) if _ESITO.search(t, m.end(), m.end() + _VICINO)]
+    if not inizi or len(t) - max(inizi) > _DISPOSITIVO_MAX:
+        return ""
+    return t[max(inizi):]
+
+
 def stato_testo(testo: str | None) -> StatoTesto:
     """``completo``; ``senza_fine``: the outcome starts but its end is cut; ``senza_esito``: no outcome; ``assente``."""
     t = (testo or "").rstrip()
     if not t:
         return "assente"
-    pqm = [m.end() for m in _PQM.finditer(t)]
-    coda = t[pqm[-1]:] if pqm else ""
-    esito = bool(coda) and len(coda) <= _DISPOSITIVO_MAX and bool(_ESITO.search(coda))
-    if _CHIUSA.search(t[-_CODA_CHIUSA:]) or (esito and _FIRMA.search(coda[-_CODA_FIRMA:])):
+    coda = _dispositivo(t)
+    esito = bool(_ESITO.search(coda))
+    chiusa = None
+    for chiusa in _CHIUSA.finditer(t, max(0, len(t) - _CODA_CHIUSA)):
+        pass
+    if chiusa is not None:
+        # A closing formula proves the end, not the outcome: a page can be missing before it.
+        prima = t[max(0, chiusa.start() - _CODA_CHIUSA):chiusa.start()]
+        return "completo" if esito or _ESITO.search(prima) else "senza_esito"
+    if esito and _FIRMA.search(coda[-_CODA_FIRMA:]):
         return "completo"
     return "senza_fine" if esito else "senza_esito"
 
@@ -67,31 +89,33 @@ def url_pdf(filename: str, kind: str, numero: str, anno: str) -> str | None:
         return None
     for lettera, valore in (("n", numero), ("a", anno)):
         nel_nome = re.search(rf"@{lettera}([0-9]+)(?=@|\.)", filename)
-        if nel_nome and (not str(valore).isdecimal() or int(nel_nome.group(1)) != int(valore)):
+        if not nel_nome or not str(valore).isdecimal() or int(nel_nome.group(1)) != int(valore):
             return None
     return f"{_ATTACH}?verbo=attach&db={kind}&id={filename[:-4]}.clean.pdf"
 
 
-def avviso_incompleto(stato: StatoTesto, pdf: str | None) -> str | None:
+def avviso_incompleto(stato: StatoTesto, pdf: str | None, solo_dispositivo: bool = False) -> str | None:
     """The warning, for the lawyer and for the model, that opens and closes an incomplete text."""
     if stato == "completo":
         return None
     dove = (
-        f"apri il PDF ufficiale: {pdf} (se non si apre, cerca la decisione su " if pdf
-        else "apri il PDF ufficiale (cerca la decisione su "
+        f"PDF ufficiale: {pdf} (se non si apre, cercare la decisione su " if pdf
+        else "PDF ufficiale: da cercare nell'archivio della Corte ("
     ) + "https://www.italgiure.giustizia.it/sncass/)"
-    if stato == "assente":
-        return (
-            f"**Testo non disponibile alla fonte**: {dove}. Non indicare contenuto né esito della decisione: qui non ci sono."
+    if stato == "assente" and solo_dispositivo:
+        titolo, cosa = "Testo incompleto alla fonte", (
+            "c'è solo il dispositivo, manca la motivazione. Riportare le sole parole del dispositivo, senza dedurre i motivi"
         )
-    if stato == "senza_esito":
-        cosa = (
-            "manca la fine e l'esito non risulta dal testo ricevuto. NON dedurre l'esito (rigetto, accoglimento, cassazione, "
-            "spese) dalla motivazione: dillo all'utente"
+    elif stato == "assente":
+        titolo, cosa = "Testo non disponibile alla fonte", "non indicare contenuto né esito della decisione: qui non ci sono"
+    elif stato == "senza_esito":
+        titolo, cosa = "Testo incompleto alla fonte", (
+            "manca la fine o una parte del testo, e l'esito non risulta con certezza. NON dedurre l'esito (rigetto, "
+            "accoglimento, cassazione, spese) dalla motivazione"
         )
     else:
-        cosa = (
-            "manca la fine. Il dispositivo comincia ma è tagliato: riporta solo le parole che si leggono e NON completarlo né "
-            "dedurre il resto (rinvio, spese, altre statuizioni): dillo all'utente"
+        titolo, cosa = "Testo incompleto alla fonte", (
+            "manca la fine. Il dispositivo comincia ma è tagliato: riportare solo le parole che si leggono, NON completarlo e "
+            "NON dedurre il resto (rinvio, spese, altre statuizioni)"
         )
-    return f"**Testo incompleto alla fonte**: {cosa}; {dove}."
+    return f"**{titolo}**: {cosa}. Avvisare l'utente e dargli il collegamento. {dove}"

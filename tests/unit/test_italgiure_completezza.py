@@ -16,6 +16,14 @@ CHIUSA = " Così deciso in Roma, nella camera di consiglio della Seconda Sezione
     (MOTIVI + "P.Q.MLa Corte rigetta il ricorso.Così deciso in Roma il 22 maggio 2026Il PresidentePag. 19 di 19", "completo"),
     (MOTIVI + "PER QUESTI MOTIVI Annulla la sentenza impugnata con rinvio. Così è deciso, 12/03/2024", "completo"),
     (MOTIVI + "P. Q. M. Dichiara inammissibile il ricorso. Roma, 5 maggio 2024", "completo"),
+    (MOTIVI + "p.q.m. rigetta il ricorso. Così deciso in Roma, il 3 marzo 2024. Il Presidente", "completo"),
+    (MOTIVI + "La Corte rigettail ricorso.\n\n2026Così deciso in Roma, nella camera di consiglio", "completo"),
+    # a page missing before the closing formula: the end is there, the outcome is not
+    (MOTIVI + "avendo il ripristino carattere parziale, essendo\n\nCosì deciso in Roma, il 12/02/2026.", "senza_esito"),
+    # turns of phrase of the reasoning
+    (MOTIVI + "Così decidendo, la Corte territoriale si è attenuta al principio. Il ricorrente deduce poi che", "senza_esito"),
+    (MOTIVI + "Per tali ragioni, allora, il primo motivo di ricorso deve essere disatteso. Con il secondo mot", "senza_esito"),
+    (MOTIVI + "Per questi motivi il ricorso va accolto e la sentenza impugnata va cass", "senza_esito"),
     # cut inside the outcome, or in the formula on the court fee
     (MOTIVI + "P.Q.M. accoglie il ricorso, cassa la sentenza impugnata e rinvia alla Corte d'appello di Roma, in div", "senza_fine"),
     (MOTIVI + "P.Q.M. La Corte rigetta il ricorso. Dà atto dei presupposti per il versamento, pari a quello, ove dov", "senza_fine"),
@@ -40,6 +48,7 @@ def test_url_del_pdf_solo_se_il_nome_e_di_questa_decisione():
     assert url.endswith("db=snciv&id=./20251107/snciv@s20@a2025@n29482@tO.clean.pdf")
     assert url_pdf(NOME, "snciv", "29483", "2025") is None and url_pdf(NOME, "snciv", "29482", "2024") is None
     assert url_pdf(NOME, "snpen", "29482", "2025") is None
+    assert url_pdf("./20251107/snciv@s20@a2025@tO.pdf", "snciv", "29482", "2025") is None  # no number: not proved ours
     assert url_pdf("../../etc/passwd.pdf", "snciv", "1", "2025") is None and url_pdf("", "snciv", "1", "2025") is None
     assert build_lookup_params(1, 2025)["fl"].endswith(",filename")
 
@@ -82,8 +91,9 @@ def test_senza_testo_e_senza_nome_del_pdf():
 
 
 def test_la_scheda_dei_risultati_non_da_per_intero_un_dispositivo_tagliato():
-    assert "incompleto alla fonte" in format_summary(_doc("x", TAGLIO))
-    assert "incompleto" not in format_summary(_doc("x", "P.Q.M. Rigetta il ricorso. Così deciso in Roma il 3 marzo 2026."))
+    lungo = "P.Q.M. La Corte rigetta il ricorso e condanna il ricorrente alle spese, " + "che liquida in euro mille, " * 9
+    assert all("tagliato alla fonte" in format_summary(_doc("x", d)) for d in (TAGLIO, lungo))
+    assert "tagliato" not in format_summary(_doc("x", "P.Q.M. Rigetta il ricorso. Così deciso in Roma il 3 marzo 2026."))
 
 
 @pytest.mark.parametrize("fine, atteso", [(TAGLIO, True), ("P.Q.M. La Corte rigetta il ricorso e cond", False)])
@@ -99,3 +109,8 @@ def test_la_libreria_da_l_avviso(monkeypatch, fine, atteso):
     avviso = next(a for a in d.avvisi if a.tipo == "testo_incompleto")
     assert avviso.dettagli["manca_esito"] is atteso and avviso.dettagli["url_pdf"].endswith(".clean.pdf")
     assert d.testo_grezzo.testo.endswith(fine)
+
+
+def test_solo_il_dispositivo_senza_motivazione():
+    r = format_full_text(_doc("", "P.Q.M. Rigetta il ricorso. Così deciso in Roma il 3 marzo 2026."))
+    assert r.count("c'è solo il dispositivo, manca la motivazione") == 2 and "né esito" not in r and "(tagliato" not in r

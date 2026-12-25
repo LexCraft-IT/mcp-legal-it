@@ -839,8 +839,8 @@ def format_summary(
         disp = ocrdis[:200].strip()
         if len(ocrdis) > 200:
             disp += "…"
-        elif stato_testo(ocrdis) != "completo":
-            disp += " [incompleto alla fonte: non dedurne l'esito]"
+        if stato_testo(ocrdis) != "completo":
+            disp += " [tagliato alla fonte: non completarlo]"
         lines.append(f"**Dispositivo**: {disp}")
 
     return "\n".join(lines)
@@ -873,7 +873,7 @@ def format_full_text(doc: dict, da_carattere: int = 1) -> str:
         lines.append(f"**Presidente**: {presidente}")
     lines.append("")
     # Said first and last: a long answer is often read, or summarised, from one end only.
-    avviso = avviso_incompleto(stato_testo(ocr), url_decisione(doc))
+    avviso = avviso_incompleto(stato_testo(ocr), url_decisione(doc), solo_dispositivo=bool(ocrdis))
     if avviso:
         lines.append(f"> {avviso}\n")
 
@@ -910,7 +910,7 @@ def format_full_text(doc: dict, da_carattere: int = 1) -> str:
             lines.append(ocr)
 
     if ocrdis:
-        lines.append("\n## Dispositivo (tagliato alla fonte)" if avviso else "\n## Dispositivo")
+        lines.append("\n## Dispositivo (tagliato alla fonte)" if stato_testo(ocrdis) != "completo" else "\n## Dispositivo")
         lines.append(ocrdis)
     elif ocr and not avviso:
         lines.append(
