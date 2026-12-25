@@ -628,7 +628,9 @@ def pena_concordata(
 
     Calcola la pena finale applicando -1/3 per attenuanti generiche (art. 62-bis c.p.) e
     -1/3 per la diminuente di rito del patteggiamento (art. 444 c.p.p.).
-    Il patteggiamento è ammissibile se la pena finale è ≤ 5 anni (60 mesi).
+    Il patteggiamento è ammissibile se la pena finale è ≤ 5 anni (60 mesi). `patteggiamento_possibile`
+    e `sospendibile` guardano solo alla misura della pena: `esito_patteggiamento`, `nota_sospensione` e
+    `condizioni_da_verificare` dicono che cosa il tool non sa (reato, recidiva, età, precedenti).
     Per calcolare la pena base con aggravanti/attenuanti specifiche usare aumenti_riduzioni_pena.
     Vigenza: Art. 444 c.p.p. — Art. 62-bis c.p.
     Precisione: INDICATIVO (le riduzioni sono soggette a valutazione discrezionale del giudice).
@@ -668,9 +670,42 @@ def pena_concordata(
 
     # Patteggiamento limits
     patteggiamento_possibile = pena <= 60  # 5 years max
-    sospendibile = pena <= 24  # 2 years for conditional suspension
+    # Art. 163 c.p.: two years; two and a half for ages 18-20 and from 70; three for minors
+    sospendibile = True if pena <= 24 else None if pena <= 36 else False
+
+    condizioni = []
+    if not patteggiamento_possibile:
+        esito_patteggiamento = "non ammissibile: la pena detentiva supera cinque anni (art. 444 co. 1 c.p.p.)"
+    else:
+        esito_patteggiamento = "da verificare: la misura della pena lo consente"
+        if pena > 24:
+            condizioni.append(
+                "Pena oltre due anni: patteggiamento escluso per i delitti elencati dall'art. 444 co. 1-bis c.p.p. (es. art. 51 "
+                "co. 3-bis e 3-quater c.p.p., violenza sessuale) e per delinquenti abituali, professionali, per tendenza o "
+                "recidivi ex art. 99 co. 4 c.p."
+            )
+        condizioni.append(
+            "Per i delitti contro la pubblica amministrazione dell'art. 444 co. 1-ter c.p.p. serve la restituzione integrale "
+            "del prezzo o del profitto."
+        )
+        condizioni.append("Servono il consenso delle parti e la valutazione di congruità del giudice (art. 444 co. 2 c.p.p.).")
+    if sospendibile is False:
+        nota_sospensione = "Pena > 3 anni: sospensione condizionale non applicabile (art. 163 c.p.)"
+    elif sospendibile is None:
+        nota_sospensione = (
+            "Pena > 2 anni: sospensione condizionale possibile solo per il minorenne al momento del fatto (fino a 3 anni)"
+            + (" o per chi aveva tra 18 e 21 anni o ha compiuto 70 anni (fino a 2 anni e 6 mesi)" if pena <= 30 else "")
+            + " (art. 163 c.p.)"
+        )
+    else:
+        nota_sospensione = (
+            "Pena ≤ 2 anni: la misura della pena consente la sospensione condizionale; la decide il giudice, con i limiti "
+            "dell'art. 164 c.p. (precedenti condanne, sospensioni già concesse)"
+        )
 
     return {
+        "esito_patteggiamento": esito_patteggiamento,
+        "condizioni_da_verificare": condizioni,
         "pena_base_mesi": pena_base_mesi,
         "pena_finale_mesi": pena,
         "pena_finale_formato": f"{anni} anni e {mesi_residui} mesi" if anni else f"{mesi_residui} mesi",
@@ -678,7 +713,7 @@ def pena_concordata(
         "diminuente_rito": diminuente_rito,
         "patteggiamento_possibile": patteggiamento_possibile,
         "sospendibile": sospendibile,
-        "nota_sospensione": "Pena ≤ 2 anni: sospensione condizionale possibile" if sospendibile else "Pena > 2 anni: sospensione condizionale non applicabile",
+        "nota_sospensione": nota_sospensione,
         "dettaglio": dettaglio,
         "riferimento_normativo": "Art. 444 c.p.p. — Art. 62-bis c.p.",
     }

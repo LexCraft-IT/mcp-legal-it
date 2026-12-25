@@ -287,6 +287,9 @@ def test_crisi_impresa(
             "Nessun segnale di crisi rilevato sui dati forniti. Continuare il monitoraggio periodico "
             "ai sensi dell'art. 3 co. 3 CCII."
         )
+        raccomandazione += (
+            " I segnali per cui non è stato fornito nessun dato non sono stati valutati: l'assenza di avvisi non li esclude."
+        )
         if non_determinabili:
             raccomandazione += " Alcuni segnali non sono determinabili per dati mancanti (vedi segnali_non_determinabili)."
 
@@ -575,8 +578,21 @@ def concordato_preventivo(
         )
     )
 
+    condizioni = []
+    if ammissibile:
+        if tipo == "liquidatorio":
+            condizioni.append("Apporto di risorse esterne che incrementi di almeno il 10% l'attivo disponibile (art. 84 co. 4 CCII)")
+        condizioni.append("Soddisfazione non inferiore a quella della liquidazione giudiziale (art. 84 co. 1 CCII)")
+        if tipo == "continuita":
+            condizioni.append("Utilità specificamente individuata ed economicamente valutabile per ciascun creditore (art. 84 co. 3 CCII)")
+        if proposta_pct_privilegiati < 100.0:
+            condizioni.append("Ai privilegiati non meno del valore di realizzo attestato da un professionista indipendente (art. 84 co. 5 CCII)")
+
     return {
         "ammissibile": ammissibile,
+        "esito": "da verificare: la percentuale è sufficiente, le altre condizioni non sono note" if ammissibile
+        else "non ammissibile: percentuale sotto la soglia di legge",
+        "condizioni_da_verificare": condizioni,
         "tipo": tipo,
         "totale_debito": round(totale_debito, 2),
         "creditori_privilegiati": creditori_privilegiati,

@@ -612,6 +612,9 @@ def assegno_unico(
     dettaglio_figli = []
     if eta_figli is None:
         eta_figli = [10] * n_figli  # Default: eta media senza maggiorazioni speciali
+        eta_presunta = True
+    else:
+        eta_presunta = len(eta_figli) < n_figli
     eta_figli = list(eta_figli[:n_figli]) + [None] * (n_figli - len(eta_figli[:n_figli]))
 
     aventi_diritto = 0
@@ -652,7 +655,18 @@ def assegno_unico(
             "importo_base": base_figlio,
             "maggiorazioni": maggiorazioni,
             "importo_mensile": round(importo_figlio, 2),
+            **({"nota": (
+                "Tra 18 e 21 anni l'assegno spetta solo se il figlio studia o si forma, svolge un tirocinio o un lavoro con reddito "
+                "sotto la soglia di legge, è registrato come disoccupato o fa il servizio civile (art. 2 D.Lgs. 230/2021)"
+            )} if eta is not None and eta >= 18 else {}),
         })
+
+    condizioni = [
+        "requisiti di cittadinanza o soggiorno, residenza e imposte in Italia (art. 3 D.Lgs. 230/2021)",
+        "figli a carico; per i figli con disabilità non ci sono limiti di età (art. 2 D.Lgs. 230/2021)",
+    ]
+    if eta_presunta:
+        condizioni.insert(0, "età dei figli non indicata: l'importo presume figli minorenni senza maggiorazioni")
 
     totale_mensile = round(sum(f["importo_mensile"] for f in dettaglio_figli), 2)
     totale_annuo = round(totale_mensile * 12, 2)
@@ -668,6 +682,7 @@ def assegno_unico(
         "nota_genitore_solo": "Il D.Lgs. 230/2021 non prevede una maggiorazione per il genitore solo: il parametro non ha effetto",
         "totale_mensile": totale_mensile,
         "totale_annuo": totale_annuo,
+        "condizioni_da_verificare": condizioni,
         "anno_importi": anno_importi,
         "riferimento_normativo": f"D.Lgs. 230/2021 art. 4 - importi {anno_importi} ({importi['fonte']})",
     }
