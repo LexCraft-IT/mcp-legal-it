@@ -300,13 +300,13 @@ class TestRouteSulServer:
 class TestCatalogoNormeVigenti:
     def test_attestazioni_citano_artt_196_disp_att_cpc(self):
         # D.Lgs. 149/2022 art. 11 abroga artt. 16-bis e 16-undecies DL 179/2012; le attestazioni
-        # sono negli artt. 196-octies..196-undecies disp. att. c.p.c. (procedimenti dal 28/02/2023,
-        # art. 35 co. 1 D.Lgs. 149/2022)
+        # sono negli artt. 196-octies..196-undecies disp. att. c.p.c., che si applicano anche ai
+        # procedimenti pendenti (art. 35 co. 2 e 3 D.Lgs. 149/2022, not co. 1)
         r = genera_modello_atto("attestazione_copia_informatica")
         rif = " ".join(r["riferimenti_normativi"])
         assert "196-undecies" in rif and "196-novies" in rif and "196-decies" in rif
         assert "16-bis" not in rif
-        assert any("28/02/2023" in a for a in r["avvertenze"])
+        assert any("anche ai procedimenti pendenti" in a and "co. 2 e 3" in a for a in r["avvertenze"])
 
     def test_cerca_196_octies_trova_le_attestazioni(self):
         r = genera_modello_atto("cerca", {"query": "196-octies"})
@@ -371,7 +371,8 @@ class TestCatalogoNormeVigenti:
     def test_art_644_solo_nei_decreti_ingiuntivi(self):
         for tipo, e in _CATALOGO.items():
             if "art. 644" in " ".join(e.get("avvertenze", [])):
-                assert e["routing"].get("tool") == "decreto_ingiuntivo", tipo
+                # The relata is the very deed that has to respect the term.
+                assert e["routing"].get("tool") == "decreto_ingiuntivo" or tipo == "relata_pec_decreto_ingiuntivo", tipo
 
     def test_monitorio_e_precetto_non_prezzati_con_le_fasi_di_cognizione(self):
         # #195: parcella_avvocato_civile prices the cognition phases; the monitorio (single phase)

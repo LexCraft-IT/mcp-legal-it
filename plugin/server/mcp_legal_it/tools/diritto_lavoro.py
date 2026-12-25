@@ -38,6 +38,21 @@ def _add_days(d: date, giorni: int) -> date:
     return d + timedelta(days=giorni)
 
 
+def _non_festivo(d: date) -> date:
+    """The first day, from d on, that is not a holiday (art. 2963 co. 3 c.c.); Saturday is not one."""
+    from mcp_legal_it.tools.varie import _get_holidays
+
+    while d.weekday() == 6 or d in _get_holidays(d.year):
+        d += timedelta(days=1)
+    return d
+
+
+def _non_festivo_ne_sabato(d: date) -> date:
+    """As above, skipping Saturday too: art. 155 co. 5 c.p.c., only for procedural acts."""
+    d = _non_festivo(d)
+    return _non_festivo(d + timedelta(days=1)) if d.weekday() == 5 else d
+
+
 def _dec(valore) -> Decimal:
     """A float as the decimal the caller typed (`Decimal(str(x))`, not the binary expansion)."""
     return Decimal(str(valore))
@@ -448,6 +463,7 @@ def calcolo_naspi(
 
 
 @mcp.tool(tags={"calcolo", "lavoro"})
+@sourced("festivita")
 def scadenze_licenziamento(
     data_licenziamento: str,
     data_impugnazione: str | None = None,
@@ -463,9 +479,14 @@ def scadenze_licenziamento(
     ricorso o per la richiesta di conciliazione/arbitrato; 60 giorni dal rifiuto o dal mancato
     accordo). Il rito speciale "Fornero" (art. 1 co. 47 ss. L. 92/2012) è stato abrogato dal
     D.Lgs. 149/2022 per i giudizi introdotti dal 28/02/2023.
+    Festivi: se il 60° giorno per l'impugnazione è domenica o festivo la risposta tiene quel giorno,
+    data prudente, e avvisa: la proroga dell'art. 2963 co. 3 c.c. è scritta per la prescrizione e la
+    legge non dice che vale per questa decadenza. Lo stesso per i 180 e i 60 giorni successivi quando
+    cadono di sabato o in un giorno festivo: slittano se sono termini processuali (art. 155 co. 4-5 c.p.c.).
     Precisione: ESATTO per il computo dei termini di calendario (senza sospensione feriale, che non
-    si applica alle cause di lavoro ex art. 3 L. 742/1969); il termine di 180 giorni decorre
-    dall'impugnazione effettiva, passare `data_impugnazione` per il calcolo esatto.
+    si applica alle cause di lavoro ex art. 3 L. 742/1969), salvo i dubbi segnalati su festivi e sabato;
+    il termine di 180 giorni decorre dall'impugnazione effettiva, passare `data_impugnazione` per il
+    calcolo esatto.
 
     Args:
         data_licenziamento: Data di ricezione della comunicazione di licenziamento (formato YYYY-MM-DD)
@@ -485,14 +506,29 @@ def scadenze_licenziamento(
             except ValueError:
                 raise ValueError(f"{nome} deve essere in formato YYYY-MM-DD")
 
+    # The holiday rule of art. 2963 co. 3 c.c. is written for limitation; art. 2964 does not say that it
+    # covers forfeiture. The sixtieth day stays the prudent date; only after the moved one is it late.
     dt_impugnazione = _add_days(dt_lic, 60)
+    dt_prorogata = _non_festivo(dt_impugnazione)
     dt_impugnazione_effettiva = _parse_date(data_impugnazione) if data_impugnazione else dt_impugnazione
+    if dt_impugnazione_effettiva < dt_lic:
+        raise ValueError("data_impugnazione non può precedere la ricezione del licenziamento")
+    if data_rifiuto_conciliazione and _parse_date(data_rifiuto_conciliazione) < dt_lic:
+        raise ValueError("data_rifiuto_conciliazione non può precedere la ricezione del licenziamento")
+    tardiva = dt_impugnazione_effettiva > dt_prorogata
+    dt_incapace = _add_days(dt_lic, 240)
     dt_deposito = _add_days(dt_impugnazione_effettiva, 180)
+    # Without the date of the challenge, it may have been sent up to the extended sixtieth day
+    ultimo_invio = dt_impugnazione_effettiva if data_impugnazione else dt_prorogata
+    limite_deposito = _non_festivo_ne_sabato(_add_days(ultimo_invio, 180))
 
     oggi = _clock.today()
 
-    def _stato(dt: date) -> str:
+    def _stato(dt: date, limite: date | None = None) -> str:
         delta = (dt - oggi).days
+        if delta < 0 and limite and oggi <= limite:
+            return (f"DUBBIO — il {dt.isoformat()} è passato, ma il termine può arrivare al "
+                    f"{limite.isoformat()} se è prorogato per il sabato o il festivo: depositare subito")
         if delta < 0:
             return f"SCADUTA ({abs(delta)} giorni fa)"
         if delta == 0:
@@ -502,37 +538,108 @@ def scadenze_licenziamento(
         return f"scade tra {delta} giorni"
 
     avvertimenti = []
-    if (dt_impugnazione - oggi).days <= 14 and oggi <= dt_impugnazione:
+    tempestiva = bool(data_impugnazione) and dt_impugnazione_effettiva <= min(dt_impugnazione, oggi)
+    in_dubbio = dt_impugnazione < dt_impugnazione_effettiva <= dt_prorogata
+    if in_dubbio or (dt_prorogata != dt_impugnazione and not tempestiva and not tardiva):
+        avvertimenti.append(
+            f"DUBBIO: il 60° giorno ({dt_impugnazione.isoformat()}) è festivo. La proroga al {dt_prorogata.isoformat()} è "
+            "prevista per la prescrizione (art. 2963 co. 3 c.c.) e la legge non dice se vale per questa decadenza. "
+            + ("L'impugnazione è in tempo solo se la proroga si applica: verificare la giurisprudenza."
+               if in_dubbio else "Per prudenza impugnare entro il 60° giorno." if oggi <= dt_impugnazione else "")
+        )
+    incapace = (
+        "Se il lavoratore era incapace di intendere o di volere alla ricezione del licenziamento o entro i 60 giorni, "
+        f"il termine complessivo è di 240 giorni dalla ricezione ({dt_incapace.isoformat()}) per il "
+        "ricorso o la richiesta di conciliazione o arbitrato, senza previa impugnazione (Corte cost. 111/2025)."
+    )
+    if not data_impugnazione and oggi > dt_prorogata:
+        avvertimenti.append(
+            f"ATTENZIONE: i 60 giorni per l'impugnazione sono passati il {dt_impugnazione.isoformat()} e nessuna impugnazione "
+            "è indicata: se è stata inviata in tempo, passare `data_impugnazione`. " + incapace
+        )
+    if not tempestiva and (dt_impugnazione - oggi).days <= 14 and oggi <= dt_impugnazione:
         avvertimenti.append("URGENTE: termine impugnazione stragiudiziale in scadenza imminente")
-    if oggi > dt_deposito:
-        avvertimenti.append("ATTENZIONE: termine per il deposito del ricorso già scaduto")
-    if data_impugnazione and dt_impugnazione_effettiva > dt_impugnazione:
-        avvertimenti.append("ATTENZIONE: l'impugnazione risulta inviata oltre i 60 giorni dalla comunicazione del licenziamento (decadenza)")
+    if oggi > limite_deposito and not data_rifiuto_conciliazione and not tardiva:
+        avvertimenti.append("ATTENZIONE: termine per il deposito del ricorso già scaduto, se non è già stato depositato (anche cautelare, Corte cost. 212/2020)")
+    if tardiva:
+        avvertimenti.append(
+            "ATTENZIONE: l'impugnazione risulta inviata oltre i 60 giorni dalla comunicazione del licenziamento "
+            "(decadenza). " + incapace
+        )
 
+    def _deposito(dt: date, voce: str, atto: str, avvisa: bool = True) -> dict:
+        """The natural last day, the prudent one, and the later day if the term is a procedural one."""
+        campi = {"data": dt.isoformat()}
+        limite = _non_festivo_ne_sabato(dt)
+        if limite != dt:
+            campi["data_se_termine_processuale"] = limite.isoformat()
+            if avvisa and oggi <= limite:
+                quando = "di sabato" if _non_festivo(dt) == dt else "in un giorno festivo"
+                avvertimenti.append(
+                    f"DUBBIO: {voce} cade {quando} ({dt.isoformat()}). Slitta al {limite.isoformat()} se è un termine "
+                    f"processuale (art. 155 co. 4-5 c.p.c.){atto}."
+                    + (f" Per prudenza agire entro il {dt.isoformat()}." if oggi <= dt else "")
+                )
+        campi["stato"] = _stato(dt, limite)
+        return campi
+
+    deposito = _deposito(dt_deposito, "il termine di 180 giorni",
+                         ": per il deposito del ricorso è la lettura più naturale, per la sola richiesta di conciliazione no",
+                         avvisa=not data_rifiuto_conciliazione and not tardiva)
+    if not data_impugnazione and dt_prorogata != dt_impugnazione and not data_rifiuto_conciliazione:
+        da_prorogata = _add_days(dt_prorogata, 180)
+        if oggi <= limite_deposito:
+            avvertimenti.append(
+                f"I 180 giorni sono contati dal 60° giorno ({dt_impugnazione.isoformat()}). Se l'impugnazione è stata inviata "
+                f"il {dt_prorogata.isoformat()} arrivano al {da_prorogata.isoformat()}"
+                + (f" e, se il termine è processuale, al {limite_deposito.isoformat()}" if limite_deposito != da_prorogata else "")
+                + ": passare `data_impugnazione`."
+            )
+        if dt_deposito < oggi <= limite_deposito:
+            deposito["stato"] = "DUBBIO — dipende dal giorno in cui è stata inviata l'impugnazione: passare `data_impugnazione`"
+    if tardiva:
+        deposito = {"data": None}
+        deposito["stato"] = (
+            "i 180 giorni non operano: l'impugnazione è tardiva. Per il solo lavoratore incapace vale il termine "
+            f"di 240 giorni dalla ricezione, {dt_incapace.isoformat()} (Corte cost. 111/2025)"
+        )
+    elif data_rifiuto_conciliazione:
+        # Art. 6 co. 2: once conciliation is requested within the 180 days, the term is the one from the refusal
+        deposito["stato"] = (
+            f"rispettata se la richiesta di conciliazione o arbitrato è stata comunicata entro il {deposito['data']}: "
+            "da allora conta il termine di 60 giorni dal rifiuto"
+        )
     scadenze = {
         "impugnazione_stragiudiziale": {
             "data": dt_impugnazione.isoformat(),
+            **({"data_se_prorogata_per_festivo": dt_prorogata.isoformat()} if dt_prorogata != dt_impugnazione else {}),
             "termine_giorni": 60,
-            "stato": _stato(dt_impugnazione),
+            "stato": f"RISPETTATA (impugnazione del {data_impugnazione})" if tempestiva
+            else f"DUBBIO — impugnazione del {data_impugnazione}, dopo il 60° giorno festivo" if in_dubbio
+            else f"DUBBIO — il 60° giorno è passato: impugnare subito, in tempo solo se il termine è prorogato al {dt_prorogata.isoformat()}"
+            if not data_impugnazione and dt_impugnazione < oggi <= dt_prorogata
+            else _stato(dt_impugnazione),
             "descrizione": "Comunicazione scritta di impugnazione (raccomandata/PEC) entro 60 giorni dalla ricezione del licenziamento — art. 6 co. 1 L. 604/1966",
         },
         "deposito_ricorso": {
-            "data": dt_deposito.isoformat(),
+            **deposito,
             "termine_giorni": 180,
             "decorre_da": data_impugnazione or f"ultimo giorno utile per l'impugnazione ({dt_impugnazione.isoformat()})",
-            "stato": _stato(dt_deposito),
             "descrizione": "Deposito del ricorso al giudice del lavoro, o comunicazione della richiesta di conciliazione/arbitrato, entro 180 giorni dall'impugnazione — art. 6 co. 2 L. 604/1966",
         },
     }
     if data_rifiuto_conciliazione:
-        dt_post = _add_days(_parse_date(data_rifiuto_conciliazione), 60)
+        post_naturale = _add_days(_parse_date(data_rifiuto_conciliazione), 60)
         scadenze["post_conciliazione"] = {
-            "data": dt_post.isoformat(),
+            **_deposito(post_naturale, "il termine di 60 giorni dal rifiuto della conciliazione", ""),
             "termine_giorni": 60,
             "decorre_da": data_rifiuto_conciliazione,
-            "stato": _stato(dt_post),
             "descrizione": "Deposito del ricorso entro 60 giorni dal rifiuto o dal mancato accordo sulla conciliazione o arbitrato — art. 6 co. 2 L. 604/1966",
         }
+        if tardiva:
+            scadenze["post_conciliazione"]["stato"] += (
+                " — solo se il lavoratore era incapace: altrimenti l'impugnazione è tardiva"
+            )
     else:
         scadenze["post_conciliazione"] = {
             "data": None,
@@ -546,7 +653,8 @@ def scadenze_licenziamento(
         "scadenze": scadenze,
         "avvertimenti": avvertimenti,
         "nota": (
-            "I termini sono perentori e di calendario; la sospensione feriale non si applica alle "
+            "I termini sono perentori e di calendario; le date sono i giorni "
+            "naturali, senza proroghe per sabato e festivi, segnalate a parte quando sono possibili; la sospensione feriale non si applica alle "
             "controversie di lavoro (art. 3 L. 742/1969). I 180 giorni decorrono dalla data in cui "
             "l'impugnazione è stata inviata: senza `data_impugnazione` il calcolo assume l'ultimo giorno utile."
         ),

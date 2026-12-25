@@ -197,13 +197,14 @@ class TestGeneraInformativaPrivacy:
         )
         senza = _genera_informativa_privacy_impl(**base)
         assert "non adotta alcun processo decisionale unicamente automatizzato" in senza["testo"]
-        assert len(senza["avvertenze"]) == 1
+        assert sum("decisioni_automatizzate" in a for a in senza["avvertenze"]) == 1
         con = _genera_informativa_privacy_impl(
             **base, decisioni_automatizzate="punteggio di affidabilita' calcolato sul pagamento storico"
         )
-        assert "Il Titolare adotta un processo decisionale automatizzato" in con["testo"]
+        # The caller's words under a neutral heading, not a statement built on them
+        assert "Processi decisionali automatizzati" in con["testo"] and "non adotta alcun" not in con["testo"]
         assert "punteggio di affidabilita' calcolato sul pagamento storico" in con["testo"]
-        assert con["avvertenze"] == []
+        assert sum("rileggerlo" in a for a in con["avvertenze"]) == 1
 
     def test_art14_fonte_dati_art14_2_f(self):
         # Art. 14(2)(f) GDPR: the specific source of the data and whether it is publicly
@@ -319,7 +320,7 @@ class TestGeneraInformativaPrivacy:
             periodo_conservazione=_PERIODO,
             trasferimento_extra_ue="Trasferimento verso USA sulla base di SCC",
         )
-        assert "TRASFERIMENTO VERSO PAESI TERZI" in r["testo"]
+        assert "TRASFERIMENTI VERSO PAESI TERZI" in r["testo"]
 
 
 # ---------------------------------------------------------------------------
@@ -365,7 +366,8 @@ class TestGeneraInformativaCookie:
             cookie_tecnici=["PHPSESSID"],
             sito_web="https://www.acme.it",
         )
-        assert "Non utilizziamo" in r["banner_testo_suggerito"]
+        assert "Non utilizziamo" not in r["banner_testo_suggerito"]  # nobody said there are none
+        assert any("Non sono stati indicati cookie" in a for a in r["avvertenze"])
 
     def test_banner_avvertenza_chiusura_con_x(self):
         # Garante cookie guidelines 10/06/2021, par. 7.1, point i): the banner must warn that
@@ -462,8 +464,9 @@ class TestGeneraInformativaDipendenti:
         r = _genera_informativa_dipendenti_impl(
             titolare=_TITOLARE, videosorveglianza=True, geolocalizzazione=True
         )
-        assert "Ispettorato Territoriale del Lavoro (art. 4(1) L. 300/1970)" in r["testo"]
-        assert "Ispettorato Territoriale del Lavoro (art. 4(2)" not in r["testo"]
+        testo = " ".join(r["testo"].split())
+        assert testo.count("dell'Ispettorato del lavoro n. ___ del ___] (art. 4(1) L. 300/1970)") == 2
+        assert "n. ___ del ___] (art. 4(2)" not in testo
 
     def test_strumenti_aziendali_art4_commi_2_e_3(self):
         # Art. 4(2) L. 300/1970: tools used to perform the work are outside paragraph 1 (no
@@ -1054,7 +1057,11 @@ class TestValutazioneDataBreach:
 
     def test_cifratura_esclude_comunicazione_per_riservatezza(self):
         # Art. 34(3)(a) + EDPB 9/2022 par. 76: encrypted data with the key intact are unintelligible.
-        r = self._caso_sanitario("confidenzialita", ["cifratura AES-256"])
+        # Only the caller can say so: since 3.0.2 the words of a measure never open the exemption.
+        assert self._caso_sanitario("confidenzialita", ["cifratura AES-256"])["comunicazione_interessati"] is True
+        r = _valutazione_data_breach_impl(
+            tipo_violazione="confidenzialita", categorie_dati=["dati sanitari"], n_interessati=100, dati_particolari=True,
+            misure_protezione=["cifratura AES-256"], impatto="alto", dati_incomprensibili=True)
         assert r["comunicazione_interessati"] is False
         assert r["esenzione_art34_3_a"] is True
         assert r["notifica_garante"] is True  # prudential: the tool cannot know the key is intact
@@ -1069,10 +1076,10 @@ class TestValutazioneDataBreach:
         assert any("112" in a for a in r["azioni_consigliate"])
 
     def test_pseudonimizzazione_e_cifratura_insieme_riservatezza(self):
-        # The encryption alone carries the exemption; pseudonymisation next to it changes nothing.
+        # Neither word carries the exemption (it takes dati_incomprensibili=True).
         r = self._caso_sanitario("confidenzialita", ["pseudonimizzazione", "cifratura AES-256"])
-        assert r["comunicazione_interessati"] is False
-        assert r["esenzione_art34_3_a"] is True
+        assert r["comunicazione_interessati"] is True
+        assert r["esenzione_art34_3_a"] is False
 
     def test_soglia_100000_interessati_e_convenzione_del_tool(self):
         # Neither art. 33-34 nor EDPB 9/2022 par. 118 fixes a numeric threshold: the +1 above

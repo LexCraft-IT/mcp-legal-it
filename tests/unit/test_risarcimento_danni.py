@@ -388,11 +388,12 @@ class TestRisarcimentoInail:
     def test_temporanea_calcola_giornaliero(self):
         res = _call(
             "risarcimento_inail",
-            retribuzione_annua=36500.0,
+            retribuzione_annua=31200.0,  # 312 days of six-day weeks (artt. 116 co. 2, 117)
             percentuale_invalidita=0.0,
             tipo="temporanea",
         )
         assert res["tipo"] == "temporanea"
+        assert "STIMATI" in res["nota"]
         assert res["retribuzione_giornaliera"] == pytest.approx(100.0, abs=0.01)
         assert res["dal_4_al_90_giorno"]["indennita_giornaliera"] == pytest.approx(60.0, abs=0.01)
         assert res["dal_91_giorno"]["indennita_giornaliera"] == pytest.approx(75.0, abs=0.01)

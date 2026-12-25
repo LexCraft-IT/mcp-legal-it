@@ -226,15 +226,15 @@ def test_art6_l604_1966_sessanta_centottanta_e_sessanta_giorni():
     )
     r = _call("scadenze_licenziamento", data_licenziamento="2025-01-01")
     s = r["scadenze"]
-    assert s["impugnazione_stragiudiziale"]["data"] == "2025-03-02"  # 1 gen + 60
+    assert s["impugnazione_stragiudiziale"]["data"] == "2025-03-02"  # 1 gen + 60, a Sunday: kept, with a warning
     assert s["deposito_ricorso"]["data"] == "2025-08-29"  # 60th day + 180
 
     r = _call("scadenze_licenziamento", data_licenziamento="2025-06-01", data_impugnazione="2025-06-10",
               data_rifiuto_conciliazione="2025-10-01")
     s = r["scadenze"]
     assert s["impugnazione_stragiudiziale"]["data"] == "2025-07-31"
-    assert s["deposito_ricorso"]["data"] == "2025-12-07"  # 10 giu + 180
-    assert s["post_conciliazione"]["data"] == "2025-11-30"  # 1 ott + 60
+    assert s["deposito_ricorso"]["data"] == "2025-12-07"  # 10 giu + 180, a Sunday: kept, with a warning
+    assert s["post_conciliazione"]["data"] == "2025-11-30"  # 1 ott + 60, a Sunday: kept, with a warning
 
     tardiva = _call("scadenze_licenziamento", data_licenziamento="2025-06-01", data_impugnazione="2025-08-01")
     assert any("decadenza" in a for a in tardiva["avvertimenti"]), tardiva["avvertimenti"]
@@ -243,7 +243,7 @@ def test_art6_l604_1966_sessanta_centottanta_e_sessanta_giorni():
 def test_art3_l742_1969_nessuna_sospensione_feriale_per_le_cause_di_lavoro():
     """Art. 3 L. 742/1969: the August suspension 'non si applica' to labour disputes (the old
     artt. 429 and 459 c.p.c. it names). The art. 6 terms are substantive anyway: a notice
-    received on 15 July 2026 must be challenged by 13 September 2026, not 14 October."""
+    received on 15 July 2026 must be challenged by 13 September 2026 (a Sunday: kept, with a warning), not 14 October."""
     _assert_parole("art. 3 legge 742/1969", "l'articolo 1 non si applica", "429")
     r = _call("scadenze_licenziamento", data_licenziamento="2026-07-15")
     s = r["scadenze"]

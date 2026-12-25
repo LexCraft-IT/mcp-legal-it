@@ -379,7 +379,7 @@ class TestJudgePositives:
             "<html><head><title>Contratto di servizio</title></head><body>"
             "Il fornitore agisce quale responsabile del trattamento ai sensi"
             " dell'articolo 28 del GDPR. Il fornitore tratta i dati solo su"
-            " istruzione documentata del titolare.</body></html>"
+            " istruzione documentata del titolare e non ricorre a sub-responsabili senza autorizzazione.</body></html>"
         )
         g = giudica_html(html, "https://vendor.test/legal/dpa")
         assert g.verdetto == VERDETTO_DEDICATO
@@ -492,7 +492,7 @@ DPA_HTML_GENERIC_TITLE = (
     "<html><head><title>Legal</title></head><body>"
     "Il fornitore agisce quale responsabile del trattamento ai sensi dell'articolo 28"
     " del GDPR. Il fornitore tratta i dati solo su istruzione documentata del"
-    " titolare.</body></html>"
+    " titolare e non ricorre a sub-responsabili senza autorizzazione.</body></html>"
 )
 ERROR_PAGE = "<html><head><title>404</title></head><body>Pagina non trovata</body></html>"
 

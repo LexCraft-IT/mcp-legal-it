@@ -37,8 +37,11 @@ Convenzioni del sito osservate (Playwright, 25/09/2026):
 - le sospensioni (art. 159 c.p.) NON sono calcolate: la nota del sito chiede all'utente di
   aggiungerle dopo il calcolo; il test aggiunge i giorni alla data del sito, come prescritto;
 - nessuna distinzione di regime (Orlando, blocco dal 2020, improcedibilita' 344-bis c.p.p.);
-- la recidiva qualificata rileva solo nell'aumento per le interruzioni, non nel termine
-  base (art. 157 co. 2 c.p. non applicato), come nel tool;
+- la recidiva qualificata rileva sul sito solo nell'aumento per le interruzioni, non nel termine
+  base. Fino alla 3.0.1 il tool faceva lo stesso e questi test ne fissavano la lettura, presa dal
+  sito e non dalla norma: era sbagliata. L'art. 157 co. 2 c.p. conta le aggravanti ad effetto
+  speciale, cioe' oltre un terzo (art. 63 co. 3), e la recidiva dell'art. 99 co. 2-4 lo e'. Il tool
+  ora applica la norma e i due test verificano che la differenza dal sito sia esattamente quella;
 - fine mese: 29/02/2016 + 6 anni = 28/02/2022 e 31/08/2015 + 90 mesi = 28/02/2023
   (giorno portato all'ultimo del mese, come ``_add_months`` del tool);
 - arresto e ammenda senza anni: termine minimo di 4 anni; multa: 6 anni; sostitutiva: 3 anni
@@ -224,15 +227,14 @@ class TestCasiPiano:
         _assert_date(r["data_prescrizione"], s["dal_reato"], "delitto 10 anni + 1/4")
 
     def test_recidiva_reiterata(self, page):
-        # Caso al limite (opzione enumerata recidiva). Piano: aumento di due terzi per le
-        # interruzioni (art. 161 co. 2 c.p., recidiva art. 99 co. 4): 10 anni, 2025-05-10;
-        # l'alternativa del piano (art. 157 co. 2 c.p.: base 9 anni, massimo 15, 2030-05-10)
-        # e' da leggere sul sito, che la applica o no.
+        # Norma: base 6 + 2/3 = 10 anni (artt. 157 co. 2 e 99 co. 4 c.p.), + 2/3 per le interruzioni
+        # (art. 161 co. 2) = 16 anni e 8 mesi: 2032-01-10. Il sito non alza la base: 2025-05-10.
         r = _tool(pena_massima_anni=6, data_commissione="2015-05-10", interruzioni_giorni=1,
                   recidiva="reiterata")
         s = _site(page, "2015-05-10", "Reclusione", anni=6, atto_interruttivo="2018-01-01",
                   spunte=("Recidiva2",))
-        _assert_date(r["data_prescrizione"], s["dal_reato"], "recidiva reiterata +2/3")
+        assert r["data_prescrizione"] == "2032-01-10"
+        _assert_date("2025-05-10", s["dal_reato"], "recidiva reiterata: il sito applica solo l'art. 161")
 
 
 # ---------------------------------------------------------------------------
@@ -243,12 +245,14 @@ class TestCasiLimite:
 
     def test_recidiva_aggravata(self, page):
         # Opzione enumerata: recidiva aggravata (art. 99 co. 2 c.p.) -> aumento della meta'
-        # (art. 161 co. 2 c.p.): 6 anni + 3 = 9 anni dal 10/05/2015 = 2024-05-10.
+        # sulla base (art. 157 co. 2 c.p.: 9 anni) e per le interruzioni (art. 161 co. 2): 13 anni e
+        # 6 mesi dal 10/05/2015 = 2028-11-10. Il sito non alza la base: 2024-05-10.
         r = _tool(pena_massima_anni=6, data_commissione="2015-05-10", interruzioni_giorni=1,
                   recidiva="aggravata")
         s = _site(page, "2015-05-10", "Reclusione", anni=6, atto_interruttivo="2018-01-01",
                   spunte=("Recidiva1",))
-        _assert_date(r["data_prescrizione"], s["dal_reato"], "recidiva aggravata +1/2")
+        assert r["data_prescrizione"] == "2028-11-10"
+        _assert_date("2024-05-10", s["dal_reato"], "recidiva aggravata: il sito applica solo l'art. 161")
 
     def test_abitualita(self, page):
         # Opzione enumerata: abitualita' o professionalita' (artt. 102, 103, 105 c.p.) ->

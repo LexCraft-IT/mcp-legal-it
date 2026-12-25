@@ -31,6 +31,53 @@ with open(_DATA / "gdpr_dpia_criteri.json", encoding="utf-8") as f:
 
 # A `6(1)(f)` basis (legitimate interests) obliges the notice to name the interests pursued
 # (art. 13(1)(d) / art. 14(2)(b) GDPR): the tool recognises it in the caller's own wording.
+#: A field whose whole content is a plain denial («nessuno», «non previsto», «n/d») is an empty field.
+_RE_ASSENTE = re.compile(
+    r"^\W*(?:(?:dpo|rpd|trasferiment[oi]|sub-?responsabili|cookie)\s*:?\s*)?"
+    r"(?:no|n\.?\s?/?\s?[ad]\.?|nessun[oa]?|niente|nulla|none|tbd|assent[ei]|non\s+applicabile|"
+    r"non\s+(?:è\s+stato\s+|è\s+|sono\s+|ancora\s+)?(?:nominat|designat|previst|present|indicat|richiest|effettuat)[oaei]|"
+    r"da\s+(?:nominare|designare|definire|individuare|completare|indicare|verificare)|in\s+corso\s+di\s+nomina)?\W*$",
+    re.IGNORECASE,
+)
+#: A denial in a text that chooses something from its words (the legal basis): only a reason to say «check».
+_RE_AMBIGUO = re.compile(
+    r"\b(?:non|nn|no|nes+un\w*|nient\w*|zero|senza|mai|assen\w*|esclu\w*|viet\w*|disattiv\w*|smesso|eliminat\w*|cessat\w*)(?![\w-])",
+    re.IGNORECASE)
+_RE_PIVA = re.compile(r"p\.?\s?iva\W*(?:IT)?\s*\d+|\b\d{1,2}[/.-]\d{1,2}[/.-]\d{4}\b", re.IGNORECASE)
+_RE_RECAPITO = re.compile(r"[\w.+-]+@[\w-]+\.\w|(?:\d[\s./-]?){8,}")
+#: A required text that is only announced.
+_RE_INCOMPLETO = re.compile(
+    r"\bnon\s+(?:è\s+|sono\s+)?(?:ancora|so)\b|\bda\s+(?:definir|individuar|completar|indicar|valutar|verificar|firmar)\w*|\btbd\b|^\W*boh\W*$",
+    re.IGNORECASE)
+
+
+#: An open question («da verificare», «tbd») is neither a content nor a denial: the element is still to be completed.
+_RE_APERTO = re.compile(
+    r"^\W*(?:tbd|to\s+be\s+defined|boh|non\s+so|da\s+(?:nominare|designare|definire|individuare|completare|indicare|verificare|valutare)|"
+    r"in\s+corso\s+di\s+(?:nomina|verifica|definizione|valutazione))\W*$", re.IGNORECASE)
+
+
+def _testo_presente(valore: str | None) -> str:
+    """The text of an optional field, or "" when all it says is that there is nothing."""
+    testo = (valore or "").strip()
+    return "" if _RE_ASSENTE.match(testo) else testo
+
+
+def _ambiguo(testo: str) -> bool:
+    """Whether a denial in the text may contradict the sentence the document would build on it."""
+    return bool(_RE_AMBIGUO.search(testo))
+
+
+def _completo(testo: str | None) -> bool:
+    return bool(_testo_presente(testo)) and not _RE_INCOMPLETO.search(testo or "")
+
+
+#: A denial attached to the word that follows, or to the one before: «senza marketing», «marketing escluso».
+_NEGAZIONE_PRIMA = re.compile(
+    r"\b(?:senza|non|no|mai|niente|zero|nes+un\w*|esclus\w*|vietat\w*)\s+(?:(?:facciamo|svolgiamo|per|di|a|il|la|lo|le|gli|i|alcun\w*|attività|finalità|fini)\s+|l['’])*$", re.IGNORECASE
+)
+_NEGAZIONE_DOPO = re.compile(r"^\w*\s*[:(]?\s*(?:esclus\w*|vietat\w*|disattivat\w*|non\s+(?:è\s+)?previst\w*|assent\w*|no)\W*(?:$|[,;.])", re.IGNORECASE)
+
 _RE_LEGITTIMO_INTERESSE = re.compile(
     r"6\s*\(\s*1\s*\)\s*\(\s*f\s*\)|legittim[oi]\s+interess", re.IGNORECASE
 )
@@ -61,7 +108,7 @@ def _genera_informativa_privacy_impl(
             "limitazione del trattamento (art. 18)",
             "portabilità dei dati (art. 20)",
             "opposizione al trattamento (art. 21)",
-            "revoca del consenso (art. 7(3))",
+            "se il trattamento si basa sul consenso: revoca in qualsiasi momento, senza pregiudicare la liceità del trattamento anteriore alla revoca (art. 7(3))",
         ]
 
     if tipo not in ("art13", "art14"):
@@ -79,6 +126,13 @@ def _genera_informativa_privacy_impl(
     legittimo_interesse = any(_RE_LEGITTIMO_INTERESSE.search(b) for b in basi_giuridiche)
     da_completare: list[str] = []
     avvertenze: list[str] = []
+    for valore, frase in (
+        (dpo, "DPO non indicato: se è stato designato i suoi contatti sono obbligatori (art. 13(1)(b) / 14(1)(b) GDPR)"),
+        (trasferimento_extra_ue, "trasferimenti fuori dallo Spazio economico europeo non indicati: se un destinatario o un "
+                                 "fornitore è fuori dal SEE vanno dichiarati con la garanzia (art. 13(1)(f) / 14(1)(f) GDPR)"),
+    ):
+        if not valore.strip():
+            avvertenze.append(frase)
 
     def _o_segnaposto(valore: str, campo: str, istruzione: str) -> str:
         """The caller's text, or a visible placeholder that the checklist reports as open."""
@@ -88,12 +142,44 @@ def _genera_informativa_privacy_impl(
         da_completare.append(campo)
         return f"[DA COMPLETARE: {istruzione}]"
 
+    aperti = {
+        campo for campo, valore in (("dpo", dpo), ("trasferimento_extra_ue", trasferimento_extra_ue),
+                                    ("decisioni_automatizzate", decisioni_automatizzate))
+        if _RE_APERTO.match(valore)
+    }
+    da_completare.extend(sorted(aperti))
+    for campo, valore in (
+        ("dpo", dpo), ("trasferimento_extra_ue", trasferimento_extra_ue),
+        ("decisioni_automatizzate", decisioni_automatizzate), ("garanzia_trasferimento", garanzia_trasferimento),
+        ("legittimi_interessi", legittimi_interessi), ("conferimento", conferimento), ("fonte_dati", fonte_dati),
+    ):
+        if valore.strip() and not _testo_presente(valore) and campo not in aperti:
+            avvertenze.append(f"{campo}: «{valore.strip()}» letto come campo vuoto; se c'è un contenuto, scriverlo")
+    dpo = _testo_presente(dpo)
+    trasferimento_extra_ue = _testo_presente(trasferimento_extra_ue)
+    decisioni_automatizzate = _testo_presente(decisioni_automatizzate)
+    garanzia_trasferimento = _testo_presente(garanzia_trasferimento)
+    legittimi_interessi = _testo_presente(legittimi_interessi)
+    conferimento = _testo_presente(conferimento)
+    fonte_dati = _testo_presente(fonte_dati)
+    # The free texts are reported under a neutral heading, never turned into a statement («ha designato», «adotta»):
+    # what they say is what the notice says, a denial included.
+    for campo, valore in (("dpo", dpo), ("trasferimento_extra_ue", trasferimento_extra_ue),
+                          ("decisioni_automatizzate", decisioni_automatizzate)):
+        if valore:
+            avvertenze.append(f"{campo}: riportato com'è nel documento; rileggerlo prima di pubblicarlo")
+
     # Sections in document order; the numbering is assigned at the end, so that an omitted
     # optional section never leaves a gap (1, 2, 3, ... N).
+    # Art. 13(1)(a) / 14(1)(a): identity AND contact details. An address, a number or an e-mail has a digit or an @.
+    recapiti = bool(re.search(r"[@\d]", titolare))
+    recapiti_text = "" if recapiti else (
+        "Recapiti: " + _o_segnaposto("", "recapiti_titolare", "indirizzo, telefono, e-mail o PEC del titolare") + "\n"
+    )
     sezioni: list[tuple[str, str]] = [
         (
             "TITOLARE DEL TRATTAMENTO",
-            f"{titolare}\n"
+            f"{titolare}\n{recapiti_text}"
             "Per esercitare i Suoi diritti o per qualsiasi informazione sul trattamento dei Suoi dati personali,\n"
             "può contattare il Titolare agli indirizzi sopra indicati.",
         )
@@ -150,26 +236,31 @@ def _genera_informativa_privacy_impl(
         "in autonomia come distinti titolari del trattamento.",
     ))
 
+    if "dpo" in aperti:
+        sezioni.append(("RESPONSABILE DELLA PROTEZIONE DEI DATI (DPO)", "[DA COMPLETARE: contatti del DPO, se nominato]"))
     if dpo:
         sezioni.append((
             "RESPONSABILE DELLA PROTEZIONE DEI DATI (DPO)",
-            "Il titolare ha designato un Responsabile della Protezione dei Dati (DPO) contattabile a:\n"
-            f"  {dpo}",
+            f"Responsabile della protezione dei dati e suoi contatti: {dpo}",
         ))
 
+    if "trasferimento_extra_ue" in aperti:
+        sezioni.append((
+            "TRASFERIMENTI VERSO PAESI TERZI",
+            "[DA COMPLETARE: dire se i dati vanno fuori dallo Spazio economico europeo e, se sì, dove e con quali garanzie; "
+            "se non ci vanno, togliere questo punto]",
+        ))
     if trasferimento_extra_ue:
         garanzia = _o_segnaposto(
             garanzia_trasferimento,
             "garanzia_trasferimento",
-            "indicare se esiste o manca una decisione di adeguatezza della Commissione europea "
-            "(art. 45 GDPR) oppure le garanzie appropriate applicate ai sensi degli artt. 46, 47 o 49, "
-            "secondo comma, GDPR",
+            "se i dati vanno fuori dallo Spazio economico europeo, indicare se esiste o manca una decisione di adeguatezza "
+            "della Commissione europea (art. 45 GDPR) oppure le garanzie appropriate applicate ai sensi degli artt. 46, 47 o "
+            "49, secondo comma, GDPR",
         )
         sezioni.append((
-            "TRASFERIMENTO VERSO PAESI TERZI",
-            "I Suoi dati personali potranno essere trasferiti verso paesi terzi o organizzazioni internazionali\n"
-            "nelle seguenti modalità:\n"
-            f"  {trasferimento_extra_ue}\n"
+            "TRASFERIMENTI VERSO PAESI TERZI",
+            f"Trasferimenti di dati verso paesi terzi o organizzazioni internazionali: {trasferimento_extra_ue}\n"
             f"Decisione di adeguatezza o garanzie applicate: {garanzia}\n"
             "Per ottenere una copia delle garanzie, o conoscere il luogo in cui sono state rese disponibili,\n"
             "può rivolgersi al Titolare ai recapiti indicati al punto 1.",
@@ -196,11 +287,16 @@ def _genera_informativa_privacy_impl(
             f"Natura del conferimento e conseguenze della mancata comunicazione: {obbligo}",
         ))
 
-    if decisioni_automatizzate.strip():
+    if "decisioni_automatizzate" in aperti:
         automatizzato = (
-            "Il Titolare adotta un processo decisionale automatizzato, compresa la profilazione di cui\n"
-            "all'art. 22, paragrafi 1 e 4, GDPR. Logica utilizzata, importanza e conseguenze previste per\n"
-            f"l'interessato: {decisioni_automatizzate.strip()}"
+            "[DA COMPLETARE: dire se esiste un processo decisionale automatizzato, compresa la profilazione di cui all'art. 22, "
+            "paragrafi 1 e 4, GDPR, e, se sì, la logica, l'importanza e le conseguenze per l'interessato]"
+        )
+    elif decisioni_automatizzate.strip():
+        automatizzato = (
+            "Processi decisionali automatizzati, compresa la profilazione di cui all'art. 22, paragrafi 1 e 4, GDPR\n"
+            "(logica utilizzata, importanza e conseguenze previste per l'interessato): "
+            f"{decisioni_automatizzate.strip()}"
         )
     else:
         automatizzato = (
@@ -221,6 +317,15 @@ def _genera_informativa_privacy_impl(
         "Per esercitare i Suoi diritti, può inviare una richiesta scritta al Titolare del trattamento.\n"
         "Il Titolare risponderà entro un mese dalla ricezione della richiesta, prorogabile di due mesi per richieste complesse o numerose (art. 12(3) GDPR).",
     ))
+
+    # Art. 21(4): brought to the person's attention clearly and separately from any other information.
+    if any(re.search(r"opposizione|art\. 21", d, re.IGNORECASE) for d in diritti_esercitabili):
+        sezioni.append((
+            "DIRITTO DI OPPOSIZIONE (art. 21 GDPR)",
+            "SE IL TRATTAMENTO SI BASA SUL LEGITTIMO INTERESSE O SU UN COMPITO DI INTERESSE PUBBLICO, LEI PUÒ OPPORSI IN\n"
+            "QUALSIASI MOMENTO PER MOTIVI CONNESSI ALLA SUA SITUAZIONE PARTICOLARE. SE I DATI SONO TRATTATI PER MARKETING\n"
+            "DIRETTO, LEI PUÒ OPPORSI IN QUALSIASI MOMENTO, SENZA INDICARE MOTIVI.",
+        ))
 
     sezioni.append((
         "DIRITTO DI PROPORRE RECLAMO",
@@ -255,25 +360,27 @@ come modificato dal D.Lgs. 101/2018.
     # text carries a "[DA COMPLETARE: ...]" placeholder and the element stays False.
     elementi_obbligatori = {
         "identita_titolare": bool(titolare),
+        "recapiti_titolare": recapiti,
         "finalita_trattamento": len(finalita) > 0,
         "base_giuridica": len(basi_giuridiche) > 0,
         "categorie_dati": len(categorie_dati) > 0,
         "destinatari": len(destinatari) > 0,
-        "periodo_conservazione": bool(periodo_conservazione),
+        "periodo_conservazione": _completo(periodo_conservazione),
         "diritti_interessato": len(diritti_esercitabili) > 0,
         "diritto_reclamo": True,
-        # The DPO section appears whenever `dpo` is given: nothing to check otherwise.
-        "dpo_se_nominato": True,
+        # The DPO section appears whenever `dpo` is given.
+        "dpo_se_nominato": "dpo" not in aperti,
         # Art. 13(1)(d) / 14(2)(b): only when a 6(1)(f) basis is declared.
-        "legittimi_interessi_se_art_6_1_f": (not legittimo_interesse) or bool(legittimi_interessi.strip()),
+        "legittimi_interessi_se_art_6_1_f": (not legittimo_interesse) or _completo(legittimi_interessi),
         # Art. 13(1)(f) / 14(1)(f): only when a transfer is declared.
-        "trasferimento_extra_ue_se_presente": (not trasferimento_extra_ue) or bool(garanzia_trasferimento.strip()),
-        # Art. 13(2)(f) / 14(2)(g): the text always takes a position (existence or absence).
-        "decisioni_automatizzate": True,
+        "trasferimento_extra_ue_se_presente": "trasferimento_extra_ue" not in aperti
+        and ((not trasferimento_extra_ue) or _completo(garanzia_trasferimento)),
+        # Art. 13(2)(f) / 14(2)(g): the text takes a position (existence or absence) or reports the caller's words.
+        "decisioni_automatizzate": "decisioni_automatizzate" not in aperti,
     }
 
     if tipo == "art13":
-        elementi_obbligatori["conferimento_e_conseguenze"] = bool(conferimento.strip())
+        elementi_obbligatori["conferimento_e_conseguenze"] = _completo(conferimento)
     else:
         elementi_obbligatori["fonte_dati"] = bool(fonte_dati.strip())
         elementi_obbligatori["categorie_dati_fonte"] = len(categorie_dati) > 0
@@ -363,6 +470,11 @@ def genera_informativa_privacy(
 # Tool 2: genera_informativa_cookie
 # ---------------------------------------------------------------------------
 
+_RE_NESSUN_COOKIE = re.compile(
+    r"^\W*(?:(?:nes+un[oa]?|niente|senza|assenza\s+di|zero|no)(?:\s+(?:di\s+)?(?:profilazione|marketing|statistic\w*|analitic\w*|terze\s+parti|"
+    r"cookie|utilizzat[oi]|present[ei]))*|non\s+(?:utilizzat|usat|present|previst|installat)[aeio](?:\s+cookie)?)\W*$", re.IGNORECASE)
+
+
 def _genera_informativa_cookie_impl(
     titolare: str,
     cookie_tecnici: list[str],
@@ -370,8 +482,24 @@ def _genera_informativa_cookie_impl(
     cookie_analytics: list[str] | None = None,
     cookie_profilazione: list[str] | None = None,
 ) -> dict:
-    cookie_analytics = cookie_analytics or []
-    cookie_profilazione = cookie_profilazione or []
+    # Only a plain denial leaves the table, and the answer says so: a real cookie described with a «non»
+    # stays, or the banner would declare that there is none.
+    avvertenze: list[str] = []
+
+    def _cookie(voci: list[str] | None, tipo: str) -> list[str]:
+        tenute = []
+        for voce in voci or []:
+            if not _testo_presente(voce) or _RE_NESSUN_COOKIE.match(voce):
+                avvertenze.append(f"cookie {tipo}: «{voce}» letto come assenza di cookie")
+                continue
+            if _ambiguo(voce):
+                avvertenze.append(f"cookie {tipo}: «{voce}» contiene una negazione; lasciato in tabella, da verificare")
+            tenute.append(voce)
+        return tenute
+
+    cookie_tecnici = _cookie(cookie_tecnici, "tecnici")
+    cookie_analytics = _cookie(cookie_analytics, "analitici")
+    cookie_profilazione = _cookie(cookie_profilazione, "di profilazione")
 
     tabella_cookie = []
 
@@ -380,7 +508,7 @@ def _genera_informativa_cookie_impl(
             "nome": nome,
             "tipo": "Tecnico",
             "finalita": "Funzionamento del sito, navigazione, sessione utente",
-            "durata": "Sessione / fino a 12 mesi",
+            "durata": "[DA COMPLETARE: durata effettiva, es. sessione]",
             "fornitore": titolare,
             "base_giuridica": "Art. 6(1)(b) GDPR — necessario per erogare il servizio; non richiede consenso (art. 122(1) D.Lgs. 196/2003)",
         })
@@ -390,8 +518,8 @@ def _genera_informativa_cookie_impl(
             "nome": nome,
             "tipo": "Analitico/statistico",
             "finalita": "Analisi statistica aggregata degli accessi e del comportamento degli utenti",
-            "durata": "Fino a 13 mesi",
-            "fornitore": "Terza parte (es. Google Analytics, Matomo)",
+            "durata": "[DA COMPLETARE: durata effettiva]",
+            "fornitore": "[DA COMPLETARE: chi installa e legge il cookie]",
             "base_giuridica": (
                 "Consenso (art. 122(1) D.Lgs. 196/2003; art. 6(1)(a) GDPR), salvo che il cookie sia "
                 "equiparato a un cookie tecnico (Linee guida Garante 10/06/2021, par. 7.2): IP mascherato "
@@ -405,8 +533,8 @@ def _genera_informativa_cookie_impl(
             "nome": nome,
             "tipo": "Profilazione/marketing",
             "finalita": "Profilazione dell'utente per finalità di marketing e pubblicità personalizzata",
-            "durata": "Fino a 12 mesi",
-            "fornitore": "Terza parte",
+            "durata": "[DA COMPLETARE: durata effettiva]",
+            "fornitore": "[DA COMPLETARE: chi installa e legge il cookie]",
             "base_giuridica": "Consenso esplicito (art. 6(1)(a) GDPR) — obbligatorio (Linee Guida Garante 10/06/2021)",
         })
 
@@ -438,8 +566,20 @@ def _genera_informativa_cookie_impl(
             "Per maggiori informazioni consulti la nostra Cookie Policy."
         )
     else:
-        banner_testo += ". Non utilizziamo cookie di profilazione o marketing."
+        banner_testo += "."
+        avvertenze.append(
+            "Non sono stati indicati cookie analitici né di profilazione: se il sito ne usa, anche di terze parti (mappe, "
+            "video, pixel), la policy è incompleta. Con i soli cookie tecnici il banner non è necessario."
+        )
 
+    banner_section = (
+        "Alla prima visita Le viene presentato un banner. La chiusura del banner mediante il comando X, in\n"
+        "alto a destra, mantiene le impostazioni di default: la navigazione prosegue senza cookie o altri\n"
+        "strumenti di tracciamento diversi da quelli tecnici. Il semplice scorrimento della pagina (scroll)\n"
+        "non costituisce consenso all'installazione di cookie diversi da quelli tecnici."
+        if ha_analytics or ha_profilazione else
+        "Il sito usa solo cookie tecnici, per i quali non è richiesto il consenso (art. 122(1) D.Lgs. 196/2003)."
+    )
     nomi_tecnici = ", ".join(cookie_tecnici) if cookie_tecnici else "nessuno"
     nomi_analytics = ", ".join(cookie_analytics) if cookie_analytics else "nessuno"
     nomi_profilazione = ", ".join(cookie_profilazione) if cookie_profilazione else "nessuno"
@@ -498,12 +638,10 @@ I cookie tecnici sono necessari per il corretto funzionamento del sito e per la 
 del servizio richiesto dall'utente. Non richiedono il consenso dell'utente (art. 122(1) D.Lgs. 196/2003).
 Utilizziamo i seguenti cookie tecnici:
   {nomi_tecnici}
+Durata di ciascun cookie e soggetto che lo installa: [DA COMPLETARE: riportare la tabella dei cookie]
 {analytics_section}{profilazione_section}
 5. COME GESTIRE I COOKIE
-Alla prima visita Le viene presentato un banner. La chiusura del banner mediante il comando X, in
-alto a destra, mantiene le impostazioni di default: la navigazione prosegue senza cookie o altri
-strumenti di tracciamento diversi da quelli tecnici. Il semplice scorrimento della pagina (scroll)
-non costituisce consenso all'installazione di cookie diversi da quelli tecnici.
+{banner_section}
 
 Lei può gestire le proprie preferenze relative ai cookie anche mediante le impostazioni del browser
 che utilizza. Tuttavia, la disabilitazione dei cookie tecnici potrebbe pregiudicare il
@@ -533,6 +671,7 @@ e delle Linee Guida del Garante del 10/06/2021.
         # par. 7.2 (listed in `condizioni_equiparazione_analytics`) are all verified by the owner.
         "consenso_richiesto_analytics": ha_analytics,
         "consenso_richiesto_profilazione": ha_profilazione,
+        "avvertenze": avvertenze,
         "riferimento_normativo": "Art. 122 D.Lgs. 196/2003; Linee Guida Garante 10/06/2021 (doc. web 9677876); Art. 6(1)(a) GDPR",
     }
     if ha_analytics:
@@ -604,17 +743,18 @@ def _genera_informativa_dipendenti_impl(
     geolocalizzazione: bool = False,
     strumenti_aziendali: bool = False,
 ) -> dict:
+    dpo = _testo_presente(dpo)
     adempimenti_aggiuntivi = []
 
     video_section = ""
     if videosorveglianza:
         video_section = """
 VIDEOSORVEGLIANZA
-Il datore di lavoro utilizza sistemi di videosorveglianza nelle seguenti aree comuni aziendali
-per finalità di sicurezza, tutela del patrimonio aziendale e prevenzione di illeciti.
-I sistemi di videosorveglianza sono installati previa stipula di accordo sindacale (art. 4(1) L. 300/1970)
-ovvero autorizzazione dell'Ispettorato Territoriale del Lavoro (art. 4(1) L. 300/1970).
-Le immagini sono conservate per un massimo di 24-72 ore salvo esigenze investigative documentate.
+Il datore di lavoro utilizza sistemi di videosorveglianza nelle seguenti aree: [DA COMPLETARE: aree riprese]
+per finalità di sicurezza del lavoro, tutela del patrimonio aziendale, esigenze organizzative e produttive.
+Gli impianti sono installati in forza di [DA COMPLETARE: accordo sindacale del ___ OPPURE autorizzazione
+dell'Ispettorato del lavoro n. ___ del ___] (art. 4(1) L. 300/1970).
+Le immagini sono conservate per [DA COMPLETARE: durata, di regola 24-72 ore].
 Ulteriori informazioni sono disponibili nell'apposita informativa videosorveglianza esposta nei locali.
 """
         adempimenti_aggiuntivi.append(
@@ -628,11 +768,12 @@ Ulteriori informazioni sono disponibili nell'apposita informativa videosorveglia
     if geolocalizzazione:
         geo_section = """
 GEOLOCALIZZAZIONE
-Il datore di lavoro utilizza sistemi di geolocalizzazione su veicoli aziendali per finalità di:
+Il datore di lavoro utilizza sistemi di geolocalizzazione su [DA COMPLETARE: veicoli o dispositivi] per finalità di:
 sicurezza del lavoratore, organizzazione del lavoro, tutela del patrimonio aziendale.
-La geolocalizzazione avviene durante l'orario di lavoro. I dati sono conservati per 6 mesi.
-L'utilizzo dei sistemi di geolocalizzazione è avvenuto previa stipula di accordo sindacale
-(art. 4(1) L. 300/1970) ovvero autorizzazione dell'Ispettorato Territoriale del Lavoro (art. 4(1) L. 300/1970).
+La geolocalizzazione avviene [DA COMPLETARE: quando, con quale frequenza, come si disattiva fuori dall'orario].
+I dati sono conservati per [DA COMPLETARE: durata, proporzionata alla finalità].
+I sistemi sono utilizzati in forza di [DA COMPLETARE: accordo sindacale del ___ OPPURE autorizzazione
+dell'Ispettorato del lavoro n. ___ del ___] (art. 4(1) L. 300/1970).
 """
         adempimenti_aggiuntivi.append(
             "Accordo sindacale o autorizzazione ITL ex art. 4 L. 300/1970 per geolocalizzazione"
@@ -656,11 +797,14 @@ aziendali, che il dipendente è tenuto a leggere.
             "Policy aziendale utilizzo strumenti IT (PC, email, internet) da consegnare al dipendente"
         )
 
-    dpo_section = ""
+    riga_video_conservazione = (
+        "  - Riprese di videosorveglianza: per la durata indicata nella sezione dedicata\n" if videosorveglianza else ""
+    )
+    dpo_section = "Responsabile della protezione dei dati (DPO): [DA COMPLETARE: contatti, se designato]\n"
     if dpo:
         dpo_section = f"""
 RESPONSABILE DELLA PROTEZIONE DEI DATI (DPO)
-Il titolare ha nominato un DPO contattabile a: {dpo}
+Responsabile della protezione dei dati e suoi contatti: {dpo}
 """
 
     adempimenti_aggiuntivi.extend([
@@ -670,6 +814,10 @@ Il titolare ha nominato un DPO contattabile a: {dpo}
         "Autorizzazione, con istruzioni, del personale HR che accede ai dati (art. 29 GDPR; "
         "art. 2-quaterdecies D.Lgs. 196/2003)",
     ])
+
+    recapiti_text = "" if re.search(r"[@\d]", titolare) else (
+        "Recapiti: [DA COMPLETARE: indirizzo, telefono, e-mail o PEC del titolare]\n"
+    )
 
     testo = f"""INFORMATIVA SUL TRATTAMENTO DEI DATI PERSONALI DEI DIPENDENTI
 ai sensi dell'art. 13 Reg. UE 2016/679 (GDPR), dell'art. 88 GDPR, dell'art. 113 e dell'art. 114
@@ -682,12 +830,12 @@ di raccolta, utilizzo e protezione dei Suoi dati personali.
 
 1. TITOLARE DEL TRATTAMENTO
 {titolare}
-{dpo_section}
+{recapiti_text}{dpo_section}
 2. FINALITÀ E BASI GIURIDICHE DEL TRATTAMENTO
 
 a) Gestione del rapporto di lavoro — Base: art. 6(1)(b) GDPR (esecuzione del contratto di lavoro)
    Finalità: amministrazione del personale, pagamento retribuzioni, gestione presenze/assenze,
-   gestione ferie, permessi e trasferte, valutazione delle prestazioni.
+   gestione ferie, permessi e trasferte. [DA COMPLETARE: altre finalità, es. valutazione delle prestazioni]
 
 b) Adempimenti di legge — Base: art. 6(1)(c) GDPR (obbligo legale)
    Finalità: obblighi fiscali e previdenziali (INPS, INAIL, Agenzia delle Entrate), sicurezza sul
@@ -696,7 +844,8 @@ b) Adempimenti di legge — Base: art. 6(1)(c) GDPR (obbligo legale)
 
 c) Dati sanitari (se presenti) — Base: art. 9(2)(b) GDPR + art. 6(1)(c) GDPR
    Finalità: sorveglianza sanitaria obbligatoria ex D.Lgs. 81/2008, gestione malattia/infortunio,
-   valutazione idoneità alla mansione. Trattamento effettuato dal medico competente.
+   valutazione idoneità alla mansione. La sorveglianza sanitaria è svolta dal medico competente; il
+   datore di lavoro tratta i soli dati necessari su malattia, infortunio e giudizio di idoneità.
 
 d) Tutela del patrimonio aziendale e sicurezza — Base: art. 6(1)(f) GDPR (legittimo interesse)
    Finalità: sicurezza degli accessi ai locali aziendali, tutela del patrimonio, prevenzione illeciti.
@@ -732,8 +881,7 @@ I dati potranno essere comunicati a:
     mutageni (art. 243(6) D.Lgs. 81/2008), ad amianto (art. 260(4) D.Lgs. 81/2008) e ad agenti
     biologici con gravi sequele (art. 280(4) D.Lgs. 81/2008) l'INAIL conserva la documentazione
     fino a 40 anni
-  - Riprese videosorveglianza: 24-72 ore salvo diverse esigenze documentate
-
+{riga_video_conservazione}
 6. DIRITTI DELL'INTERESSATO
 In qualità di interessato, Lei ha il diritto di:
   - Accesso ai dati che La riguardano (art. 15 GDPR)
@@ -748,6 +896,15 @@ ED effettuati con mezzi automatizzati; non si applica ai trattamenti basati su o
 7. DIRITTO DI PROPORRE RECLAMO
 Può proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).
 
+8. NATURA DEL CONFERIMENTO (art. 13(2)(e) GDPR)
+I dati necessari alla costituzione e alla gestione del rapporto e agli obblighi di legge vanno forniti: senza di
+essi il rapporto non può essere instaurato o eseguito. [DA COMPLETARE: dati facoltativi e conseguenze del rifiuto]
+
+9. TRASFERIMENTI E DECISIONI AUTOMATIZZATE (art. 13(1)(f) e (2)(f) GDPR)
+Trasferimento dei dati fuori dallo Spazio economico europeo: [DA COMPLETARE: no, OPPURE Paese e garanzia adottata]
+Decisioni basate unicamente su trattamenti automatizzati, compresa la profilazione: [DA COMPLETARE: no, OPPURE
+logica utilizzata, importanza e conseguenze per il lavoratore]
+
 Informativa resa ai sensi dell'art. 13 e dell'art. 88 GDPR, dell'art. 113 e dell'art. 114 D.Lgs. 196/2003
 e dell'art. 4 L. 300/1970.
 Data: ___________    Firma per ricevuta: ___________________________
@@ -756,6 +913,7 @@ Data: ___________    Firma per ricevuta: ___________________________
     return {
         "testo": testo.strip(),
         "adempimenti_aggiuntivi": adempimenti_aggiuntivi,
+        "campi_da_completare": re.findall(r"\[DA COMPLETARE: ([^\]]+)\]", testo),
         "riferimento_normativo": (
             "Art. 13 e art. 88 Reg. UE 2016/679 (GDPR); art. 113 e art. 114 D.Lgs. 196/2003; "
             "Art. 4 L. 300/1970 (Statuto dei Lavoratori); D.Lgs. 81/2008 (sicurezza sul lavoro)"
@@ -808,6 +966,13 @@ def genera_informativa_dipendenti(
 # Tool 4: genera_informativa_videosorveglianza
 # ---------------------------------------------------------------------------
 
+_RE_VIDEO_VIETATO = re.compile(
+    r"spogliato|\bbagn[oi]\b|toilet|servizi igienici|docc[ei]\b|(?:controll|sorvegli|monitor|verific|produttivit)\w*"
+    r"[^;.]{0,40}(?:dipendent|lavorator|personale|addett|operai|impiegat|collaborator|prestazion|attività lavorativa)",
+    re.IGNORECASE,
+)
+
+
 def _genera_informativa_videosorveglianza_impl(
     titolare: str,
     finalita: list[str],
@@ -818,8 +983,8 @@ def _genera_informativa_videosorveglianza_impl(
 ) -> dict:
     finalita_text = "; ".join(finalita)
     aree_text = ", ".join(aree_riprese)
-    dpo = (dpo or "").strip()
-    dove = (informativa_estesa_dove or "").strip()
+    dpo = _testo_presente(dpo)
+    dove = _testo_presente(informativa_estesa_dove)
     # First-layer sign (EDPB 3/2019, par. 114; Garante FAQ on video surveillance): controller,
     # purposes, rights, how and where to find the full notice, DPO contacts where designated.
     riga_dpo = (
@@ -843,7 +1008,7 @@ Per maggiori informazioni e per esercitare i Suoi diritti: [recapiti titolare]
 
     adempimenti_preventivi = [
         "Accordo sindacale (art. 4(1) L. 300/1970) se il sistema controlla lavoratori dipendenti, OPPURE",
-        "Autorizzazione dell'Ispettorato nazionale del lavoro (sede territoriale competente; sede centrale per le imprese con unità in più regioni), art. 4(1) L. 300/1970, terzo periodo, in mancanza di accordo sindacale",
+        "Autorizzazione dell'Ispettorato nazionale del lavoro (sede territoriale competente; sede centrale per le imprese con unità dislocate negli ambiti di più sedi territoriali), art. 4(1) L. 300/1970, terzo periodo, in mancanza di accordo sindacale",
         "Richiamo dell'art. 114 D.Lgs. 196/2003: resta fermo quanto disposto dall'art. 4 L. 300/1970 (garanzie in materia di controllo a distanza)",
         "Esposizione del cartello informativo EDPB all'ingresso delle aree videosorvegliate",
         "Inserimento nel Registro dei trattamenti (art. 30 GDPR)",
@@ -852,6 +1017,22 @@ Per maggiori informazioni e per esercitare i Suoi diritti: [recapiti titolare]
         "Configurazione sistema per cancellazione automatica dopo il termine di conservazione",
         "Accesso limitato alle immagini: solo soggetti autorizzati e per le finalità dichiarate",
     ]
+
+    # Always said; said first and louder when the caller's own words name one of the two cases.
+    verifiche = [
+        "Il controllo dell'attività dei lavoratori NON può essere una finalità dell'impianto: sono ammesse solo esigenze "
+        "organizzative e produttive, sicurezza del lavoro e tutela del patrimonio (art. 4 co. 1 L. 300/1970); la "
+        "violazione è reato (art. 171 D.Lgs. 196/2003).",
+        "Bagni, spogliatoi, docce, locali di riposo e locali sindacali non si possono riprendere.",
+        "Conservazione: di regola pochi giorni; oltre le 72 ore il titolare deve poter dimostrare perché serve "
+        "(art. 5(1)(e) e (2) GDPR; Linee guida EDPB 3/2019).",
+    ]
+    if _RE_VIDEO_VIETATO.search(f"{finalita_text} {aree_text}"):
+        verifiche.insert(0, (
+            "NON INSTALLARE NÉ PUBBLICARE COSÌ: fra le finalità o le aree indicate c'è un riferimento al controllo dei "
+            "lavoratori o a luoghi riservati. Se non è un'esclusione, l'impianto è illecito e questa informativa lo "
+            "documenterebbe: correggere finalità e aree."
+        ))
 
     aree_list = "\n".join(f"  - {area}" for area in aree_riprese)
     finalita_list = "\n".join(f"  - {f}" for f in finalita)
@@ -871,17 +1052,16 @@ Base giuridica del trattamento: art. 6(1)(f) GDPR — legittimo interesse del ti
 sicurezza delle persone, alla tutela del patrimonio e alla prevenzione di atti illeciti,
 bilanciato con i diritti degli interessati.
 
-Nei luoghi di lavoro, il sistema opera previa stipula di accordo sindacale (art. 4(1) L. 300/1970)
-ovvero previa autorizzazione dell'Ispettorato nazionale del lavoro (sede territoriale competente), prevista dall'art. 4(1) L. 300/1970, terzo periodo (art. 114 D.Lgs. 196/2003).
+[SE VI LAVORANO DIPENDENTI] Il sistema opera in forza di [DA COMPLETARE: accordo sindacale del ___ OPPURE
+autorizzazione dell'Ispettorato nazionale del lavoro n. ___ del ___] (art. 4(1) L. 300/1970; art. 114 D.Lgs. 196/2003).
 Il sistema non è utilizzabile per il controllo a distanza dell'attività lavorativa dei dipendenti.
 
 3. AREE SOTTOPOSTE A RIPRESA
 Le riprese video sono effettuate nelle seguenti aree:
 {aree_list}
 
-Non sono riprese aree dove è ragionevole attendersi riservatezza (bagni, spogliatoi, locali
-sindacali). Le telecamere non sono orientate verso aree pubbliche esterne ai locali, salvo
-stretta necessità documentata.
+Le telecamere non sono orientate verso aree pubbliche esterne ai locali, salvo stretta necessità
+documentata.
 
 4. PERIODO DI CONSERVAZIONE
 Le immagini registrate sono conservate per: {tempo_conservazione}
@@ -899,9 +1079,9 @@ finalità di sicurezza. Potranno essere comunicate a:
 6. DIRITTI DELL'INTERESSATO
 Potrà esercitare i diritti di cui agli artt. 15-22 GDPR (accesso, rettifica, cancellazione,
 limitazione, opposizione) inviando richiesta scritta al titolare.
-Il diritto di accesso alle riprese dovrà essere motivato da un interesse personale all'accesso
-(es. identificazione di autori di illeciti subiti) e sarà soddisfatto garantendo la tutela
-della privacy degli altri soggetti eventualmente presenti nelle immagini.
+La richiesta di accesso alle riprese non va motivata; per trovare le immagini può essere necessario
+indicare data, ora e luogo della ripresa. L'accesso è dato tutelando i diritti delle altre persone
+eventualmente presenti nelle immagini (art. 15(4) GDPR).
 
 7. RECLAMO
 Garante per la protezione dei dati personali — www.garanteprivacy.it
@@ -910,6 +1090,7 @@ Garante per la protezione dei dati personali — www.garanteprivacy.it
     return {
         "informativa_breve": informativa_breve.strip(),
         "informativa_estesa": informativa_estesa.strip(),
+        "verifiche_prima_dell_installazione": verifiche,
         "adempimenti_preventivi": adempimenti_preventivi,
         "riferimento_normativo": (
             "Art. 13 Reg. UE 2016/679 (GDPR); Linee Guida EDPB 3/2019 sul trattamento "
@@ -966,6 +1147,11 @@ def genera_informativa_videosorveglianza(
 # Tool 5: genera_dpa
 # ---------------------------------------------------------------------------
 
+_RE_NESSUN_SUB = re.compile(
+    r"^\W*(?:nes+un\w*|niente|assenza\s+di|senza|zero|no|non)(?:\s+(?:sono\s+)?(?:sub-?\s?responsabil\w*|sub-?processor\w*|autorizzat\w*|previst\w*|present\w*))*\W*$",
+    re.IGNORECASE)
+
+
 def _genera_dpa_impl(
     titolare: str,
     responsabile: str,
@@ -976,7 +1162,12 @@ def _genera_dpa_impl(
     misure_sicurezza: list[str],
     sub_responsabili: list[str] | None = None,
 ) -> dict:
-    sub_responsabili = sub_responsabili or []
+    scartati = [
+        x for x in (*(sub_responsabili or []), *misure_sicurezza) if not _testo_presente(x) or _RE_NESSUN_SUB.match(x)
+    ]
+    sub_responsabili = [x for x in sub_responsabili or [] if _testo_presente(x)]
+    sub_responsabili = [x for x in sub_responsabili if not _RE_NESSUN_SUB.match(x)]
+    misure_sicurezza = [m for m in misure_sicurezza if _testo_presente(m)]
 
     # Label each clause of art. 28(3) carries in the generated text: the checklist below is
     # derived from the text, so it can no longer report a clause the document does not contain.
@@ -994,15 +1185,16 @@ def _genera_dpa_impl(
 
     categorie_int_text = "\n".join(f"  - {c}" for c in categorie_interessati)
     categorie_dati_text = "\n".join(f"  - {d}" for d in categorie_dati)
-    misure_text = "\n".join(f"  - {m}" for m in misure_sicurezza)
+    misure_text = "\n".join(f"  - {m}" for m in misure_sicurezza) or "  [DA COMPLETARE: indicare le misure di sicurezza, art. 32 GDPR]"
 
     sub_section = ""
     if sub_responsabili:
         sub_list = "\n".join(f"  - {s}" for s in sub_responsabili)
         sub_section = f"""
-4.4 Sub-responsabili autorizzati [art. 28(3)(d), art. 28(2) e (4)]
-Il Titolare autorizza il Responsabile ad avvalersi dei seguenti sub-responsabili:
+4.4 Sub-responsabili [art. 28(3)(d), art. 28(2) e (4)]
+Sub-responsabili indicati dalle parti:
 {sub_list}
+Il Titolare autorizza il ricorso ai soli sub-responsabili identificati per nome in questo elenco.
 Il Responsabile informerà previamente il Titolare di qualsiasi modifica prevista riguardante
 l'aggiunta o la sostituzione di altri responsabili del trattamento, dando al Titolare la
 possibilità di opporsi a tali modifiche. Sui sub-responsabili sono imposti, mediante contratto
@@ -1142,6 +1334,11 @@ Per il Responsabile: _______________________
 """
 
     clausole_obbligatorie_art28 = {k: m in testo for k, m in _marcatori_art28.items()}
+    if not misure_sicurezza:
+        clausole_obbligatorie_art28["c_misure_sicurezza_art32"] = False
+    avvertenze = [f"«{x}» letto come voce vuota" for x in scartati if x.strip()]
+    if sub_responsabili:
+        avvertenze.append("sub-responsabili: riportati come indicati; controllare che ogni voce sia un fornitore identificato per nome")
     avviso_istruzione_illecita = _marcatore_istruzione_illecita in testo
 
     return {
@@ -1150,6 +1347,7 @@ Per il Responsabile: _______________________
         # Art. 28(3), second sub-paragraph (immediate notice of an unlawful instruction)
         "avviso_istruzione_illecita_art28_3": avviso_istruzione_illecita,
         "tutte_clausole_presenti": all(clausole_obbligatorie_art28.values()) and avviso_istruzione_illecita,
+        "avvertenze": avvertenze,
         "riferimento_normativo": "Art. 28 Reg. UE 2016/679 (GDPR), parr. 2, 3, 4 e 10",
     }
 
@@ -1433,12 +1631,25 @@ def _misure_per_rischio(desc: str, misure: list[dict], n_rischi: int) -> list[di
     return trovate
 
 
+def _adottata(misura: dict) -> bool:
+    """The optional field `adottata`: absent = assumed adopted (the document says so), otherwise only a clear yes counts."""
+    if "adottata" not in misura or misura["adottata"] is None:
+        return True
+    return misura["adottata"] is True or str(misura["adottata"]).strip().lower() in ("true", "si", "sì", "yes", "1", "adottata")
+
+
 def _livello_residuo(livello: str, misure: list[dict]) -> tuple[str, list[str]]:
     """Level left after the best measure declared for the risk, with any warning."""
     avvisi: list[str] = []
     gradini = 0
     for m in misure:
         eff = _norm_testo(m.get("efficacia", ""))
+        if not _adottata(m) or not _testo_presente(str(m.get("misura", ""))):
+            avvisi.append(
+                f"la misura '{m.get('misura', '')}' è indicata come non adottata, o è vuota, o il campo adottata non è chiaro "
+                "(true/false): non riduce il rischio"
+            )
+            continue
         if eff not in _GRADINI_EFFICACIA:
             avvisi.append(
                 f"efficacia '{m.get('efficacia', '')}' della misura '{m.get('misura', '')}' "
@@ -1458,6 +1669,13 @@ def _genera_dpia_impl(
     rischi: list[dict],
     misure_mitigazione: list[dict],
 ) -> dict:
+    # The risk text is what the DPIA is about: a differently named key must not drop it in silence.
+    rischi = [{**r, "desc": r.get("desc") or r.get("descrizione") or r.get("rischio") or ""} for r in rischi]
+    if any(not str(r["desc"]).strip() for r in rischi):
+        return {"errore": "ogni rischio deve avere la sua descrizione nel campo 'desc' (art. 35(7)(c) GDPR)"}
+    misure_mitigazione = [
+        {**m, "rischio_mitigato": m.get("rischio_mitigato") or m.get("rischio") or ""} for m in misure_mitigazione
+    ]
     matrice_rischi = []
     misure_usate: set[int] = set()
     for r in rischi:
@@ -1495,9 +1713,12 @@ def _genera_dpia_impl(
     elif "alto" in residui:
         rischio_residuo = "alto — rischio elevato residuo: consultazione preventiva obbligatoria (art. 36 GDPR)"
     elif "medio" in residui:
-        rischio_residuo = "medio — accettabile con le misure di mitigazione adottate"
+        rischio_residuo = (
+            "medio — accettabile solo se le misure di mitigazione indicate sono già adottate" if misure_mitigazione else
+            "medio — nessuna misura indicata: la DPIA è incompleta senza le misure previste per i rischi (art. 35(7)(d) GDPR)"
+        )
     else:
-        rischio_residuo = "basso — rischio accettabile"
+        rischio_residuo = "basso — rischio accettabile" + (" solo se le misure indicate sono già adottate" if misure_mitigazione else "")
     ordine = {lv: i for i, lv in enumerate(_LIVELLI_ORDINE)}
     rischio_inerente = (
         max((r["livello_rischio"] for r in matrice_rischi), key=ordine.__getitem__)
@@ -1563,6 +1784,10 @@ Principi GDPR verificati:
   □ Limitazione della conservazione (art. 5(1)(e))
   □ Privacy by design e by default (art. 25)
   □ Base giuridica adeguata (art. 6)
+  □ Categorie particolari, compresi i dati biometrici e sanitari: condizione dell'art. 9(2) e misure di
+    garanzia (art. 2-septies D.Lgs. 196/2003)
+  □ Riconoscimento facciale con videosorveglianza in luoghi pubblici o aperti al pubblico: sospeso dalla
+    legge fino al 31/12/2027, salve le eccezioni (art. 9 co. 9 ss. D.L. 139/2021)
   □ Trasparenza verso gli interessati (art. 13/14)
   □ Possibilità di esercizio dei diritti (artt. 15-22)
 
@@ -1572,7 +1797,7 @@ Score = Probabilità × Gravità: ≤2=basso, ≤4=medio, ≤6=alto, >6=molto_al
 
 {rischi_text}
 
-5. MISURE DI MITIGAZIONE ADOTTATE
+5. MISURE DI MITIGAZIONE INDICATE
 {misure_text}
 
 6. RISCHIO RESIDUO (dopo le misure di mitigazione)
@@ -1580,6 +1805,7 @@ Rischio inerente massimo (prima delle misure): {rischio_inerente}
 {residuo_text}Stima del tool: ogni misura riduce il livello di 2 gradini se l'efficacia dichiarata è alta,
 di 1 se media, di 0 se bassa (si considera la misura migliore per ciascun rischio, senza cumulo).
 La riduzione è una convenzione del tool, non un valore fissato dal GDPR: il titolare la motiva.
+Il calcolo presuppone che le misure indicate siano già adottate: per quelle future o sospese va rifatto senza di esse.
 Rischio residuo complessivo: {rischio_residuo}
 {consultazione_note}
 7. CONSULTAZIONE DPO
@@ -1636,7 +1862,7 @@ def genera_dpia(
         finalita: Finalità specifiche del trattamento
         necessita_proporzionalita: Valutazione della necessità e proporzionalità del trattamento
         rischi: Lista di rischi, ciascuno con campi: 'desc' (str), 'probabilita' (bassa/media/alta/molto_alta), 'gravita' (bassa/media/alta/molto_alta)
-        misure_mitigazione: Lista di misure, ciascuna con campi: 'misura' (str), 'rischio_mitigato' (str, deve coincidere con la 'desc' di un rischio), 'efficacia' (alta/media/bassa)
+        misure_mitigazione: Lista di misure, ciascuna con campi: 'misura' (str), 'rischio_mitigato' (str, deve coincidere con la 'desc' di un rischio), 'efficacia' (alta/media/bassa); facoltativo 'adottata': false se la misura è futura, sospesa o solo prevista (chiederlo: senza il campo il rischio residuo presuppone che sia già adottata)
     """
     return _genera_dpia_impl(
         titolare=titolare,
@@ -1671,15 +1897,20 @@ def _seleziona_voce_matrice(contesto: str, tipo_trattamento: str, finalita: str,
     Returns (key, matched). With no keyword match the first entry of the context is used and
     `matched` is False, so the answer can say the choice is a default.
     """
-    testo = f"{tipo_trattamento} {finalita}".lower()
+    testo = f"{tipo_trattamento}; {finalita}".lower()
     # cross-cutting entries first: their keywords are specific ("studio clinico"), those of the
     # context are generic ("clinic", "cura")
     candidate = _VOCI_TRASVERSALI + list(_CONTESTI_MAP[contesto])
+    negate: set[str] = set()
     for chiave in candidate:
         for kw in matrice.get(chiave, {}).get("parole_chiave", []):
-            if re.search(r"(?<![a-zà-ù])" + re.escape(kw.lower()), testo):
-                return chiave, True
-    return _CONTESTI_MAP[contesto][0], False
+            for m in re.finditer(r"(?<![a-zà-ù])" + re.escape(kw.lower()), testo):
+                # «senza marketing», «profilazione esclusa», «newsletter: no»: the word rules the entry out
+                if not _NEGAZIONE_PRIMA.search(testo[:m.start()]) and not _NEGAZIONE_DOPO.search(testo[m.end():]):
+                    return chiave, True
+                negate.add(chiave)
+    possibili = [c for c in _CONTESTI_MAP[contesto] if c not in negate]
+    return (possibili or _CONTESTI_MAP[contesto])[0], False
 
 
 def _analisi_base_giuridica_impl(
@@ -1732,13 +1963,16 @@ def _analisi_base_giuridica_impl(
     if per_parola_chiave:
         selezione = (
             f"Voce della matrice '{contesto_principale}', scelta dalle parole del tipo di "
-            "trattamento e della finalità."
+            "trattamento e della finalità. Se la parola è lì per escluderla, la scelta non vale."
         )
     else:
         selezione = (
             f"Nessuna parola chiave riconosciuta: applicata la voce predefinita '{contesto_principale}' "
             f"del contesto '{contesto}'. Verificare che corrisponda al trattamento."
         )
+
+    if _ambiguo(f"{tipo_trattamento} {finalita}"):
+        selezione += " Il testo contiene una negazione: controllare che la voce scelta sia quella giusta."
 
     note_art9 = ""
     condizioni_art9 = []
@@ -2105,6 +2339,7 @@ def _valutazione_data_breach_impl(
     dati_particolari: bool = False,
     misure_protezione: list[str] | None = None,
     impatto: str = "medio",
+    dati_incomprensibili: bool | None = None,
 ) -> dict:
     misure_protezione = misure_protezione or []
 
@@ -2139,16 +2374,19 @@ def _valutazione_data_breach_impl(
 
     # Verifica cifratura / misure di protezione. Solo la cifratura rende i dati incomprensibili
     # (art. 34(3)(a)); la pseudonimizzazione da sola no (EDPB 9/2022 par. 112).
-    cifratura_presente = any(
-        keyword in m.lower()
-        for m in misure_protezione
-        for keyword in ("cifratura", "crittografia", "encryption", "cifrat")
-    )
+    # A measure that denies encryption ("dati non cifrati") must never open the exemption: in doubt, none.
+    cifratura_presente = any(_CIFRATURA.search(m) and _forma_sicura(m) for m in misure_protezione)
+    cifratura_nominata = any(_CIFRATURA.search(m) for m in misure_protezione)
     pseudonimizzazione_presente = any("pseudonimizz" in m.lower() for m in misure_protezione)
     # L'esenzione art. 34(3)(a) copre l'accesso non autorizzato a dati resi incomprensibili, cioe'
     # la riservatezza: la perdita o l'alterazione di dati cifrati resta un rischio (EDPB 9/2022
     # par. 76 e 79), per cui l'esenzione non opera per integrita' e disponibilita'.
-    esenzione_art34_3_a = cifratura_presente and tipo_violazione == "confidenzialita"
+    # The words of a measure never open the exemption: the data must be unintelligible to whoever has
+    # them (all of them encrypted, sound algorithm, key not taken), and only the caller can say so.
+    contraddizione = dati_incomprensibili is True and bool(_misure_non_confermate(misure_protezione))
+    esenzione_art34_3_a = (
+        dati_incomprensibili is True and tipo_violazione == "confidenzialita" and not contraddizione
+    )
 
     # Determinazione livello rischio
     livelli = {1: "improbabile", 2: "possibile", 3: "probabile", 4: "molto probabile"}
@@ -2163,9 +2401,8 @@ def _valutazione_data_breach_impl(
     if esenzione_art34_3_a:
         comunicazione_interessati = False
         motivo_no_comunicazione = (
-            "Violazione di riservatezza di dati cifrati: comunicazione agli interessati non "
-            "obbligatoria se i dati sono incomprensibili, cioe' se la chiave non e' compromessa "
-            "(art. 34(3)(a) GDPR; EDPB 9/2022 par. 76)"
+            "Violazione di riservatezza di dati dichiarati incomprensibili a chi li ha: comunicazione "
+            "agli interessati non obbligatoria (art. 34(3)(a) GDPR; EDPB 9/2022 par. 76)"
         )
     elif livello_rischio in ("probabile", "molto probabile"):
         comunicazione_interessati = True
@@ -2202,8 +2439,14 @@ def _valutazione_data_breach_impl(
 
     if esenzione_art34_3_a:
         azioni_consigliate.append(
-            "La cifratura ha escluso la comunicazione agli interessati (art. 34(3)(a)): documentare "
-            "che la chiave non e' compromessa e riesaminare il rischio se lo diventa (EDPB 9/2022 par. 78)"
+            "Documentare perche' i dati sono incomprensibili: tutti cifrati, algoritmo adeguato, chiave non "
+            "compromessa; riesaminare se cambia (EDPB 9/2022 par. 78)"
+        )
+    elif tipo_violazione == "confidenzialita" and cifratura_nominata:
+        azioni_consigliate.append(
+            "Accertare se TUTTI i dati erano cifrati, con un algoritmo adeguato, e se la chiave non e' stata presa: solo "
+            "allora la comunicazione agli interessati non e' dovuta (art. 34(3)(a)). Se e' cosi' ripetere con "
+            "dati_incomprensibili=True"
         )
     elif cifratura_presente:
         azioni_consigliate.append(
@@ -2230,6 +2473,17 @@ def _valutazione_data_breach_impl(
         "notifica_garante": notifica_garante,
         "comunicazione_interessati": comunicazione_interessati,
         "motivo_no_comunicazione": motivo_no_comunicazione,
+        "esito_comunicazione": (
+            "non dovuta: dati dichiarati incomprensibili a chi li ha (art. 34(3)(a) GDPR); la notifica al Garante si valuta a parte"
+            if esenzione_art34_3_a
+            else "da verificare: dati dichiarati incomprensibili, ma questa misura non permette di confermarlo: «"
+            + "», «".join(_misure_non_confermate(misure_protezione)) + "»; nel dubbio nessun esonero"
+            if contraddizione
+            else "dovuta, salvo accertare che tutti i dati erano incomprensibili e la chiave non è stata presa"
+            if comunicazione_interessati and cifratura_nominata and tipo_violazione == "confidenzialita"
+            else "dovuta" if comunicazione_interessati
+            else "non dovuta sull'impatto dichiarato"
+        ),
         "ore_rimanenti": ore_rimanenti,
         "azioni_consigliate": azioni_consigliate,
         "riferimento_normativo": (
@@ -2241,6 +2495,37 @@ def _valutazione_data_breach_impl(
     }
 
 
+_CIFRATURA = re.compile(r"\b(?:cifrat|crittograf|criptat|encrypt)", re.IGNORECASE)
+#: With dati_incomprensibili=True the exemption needs EVERY measure in one of these closed forms: encryption in place, key
+#: safe, or a known neutral measure. Any other sentence is shown back and stops it: no list of denials can be complete.
+_DETTAGLIO = (
+    r"(?:\s+(?:complet[ae]|integrale|forte|end-to-end|a\s+riposo|at\s+rest|de[il]\s+(?:dischi|disco|database|dati)|"
+    r"di\s+tutti\s+i\s+dati|dell['’]archivio|con|in|AES(?:[\s-]?(?:128|192|256))?(?:-GCM)?|RSA(?:[\s-]?\d{4})?|BitLocker|FileVault|LUKS|HSM))*"
+)
+_FORMA_SICURA = re.compile(
+    r"^(?:(?:(?:tutti\s+i\s+)?(?:dati|dischi|backup|database)\s+(?:tutti\s+)?(?:cifrat[io]|crittografat[io]|criptat[io])|cifratura|crittografia|"
+    r"encryption|full\s+disk\s+encryption)" + _DETTAGLIO + r"|"
+    r"chiav[ei](?:\s+di\s+cifratura)?\s+(?:non\s+(?:è\s+(?:stata\s+)?|sono\s+(?:state\s+)?)?(?:compromess[ae]|sottratt[ae]|rubat[ae])|integr[ae]|"
+    r"al\s+sicuro|custodit[ae]\s+(?:in\s+HSM|a\s+parte|separatamente)))$", re.IGNORECASE)
+_MISURA_NEUTRA = re.compile(
+    r"^(?:controllo\s+(?:degli\s+)?accessi|backup(?:\s+(?:giornalier[oi]|settimanal[ei]|quotidian[oi]))?|firewall|antivirus|log(?:ging)?|MFA|"
+    r"autenticazione\s+a\s+(?:due|più)\s+fattori|pseudonimizzazione|formazione(?:\s+del\s+personale)?|monitoraggio|videosorveglianza)$",
+    re.IGNORECASE)
+
+
+def _parti(misura: str) -> list[str]:
+    return [p.strip(" .") for p in re.split(r"[,;:()]|\s+e\s+", misura) if p.strip(" .")]
+
+
+def _forma_sicura(misura: str) -> bool:
+    parti = _parti(misura)
+    return bool(parti) and all(_FORMA_SICURA.match(p) for p in parti)
+
+
+def _misure_non_confermate(misure: list[str]) -> list[str]:
+    return [m for m in misure if not all(_FORMA_SICURA.match(p) or _MISURA_NEUTRA.match(p) for p in _parti(m))]
+
+
 @mcp.tool(tags={"calcolo", "privacy"})
 def valutazione_data_breach(
     tipo_violazione: str,
@@ -2249,14 +2534,17 @@ def valutazione_data_breach(
     dati_particolari: bool = False,
     misure_protezione: list[str] | None = None,
     impatto: str = "medio",
+    dati_incomprensibili: bool | None = None,
 ) -> dict:
     """Valuta un data breach e determina gli obblighi di notifica al Garante e comunicazione agli interessati.
 
     Usa questo tool quando: si verifica o si sospetta una violazione dei dati personali.
     Determina: (1) se notificare al Garante entro 72h (art. 33), (2) se comunicare agli
     interessati (art. 34), (3) il livello di rischio, (4) le azioni immediate da intraprendere.
-    La cifratura esclude l'obbligo di comunicazione agli interessati (art. 34(3)(a)) solo per le
-    violazioni di riservatezza (accesso non autorizzato a dati incomprensibili): per perdita o
+    La comunicazione agli interessati è esclusa (art. 34(3)(a)) solo se i dati sono incomprensibili a chi
+    li ha: chiedere se TUTTI i dati erano cifrati, con quale algoritmo e se la chiave è stata presa, e solo
+    in caso certo passare dati_incomprensibili=True. Le parole usate in misure_protezione non escludono mai
+    la comunicazione. Vale solo per le violazioni di riservatezza: per perdita o
     alterazione di dati cifrati la comunicazione resta dovuta se il rischio è elevato (EDPB 9/2022
     par. 76 e 79). La pseudonimizzazione da sola non rende i dati incomprensibili (par. 112).
     Il livello di rischio è una scala del tool (impatto dichiarato, +1 per dati particolari, +1 oltre
@@ -2274,8 +2562,9 @@ def valutazione_data_breach(
         categorie_dati: Categorie di dati coinvolti (es. ['email', 'password hash', 'dati anagrafici'])
         n_interessati: Numero stimato di interessati coinvolti
         dati_particolari: True se coinvolti dati ex art. 9 (salute, biometria, etnia) o art. 10 (giudiziari)
-        misure_protezione: Misure di sicurezza attive al momento della violazione (es. ['cifratura AES-256', 'controllo accessi']); solo la cifratura può escludere la comunicazione, e solo per violazioni di riservatezza
+        misure_protezione: Misure di sicurezza attive al momento della violazione (es. ['cifratura AES-256', 'controllo accessi']); da sole non escludono la comunicazione
         impatto: Impatto stimato della violazione sugli interessati: 'basso', 'medio', 'alto', 'molto_alto'
+        dati_incomprensibili: True solo se è accertato che tutti i dati erano cifrati in modo adeguato e la chiave non è stata presa (art. 34(3)(a)); omesso o False: nessun esonero
     """
     return _valutazione_data_breach_impl(
         tipo_violazione=tipo_violazione,
@@ -2284,6 +2573,7 @@ def valutazione_data_breach(
         dati_particolari=dati_particolari,
         misure_protezione=misure_protezione,
         impatto=impatto,
+        dati_incomprensibili=dati_incomprensibili,
     )
 
 
@@ -2315,6 +2605,21 @@ def _punto_di_partenza_edpb(
     return minimo, massimo
 
 
+#: In doubt the estimate does not go down: a mitigating factor with a denial counts only if what it denies is
+#: unfavourable («assenza di precedenti») or if it is an entry of the table. An aggravating one always counts,
+#: unless the denial is attached to the unfavourable word itself («non doloso», «precedenti: nessuno»).
+_NEGA_SFAVOREVOLE = re.compile(
+    r"^\W*(?:(?:nessun[oa]?|assenza\s+di|senza)\s+(?:precedent[ei]|dann[oi]|profitt[oi]|reclam[oi])|non\s+dolos[oa]|"
+    r"precedenti\s*:?\s*(?:nessuno|no)|dolo\s+(?:escluso|assente))\W*$", re.IGNORECASE)
+
+
+def _attenuante_dubbia(fattore: str) -> bool:
+    """True unless the factor is an entry of the table, or the closed denial of an unfavourable one."""
+    f = " ".join(fattore.lower().split())
+    in_tabella = any(f == t.lower() or (len(f) >= 12 and t.lower().startswith(f)) for t in _SANZIONI["fattori_attenuanti"])
+    return not in_tabella and not _NEGA_SFAVOREVOLE.match(f)
+
+
 def _calcolo_sanzione_gdpr_impl(
     tipo_violazione: str,
     fatturato_annuo: float | None = None,
@@ -2325,6 +2630,12 @@ def _calcolo_sanzione_gdpr_impl(
 ) -> dict:
     fattori_aggravanti = fattori_aggravanti or []
     fattori_attenuanti = fattori_attenuanti or []
+    # A factor whose words say the opposite of the list it is in never moves the estimate
+    fattori_scartati = [f for f in fattori_attenuanti if _attenuante_dubbia(f)]
+    fattori_scartati += [f for f in fattori_aggravanti if not f.strip() or _RE_ASSENTE.match(f) or _NEGA_SFAVOREVOLE.match(f)]
+    fattori_attenuanti = [f for f in fattori_attenuanti if f not in fattori_scartati]
+    fattori_aggravanti = [f for f in fattori_aggravanti if f not in fattori_scartati]
+
 
     tipi_validi = ("art83_4", "art83_5", "art83_6")
     if tipo_violazione not in tipi_validi:
@@ -2465,6 +2776,7 @@ def _calcolo_sanzione_gdpr_impl(
         "fattori_analisi": {
             "aggravanti_rilevati": fattori_aggravanti_match,
             "attenuanti_rilevati": fattori_attenuanti_match,
+            "non_contati": fattori_scartati,
             "precedenti": precedenti,
             "moltiplicatore_applicato": round(moltiplicatore, 2),
         },
@@ -2528,6 +2840,10 @@ def calcolo_sanzione_gdpr(
 # Tool 12: genera_notifica_data_breach
 # ---------------------------------------------------------------------------
 
+_RE_NON_ADOTTATA_NOTIFICA = re.compile(
+    r"^\W*(?:nes+un\w*|niente|no|zero)\b|\bnon\s+(?:ancora\s+)?adottat|\bda\s+(?:adottar|definir|individuar)", re.IGNORECASE)
+
+
 def _genera_notifica_data_breach_impl(
     titolare: str,
     data_violazione: str,
@@ -2541,6 +2857,14 @@ def _genera_notifica_data_breach_impl(
     punto_contatto: str = "",
     n_registrazioni: int | None = None,
 ) -> dict:
+    vuoti = [v for v in (dpo, punto_contatto, conseguenze, *misure_adottate) if v.strip() and not _testo_presente(v)]
+    dpo = _testo_presente(dpo)
+    punto_contatto = _testo_presente(punto_contatto)
+    misure_adottate = [m for m in misure_adottate if _testo_presente(m)]
+    conseguenze = _testo_presente(conseguenze)
+    # Art. 33(3)(b) asks for a contact, not for a word: «vacante» is none
+    contatto_certo = any(_RE_RECAPITO.search(_RE_PIVA.sub("", t)) for t in (dpo, punto_contatto))
+    misura_certa = any(not _RE_NON_ADOTTATA_NOTIFICA.search(m) for m in misure_adottate)
     try:
         dt_scoperta = datetime.fromisoformat(data_scoperta)
     except ValueError:
@@ -2606,14 +2930,14 @@ def _genera_notifica_data_breach_impl(
     )
 
     categorie_text = "\n".join(f"  - {c}" for c in categorie_dati)
-    misure_text = "\n".join(f"  - {m}" for m in misure_adottate)
+    misure_text = "\n".join(f"  - {m}" for m in misure_adottate) or "  [indicare le misure adottate o di cui si propone l'adozione]"
 
     elementi_art33_3 = {
         "a_natura_violazione": bool(descrizione),
         # Art. 33(3)(b): "il responsabile della protezione dei dati o ... altro punto di contatto"
-        "b_contatti_dpo": bool(dpo or punto_contatto),
-        "c_probabili_conseguenze": bool(conseguenze),
-        "d_misure_adottate": len(misure_adottate) > 0,
+        "b_contatti_dpo": contatto_certo,
+        "c_probabili_conseguenze": _completo(conseguenze),
+        "d_misure_adottate": misura_certa,
     }
 
     tutti_elementi = all(elementi_art33_3.values())
@@ -2637,7 +2961,7 @@ Titolare: {titolare}
 2. NATURA DELLA VIOLAZIONE [art. 33(3)(a)]
 {descrizione}
 
-Data e ora della violazione (stimata): {dt_violazione.strftime('%d/%m/%Y ore %H:%M')}
+Data e ora della violazione (stimata): {dt_violazione.strftime('%d/%m/%Y ore %H:%M') if len(data_violazione.strip()) > 10 else dt_violazione.strftime('%d/%m/%Y') + ' (ora non indicata)'}
 Data e ora della scoperta: {dt_scoperta.strftime('%d/%m/%Y ore %H:%M')}
 Data e ora della presente notifica: _______________
 
@@ -2653,7 +2977,7 @@ Categorie di dati particolari (art. 9) coinvolti: □ Sì □ No
 Dati di minori coinvolti: □ Sì □ No
 
 4. PROBABILI CONSEGUENZE DELLA VIOLAZIONE [art. 33(3)(c)]
-{conseguenze}
+{conseguenze or "[indicare le probabili conseguenze della violazione]"}
 
 Impatto stimato sugli interessati:
   □ Discriminazione
@@ -2710,7 +3034,9 @@ Riferimento normativo: Art. 33 Reg. UE 2016/679 (GDPR) — Notifica all'autorit�
         "ore_dalla_scoperta": round(ore_trascorse, 1),
         "elementi_art33_3": elementi_art33_3,
         "tutti_elementi_presenti": tutti_elementi,
-        "avvisi": avvisi,
+        "avvisi": avvisi
+        + [f"«{v}» letto come campo vuoto: se c'è un contenuto, scriverlo" for v in vuoti],
+        "da_verificare": ["misure e contatti sono riportati come indicati: controllare che siano veri e attuali prima dell'invio"],
         "riferimento_normativo": "Art. 33 Reg. UE 2016/679 (GDPR) — Notifica di una violazione dei dati personali all'autorità di controllo",
     }
 

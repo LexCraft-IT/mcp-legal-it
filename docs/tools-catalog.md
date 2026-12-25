@@ -116,7 +116,7 @@ descrizione di ogni tool.
 | `genera_dpia` | `genera_dpia(titolare: str, descrizione: str, finalita: str, necessita_proporzionalita: str, rischi: list, misure_mitigazione: list)` | DPIA completa con matrice rischi e calcolo del rischio residuo. |
 | `analisi_base_giuridica` | `analisi_base_giuridica(tipo_trattamento: str, contesto: str, finalita: str, dati_particolari: bool = False)` | Analisi basi giuridiche applicabili (art. 6 GDPR) con raccomandazione motivata. |
 | `verifica_necessita_dpia` | `verifica_necessita_dpia(tipo_trattamento: str, profilazione: bool = False, dati_sensibili: bool = False, monitoraggio_sistematico: bool = False, larga_scala: bool = False, soggetti_vulnerabili: bool = False, nuove_tecnologie: bool = False, valutazione_scoring: bool = False, incrocio_dataset: bool = False, trasferimento_extra_ue: bool = False, impedimento_diritto: bool = False)` | Verifica i 9 criteri WP248: ≥2 criteri → DPIA obbligatoria. |
-| `valutazione_data_breach` | `valutazione_data_breach(tipo_violazione: str, categorie_dati: list, n_interessati: int, dati_particolari: bool = False, misure_protezione: list \| None = None, impatto: str = "medio")` | Valutazione rischio e obblighi di notifica/comunicazione del data breach. |
+| `valutazione_data_breach` | `valutazione_data_breach(tipo_violazione: str, categorie_dati: list, n_interessati: int, dati_particolari: bool = False, misure_protezione: list \| None = None, impatto: str = "medio", dati_incomprensibili: bool \| None = None)` | Valutazione rischio e obblighi di notifica/comunicazione del data breach. |
 | `calcolo_sanzione_gdpr` | `calcolo_sanzione_gdpr(tipo_violazione: str, fatturato_annuo: float \| None = None, fattori_aggravanti: list \| None = None, fattori_attenuanti: list \| None = None, precedenti: bool = False)` | Stima range sanzioni con analisi criteri art. 83(2) GDPR. |
 | `genera_notifica_data_breach` | `genera_notifica_data_breach(titolare: str, data_violazione: str, data_scoperta: str, descrizione: str, categorie_dati: list, n_interessati: int, conseguenze: str, misure_adottate: str, dpo: str = "")` | Modulo notifica al Garante con scadenza 72h (art. 33 GDPR). |
 
@@ -254,7 +254,7 @@ descrizione di ogni tool.
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
-| `fattura_professionista` | `fattura_professionista(imponibile: float, tipo: str = "ingegnere", regime: str = "ordinario")` | Fattura professionista non-avvocato: rivalsa INPS (4-5%), IVA 22%, ritenuta 20%. |
+| `fattura_professionista` | `fattura_professionista(imponibile: float, tipo: str = "ingegnere", regime: str = "ordinario", prestazione_sanitaria: bool \| None = None)` | Fattura professionista non-avvocato: contributo di cassa o rivalsa INPS (0-5%), IVA 22%, ritenuta 20%. |
 | `compenso_ctu` | `compenso_ctu(tipo_incarico: str, valore_causa: float \| None = None, ore_lavoro: float \| None = None)` | Compenso indicativo CTU nominato dal giudice (range min-max per incarico). |
 | `spese_mediazione` | `spese_mediazione(valore_controversia: float, esito: str = "positivo")` | Indennità di mediazione civile per scaglione DM 150/2023. |
 | `compenso_orario` | `compenso_orario(tariffa_oraria: float, ore: int, minuti: int = 0, arrotondamento: str = "mezz_ora")` | Compenso professionale a ore con arrotondamento per eccesso. |
@@ -296,7 +296,7 @@ descrizione di ogni tool.
 | `aumenti_riduzioni_pena` | `aumenti_riduzioni_pena(pena_base_mesi: float, aggravanti: list \| None = None, attenuanti: list \| None = None, recidiva: bool = False)` | Calcola pena definitiva applicando aggravanti, attenuanti e recidiva. |
 | `conversione_pena` | `conversione_pena(importo: float, direzione: str = "detentiva_a_pecuniaria", tipo_pena: str = "reclusione")` | Conversione pena detentiva in pecuniaria e viceversa (art. 135 c.p.). |
 | `fine_pena` | `fine_pena(data_inizio_pena: str, pena_totale_mesi: float, liberazione_anticipata: bool = True, giorni_presofferto: int = 0)` | Calcola la data di fine pena con liberazione anticipata e presofferto. |
-| `prescrizione_reato` | `prescrizione_reato(pena_massima_anni: float, data_commissione: str, interruzioni_giorni: int = 0, sospensioni_giorni: int = 0, tipo_reato: str = "delitto")` | Calcola la data di prescrizione del reato (artt. 157-161 c.p., Riforma Cartabia). |
+| `prescrizione_reato` | `prescrizione_reato(pena_massima_anni: float, data_commissione: str, interruzioni_giorni: int = 0, sospensioni_giorni: int = 0, tipo_reato: str = "delitto", recidiva: str = "nessuna", ..., aumento_effetto_speciale_pct: float = 0)` | Calcola la data di prescrizione del reato (artt. 157-161 c.p., Riforma Cartabia). |
 | `pena_concordata` | `pena_concordata(pena_base_mesi: float, attenuanti_generiche: bool = True, diminuente_rito: bool = True)` | Calcola pena patteggiata con diminuzioni ex art. 444 c.p.p. |
 
 ---
@@ -553,7 +553,7 @@ descrizione di ogni tool.
 | `indennita_licenziamento` | `indennita_licenziamento(anni_servizio: float, retribuzione_mensile: float, dimensione_azienda: str = 'grande', tipo: str = 'indennitario')` | Calcola la forbice dell'indennità di licenziamento per tutele crescenti (D.Lgs. 23/2015). |
 | `indennita_preavviso` | `indennita_preavviso(ccnl: str, livello: str, anzianita_anni: float, retribuzione_mensile: float, tipo: str = 'licenziamento')` | Calcola l'indennità sostitutiva del preavviso per CCNL principali. |
 | `offerta_conciliativa` | `offerta_conciliativa(anni_servizio: float, retribuzione_mensile: float, dimensione_azienda: str = 'grande')` | Calcola l'offerta conciliativa esente da IRPEF e contributi (art. 6 D.Lgs. 23/2015). |
-| `scadenze_licenziamento` | `scadenze_licenziamento(data_licenziamento: str)` | Calcola le scadenze perentorie per l'impugnazione del licenziamento. |
+| `scadenze_licenziamento` | `scadenze_licenziamento(data_licenziamento: str, data_impugnazione: str = None, data_rifiuto_conciliazione: str = None)` | Calcola le scadenze perentorie per l'impugnazione del licenziamento. |
 
 ---
 

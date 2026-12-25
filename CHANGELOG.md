@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-25
+
 ### Changed
 - **The four TAR / Consiglio di Stato tools are suspended.** Since 24 December 2026 the portal answers 403 to
   automated searches, and its robots.txt excludes the search form's addresses. `cerca_giurisprudenza_amministrativa`,
@@ -21,19 +23,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Garante, CONSOB, Gazzetta Ufficiale, Cassazione and Corte costituzionale are asked under the program's own name**
   (`LegalIT/<version>` and the project's address), no longer as if by a browser. A test refuses a browser's name in
   any new client; the remaining ones move one source at a time.
-- **A site that answers 403 is left alone for five minutes**, and the answer says so with the link to its
+- **A site that answers 403 is left alone for five minutes** (not for the Corte dei conti and suppliers' sites), and the answer says so with the link to its
   official page, instead of being asked again at every question. `verifica_citazioni` no longer reports a norm as
   «non trovata» when Normattiva refused the request. In the library a 403 is no longer `errore_fonte`:
   it is `fonte_non_raggiungibile` for decisions and `verifica_non_disponibile` for norms. CONSOB is asked at most once every 3 seconds, as its robots.txt says.
 - The clients of the suspended sources (TAR / Consiglio di Stato, TMview) carry the program's own name instead of a browser's, for when reading resumes.
 
 ### Added
+- `valutazione_data_breach` takes an optional `dati_incomprensibili`; `scadenze_licenziamento` and
+  `scadenze_societarie` take the optional `accetta_precisione`, because they now read the table of holidays.
+- `fattura_professionista` takes an optional `prestazione_sanitaria`: for psychologists and doctors it says whether the
+  service is exempt from IVA (art. 10 no. 18 DPR 633/1972). Not given, the service is treated as health care and the
+  answer says so.
 - `relata_notifica_pec` takes an optional `materia="penale"`: the relata of art. 56-bis disp. att. c.p.p., with the
   list of the required items not given and a warning that an appeal is filed, not sent by PEC.
 
 ### Fixed
-- **`relata_pec_penale` no longer leads to the wrong act.** It spoke of «opposizione, impugnazione», which are filed
-  and not served, and sent to a relata under L. 53/1994, which does not cover criminal matters (art. 1). It now
+- **`prescrizione_reato`: qualified recidivism now raises the base term too.** Artt. 157 co. 2, 63 co. 3 and 99 c.p.: a
+  circumstance that adds more than a third counts in the term itself, not only in the increase for interruptions. With a
+  six-year maximum, interruptions and art. 99 co. 2 the term is 13 years and 6 months, not 9: the tool could say
+  «prescritto» years too early. New optional `aumento_effetto_speciale_pct` for the other circumstances of that kind.
+  The answer now has `esito`, «prescritto» only after the last date that can be maintained and «non prescritto» only
+  up to the first (`prima_data_sostenibile`, `data_prudente`); in between it is «da verificare». Interrupting acts not
+  given, a conviction for facts of 2017-2019, the first-instance judgment for facts from 2020 and facts before L. 251/2005
+  count as doubts; `non_verificato` lists the rest. `prescritto` follows `esito`. The first date leaves out recidivism and the increase for
+  interruptions, since the term starts again from the last act (art. 160 c.p.) and the tool does not know its date.
+  **Check again every «prescritto» obtained so far, and every date obtained with `recidiva` set to `aggravata` or
+  `reiterata`.**
+- **`scadenze_licenziamento` no longer calls out of time a challenge sent on the first working day after a sixtieth day
+  that is a Sunday or a holiday.** The extension of art. 2963 co. 3 c.c. is written for limitation, and the law does not say
+  whether it covers this forfeiture: the answer keeps the sixtieth day as the prudent date and reports the doubt. The same for
+  the later terms of 180 and 60 days when they end on a Saturday or a holiday: they move only if they are procedural terms
+  (art. 155 co. 4-5 c.p.c.). A timely challenge reads «rispettata», the 180 days are no longer called expired when the refusal
+  of conciliation is given, and a late or missing challenge mentions the incapable worker's 240 days (Corte cost. 111/2025).
+- `fattura_avvocato`: `totale_fattura` is the invoice total (fee, CPA and VAT); it repeated `netto_a_pagare`, which was
+  and stays right. `calcolo_eredita`: with siblings only, the whole estate is disposable (art. 536 c.c.), not zero.
+- **Answers no longer state as certain what depends on something the tool was not told.** `pena_concordata`: over two years
+  the plea bargain is excluded for the offences and the recidivists of art. 444 co. 1-bis c.p.p., and the suspended
+  sentence reaches 30 months by age (art. 163 c.p.). `tasso_alcolemico`: below 0.5 g/l novice, under-21 and
+  professional drivers are still fined (art. 186-bis). `prescrizione_diritti`: interruptions, longer terms when the act is
+  an offence (art. 2947 co. 3 c.c.), presumptive terms. `concordato_preventivo`: the percentage is not enough, the external
+  contribution and the liquidation value are listed. `soglie_organo_controllo_srl`: two years below the limits do not
+  end an obligation (art. 2477 co. 3 c.c.). `valutazione_data_breach`: encrypted data depend on the key.
+  `termini_separazione_divorzio`: the judgment or the approval of the separation is needed too. `assegno_unico`:
+  conditions from 18 to 21. `test_crisi_impresa`: signals without data were not assessed.
+  `obbligo_nomina` and `sospendibile` may now be null instead of false.
+- **`valutazione_data_breach` read «dati non cifrati» as encryption** and excluded the communication to the people
+  concerned. No wording of a measure excludes it any more, not even «cifratura AES-256»: art. 34(3)(a) GDPR applies only if the
+  data are unintelligible to whoever has them, which the caller states with the new optional `dati_incomprensibili=True`.
+  The notification to the Garante (art. 33) is assessed apart. **Check again any assessment where the measures mentioned
+  encryption.**
+- **The privacy documents report a free text, they no longer build a statement on it.** DPO, transfers to third countries,
+  automated decisions and sub-processors appear under a neutral heading with the caller's words: «trasferimenti: nessuno» no
+  longer becomes a transfer. In `genera_informativa_privacy` a plain «nessuno» or «n/d» is an empty field, and the
+  answer says so; «da verificare» is a point to complete. `genera_dpa` authorises only
+  the sub-processors identified by name in the list. `genera_dpia` says that the residual risk assumes measures already adopted;
+  `"adottata": false` in a measure leaves it out. `genera_notifica_data_breach` needs an e-mail or a phone number for the contact.
+  `analisi_base_giuridica` does not choose a basis from a word denied next to it, and says when the text has a denial.
+  `calcolo_sanzione_gdpr` counts only the mitigating factors of its table (`non_contati` lists the others).
+- `verifica_dpa_fornitore`: a page must state at least two duties of art. 28(3) to pass for an agreement of its own, the usual
+  ways of saying that there is none are read, and `avvertenza` says to open and read the document before leaving out the
+  appointment.
+- `decurtazione_punti_patente`: for red light, seat belt, right of way and collision for lack of distance the licence is
+  suspended from the second violation in two years, not from the first; short suspension of art. 218-ter, art. 222 for
+  serious injuries and the current fine for driving uninsured added.
+- `scadenze_societarie` flags midweek holidays too, not only Saturdays and Sundays.
+- **`relata_pec_penale` no longer leads to the wrong act.** It spoke of «opposizione, impugnazione», which the defence
+  files and does not serve, and sent to a relata under L. 53/1994, which does not cover criminal matters (art. 1). It now
   gives the relata of art. 56-bis and says that an appeal sent by PEC is inadmissible where telematic filing is
   mandatory (art. 3 D.M. 217/2023; Cass. pen. 29757/2026, 31244/2026 and 44447/2026). The criminal-law agent says so too.
 - READMEs: the category tables add up to the 233 tools exposed by default (`stato_server` was not counted; the
@@ -41,6 +97,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the plugin archive names the script that builds it.
 - **Installation guide and privacy page: the fonts are served from the site.** They came from Google Fonts, which
   received the IP address of every reader.
+
+Every calculator never tried before was recomputed blind from the law (243 cases), and the drafts were read against the
+law by someone who had not seen the code.
+- **Flat-rate coefficients of seven ATECO codes** follow annex 4 of L. 190/2014: letting of own property was 40%
+  instead of 86%, nurseries 67% instead of 78%, vehicle repair 67% instead of 40%; also 01, 25, 77 and 79.
+- **`fattura_professionista`**: ENPAP is 2% until 31/12/2026 and 4% from 2027 (it was 5%), CIPAG 5% (it was 4%), and doctors charge no ENPAM contribution. Health services carried 22% IVA: they are exempt.
+- **`note_iscrizione_ruolo`** read any unknown rite as an ordinary case: an eviction got the full contributo instead of
+  half. Unknown values are now refused with the list; `sfratto`, `cognizione` and `decreto_ingiuntivo` are understood.
+- **`calcolo_maggior_danno`** says that the FOI comparison is an estimate, not the criterion of Cass. SU 19499/2008.
+- **`sollecito_pagamento`, `cedolare_secca`, `sfratto_morosita`, `interessi_tasso_fisso`, `calcolo_surroga_mutuo`,
+  `adeguamento_canone_locazione`, `quorum_assembleari`, `compenso_occ`, `compenso_mediatore_familiare`,
+  `rivalutazione_tfr`, `spese_trasferta_avvocati`** state the facts the answer rests on and that were not asked.
+  The amounts do not change: a payment reminder still carries the commercial rate and the 40 euro, not due by a consumer.
+- `lettera_adeguamento_canone` writes no letter when the index falls: it announced a lower rent.
+- `risarcimento_inail`: the daily pay of temporary disability is a sixth of the week (artt. 116-117 DPR 1124/1965).
+- `rendimento_bot` and `rendimento_btp` refuse a quote per 100 given as an amount: they answered thousands per cent.
+- `verifica_partita_iva` accepts the IT prefix; `cerca_codice_tributo` matches the words in any order;
+  `danno_parentale` accepts cohabitants; `decodifica_codice_fiscale` says when the century is open or the code invalid.
+- **Court drafts**: `atto_di_precetto` is refused without a sum, asks for the transcription of the title and for the act
+  that made a payment order enforceable (art. 654 co. 2 c.p.c.), and no longer says that the opposition to enforcement has
+  no time limit (art. 615 co. 2 c.p.c.). A precetto for delivery or eviction is not supported: with a sum, the draft
+  still only demands payment;
+  `procura_alle_liti` excludes the Cassazione; `relata_notifica_pec` does not certify an address taken from a source
+  that is not a public register; `note_trattazione_scritta` flags a term under fifteen days.
+- **Privacy documents** no longer state agreements, durations, suppliers or places nobody gave; the video surveillance
+  notice stops at the monitoring of workers and at private places; `genera_dpia` never drops the text of a risk.
+- **Catalogue of deeds**: 45 types state the terms and requirements whose loss is final (constitution of the opponent,
+  grounds of appeal, registration of attachments, forty-five days for the sale) and no longer say that the old rules on
+  certified copies apply to the cases pending on 28/02/2023. `termine_efficacia_titolo` said that the title loses effect:
+  it is the precetto (art. 481 c.p.c.); `istanza_esecutorieta` added ten days that no rule provides.
 
 ### Security
 - pypdf 7.2.0 in the plugin's lock (CVE-2026-150312: a crafted PDF could take too much memory). Only the bar

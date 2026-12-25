@@ -122,7 +122,7 @@ def calcolo_eredita(
                 "valore": round(quota_per_fratello, 2),
                 "nota": "Quota per successione legittima (senza testamento). I fratelli non sono legittimari.",
             })
-        disponibile = 0.0
+        # Siblings are not forced heirs (art. 536 c.c.): the whole estate stays disposable by will
 
     return {
         "massa_ereditaria": massa_ereditaria,
@@ -900,8 +900,31 @@ def cedolare_secca(
         "risparmio_cedolare": risparmio,
         "opzione_conveniente": conveniente,
         "nota": "Con cedolare secca: nessun adeguamento ISTAT, no addizionali, no imposta registro",
+        **_condizioni_cedolare(tipo, canone_annuo),
         "riferimento_normativo": "D.Lgs. 23/2011 art. 3 — Cedolare secca sugli affitti",
     }
+
+
+def _condizioni_cedolare(tipo: str, canone_annuo: float) -> dict:
+    """What the rate applied depends on and the caller was not asked."""
+    if tipo == "brevi":
+        return {
+            "cedolare_unita_individuata": {"aliquota_pct": 21.0, "imposta": round(canone_annuo * 0.21, 2)},
+            "condizioni_da_verificare": [
+                "Il 26% è ridotto al 21% per i redditi di UNA unità immobiliare, che il contribuente individua "
+                "nella dichiarazione dei redditi (art. 4 co. 2 D.L. 50/2017): chi affitta un solo appartamento "
+                "paga l'importo di `cedolare_unita_individuata`.",
+            ],
+        }
+    if tipo == "concordato":
+        return {
+            "condizioni_da_verificare": [
+                "Il 10% e la riduzione del 30% della base IRPEF valgono per i contratti a canone concordato (art. 2 "
+                "co. 3 e art. 8 L. 431/1998) sugli immobili nei comuni indicati dalla legge (ad alta tensione "
+                "abitativa ed equiparati): negli altri comuni la cedolare è al 21%.",
+            ],
+        }
+    return {}
 
 
 @mcp.tool(tags={"calcolo", "proprieta"})

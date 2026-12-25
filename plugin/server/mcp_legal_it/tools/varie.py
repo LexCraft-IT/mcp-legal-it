@@ -5,6 +5,7 @@ import calendar
 import json
 import os
 import platform
+import re
 import sys
 import unicodedata
 from datetime import date, timedelta
@@ -318,6 +319,19 @@ def decodifica_codice_fiscale(codice_fiscale: str, mappa_comuni: dict | None = N
                 comune = nome + " (stato estero)"
                 break
 
+    nota = "L'anno di nascita è stimato (ambiguità secolo). I caratteri cognome/nome non sono reversibili."
+    # The code carries two digits of the year: below the current year both centuries are possible.
+    if data_nascita.year >= 2000 and oggi.year - (data_nascita.year - 100) <= 115:
+        nota = (
+            f"ATTENZIONE: il codice non dice il secolo. La nascita può essere del {data_nascita.year} o del "
+            f"{data_nascita.year - 100}: chiederlo prima di usare la data. " + nota
+        )
+    if not check_valido:
+        nota = (
+            "CODICE NON VALIDO: il carattere di controllo non corrisponde, quindi almeno un carattere è sbagliato e i "
+            "dati qui sotto, letti per posizione, possono essere errati. " + nota
+        )
+
     return {
         "codice_fiscale": cf,
         "carattere_controllo_valido": check_valido,
@@ -328,7 +342,7 @@ def decodifica_codice_fiscale(codice_fiscale: str, mappa_comuni: dict | None = N
             "comune_nascita": comune or f"Codice catastale {codice_catastale} (non trovato nel database)",
             "codice_catastale": codice_catastale,
         },
-        "nota": "L'anno di nascita è stimato (ambiguità secolo). I caratteri cognome/nome non sono reversibili.",
+        "nota": nota,
     }
 
 
@@ -522,6 +536,13 @@ def scorporo_iva(
     }
 
 
+_NON_VERIFICATO_PATENTE = [
+    "punteggio sotto venti punti: per molte violazioni si aggiunge la sospensione breve di 7 o 15 giorni (art. 218-ter CdS)",
+    "violazioni uguali nei due anni precedenti: per diverse violazioni fanno scattare o allungano la sospensione",
+    "patente da meno di tre anni: di regola i punti si raddoppiano (tabella dell'art. 126-bis CdS) e la sospensione aumenta (art. 218-bis CdS)",
+]
+
+
 @mcp.tool(tags={"calcolo", "utility"})
 @sourced("violazioni_patente", alternativa="tabella_violazioni")
 def decurtazione_punti_patente(violazione: str, tabella_violazioni: dict | None = None) -> dict:
@@ -549,7 +570,7 @@ def decurtazione_punti_patente(violazione: str, tabella_violazioni: dict | None 
     # Exact match
     if violazione_lower in violazioni:
         v = violazioni[violazione_lower]
-        return {"violazione": violazione_lower, **v}
+        return {"violazione": violazione_lower, **v, "non_verificato": _NON_VERIFICATO_PATENTE}
 
     # Keyword search
     risultati = []
@@ -558,7 +579,7 @@ def decurtazione_punti_patente(violazione: str, tabella_violazioni: dict | None 
             risultati.append({"violazione": key, **v})
 
     if risultati:
-        return {"ricerca": violazione, "risultati": risultati}
+        return {"ricerca": violazione, "risultati": risultati, "non_verificato": _NON_VERIFICATO_PATENTE}
 
     return {
         "errore": f"Violazione '{violazione}' non trovata",
@@ -618,8 +639,11 @@ def tasso_alcolemico(
         sanzione = None
     elif tasso_attuale <= 0.5:
         # art. 186 co. 2 lett. a) starts "superiore a 0,5 g/l": exactly 0.5 is below the band
-        fascia = "nessuna (non superiore a 0.5 g/l)"
-        sanzione = None
+        fascia = "nessuna (non superiore a 0.5 g/l), salvo i conducenti dell'art. 186-bis"
+        sanzione = (
+            "Nessuna per il conducente ordinario. Per chi ha meno di 21 anni, la patente B da meno di tre anni o guida per "
+            "professione o mezzi pesanti: sanzione amministrativa 168-672€, raddoppiata in caso di incidente (art. 186-bis co. 1-2)"
+        )
     elif tasso_attuale <= 0.8:
         fascia = "art. 186 co. 2 lett. a)"
         sanzione = "Sanzione amministrativa 543-2.170€, sospensione patente 3-6 mesi (illecito amministrativo, non reato)"
@@ -643,6 +667,12 @@ def tasso_alcolemico(
         "ore_residue_smaltimento": ore_residue,
         "fascia_sanzione_cds": fascia,
         "sanzione": sanzione,
+        "non_verificato": [
+            "conducente con meno di 21 anni, neopatentato o professionale: vietato ogni tasso sopra zero, sanzioni aumentate (art. 186-bis)",
+            "incidente provocato: sanzioni raddoppiate e, oltre 1,5 g/l, revoca della patente (art. 186 co. 2-bis)",
+            "conducente di mezzi pesanti oltre 1,5 g/l, o altro conducente dell'art. 186-bis recidivo nel triennio: revoca della patente",
+            "precedenti, veicolo di un'altra persona, ora notturna: cambiano pena, sospensione, revoca e confisca (art. 186)",
+        ] if tasso_attuale > 0 else [],
         "avvertenza": "Calcolo puramente indicativo basato su formula di Widmark. Il tasso reale dipende da metabolismo individuale, farmaci, condizioni fisiche.",
         "riferimento_normativo": "Art. 186 D.Lgs. 285/1992 (Codice della Strada)",
     }
@@ -702,6 +732,37 @@ def prescrizione_diritti(
         data_prescrizione += timedelta(days=1)
     oggi = _clock.today()
     prescritto = oggi > data_prescrizione
+    avvertenze = []
+    if tipo_diritto in ("risarcimento_danni", "risarcimento_rca"):
+        avvertenze.append(
+            "Se il fatto è anche reato e per il reato la prescrizione è più lunga, vale quella anche per il risarcimento "
+            "(art. 2947 co. 3 c.c.): usare prescrizione_reato."
+        )
+    if tipo_diritto == "crediti_professionisti":
+        avvertenze.append(
+            "È una prescrizione presuntiva (art. 2956 c.c.): si presume il pagamento, con i limiti di prova degli artt. 2959 e "
+            "2960 c.c.; il credito si estingue in dieci anni (art. 2946 c.c.). Decorre dal compimento della prestazione; per "
+            "l'avvocato dalla decisione della lite, dalla conciliazione o dalla revoca del mandato (art. 2957 c.c.)."
+        )
+    if tipo_diritto == "contributi_previdenziali":
+        avvertenze.append(
+            "Per i contributi pensionistici il termine resta di dieci anni in caso di denuncia del lavoratore o dei suoi "
+            "superstiti (art. 3 co. 9 lett. a L. 335/1995)."
+        )
+    if anni < 10:
+        avvertenze.append(
+            "Se sul diritto c'è una condanna passata in giudicato il termine è di dieci anni (art. 2953 c.c.)."
+        )
+    if tipo_diritto == "diritti_lavoro":
+        avvertenze.append(
+            "Il termine può decorrere dalla fine del rapporto e non dalla maturazione del credito: verificare la giurisprudenza "
+            "sulla stabilità del posto."
+        )
+    if tipo_diritto in ("vizi_vendita", "garanzia_appalto"):
+        avvertenze.append(
+            "Oltre alla prescrizione c'è un termine di decadenza per la denuncia dei vizi: otto giorni dalla scoperta nella "
+            "vendita (art. 1495 c.c.), sessanta nell'appalto (art. 1667 c.c.). Per i beni di consumo valgono regole diverse."
+        )
     giorni_mancanti = (data_prescrizione - oggi).days if not prescritto else 0
 
     return {
@@ -712,7 +773,19 @@ def prescrizione_diritti(
         "scadenza_naturale": scadenza_naturale.isoformat(),
         "prorogata_per_festivo": data_prescrizione != scadenza_naturale,
         "prescritto": prescritto,
+        "esito": (
+            (
+                "decorso anche il termine ordinario di dieci anni (art. 2946 c.c.), salvo interruzioni o sospensioni"
+                if (dt_evento.year + 10, dt_evento.month, dt_evento.day) < (oggi.year, oggi.month, oggi.day)
+                else "termine decorso: presunzione di pagamento maturata, salvo interruzioni o sospensioni; il credito si estingue "
+                "in dieci anni (artt. 2946 e 2956 c.c.)"
+            )
+            if prescritto and tipo_diritto == "crediti_professionisti"
+            else "termine decorso: prescritto solo se non ci sono state interruzioni o sospensioni (artt. 2941-2945 c.c.)"
+            if prescritto else "termine non decorso"
+        ),
         "giorni_mancanti": giorni_mancanti,
+        "avvertenze": avvertenze,
         "nota": "I termini possono essere sospesi o interrotti da atti specifici (diffida, citazione, riconoscimento del debito).",
         "riferimento_normativo": termine["norma"],
     }
@@ -778,7 +851,8 @@ def verifica_partita_iva(partita_iva: str) -> dict:
     Args:
         partita_iva: Numero di partita IVA italiano (11 cifre numeriche)
     """
-    piva = partita_iva.strip().replace(" ", "")
+    piva = re.sub(r"[\s.\-]", "", partita_iva.upper())
+    piva = piva.removeprefix("IT")
 
     if not piva.isdigit():
         return {"valido": False, "errore": "La partita IVA deve contenere solo cifre"}

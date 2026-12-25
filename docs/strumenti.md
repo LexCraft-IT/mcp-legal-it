@@ -1069,11 +1069,11 @@ _Strumenti per calcolare compensi e fatture di professionisti non avvocati: inge
 ### `fattura_professionista`
 _Calcola l'importo netto a pagare di una fattura professionale con rivalsa INPS, IVA 22% e ritenuta d'acconto._
 
-**Parametri**: `imponibile` (float, obbligatorio) — compenso professionale in €. `tipo` (str, opzionale, default `"ingegnere"`) — categoria: `ingegnere`, `architetto`, `geometra`, `commercialista`, `consulente_lavoro`, `psicologo`, `medico`. `regime` (str, opzionale, default `"ordinario"`) — `"ordinario"` (IVA 22% + ritenuta 20%) o `"forfettario"` (no IVA, no ritenuta, bollo se >€77,47).
+**Parametri**: `imponibile` (float, obbligatorio) — compenso professionale in €. `tipo` (str, opzionale, default `"ingegnere"`) — categoria: `ingegnere`, `architetto`, `geometra`, `commercialista`, `consulente_lavoro`, `psicologo`, `medico`. `regime` (str, opzionale, default `"ordinario"`) — `"ordinario"` (IVA 22% + ritenuta 20%) o `"forfettario"` (no IVA, no ritenuta, bollo se >€77,47). `prestazione_sanitaria` (bool, opzionale) — solo psicologo e medico: `True` se è diagnosi, cura o riabilitazione (esente da IVA), `False` se non lo è; se omesso è trattata come sanitaria e la risposta lo dice.
 
 **Quando usare**: per emettere o controllare una parcella di un professionista non avvocato, verificando rivalsa e ritenuta corrette.
 
-**Esempio**: `fattura_professionista(imponibile=5000, tipo="commercialista", regime="ordinario")` → netto da pagare €5.264 (rivalsa 4%, IVA 22%, ritenuta 20%).
+**Esempio**: `fattura_professionista(imponibile=5000, tipo="commercialista", regime="ordinario")` → netto da pagare €5.344 (contributo 4%, IVA 22%, ritenuta 20%).
 
 ---
 
@@ -1304,13 +1304,15 @@ _Calcola la data di fine pena con liberazione anticipata (45 giorni per semestre
 ---
 
 ### `prescrizione_reato`
-_Calcola il termine di prescrizione del reato e la data di prescrizione, con effetto delle interruzioni (+1/4 del termine base) e sospensioni._
+_Calcola il termine di prescrizione del reato e la data di prescrizione, con effetto della recidiva qualificata e delle altre aggravanti ad effetto speciale (art. 157 co. 2 c.p.), delle interruzioni e delle sospensioni._
 
-**Parametri**: `pena_massima_anni` (float, obbligatorio) — massimo edittale in anni. `data_commissione` (str, obbligatorio, formato `YYYY-MM-DD`). `interruzioni_giorni` (int, opzionale, default `0`). `sospensioni_giorni` (int, opzionale, default `0`). `tipo_reato` (str, opzionale, default `"delitto"`) — `"delitto"` (minimo 6 anni) o `"contravvenzione"` (minimo 4 anni).
+**Parametri**: `pena_massima_anni` (float, obbligatorio) — massimo edittale in anni. `data_commissione` (str, obbligatorio, formato `YYYY-MM-DD`). `interruzioni_giorni` (int, opzionale, default `0`). `sospensioni_giorni` (int, opzionale, default `0`). `tipo_reato` (str, opzionale, default `"delitto"`) — `"delitto"` (minimo 6 anni) o `"contravvenzione"` (minimo 4 anni). `recidiva` (str, opzionale, default `"nessuna"`) — `"aggravata"` (art. 99 co. 2-3), `"reiterata"` (co. 4), `"abituale"`. `aumento_effetto_speciale_pct` (float, opzionale, default `0`) — aumento massimo della più grave tra le altre aggravanti oltre un terzo. `data_sentenza_primo_grado`, `data_sentenza_appello`, `data_impugnazione` (str, opzionali).
+
+**Risposta**: `esito` vale `prescritto`, `non prescritto`, `da verificare` o `prescrizione cessata`; `prima_data_sostenibile` e `data_prudente` sono la prima e l'ultima data sostenibile (la prima lascia fuori recidiva e aumento per le interruzioni, la seconda conta tutto, anche le interruzioni non indicate); `non_verificato` elenca ciò che il tool non sa.
 
 **Quando usare**: per verificare se un reato è già prescritto o per stimare quando maturerà la prescrizione durante il dibattimento.
 
-**Esempio**: `prescrizione_reato(pena_massima_anni=4, data_commissione="2018-05-10", tipo_reato="delitto")` → termine 6 anni, data prescrizione 10/05/2024, già prescritto.
+**Esempio**: `prescrizione_reato(pena_massima_anni=4, data_commissione="2018-05-10", tipo_reato="delitto")` → termine 6 anni, data prescrizione 10/05/2024; `da verificare` fino al 10/11/2028, perché non si sa se ci sono stati atti interruttivi (+1/4) e per i fatti del 2018 una condanna può sospendere il corso fino a 36 mesi.
 
 ---
 

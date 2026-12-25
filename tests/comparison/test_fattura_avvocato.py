@@ -122,13 +122,10 @@ def _pairs_ordinario(r: dict, righe: dict):
         ("cpa", r["cpa_4pct"], _riga(righe, "Cassa Avvocati")),
         ("imponibile_iva", r["imponibile_iva"], _riga(righe, "Totale imponibile")),
         ("iva", r["iva_22pct"], _riga(righe, "IVA 22%")),
-        # The tool has no 'totale documento' key: imponibile_iva + IVA is the
-        # document total before the withholding (its totale_fattura is the net).
-        ("totale_documento", round(r["imponibile_iva"] + r["iva_22pct"], 2), _riga(righe, "Totale documento")),
+        # Until 3.0.1 totale_fattura was the net; now it is the total before the withholding.
+        ("totale_fattura", r["totale_fattura"], _riga(righe, "Totale documento")),
         ("ritenuta", r["ritenuta_acconto_20pct"], _riga(righe, "A dedurre ritenuta")),
         ("netto_a_pagare", r["netto_a_pagare"], _riga(righe, "Netto a pagare")),
-        # totale_fattura is labelled as the invoice total but equals the net.
-        ("totale_fattura(=netto)", r["totale_fattura"], _riga(righe, "Netto a pagare")),
     ]
 
 

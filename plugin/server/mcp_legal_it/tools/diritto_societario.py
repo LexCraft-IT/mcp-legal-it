@@ -5,6 +5,7 @@ costi di costituzione."""
 from datetime import date, timedelta
 
 from mcp_legal_it.server import mcp
+from mcp_legal_it.lib._data import sourced
 from mcp_legal_it.lib._numeri import numero_it
 from mcp_legal_it.lib._transizione import DPR_131_1986, transitoria
 
@@ -167,7 +168,8 @@ def quorum_assembleari(
             q2 = "Oltre un terzo del capitale (art. 2369 co. 3 c.c.)"
             qu = "Non prevista per le società senza ricorso al mercato del capitale di rischio (art. 2369 co. 1 c.c.)"
             if convocazione == "prima":
-                cost = _fav_piu_meta_totale()
+                # Without the capital present, enough votes imply it: they are more than half by themselves.
+                cost = capitale_presente * 2 > capitale_totale if has_presente else (_fav_piu_meta_totale() or None)
                 delib = _fav_piu_meta_totale()
                 d_txt = "Voto favorevole di più della metà del capitale sociale (art. 2368 co. 2, primo periodo c.c.)"
             else:
@@ -228,9 +230,10 @@ def quorum_assembleari(
         "quorum_costitutivo_seconda_conv": q2,
         "quorum_costitutivo_unica_conv": qu,
         "quorum_deliberativo": d_txt,
-        "raggiunto_costitutivo": bool(cost),
-        "raggiunto_deliberativo": bool(delib),
-        "delibera_valida": bool(cost) and bool(delib),
+        # None = the figure that decides was not given: not the same as "not reached".
+        "raggiunto_costitutivo": cost,
+        "raggiunto_deliberativo": delib,
+        "delibera_valida": _and(cost, delib),
         "note": nota,
         "riferimento_normativo": rif,
     }
@@ -255,7 +258,8 @@ def soglie_organo_controllo_srl(
     per DUE esercizi consecutivi almeno uno dei limiti: attivo 4 milioni, ricavi 4 milioni, 20 dipendenti
     medi (superamento stretto). Con i dati di un solo esercizio l'obbligo ex lett. c) non può essere
     accertato: `obbligo_nomina` è None e `limite_superato_ultimo_esercizio` segnala il superamento. Per
-    l'accertamento passare anche i dati dell'esercizio precedente. L'obbligo ex lett. c) cessa solo quando
+    l'accertamento passare anche i dati dell'esercizio precedente. `obbligo_nomina` è True o None, mai
+    False: due esercizi non bastano a escludere un obbligo già sorto. L'obbligo ex lett. c) cessa solo quando
     per tre esercizi consecutivi non è superato alcun limite (co. 3); l'assemblea che approva il bilancio
     con i limiti superati nomina entro trenta giorni (co. 5).
     Usare per capire se è necessario nominare sindaco unico, collegio sindacale o revisore legale.
@@ -323,22 +327,20 @@ def soglie_organo_controllo_srl(
             nota_c = ("Lett. c): nei due esercizi sono superati limiti diversi; se la lett. c) richieda il superamento "
                       "dello stesso limite è questione interpretativa: verificare.")
         else:
-            lett_c = False
-            nota_c = "Lett. c): nei due esercizi non c'è alcun limite superato per due esercizi consecutivi."
+            lett_c = None
+            nota_c = ("Lett. c): nei due esercizi non c'è alcun limite superato per due esercizi consecutivi, quindi nessun "
+                      "obbligo nuovo; per escludere un obbligo già sorto servono gli esercizi ancora precedenti.")
     elif limiti_superati:
         lett_c = None
         nota_c = ("Lett. c): limite superato nell'ultimo esercizio; l'obbligo sorge solo se il superamento si ripete "
                   "per due esercizi consecutivi: indicare i dati dell'esercizio precedente.")
     else:
-        lett_c = False
-        nota_c = "Lett. c): nessun limite superato nell'esercizio fornito."
+        # Fewer than three years below the limits do not end an obligation already arisen (co. 3)
+        lett_c = None
+        nota_c = ("Lett. c): nessun limite superato nell'esercizio fornito, quindi nessun obbligo nuovo; per escludere un "
+                  "obbligo già sorto servono i dati degli esercizi precedenti.")
 
-    if obbligo_a_b or lett_c is True:
-        obbligo: bool | None = True
-    elif lett_c is None:
-        obbligo = None
-    else:
-        obbligo = False
+    obbligo: bool | None = True if obbligo_a_b or lett_c is True else None
 
     note = nota_c
     if obbligo_a_b:
@@ -350,8 +352,16 @@ def soglie_organo_controllo_srl(
              "limite (co. 3); l'assemblea che approva il bilancio con i limiti superati nomina entro trenta giorni "
              "(co. 5), altrimenti provvede il tribunale.")
 
+    if obbligo:
+        esito = "obbligo di nomina"
+    elif limiti_superati:
+        esito = "da verificare"
+    else:
+        esito = "da verificare: nessun obbligo nuovo, salvo uno già sorto negli esercizi precedenti"
+
     return {
         "obbligo_nomina": obbligo,
+        "esito": esito,
         "obbligo_lettere_a_b": obbligo_a_b,
         "limite_superato_ultimo_esercizio": bool(limiti_superati),
         "limiti_superati": limiti_superati,
@@ -372,6 +382,7 @@ def soglie_organo_controllo_srl(
 
 
 @mcp.tool(tags={"calcolo", "societario"})
+@sourced("festivita")
 def scadenze_societarie(
     data_chiusura_esercizio: str,
     bilancio_differito: bool = False,
@@ -384,7 +395,7 @@ def scadenze_societarie(
     Il verbale di approvazione non ha un termine proprio: si deposita insieme al bilancio entro 30 giorni
     dall'approvazione (art. 2435 co. 1 c.c.; per le s.r.l. art. 2478-bis co. 2). Il bilancio va comunicato
     a sindaci e revisore almeno 30 giorni prima dell'assemblea (art. 2429 co. 1). Le date sono termini
-    di calendario, senza sospensione feriale; il tool segnala se cadono di sabato o domenica.
+    di calendario, senza sospensione feriale; il tool segnala se cadono di sabato, domenica o in un giorno festivo.
     Vigenza: artt. 2364 co. 2, 2366, 2429, 2435 co. 1, 2478-bis co. 2, 2479-bis co. 1 c.c., testo vigente
     al 2026-09-29.
     Precisione: ESATTO sui termini di legge; verificare eventuali proroghe emergenziali.
@@ -450,9 +461,15 @@ def scadenze_societarie(
                 "nota": "Il verbale di approvazione non ha un termine autonomo: si deposita al Registro Imprese insieme al bilancio, a cura degli amministratori, entro 30 giorni dall'approvazione (art. 2435 co. 1 c.c.; per le s.r.l. art. 2478-bis co. 2). Stessa data del deposito del bilancio.",
             },
     }
+    from mcp_legal_it.tools.varie import _get_holidays
+
     giorni = ("lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica")
     for v in scadenze.values():
-        v["giorno_settimana"] = giorni[date.fromisoformat(v["data"]).weekday()]
+        dt = date.fromisoformat(v["data"])
+        v["giorno_settimana"] = giorni[dt.weekday()]
+        festa = _get_holidays(dt.year).get(dt)
+        if festa:
+            v["festivo"] = festa
 
     return {
         "data_chiusura_esercizio": data_chiusura_esercizio,
@@ -461,9 +478,11 @@ def scadenze_societarie(
         "avvertenze": [
             "Le s.p.a. non quotate depositano entro gli stessi 30 giorni anche l'elenco soci (art. 2435 co. 2 c.c.).",
             "Termini di calendario senza sospensione feriale; il dies a quo (chiusura dell'esercizio o approvazione) non si conta.",
+            "Le date prima dell'assemblea (convocazione, deposito in sede, comunicazione) non lasciano giorni liberi: se i giorni "
+            "si contano liberi si va indietro di un giorno. Per prudenza muoversi prima; lo statuto può prevedere termini diversi.",
         ] + [
-            f"{voce}: {v['data']} cade di {v['giorno_settimana']}; il tool non sposta il termine."
-            for voce, v in scadenze.items() if v["giorno_settimana"] in ("sabato", "domenica")
+            f"{voce}: {v['data']} cade di {v['giorno_settimana']}{', giorno festivo (' + v['festivo'] + ')' if v.get('festivo') else ''}; il tool non sposta il termine."
+            for voce, v in scadenze.items() if v["giorno_settimana"] in ("sabato", "domenica") or v.get("festivo")
         ],
         "riferimento_normativo": "Artt. 2364, 2366, 2429, 2435, 2478-bis, 2479-bis c.c.",
     }
