@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **`leggi_sentenza` says when the text of a Cassazione decision is cut at the source.** Many texts of the public archive
   stop before the end, some before the outcome, and the Dispositivo field is cut at the same point. The answer says so
-  first and last, tells the model not to infer the outcome and links the court's PDF. A search result marks a short
+  first and last, tells the model not to infer the outcome and links the court's PDF (the official search only, when the text shows that a
+  name is hidden). A search result marks a short
   operative part that is cut. In the library `leggi_decisione` adds the warning `testo_incompleto`.
 - **Where 3.0.2 only added a warning, the answer changes once the missing fact is given;** without it the warning is
   in the draft or among the points to check. A precetto for payment says that it does not order a delivery or a

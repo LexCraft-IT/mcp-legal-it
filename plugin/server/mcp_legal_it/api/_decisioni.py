@@ -177,9 +177,12 @@ async def _leggi_cassazione(rif: RiferimentoDecisione) -> EsitoDecisione:
         if sezione and effettiva and effettiva != sezione:
             avvisi.append(Avviso("sezione_diversa", {"citata": rif.sezione, "effettiva": effettiva}))
         testo = _v(doc, "ocr")
+        trattenuto = stato_testo(testo) == "trattenuto"
         if not testo:
             avvisi.append(Avviso("testo_non_disponibile"))
-        elif (stato := stato_testo(testo)) != "completo":
+        elif (stato := stato_testo(testo)) == "trattenuto":
+            avvisi.append(Avviso("testo_non_disponibile", {"motivo": "oscuramento"}))
+        elif stato != "completo":
             avvisi.append(Avviso("testo_incompleto", {"manca_esito": stato == "senza_esito", "url_pdf": url_decisione(doc)}))
         return EsitoDecisione(
             esito="trovata",
@@ -187,7 +190,7 @@ async def _leggi_cassazione(rif: RiferimentoDecisione) -> EsitoDecisione:
             attributi=_attributi_cass(doc),
             fonte=_FONTE_CASSAZIONE,
             avvisi=tuple(avvisi),
-            testo_grezzo=TestoGrezzo(testo=testo, dispositivo=_v(doc, "ocrdis") or None),
+            testo_grezzo=TestoGrezzo(testo=testo, dispositivo=None if trattenuto else _v(doc, "ocrdis") or None),
             fonti=registro.fonti(),
         )
 

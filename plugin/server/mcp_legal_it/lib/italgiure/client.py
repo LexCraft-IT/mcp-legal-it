@@ -24,7 +24,7 @@ from mcp_legal_it.core.identita import USER_AGENT
 from mcp_legal_it.lib._http import retry_request
 from mcp_legal_it.lib.visualex.article_suffixes import ARTICLE_SUFFIX_ALTERNATION
 from mcp_legal_it.lib._paging import page, resume_hint
-from mcp_legal_it.lib.italgiure.completezza import avviso_incompleto, stato_testo, url_pdf
+from mcp_legal_it.lib.italgiure.completezza import avviso_incompleto, segni_di_oscuramento, stato_testo, url_pdf
 
 _BASE = "https://www.italgiure.giustizia.it/sncass"
 _SOLR_URL = f"{_BASE}/isapi/hc.dll/sn.solr/sn-collection/select?app.query"
@@ -847,7 +847,9 @@ def format_summary(
 
 
 def url_decisione(doc: dict) -> str | None:
-    """Address of the court's PDF of a record, or None."""
+    """Address of the court's PDF of a record; None when unknown or when a name is, or may be, hidden."""
+    if any(segni_di_oscuramento(_first(doc.get(k, ""))) for k in ("ocr", "ocrdis")):
+        return None
     return url_pdf(*(_first(doc.get(k, "")).strip() for k in ("filename", "kind", "numdec", "anno")))
 
 
@@ -873,6 +875,10 @@ def format_full_text(doc: dict, da_carattere: int = 1) -> str:
         lines.append(f"**Presidente**: {presidente}")
     lines.append("")
     # Said first and last: a long answer is often read, or summarised, from one end only.
+    if stato_testo(ocr) == "trattenuto":
+        # The notice is the whole answer: another field might still carry what the court is removing.
+        lines.append(f"> {avviso_incompleto('trattenuto', None)}")
+        return "\n".join(lines)
     avviso = avviso_incompleto(stato_testo(ocr), url_decisione(doc), solo_dispositivo=bool(ocrdis))
     if avviso:
         lines.append(f"> {avviso}\n")

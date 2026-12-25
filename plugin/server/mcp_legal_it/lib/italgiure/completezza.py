@@ -19,7 +19,7 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-StatoTesto = Literal["completo", "senza_fine", "senza_esito", "assente"]
+StatoTesto = Literal["completo", "senza_fine", "senza_esito", "assente", "trattenuto"]
 
 #: The heading of the operative part. In small letters it is also a turn of phrase of the reasoning («per questi
 #: motivi il ricorso va accolto»), so there it counts only with a verb of decision right after it.
@@ -63,10 +63,13 @@ def _dispositivo(t: str) -> str:
 
 
 def stato_testo(testo: str | None) -> StatoTesto:
-    """``completo``; ``senza_fine``: the outcome starts but its end is cut; ``senza_esito``: no outcome; ``assente``."""
+    """``completo``; ``senza_fine``: the outcome starts but its end is cut; ``senza_esito``: no outcome; ``assente``;
+    ``trattenuto``: the source gives a notice («in fase di oscuramento») in place of the text."""
     t = (testo or "").rstrip()
     if not t:
         return "assente"
+    if len(t) <= _AVVISO_MAX and "oscuramento" in t.lower():
+        return "trattenuto"
     coda = _dispositivo(t)
     esito = bool(_ESITO.search(coda))
     chiusa = None
@@ -79,6 +82,29 @@ def stato_testo(testo: str | None) -> StatoTesto:
     if esito and _FIRMA.search(coda[-_CODA_FIRMA:]):
         return "completo"
     return "senza_fine" if esito else "senza_esito"
+
+
+#: The notice of a withheld text is never longer; a judgment that discusses redaction always is.
+_AVVISO_MAX = 300
+#: Signs that personal data are, or are to be, hidden: the source's notices, the order of art. 52 D.Lgs. 196/2003,
+#: masks and initials in place of a name. A sign too many costs only the direct link.
+_OSCURAMENTO = re.compile(
+    r"fase\s+di\s+(?:valutazione\s+)?oscuramento|oscuramento\s+(?:disposto|dei\s+dati)|\bomissis\b|\*\s*\*|\bX{3,}|_{4,}|\.{6,}"
+    r"|(?:caso\s+di|di)\s*(?:diffusione|riproduzione)\s+del(?:la)?\s*presente"
+    r"|(?:omett\w+|omess\w+|omission\w+|oscur\w+)[^.;]{0,120}(?:generalit|identificativ)"
+    r"|(?:generalit|identificativ)[^.;]{0,120}(?:omett|omess|omission|oscur)"
+    r"|\bart(?:icolo|\.)?\s*52\b[^;]{0,60}\b196\b",
+    re.IGNORECASE,
+)
+_INIZIALI = re.compile(
+    r"\b([ABD-RT-Z])\.\s?\1\."  # A.A., B.B.: the Court's own masks (not C.C. and S.S., which are abbreviations)
+    r"|\b(?:da|contro|confronti\s+di|ricorrente|minore)\s*:?\s*[A-Z]\.\s?[A-Z]\.(?:\s?[A-Z]\.)?\s*(?:,|\(|nat[oa]\b|rappresentat)"
+)
+
+
+def segni_di_oscuramento(testo: str | None) -> bool:
+    """True when the text shows that a name is hidden, or must be: the court's PDF might still show it."""
+    return bool(_OSCURAMENTO.search(testo or "") or _INIZIALI.search(testo or ""))
 
 
 _ATTACH = "https://www.italgiure.giustizia.it/xway/application/nif/clean/hc.dll"
@@ -101,11 +127,17 @@ def avviso_incompleto(stato: StatoTesto, pdf: str | None, solo_dispositivo: bool
     """The warning, for the lawyer and for the model, that opens and closes an incomplete text."""
     if stato == "completo":
         return None
+    # Without a direct address (none known, or a name may be hidden) the reader is sent to the court's own search.
     dove = (
         f"PDF ufficiale: {pdf} (se non si apre, cercare la decisione su " if pdf
         else "PDF ufficiale: da cercare nell'archivio della Corte ("
     ) + "https://www.italgiure.giustizia.it/sncass/)"
-    if stato == "assente" and solo_dispositivo:
+    if stato == "trattenuto":
+        titolo, cosa = "Testo non disponibile alla fonte", (
+            "la Corte lo ha tolto per oscurare i dati personali. Non indicare contenuto, esito né nomi delle parti, e non "
+            "cercarli altrove"
+        )
+    elif stato == "assente" and solo_dispositivo:
         titolo, cosa = "Testo incompleto alla fonte", (
             "c'è solo il dispositivo, manca la motivazione. Riportare le sole parole del dispositivo, senza completarlo né dedurre i motivi"
         )

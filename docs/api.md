@@ -1194,8 +1194,10 @@ One decision by court, number and year.
     five years. A number found in both archives is `ambigua`. A section other
     than the cited one adds the warning `sezione_diversa`. Many texts are cut at
     the source: they carry the warning `testo_incompleto` (`manca_esito`: the
-    outcome is not in the text; `url_pdf`: the court's PDF, or `None`). Do not
-    derive the outcome from the reasoning.
+    outcome is not in the text; `url_pdf`: the court's PDF, or `None`, always so
+    when the text shows that a name is hidden). Do not derive the outcome from
+    the reasoning. A text withheld while personal data are removed carries
+    `testo_non_disponibile` (`motivo: oscuramento`): the text is the notice only.
   - `corte_costituzionale`.
 - **Other courts** answer `non_supportata` (planned). Read them by the source
   key their search returns, with the readers below.

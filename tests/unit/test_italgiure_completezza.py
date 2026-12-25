@@ -117,3 +117,42 @@ def test_la_libreria_da_l_avviso(monkeypatch, fine, atteso):
 def test_solo_il_dispositivo_senza_motivazione():
     r = format_full_text(_doc("", "P.Q.M. Rigetta il ricorso. Così deciso in Roma il 3 marzo 2026."))
     assert r.count("c'è solo il dispositivo, manca la motivazione") == 2 and "né esito" not in r and "(tagliato" not in r
+
+
+AVVISO_CORTE = "La sentenza richiesta è in fase di oscuramento"
+
+
+@pytest.mark.parametrize("notizia", [AVVISO_CORTE, "La sentenza richiesta è in fase di valutazione oscuramento",
+                                     "Oscuramento disposto Numero registro generale 1/2024"])
+def test_un_testo_trattenuto_non_da_ne_pdf_ne_dispositivo(notizia):
+    r = format_full_text(_doc(notizia, "P.Q.M. Rigetta il ricorso di Mario Rossi."))
+    assert "la Corte lo ha tolto per oscurare i dati personali" in r and "/sncass/" in r
+    assert "clean.pdf" not in r and "Rossi" not in r
+
+
+@pytest.mark.parametrize("segno", [
+    "ricorso proposto da A.A., rappresentata", "sul ricorso proposto da M.R., elettivamente domiciliata", "il minore (OMISSIS)",
+    "proposto da * * rappresentata", "Oscuramento disposto Numero registro generale 1/2024", AVVISO_CORTE + "* disposto d ufficio",
+    "in caso di diffusione del presente provvedimento omettere le generalità", "sentenza contro XXXX per",
+    "siano omessi generalità ed altri dati identificativi", "ai sensi dell'art. 52 d.lgs. 196 del 2003",
+])
+def test_con_un_segno_di_oscuramento_solo_la_ricerca_ufficiale(segno):
+    r = format_full_text(_doc(segno + " " + MOTIVI + TAGLIO, TAGLIO))
+    assert r.count("Testo incompleto alla fonte") == 2 and "/sncass/" in r and "clean.pdf" not in r
+
+
+def test_un_segno_nel_solo_dispositivo_basta():
+    assert "clean.pdf" not in format_full_text(_doc(MOTIVI + TAGLIO, "P.Q.M. rigetta. Omettere le generalità delle parti"))
+
+
+def test_la_libreria_non_da_il_pdf_di_un_testo_trattenuto(monkeypatch):
+    from mcp_legal_it import api
+    from mcp_legal_it.core import cassazione
+
+    async def finto(*_a, **_k):
+        return [_doc(AVVISO_CORTE, "P.Q.M. Rigetta il ricorso di Mario Rossi.", id="x")], False
+
+    monkeypatch.setattr(cassazione, "lookup_decisione", finto)
+    d = asyncio.run(api.leggi_decisione(api.RiferimentoDecisione(corte="cassazione", numero=29482, anno=2025, archivio="civile")))
+    assert [(a.tipo, a.dettagli) for a in d.avvisi] == [("testo_non_disponibile", {"motivo": "oscuramento"})]
+    assert d.testo_grezzo.dispositivo is None
