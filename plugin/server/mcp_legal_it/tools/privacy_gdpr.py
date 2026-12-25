@@ -43,12 +43,18 @@ _RE_ASSENTE = re.compile(
 _RE_AMBIGUO = re.compile(
     r"\b(?:non|nn|no|nes+un\w*|nient\w*|zero|senza|mai|assen\w*|esclu\w*|viet\w*|disattiv\w*|smesso|eliminat\w*|cessat\w*)(?![\w-])",
     re.IGNORECASE)
-_RE_PIVA = re.compile(r"p\.?\s?iva\W*\d+", re.IGNORECASE)
+_RE_PIVA = re.compile(r"p\.?\s?iva\W*(?:IT)?\s*\d+|\b\d{1,2}[/.-]\d{1,2}[/.-]\d{4}\b", re.IGNORECASE)
 _RE_RECAPITO = re.compile(r"[\w.+-]+@[\w-]+\.\w|(?:\d[\s./-]?){8,}")
 #: A required text that is only announced.
 _RE_INCOMPLETO = re.compile(
     r"\bnon\s+(?:è\s+|sono\s+)?(?:ancora|so)\b|\bda\s+(?:definir|individuar|completar|indicar|valutar|verificar|firmar)\w*|\btbd\b|^\W*boh\W*$",
     re.IGNORECASE)
+
+
+#: An open question («da verificare», «tbd») is neither a content nor a denial: the element is still to be completed.
+_RE_APERTO = re.compile(
+    r"^\W*(?:tbd|to\s+be\s+defined|boh|non\s+so|da\s+(?:nominare|designare|definire|individuare|completare|indicare|verificare|valutare)|"
+    r"in\s+corso\s+di\s+(?:nomina|verifica|definizione|valutazione))\W*$", re.IGNORECASE)
 
 
 def _testo_presente(valore: str | None) -> str:
@@ -129,12 +135,18 @@ def _genera_informativa_privacy_impl(
         da_completare.append(campo)
         return f"[DA COMPLETARE: {istruzione}]"
 
+    aperti = {
+        campo for campo, valore in (("dpo", dpo), ("trasferimento_extra_ue", trasferimento_extra_ue),
+                                    ("decisioni_automatizzate", decisioni_automatizzate))
+        if _RE_APERTO.match(valore)
+    }
+    da_completare.extend(sorted(aperti))
     for campo, valore in (
         ("dpo", dpo), ("trasferimento_extra_ue", trasferimento_extra_ue),
         ("decisioni_automatizzate", decisioni_automatizzate), ("garanzia_trasferimento", garanzia_trasferimento),
         ("legittimi_interessi", legittimi_interessi), ("conferimento", conferimento), ("fonte_dati", fonte_dati),
     ):
-        if valore.strip() and not _testo_presente(valore):
+        if valore.strip() and not _testo_presente(valore) and campo not in aperti:
             avvertenze.append(f"{campo}: «{valore.strip()}» letto come campo vuoto; se c'è un contenuto, scriverlo")
     dpo = _testo_presente(dpo)
     trasferimento_extra_ue = _testo_presente(trasferimento_extra_ue)
@@ -212,12 +224,20 @@ def _genera_informativa_privacy_impl(
         "in autonomia come distinti titolari del trattamento.",
     ))
 
+    if "dpo" in aperti:
+        sezioni.append(("RESPONSABILE DELLA PROTEZIONE DEI DATI (DPO)", "[DA COMPLETARE: contatti del DPO, se nominato]"))
     if dpo:
         sezioni.append((
             "RESPONSABILE DELLA PROTEZIONE DEI DATI (DPO)",
             f"Responsabile della protezione dei dati e suoi contatti: {dpo}",
         ))
 
+    if "trasferimento_extra_ue" in aperti:
+        sezioni.append((
+            "TRASFERIMENTI VERSO PAESI TERZI",
+            "[DA COMPLETARE: dire se i dati vanno fuori dallo Spazio economico europeo e, se sì, dove e con quali garanzie; "
+            "se non ci vanno, togliere questo punto]",
+        ))
     if trasferimento_extra_ue:
         garanzia = _o_segnaposto(
             garanzia_trasferimento,
@@ -255,7 +275,12 @@ def _genera_informativa_privacy_impl(
             f"Natura del conferimento e conseguenze della mancata comunicazione: {obbligo}",
         ))
 
-    if decisioni_automatizzate.strip():
+    if "decisioni_automatizzate" in aperti:
+        automatizzato = (
+            "[DA COMPLETARE: dire se esiste un processo decisionale automatizzato, compresa la profilazione di cui all'art. 22, "
+            "paragrafi 1 e 4, GDPR, e, se sì, la logica, l'importanza e le conseguenze per l'interessato]"
+        )
+    elif decisioni_automatizzate.strip():
         automatizzato = (
             "Processi decisionali automatizzati, compresa la profilazione di cui all'art. 22, paragrafi 1 e 4, GDPR\n"
             "(logica utilizzata, importanza e conseguenze previste per l'interessato): "
@@ -322,14 +347,14 @@ come modificato dal D.Lgs. 101/2018.
         "diritti_interessato": len(diritti_esercitabili) > 0,
         "diritto_reclamo": True,
         # The DPO section appears whenever `dpo` is given.
-        "dpo_se_nominato": True,
+        "dpo_se_nominato": "dpo" not in aperti,
         # Art. 13(1)(d) / 14(2)(b): only when a 6(1)(f) basis is declared.
         "legittimi_interessi_se_art_6_1_f": (not legittimo_interesse) or _completo(legittimi_interessi),
         # Art. 13(1)(f) / 14(1)(f): only when a transfer is declared.
-        "trasferimento_extra_ue_se_presente": (not trasferimento_extra_ue)
-        or _completo(garanzia_trasferimento),
+        "trasferimento_extra_ue_se_presente": "trasferimento_extra_ue" not in aperti
+        and ((not trasferimento_extra_ue) or _completo(garanzia_trasferimento)),
         # Art. 13(2)(f) / 14(2)(g): the text takes a position (existence or absence) or reports the caller's words.
-        "decisioni_automatizzate": True,
+        "decisioni_automatizzate": "decisioni_automatizzate" not in aperti,
     }
 
     if tipo == "art13":
@@ -1533,14 +1558,24 @@ def _misure_per_rischio(desc: str, misure: list[dict], n_rischi: int) -> list[di
     return trovate
 
 
+def _adottata(misura: dict) -> bool:
+    """The optional field `adottata`: absent = assumed adopted (the document says so), otherwise only a clear yes counts."""
+    if "adottata" not in misura or misura["adottata"] is None:
+        return True
+    return misura["adottata"] is True or str(misura["adottata"]).strip().lower() in ("true", "si", "sì", "yes", "1", "adottata")
+
+
 def _livello_residuo(livello: str, misure: list[dict]) -> tuple[str, list[str]]:
     """Level left after the best measure declared for the risk, with any warning."""
     avvisi: list[str] = []
     gradini = 0
     for m in misure:
         eff = _norm_testo(m.get("efficacia", ""))
-        if m.get("adottata") is False or not _testo_presente(str(m.get("misura", ""))):
-            avvisi.append(f"la misura '{m.get('misura', '')}' è indicata come non adottata, o è vuota: non riduce il rischio")
+        if not _adottata(m) or not _testo_presente(str(m.get("misura", ""))):
+            avvisi.append(
+                f"la misura '{m.get('misura', '')}' è indicata come non adottata, o è vuota, o il campo adottata non è chiaro "
+                "(true/false): non riduce il rischio"
+            )
             continue
         if eff not in _GRADINI_EFFICACIA:
             avvisi.append(
@@ -1600,7 +1635,7 @@ def _genera_dpia_impl(
     elif "medio" in residui:
         rischio_residuo = "medio — accettabile solo se le misure di mitigazione indicate sono già adottate"
     else:
-        rischio_residuo = "basso — rischio accettabile"
+        rischio_residuo = "basso — rischio accettabile" + (" solo se le misure indicate sono già adottate" if misure_mitigazione else "")
     ordine = {lv: i for i, lv in enumerate(_LIVELLI_ORDINE)}
     rischio_inerente = (
         max((r["livello_rischio"] for r in matrice_rischi), key=ordine.__getitem__)
@@ -1740,7 +1775,7 @@ def genera_dpia(
         finalita: Finalità specifiche del trattamento
         necessita_proporzionalita: Valutazione della necessità e proporzionalità del trattamento
         rischi: Lista di rischi, ciascuno con campi: 'desc' (str), 'probabilita' (bassa/media/alta/molto_alta), 'gravita' (bassa/media/alta/molto_alta)
-        misure_mitigazione: Lista di misure, ciascuna con campi: 'misura' (str), 'rischio_mitigato' (str, deve coincidere con la 'desc' di un rischio), 'efficacia' (alta/media/bassa)
+        misure_mitigazione: Lista di misure, ciascuna con campi: 'misura' (str), 'rischio_mitigato' (str, deve coincidere con la 'desc' di un rischio), 'efficacia' (alta/media/bassa); facoltativo 'adottata': false se la misura è futura, sospesa o solo prevista (chiederlo: senza il campo il rischio residuo presuppone che sia già adottata)
     """
     return _genera_dpia_impl(
         titolare=titolare,
@@ -2377,7 +2412,7 @@ _CIFRATURA = re.compile(r"\b(?:cifrat|crittograf|criptat|encrypt)", re.IGNORECAS
 #: With dati_incomprensibili=True the exemption needs EVERY measure in one of these closed forms: encryption in place, key
 #: safe, or a known neutral measure. Any other sentence is shown back and stops it: no list of denials can be complete.
 _DETTAGLIO = (
-    r"(?:\s+(?:complet[ae]|integrale|forte|end-to-end|a\s+riposo|at\s+rest|de[il]\s+(?:dischi|disco|database|backup|server|portatili|dati)|"
+    r"(?:\s+(?:complet[ae]|integrale|forte|end-to-end|a\s+riposo|at\s+rest|de[il]\s+(?:dischi|disco|database|dati)|"
     r"di\s+tutti\s+i\s+dati|dell['’]archivio|con|in|AES(?:[\s-]?(?:128|192|256))?(?:-GCM)?|RSA(?:[\s-]?\d{4})?|BitLocker|FileVault|LUKS|HSM))*"
 )
 _FORMA_SICURA = re.compile(

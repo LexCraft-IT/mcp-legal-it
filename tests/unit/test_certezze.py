@@ -101,7 +101,7 @@ def test_only_the_declared_unintelligibility_excludes_it():
         r = _breach(["cifratura", misura], dati_incomprensibili=True)
         assert r["comunicazione_interessati"] is True and r["esito_comunicazione"].startswith("da verificare")
     for misura in ("cifratura, chiave non compromessa", "tutti i dati cifrati con AES-256", "backup giornaliero", "MFA",
-                   "cifratura AES-256 dei backup, chiave custodita in HSM", "dischi cifrati con BitLocker",
+                   "cifratura AES-256, chiave custodita in HSM", "dischi cifrati con BitLocker",
                    "cifratura del database, chiavi non compromesse"):
         assert _breach(["cifratura AES-256", misura], dati_incomprensibili=True)["comunicazione_interessati"] is False
     assert _breach([], dati_incomprensibili=True, tipo_violazione="disponibilita")["comunicazione_interessati"] is True
@@ -136,7 +136,7 @@ DICHIARAZIONI = ("potranno essere trasferiti verso paesi terzi", "Il Titolare ad
                  "Il titolare ha nominato", "[DA VERIFICARE")
 
 
-@pytest.mark.parametrize("valore", ["nessuno", "non previsto", "no", "n/d", "-", "DPO: non nominato", "in corso di nomina"])
+@pytest.mark.parametrize("valore", ["nessuno", "non previsto", "no", "n/d", "-", "DPO: non nominato"])
 def test_a_plain_denial_is_an_empty_field_and_the_answer_says_so(valore):
     r = _informativa_r(trasferimento_extra_ue=valore, decisioni_automatizzate=valore, dpo=valore)
     assert not any(d in r["testo"] for d in DICHIARAZIONI) and "PAESI TERZI" not in r["testo"]
@@ -150,7 +150,7 @@ def test_a_plain_denial_is_an_empty_field_and_the_answer_says_so(valore):
         "Trasferimento previsto verso gli Stati Uniti per il servizio newsletter", "I dati restano sui server dello studio a Milano",
     ]),
     ("decisioni_automatizzate", [
-        "Nessuna decisione automatizzata salvo lo scoring del credito", "l'algoritmo è stato dismesso a giugno", "da valutare",
+        "Nessuna decisione automatizzata salvo lo scoring del credito", "l'algoritmo è stato dismesso a giugno",
         "Profilazione degli acquisti per offerte mirate; nessun effetto giuridico", "niente profilazione",
     ]),
     ("dpo", [
@@ -168,6 +168,14 @@ def test_a_notice_reports_the_text_and_states_nothing_of_its_own(campo, valori):
         if campo == "dpo":
             dipendenti = _call(privacy_gdpr, "genera_informativa_dipendenti", titolare="X", dpo=valore)["testo"]
             assert valore in dipendenti and "ha nominato un DPO" not in dipendenti
+
+
+@pytest.mark.parametrize("valore", ["da verificare", "TBD", "da definire", "non so", "da valutare"])
+@pytest.mark.parametrize("campo", ["dpo", "trasferimento_extra_ue", "decisioni_automatizzate"])
+def test_an_open_question_is_neither_a_content_nor_a_denial(campo, valore):
+    r = _informativa_r(garanzia_trasferimento="clausole standard", conferimento="facoltativo", **{campo: valore})
+    assert "[DA COMPLETARE" in r["testo"] and campo in r["campi_da_completare"] and r["tutti_elementi_presenti"] is False
+    assert campo != "decisioni_automatizzate" or "non adotta alcun" not in r["testo"]
 
 
 @pytest.mark.parametrize("tipo,finalita,vietata", [
@@ -304,7 +312,10 @@ def _dpia(**misura):
 
 
 def test_a_measure_declared_as_not_adopted_does_not_lower_the_risk():
-    for misura in (dict(misura="cifratura", adottata=False), dict(misura="n/d"), dict(misura="nessuna")):
+    assert _dpia(misura="backup", adottata=True)[1] == _dpia(misura="backup", adottata="sì")[1] == "medio"
+    assert "adottata" in (getattr(privacy_gdpr.genera_dpia, "fn", privacy_gdpr.genera_dpia).__doc__ or "")
+    for misura in (dict(misura="cifratura", adottata=False), dict(misura="backup", adottata="false"), dict(misura="backup", adottata="no"),
+                   dict(misura="backup", adottata=0), dict(misura="backup", adottata="forse"), dict(misura="n/d"), dict(misura="nessuna")):
         r, livello = _dpia(**misura)
         assert livello == "molto_alto" and "non adottata, o è vuota" in r["matrice_rischi"][0]["avvisi"][0]
 
@@ -321,7 +332,7 @@ def test_the_words_of_a_measure_do_not_decide_and_the_document_says_what_it_assu
     "il database non risultava affatto cifrato", "backup cifrato, archivio paghe no", "cifrato il 40% dei record",
     "chiave copiata dall'attaccante", "chiave trafugata", "la chiave è finita in mano a terzi", "AES-256, but the key was stolen",
     "cifratura AES-256 ma chiave nota all'ex dipendente", "non è vero che la chiave non è stata sottratta",
-    "dati leggibili da chiunque", "cifratura dei soli backup", "passphrase scritta su un post-it", "BitLocker sospeso per aggiornamento",
+    "dati leggibili da chiunque", "cifratura dei soli backup", "cifratura dei backup", "passphrase scritta su un post-it", "BitLocker sospeso per aggiornamento",
     "protezione tolta la settimana prima", "tabelle visibili a tutti sul web", "password hash MD5 già forzati", "file zip con password 1234",
 ])
 def test_an_unrecognised_measure_blocks_the_exemption(misura):
@@ -369,7 +380,8 @@ def test_a_short_or_denied_mitigating_factor_does_not_lower_the_fine(voce):
 
 
 @pytest.mark.parametrize("misure,contatto", [(["nessuna misura"], "a@b.it"), (["nesuna"], "a@b.it"), (["non ancora adottate"], "a@b.it"),
-                                             (["reset password"], "nessuno, P.IVA 01234567890"), (["reset password"], "vacante")])
+                                             (["reset password"], "nessuno, P.IVA 01234567890"), (["reset password"], "vacante"), (["reset password"], "nominato il 12/03/2025"),
+                                             (["reset password"], "P.IVA IT01234567890")])
 def test_a_notification_is_complete_only_with_a_measure_and_a_contact(misure, contatto):
     r = _call(privacy_gdpr, "genera_notifica_data_breach", titolare="X", data_violazione="2026-12-24", data_scoperta="2026-12-24",
               descrizione="d", categorie_dati=["e"], n_interessati=1, conseguenze="c", misure_adottate=misure, punto_contatto=contatto)

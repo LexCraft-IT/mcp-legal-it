@@ -70,7 +70,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   encryption.**
 - **The privacy documents report a free text, they no longer build a statement on it.** DPO, transfers to third countries,
   automated decisions and sub-processors appear under a neutral heading with the caller's words: «trasferimenti: nessuno» no
-  longer becomes a transfer. A plain «nessuno» or «n/d» is an empty field, and the answer says so. `genera_dpa` authorises only
+  longer becomes a transfer. In `genera_informativa_privacy` a plain «nessuno» or «n/d» is an empty field, and the
+  answer says so; «da verificare» is a point to complete. `genera_dpa` authorises only
   the sub-processors identified by name in the list. `genera_dpia` says that the residual risk assumes measures already adopted;
   `"adottata": false` in a measure leaves it out. `genera_notifica_data_breach` needs an e-mail or a phone number for the contact.
   `analisi_base_giuridica` does not choose a basis from a word denied next to it, and says when the text has a denial.
