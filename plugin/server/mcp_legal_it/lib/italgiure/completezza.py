@@ -84,14 +84,14 @@ def stato_testo(testo: str | None) -> StatoTesto:
     return "senza_fine" if esito else "senza_esito"
 
 
-#: The shortest of the 523 texts kept at home has 1,501 characters: below this, without an outcome and a closing
+#: The shortest of the texts kept at home has 1,501 characters: below this, without an outcome and a closing
 #: formula, it is no judgment. With one of these words it is the source's notice; without, only the link is withheld.
 _TESTO_MIN = 1000
 _PAROLE_AVVISO = re.compile(r"oscura|anonimizza|sentenza\s+richiesta|non\s+(?:è\s+)?disponibil|in\s+(?:fase|corso)\s+di", re.IGNORECASE)
 #: Signs that personal data are, or are to be, hidden: the source's notices, the order of art. 52 D.Lgs. 196/2003,
 #: masks and initials in place of a name. A sign too many costs only the direct link.
 _OSCURAMENTO = re.compile(
-    r"oscurament|anonimizza|\bomissis\b|\*\s*\*|\bX{3,}|_{4,}|\.{6,}"
+    r"oscurament|oscurat[ioae]\b|anonimizza|\bomissis\b|\*\s*\*|\bX{3,}|_{4,}|\.{6,}"
     r"|(?:\[\s*(?:\.{3}|…)\s*\]|\(\s*(?:\.{3}|…)\s*\))\s*,?\s*(?:nat[oa]\b|rappresentat|residente|elettivamente|domiciliat)"
     r"|(?:caso\s+di|di)\s*(?:diffusione|riproduzione)\s+del(?:la)?\s*presente"
     r"|(?:omett\w+|omess\w+|omission\w+|oscur\w+)[^.;]{0,120}(?:generalit|identificativ|\bnom[ei]\b|nominativ)"
@@ -133,7 +133,10 @@ def url_pdf(filename: str, kind: str, numero: str, anno: str) -> str | None:
 
 def solo_avviso(ocr: str | None, ocrdis: str | None) -> bool:
     """True when the source gives a notice in place of the decision: no other field of the record is to be shown."""
-    return "trattenuto" in (stato_testo(ocr), stato_testo(ocrdis))
+    if stato_testo(ocr) == "trattenuto":
+        return True
+    # With a real text the Dispositivo is only its tail: a cut one must never hide the whole decision.
+    return len((ocr or "").strip()) < _TESTO_MIN and stato_testo(ocrdis) == "trattenuto"
 
 
 def avviso_incompleto(stato: StatoTesto, pdf: str | None, solo_dispositivo: bool = False) -> str | None:

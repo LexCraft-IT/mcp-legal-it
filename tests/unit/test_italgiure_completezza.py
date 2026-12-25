@@ -166,3 +166,10 @@ def test_la_libreria_non_da_il_pdf_di_un_testo_trattenuto(monkeypatch):
 
 def test_un_testo_troppo_breve_per_essere_una_decisione_non_da_il_pdf():
     assert "clean.pdf" not in format_full_text(_doc("Documento del 3 marzo."))
+
+
+def test_un_dispositivo_tagliato_non_nasconde_una_sentenza_vera():
+    taglio = "P.Q.M. La Corte, nel procedimento in corso di"
+    r = format_full_text(_doc(MOTIVI + taglio, taglio))
+    assert "Il primo motivo è fondato" in r and "Testo incompleto alla fonte" in r
+    assert "Testo non disponibile" in format_summary(_doc("", AVVISO_CORTE))
