@@ -623,13 +623,14 @@ def pena_concordata(
     pena_base_mesi: float,
     attenuanti_generiche: bool = True,
     diminuente_rito: bool = True,
+    esclusione_comma_1_bis: bool | None = None,
 ) -> dict:
     """Simula la pena patteggiata (art. 444 c.p.p.) con attenuanti generiche e diminuente di rito.
 
     Calcola la pena finale applicando -1/3 per attenuanti generiche (art. 62-bis c.p.) e
     -1/3 per la diminuente di rito del patteggiamento (art. 444 c.p.p.).
-    Il patteggiamento è ammissibile se la pena finale è ≤ 5 anni (60 mesi). `patteggiamento_possibile`
-    e `sospendibile` guardano solo alla misura della pena: `esito_patteggiamento`, `nota_sospensione` e
+    Il patteggiamento è ammissibile se la pena finale è ≤ 5 anni (60 mesi); oltre due anni dipende anche dal reato e
+    dalla recidiva (`esclusione_comma_1_bis`). `sospendibile` guarda solo alla misura della pena: `esito_patteggiamento`, `nota_sospensione` e
     `condizioni_da_verificare` dicono che cosa il tool non sa (reato, recidiva, età, precedenti).
     Per calcolare la pena base con aggravanti/attenuanti specifiche usare aumenti_riduzioni_pena.
     Vigenza: Art. 444 c.p.p. — Art. 62-bis c.p.
@@ -639,6 +640,9 @@ def pena_concordata(
         pena_base_mesi: Pena base in mesi da cui partire (es. 36 per 3 anni; range tipico: 1-240)
         attenuanti_generiche: True per applicare attenuanti generiche art. 62-bis c.p. (-1/3 sulla pena base)
         diminuente_rito: True per applicare diminuente di rito art. 444 c.p.p. (-1/3 sulla pena dopo attenuanti)
+        esclusione_comma_1_bis: True se il reato è tra quelli dell'art. 444 co. 1-bis c.p.p. o l'imputato è
+            delinquente abituale, professionale, per tendenza o recidivo ex art. 99 co. 4 c.p.; False se è accertato
+            che non lo è. Conta solo oltre due anni: se omesso `patteggiamento_possibile` resta vuoto (null)
     """
     if pena_base_mesi < 0:
         raise ValueError("pena_base_mesi non può essere negativa")
@@ -669,7 +673,7 @@ def pena_concordata(
     mesi_residui = round(pena % 12, 2)
 
     # Patteggiamento limits
-    patteggiamento_possibile = pena <= 60  # 5 years max
+    patteggiamento_possibile: bool | None = pena <= 60  # 5 years max
     # Art. 163 c.p.: two years; two and a half for ages 18-20 and from 70. The three years for minors
     # do not matter here: plea bargaining is excluded before the juvenile court (art. 25 D.P.R. 448/1988).
     sospendibile = True if pena <= 24 else None if pena <= 30 else False
@@ -724,6 +728,19 @@ def pena_concordata(
             "Pena ≤ 2 anni: la misura della pena consente la sospensione condizionale; la decide il giudice, con i limiti "
             "dell'art. 164 c.p. (precedenti condanne, sospensioni già concesse)"
         )
+
+    # Over two years the length of the sentence is not enough: the offence and the recidivism decide. Without the
+    # reduction applied, what counts is the sentence after it (up to a third).
+    pena_ridotta = pena if diminuente_rito else pena * 2 / 3
+    if 24 < pena_ridotta <= 60:
+        if esclusione_comma_1_bis:
+            patteggiamento_possibile = False
+            esito_patteggiamento = "non ammissibile: oltre due anni il patteggiamento è escluso (art. 444 co. 1-bis c.p.p.)"
+            condizioni = []
+        elif esclusione_comma_1_bis is None and patteggiamento_possibile:
+            patteggiamento_possibile = None
+        elif esclusione_comma_1_bis is False and condizioni:
+            condizioni.pop(0)  # the line on co. 1-bis, answered by the caller
 
     return {
         "esito_patteggiamento": esito_patteggiamento,

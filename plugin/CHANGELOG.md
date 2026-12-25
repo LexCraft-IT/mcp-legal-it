@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `atto_di_precetto` drafts the precetto for delivery or release (art. 605 c.p.c.) with the optional `tipo`, `beni` and
+  `termine_titolo`.
+- `sollecito_pagamento` takes an optional `rapporto`: `non_commerciale` applies the legal rate and leaves out the 40 euro.
+- `calcolo_maggior_danno` takes an optional `rendimento_titoli_stato_pct` and then applies the criterion of Cass. SU
+  19499/2008. `cedolare_secca` takes `unita_individuata` (short lets at 21%), `adeguamento_canone_locazione` and
+  `lettera_adeguamento_canone` take `cedolare_secca`, `pena_concordata` takes `esclusione_comma_1_bis`.
+
+### Fixed
+- **Where 3.0.2 only added a warning, the answer now changes or the draft itself carries it.** A precetto for payment says
+  that it does not order a delivery or a release; the reminder at the commercial rate and the rent letter open with a line
+  to check and remove. With cedolare secca the rent increase is refused. `patteggiamento_possibile` is null between two
+  and five years when the offence and the recidivism are not known. Every `procura_alle_liti` excludes the Cassazione.
+
 ## [3.0.2] - 2026-12-25
 
 ### Changed

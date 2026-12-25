@@ -740,6 +740,7 @@ def calcolo_maggior_danno(
     capitale: float,
     data_inizio: str,
     data_fine: str,
+    rendimento_titoli_stato_pct: float | None = None,
 ) -> dict:
     """Calcola il maggior danno ex art. 1224 co. 2 c.c. per obbligazioni pecuniarie inadempiute.
 
@@ -757,12 +758,17 @@ def calcolo_maggior_danno(
         capitale: Importo del credito originario in euro (€)
         data_inizio: Data dell'inadempimento/credito originario (formato YYYY-MM-DD)
         data_fine: Data di liquidazione (formato YYYY-MM-DD)
+        rendimento_titoli_stato_pct: Rendimento medio annuo netto, nel periodo di mora, dei titoli di Stato di durata
+            non superiore a dodici mesi (es. 2.4), da fonte ufficiale: con questo dato il tool applica il criterio delle
+            Sezioni Unite; senza, dà solo la stima ISTAT
     """
     dt_inizio = _parse_date(data_inizio)
     dt_fine = _parse_date(data_fine)
 
     if dt_fine <= dt_inizio:
         return {"errore": "data_fine deve essere successiva a data_inizio"}
+    if rendimento_titoli_stato_pct is not None:
+        return _maggior_danno_sezioni_unite(capitale, dt_inizio, dt_fine, rendimento_titoli_stato_pct)
 
     # 1. Rivalutazione ISTAT (shared FOI series from rivalutazioni_istat)
     sostituzioni: list = []
@@ -806,6 +812,33 @@ def calcolo_maggior_danno(
             "pattuiti (art. 1224 co. 2, ultimo periodo)."
         ),
         "riferimento_normativo": "Art. 1224, co. 2 c.c. — Cass. SU 19499/2008 (criterio diverso da quello applicato)",
+    }
+
+
+def _maggior_danno_sezioni_unite(capitale: float, inizio: date, fine: date, rendimento: float) -> dict:
+    """Presumed greater damage of Cass. SU 19499/2008: net yield of short government bonds less the legal rate."""
+    giorni = (fine - inizio).days
+    da_rendimento = capitale * (rendimento / 100) * giorni / 365
+    interessi = _calc_interessi_periodo(capitale, inizio, fine)
+    danno = max(da_rendimento - interessi, 0)
+    return {
+        "capitale": capitale,
+        "data_inizio": inizio.isoformat(),
+        "data_fine": fine.isoformat(),
+        "rendimento_titoli_stato_pct": rendimento,
+        "rendimento_titoli_stato": round(da_rendimento, 2),
+        "interessi_legali": round(interessi, 2),
+        "maggior_danno": round(danno, 2),
+        "criterio_applicato": "rendimento_titoli_stato" if danno > 0 else "interessi_legali",
+        "importo_spettante": round(interessi + danno, 2),
+        "totale_dovuto": round(capitale + interessi + danno, 2),
+        "da_verificare": [
+            "Il rendimento medio annuo netto dei titoli di Stato fino a dodici mesi è quello indicato da chi chiede: "
+            "documentarlo con una fonte ufficiale. Qui è un solo valore medio per tutto il periodo di mora.",
+            "È il danno presunto: chi chiede di più lo deve provare. Nulla è dovuto oltre gli interessi se la misura degli "
+            "interessi moratori era pattuita (art. 1224 co. 2 c.c.).",
+        ],
+        "riferimento_normativo": "Art. 1224, co. 2 c.c. — Cass. SU 19499/2008",
     }
 
 

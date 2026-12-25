@@ -845,6 +845,7 @@ def cedolare_secca(
     canone_annuo: float,
     tipo_contratto: str = "libero",
     irpef_marginale: float = 38,
+    unita_individuata: bool | None = None,
 ) -> dict:
     """Confronta la convenienza tra cedolare secca e IRPEF ordinaria per redditi da locazione.
     Vigenza: D.Lgs. 23/2011 art. 3 co. 2 — aliquote: 21% (libero), 10% (concordato), 26% (brevi periodi); IRPEF ordinaria: base 95% del canone, 66,5% per il concordato (art. 8 co. 1 L. 431/1998, riduzione ulteriore del 30%). Verificata al 2026-09-29.
@@ -854,6 +855,8 @@ def cedolare_secca(
         canone_annuo: Canone annuo di locazione in euro (€)
         tipo_contratto: Tipo di contratto: 'libero' (cedolare 21%), 'concordato' (cedolare 10%), 'brevi' (cedolare 26%)
         irpef_marginale: Aliquota IRPEF marginale del locatore in percentuale (es. 23, 35, 43)
+        unita_individuata: Solo per 'brevi': True se è l'unica unità affittata, o quella che il contribuente indica
+            nella dichiarazione (21%); False per le altre (26%). Se omesso: 26%, con il 21% indicato a parte
     """
     tipo = tipo_contratto.lower()
     if tipo not in ("libero", "concordato", "brevi"):
@@ -864,7 +867,7 @@ def cedolare_secca(
     elif tipo == "concordato":
         aliquota_cedolare = 10.0
     else:  # brevi
-        aliquota_cedolare = 26.0
+        aliquota_cedolare = 21.0 if unita_individuata else 26.0
     imposta_cedolare = round(canone_annuo * aliquota_cedolare / 100, 2)
 
     # IRPEF ordinaria: base imponibile = 95% del canone (abbattimento forfettario 5%,
@@ -881,6 +884,8 @@ def cedolare_secca(
 
     risparmio = round(totale_irpef - imposta_cedolare, 2)
     conveniente = "cedolare_secca" if risparmio > 0 else "irpef_ordinaria"
+    if tipo == "brevi" and unita_individuata is None and risparmio <= 0 < totale_irpef - canone_annuo * 0.21:
+        conveniente = "da verificare: dipende dall'aliquota (21% per l'unità individuata, 26% per le altre)"
 
     return {
         "canone_annuo": canone_annuo,
@@ -900,13 +905,15 @@ def cedolare_secca(
         "risparmio_cedolare": risparmio,
         "opzione_conveniente": conveniente,
         "nota": "Con cedolare secca: nessun adeguamento ISTAT, no addizionali, no imposta registro",
-        **_condizioni_cedolare(tipo, canone_annuo),
+        **_condizioni_cedolare(tipo, canone_annuo, unita_individuata),
         "riferimento_normativo": "D.Lgs. 23/2011 art. 3 — Cedolare secca sugli affitti",
     }
 
 
-def _condizioni_cedolare(tipo: str, canone_annuo: float) -> dict:
+def _condizioni_cedolare(tipo: str, canone_annuo: float, unita_individuata: bool | None = None) -> dict:
     """What the rate applied depends on and the caller was not asked."""
+    if tipo == "brevi" and unita_individuata is not None:
+        return {}
     if tipo == "brevi":
         return {
             "cedolare_unita_individuata": {"aliquota_pct": 21.0, "imposta": round(canone_annuo * 0.21, 2)},

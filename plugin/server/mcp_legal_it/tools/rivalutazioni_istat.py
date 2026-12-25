@@ -409,6 +409,7 @@ def adeguamento_canone_locazione(
     data_stipula: str,
     data_adeguamento: str,
     percentuale_istat: float = 75.0,
+    cedolare_secca: bool | None = None,
 ) -> dict:
     """Calcola l'adeguamento ISTAT del canone di locazione secondo L. 392/1978 art. 32.
 
@@ -429,7 +430,14 @@ def adeguamento_canone_locazione(
         data_stipula: Data di stipula del contratto o dell'ultimo adeguamento (formato YYYY-MM-DD)
         data_adeguamento: Data per cui calcolare il nuovo canone (formato YYYY-MM-DD)
         percentuale_istat: Percentuale della variazione FOI da applicare (0.0-100.0; default 75% per concordati, 100% per liberi)
+        cedolare_secca: True se il locatore ha scelto la cedolare secca: l'aggiornamento non si può chiedere e il tool
+            lo rifiuta; False se è accertato che non l'ha scelta. Se omesso resta tra i punti da verificare
     """
+    if cedolare_secca:
+        return {
+            "errore": "Con la cedolare secca l'aggiornamento del canone non si può chiedere, neppure se il contratto lo "
+                      "prevede, per tutta la durata dell'opzione (art. 3 co. 11 D.Lgs. 23/2011).",
+        }
     if canone_annuo < 0:
         return {"errore": "canone_annuo deve essere maggiore o uguale a zero"}
     if not 0 <= percentuale_istat <= 100:
@@ -484,7 +492,7 @@ def adeguamento_canone_locazione(
         "canone_annuo_aggiornato": round(canone_aggiornato, 2),
         "canone_mensile_aggiornato": round(canone_mensile_dopo, 2),
         "aumento_annuo": round(canone_aggiornato - canone_annuo, 2),
-        "da_verificare": _condizioni_aggiornamento(percentuale_istat) + (
+        "da_verificare": _condizioni_aggiornamento(percentuale_istat, cedolare_secca) + (
             ["L'indice è sceso: l'aggiornamento è una facoltà del locatore, quindi di regola il canone resta fermo; "
              "la riduzione vale solo se il contratto prevede l'adeguamento anche in diminuzione."]
             if variazione_piena_pct < 0 else []
@@ -493,7 +501,7 @@ def adeguamento_canone_locazione(
     }
 
 
-def _condizioni_aggiornamento(percentuale_istat: float) -> list[str]:
+def _condizioni_aggiornamento(percentuale_istat: float, cedolare_secca: bool | None = None) -> list[str]:
     """What the right to the update depends on and the caller was not asked."""
     condizioni = [
         "Con la cedolare secca l'aggiornamento NON si può chiedere, neppure se il contratto lo prevede, per tutta la "
@@ -501,6 +509,8 @@ def _condizioni_aggiornamento(percentuale_istat: float) -> list[str]:
         "L'aggiornamento spetta solo se il contratto lo prevede, e su richiesta del locatore: per i mesi già passati "
         "prima della richiesta controllare la clausola, perché gli arretrati di regola non sono dovuti.",
     ]
+    if cedolare_secca is False:
+        condizioni.pop(0)
     if percentuale_istat > 75:
         condizioni.append(
             "Oltre il 75% della variazione: non ammesso per gli usi diversi dall'abitazione con durata non superiore a "
@@ -796,6 +806,7 @@ def lettera_adeguamento_canone(
     data_stipula: str,
     data_adeguamento: str,
     percentuale_istat: float = 75.0,
+    cedolare_secca: bool | None = None,
 ) -> dict:
     """Genera il testo della lettera formale di comunicazione dell'adeguamento ISTAT del canone di locazione.
 
@@ -817,7 +828,14 @@ def lettera_adeguamento_canone(
         data_stipula: Data di stipula del contratto o dell'ultimo adeguamento (formato YYYY-MM-DD)
         data_adeguamento: Data di decorrenza del nuovo canone (formato YYYY-MM-DD)
         percentuale_istat: Percentuale della variazione FOI da applicare (0.0-100.0; default 75%)
+        cedolare_secca: True se il locatore ha scelto la cedolare secca: l'aggiornamento non si può chiedere e il tool
+            lo rifiuta; False se è accertato che non l'ha scelta. Se omesso resta tra i punti da verificare
     """
+    if cedolare_secca:
+        return {
+            "errore": "Con la cedolare secca l'aggiornamento del canone non si può chiedere, neppure se il contratto lo "
+                      "prevede, per tutta la durata dell'opzione (art. 3 co. 11 D.Lgs. 23/2011).",
+        }
     if canone_attuale < 0:
         return {"errore": "canone_attuale deve essere maggiore o uguale a zero"}
     if not 0 <= percentuale_istat <= 100:
@@ -906,6 +924,11 @@ def lettera_adeguamento_canone(
         f"Distinti saluti,\n"
         f"{locatore}"
     )
+    if cedolare_secca is None:
+        lettera = (
+            "[DA VERIFICARE PRIMA DELL'INVIO, POI TOGLIERE: se il locatore ha scelto la cedolare secca questa richiesta "
+            "non si può fare (art. 3 co. 11 D.Lgs. 23/2011).]\n\n" + lettera
+        )
     if avvertenza:
         # A letter based on a not-yet-published index must say so in the draft.
         lettera += f"\n\n[{avvertenza}]"
@@ -923,7 +946,7 @@ def lettera_adeguamento_canone(
         "aumento_mensile": round(canone_nuovo - canone_attuale, 2),
         "da_verificare_prima_dell_invio": [
             "L'importo indicato è trattato come canone MENSILE: se è annuo la lettera chiede dodici volte il dovuto.",
-            *_condizioni_aggiornamento(percentuale_istat),
+            *_condizioni_aggiornamento(percentuale_istat, cedolare_secca),
         ],
         "riferimento_normativo": "L. 392/1978, art. 32 — L. 431/1998",
     }

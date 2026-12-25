@@ -19,6 +19,7 @@ TABLE_CONSTANTS: dict[str, dict[str, str]] = {
     "mcp_legal_it.tools.atti_giudiziari": {
         "_CODICI_RUOLO": "codici_ruolo",
         "_CU": "contributo_unificato",
+        "_TASSI_LEGALI": "tassi_legali",
         "_TASSI_MORA": "tassi_mora",
         "_TRIBUNALI_COMPETENTI": "tribunali_competenti",
     },
@@ -165,7 +166,7 @@ TOOL_TABLES: dict[str, tuple[str, ...]] = {
     "scadenze_licenziamento": ("festivita",),
     "scadenze_multe": ("festivita",),
     "scadenze_societarie": ("festivita",),
-    "sollecito_pagamento": ("tassi_mora",),
+    "sollecito_pagamento": ("tassi_legali", "tassi_mora"),
     "termini_183_190_cpc": ("festivita",),
     "termini_deposito_atti_appello": ("festivita",),
     "termini_deposito_ctu": ("festivita",),
