@@ -35,7 +35,8 @@ ATTESTAZIONI (11 tipi)
 PROCURE (8 tipi)
   Tier 1: procura_generale, procura_speciale, procura_appello
   Tier 2: procura_mediazione, procura_mediazione_sostanziale, procura_negoziazione,
-    procura_arbitrato, procura_incarico_professionale
+    procura_arbitrato
+  Tier 3: procura_incarico_professionale
 
 STRAGIUDIZIALE (8 tipi)
   Tier 1: sollecito_pagamento
@@ -68,8 +69,8 @@ TIER E ROUTING
 ═══════════════════════════════════════════════════════════
 
 Tier 1 — Tool diretto (28 tipi): l'atto è generato chiamando un tool esistente.
-Tier 2 — Tool enhance (24 tipi): richiede enhancement dei tool esistenti (Fase 2).
-Tier 3 — Composizione guidata (34 tipi): non esiste un modello testuale del singolo atto; l'LLM compone
+Tier 2 — Tool enhance (23 tipi): richiede enhancement dei tool esistenti (Fase 2).
+Tier 3 — Composizione guidata (35 tipi): non esiste un modello testuale del singolo atto; l'LLM compone
   l'atto con campi, riferimenti normativi e avvertenze restituiti da genera_modello_atto. La resource_modello
   indicata è questo catalogo.
 Tier 4 — Preventivo parametrico (14 tipi): pianificato per la Fase 4 via preventivo_procedura (NON ancora disponibile); usare preventivo_civile come approssimazione nel frattempo.
