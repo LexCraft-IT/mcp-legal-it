@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.0.3] - AAAA-MM-GG
+## [3.0.3] - 2026-12-26
 
 ### Added
 - `atto_di_precetto` drafts the precetto for delivery or release (art. 605 c.p.c.) with the optional `tipo`, `beni` and
