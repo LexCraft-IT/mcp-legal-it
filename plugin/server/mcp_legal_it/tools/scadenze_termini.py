@@ -706,7 +706,8 @@ def termini_separazione_divorzio(
             "(art. 3 n. 2 lett. b L. 898/1970): usare tipo='separazione_consensuale'."
             if tipo == "separazione_giudiziale" else ""
         ) + (
-            " La separazione deve essersi protratta ininterrottamente: la riconciliazione la interrompe."
+            " La separazione deve essersi protratta ininterrottamente: la riconciliazione la interrompe. Il periodo si compie "
+            "alla fine del giorno indicato: per prudenza depositare dal giorno dopo."
         ),
         "riferimento_normativo": cfg["normativa"],
     }

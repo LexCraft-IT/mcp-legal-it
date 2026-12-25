@@ -331,8 +331,10 @@ def soglie_organo_controllo_srl(
         nota_c = ("Lett. c): limite superato nell'ultimo esercizio; l'obbligo sorge solo se il superamento si ripete "
                   "per due esercizi consecutivi: indicare i dati dell'esercizio precedente.")
     else:
-        lett_c = False
-        nota_c = "Lett. c): nessun limite superato nell'esercizio fornito."
+        # One year below the limits does not end an obligation already arisen: it takes three (co. 3)
+        lett_c = None
+        nota_c = ("Lett. c): nessun limite superato nell'esercizio fornito, quindi nessun obbligo nuovo; per escludere un "
+                  "obbligo già sorto servono i dati degli esercizi precedenti.")
 
     if obbligo_a_b or lett_c is True:
         obbligo: bool | None = True
@@ -351,8 +353,11 @@ def soglie_organo_controllo_srl(
              "limite (co. 3); l'assemblea che approva il bilancio con i limiti superati nomina entro trenta giorni "
              "(co. 5), altrimenti provvede il tribunale.")
 
+    esito = {True: "obbligo di nomina", None: "da verificare", False: "nessun obbligo sui dati forniti"}[obbligo]
+
     return {
         "obbligo_nomina": obbligo,
+        "esito": esito,
         "obbligo_lettere_a_b": obbligo_a_b,
         "limite_superato_ultimo_esercizio": bool(limiti_superati),
         "limiti_superati": limiti_superati,
@@ -469,6 +474,8 @@ def scadenze_societarie(
         "avvertenze": [
             "Le s.p.a. non quotate depositano entro gli stessi 30 giorni anche l'elenco soci (art. 2435 co. 2 c.c.).",
             "Termini di calendario senza sospensione feriale; il dies a quo (chiusura dell'esercizio o approvazione) non si conta.",
+            "Le date prima dell'assemblea (convocazione, deposito in sede, comunicazione) non lasciano giorni liberi: se i giorni "
+            "si contano liberi si va indietro di un giorno. Per prudenza muoversi prima; lo statuto può prevedere termini diversi.",
         ] + [
             f"{voce}: {v['data']} cade di {v['giorno_settimana']}{', giorno festivo (' + v['festivo'] + ')' if v.get('festivo') else ''}; il tool non sposta il termine."
             for voce, v in scadenze.items() if v["giorno_settimana"] in ("sabato", "domenica") or v.get("festivo")

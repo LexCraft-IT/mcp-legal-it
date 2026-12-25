@@ -310,7 +310,8 @@ class TestSoglieOrganoControlloSrl:
             attivo=2_000_000,
             dipendenti=5,
         )
-        assert result["obbligo_nomina"] is False
+        assert result["obbligo_nomina"] is None  # an obligation already arisen ends after three years (co. 3)
+        assert result["esito"] == "da verificare"
         assert result["limiti_superati"] == []
         assert result["numero_limiti_superati"] == 0
 
@@ -366,7 +367,7 @@ class TestSoglieOrganoControlloSrl:
             attivo=4_000_000,
             dipendenti=20,
         )
-        assert result["obbligo_nomina"] is False
+        assert result["obbligo_nomina"] is None
         assert result["limiti_superati"] == []
 
     def test_due_esercizi_consecutivi_stesso_limite(self):

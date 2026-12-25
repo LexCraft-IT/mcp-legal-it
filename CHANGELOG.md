@@ -53,6 +53,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of conciliation is given, and a late or missing challenge mentions the incapable worker's 240 days (Corte cost. 111/2025).
 - `fattura_avvocato`: `totale_fattura` is the invoice total (fee, CPA and VAT); it repeated `netto_a_pagare`, which was
   and stays right. `calcolo_eredita`: with siblings only, the whole estate is disposable (art. 536 c.c.), not zero.
+- **Answers no longer state as certain what depends on something the tool was not told.** `pena_concordata`: over two years
+  the plea bargain is excluded for the offences and the recidivists of art. 444 co. 1-bis c.p.p., and the suspended
+  sentence reaches 30 or 36 months by age (art. 163 c.p.). `tasso_alcolemico`: below 0.5 g/l novice, under-21 and
+  professional drivers are still fined (art. 186-bis). `prescrizione_diritti`: interruptions, longer terms when the act is
+  an offence (art. 2947 co. 3 c.c.), presumptive terms. `concordato_preventivo`: the percentage is not enough, the external
+  contribution and the liquidation value are listed. `soglie_organo_controllo_srl`: one year below the limits does not end
+  an obligation (art. 2477 co. 3 c.c.). `valutazione_data_breach`: encrypted data depend on the key. `assegno_unico`:
+  conditions from 18 to 21. `test_crisi_impresa`: signals without data were not assessed.
+- `decurtazione_punti_patente`: for red light, seat belt, right of way and collision for lack of distance the licence is
+  suspended from the second violation in two years, not from the first; short suspension of art. 218-ter, art. 222 for
+  serious injuries and the current fine for driving uninsured added.
 - `scadenze_societarie` flags midweek holidays too, not only Saturdays and Sundays.
 - **`relata_pec_penale` no longer leads to the wrong act.** It spoke of «opposizione, impugnazione», which the defence
   files and does not serve, and sent to a relata under L. 53/1994, which does not cover criminal matters (art. 1). It now

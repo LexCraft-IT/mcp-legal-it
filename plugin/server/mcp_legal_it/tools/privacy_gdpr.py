@@ -2230,6 +2230,12 @@ def _valutazione_data_breach_impl(
         "notifica_garante": notifica_garante,
         "comunicazione_interessati": comunicazione_interessati,
         "motivo_no_comunicazione": motivo_no_comunicazione,
+        "esito_comunicazione": (
+            "da verificare: non dovuta solo se la chiave non è stata compromessa e la cifratura è adeguata"
+            if esenzione_art34_3_a
+            else "dovuta" if comunicazione_interessati
+            else "non dovuta sull'impatto dichiarato"
+        ),
         "ore_rimanenti": ore_rimanenti,
         "azioni_consigliate": azioni_consigliate,
         "riferimento_normativo": (
