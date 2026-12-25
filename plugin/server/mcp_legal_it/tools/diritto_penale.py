@@ -683,6 +683,10 @@ def pena_concordata(
         condizioni.append(
             "Oltre due anni il patteggiamento è escluso per i delitti e i recidivi dell'art. 444 co. 1-bis c.p.p."
         )
+        condizioni.append(
+            "Servono il consenso delle parti, la congruità della pena e, per i delitti dell'art. 444 co. 1-ter c.p.p., la "
+            "restituzione del prezzo o del profitto."
+        )
     elif not patteggiamento_possibile:
         esito_patteggiamento = "non ammissibile: la pena detentiva supera cinque anni (art. 444 co. 1 c.p.p.)"
     else:
@@ -698,7 +702,14 @@ def pena_concordata(
             "del prezzo o del profitto."
         )
         condizioni.append("Servono il consenso delle parti e la valutazione di congruità del giudice (art. 444 co. 2 c.p.p.).")
-    if sospendibile is False:
+    if sospendibile is False and not diminuente_rito and pena * 2 / 3 <= 30:
+        sospendibile = None
+        nota_sospensione = (
+            f"Pena > 2 anni e 6 mesi senza la diminuzione dell'art. 444 c.p.p.; con la riduzione fino a un terzo scende a "
+            f"{numero_it(round(pena * 2 / 3, 2))} mesi: sospensione possibile fino a 2 anni, o fino a 2 anni e 6 mesi per chi aveva tra "
+            "18 e 21 anni al momento del fatto o ha compiuto 70 anni (art. 163 c.p.)"
+        )
+    elif sospendibile is False:
         nota_sospensione = (
             "Pena > 2 anni e 6 mesi: sospensione condizionale non applicabile a una pena patteggiata (art. 163 c.p.; il limite di "
             "tre anni vale per i minorenni, per i quali il patteggiamento è escluso, art. 25 D.P.R. 448/1988)"

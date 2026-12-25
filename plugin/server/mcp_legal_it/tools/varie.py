@@ -760,7 +760,12 @@ def prescrizione_diritti(
         "prorogata_per_festivo": data_prescrizione != scadenza_naturale,
         "prescritto": prescritto,
         "esito": (
-            "termine decorso: presunzione di pagamento maturata, il credito non è estinto (artt. 2956-2960 c.c.)"
+            (
+                "decorso anche il termine ordinario di dieci anni (art. 2946 c.c.), salvo interruzioni o sospensioni"
+                if (dt_evento.year + 10, dt_evento.month, dt_evento.day) < (oggi.year, oggi.month, oggi.day)
+                else "termine decorso: presunzione di pagamento maturata, salvo interruzioni o sospensioni; il credito si estingue "
+                "in dieci anni (artt. 2946 e 2956 c.c.)"
+            )
             if prescritto and tipo_diritto == "crediti_professionisti"
             else "termine decorso: prescritto solo se non ci sono state interruzioni o sospensioni (artt. 2941-2945 c.c.)"
             if prescritto else "termine non decorso"

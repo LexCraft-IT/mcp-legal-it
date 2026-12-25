@@ -31,6 +31,27 @@ with open(_DATA / "gdpr_dpia_criteri.json", encoding="utf-8") as f:
 
 # A `6(1)(f)` basis (legitimate interests) obliges the notice to name the interests pursued
 # (art. 13(1)(d) / art. 14(2)(b) GDPR): the tool recognises it in the caller's own wording.
+#: A field that says there is nothing («nessuno», «non nominato», «n/d», «no») is empty: read as text
+#: it would declare the opposite, e.g. a DPO to contact or a transfer to third countries.
+_RE_ASSENTE = re.compile(
+    r"^\W*(?:no|n\.?\s?/?\s?[ad]\.?|nessun\w*|niente|nulla|none|assent\w*|not applicable|"
+    r"(?:(?:il |un )?(?:dpo|rpd|responsabile)\s+)?(?:(?:non|mai)\s+(?:\w+\s+){0,3}?(?:nominat|designat|previst|present|applicabil|"
+    r"adottat|effettuat|necessari|indicat|disponibil|dovut|esist|c'è|ci sono|vi sono|sono)\w*.{0,40}|da\s+(?:nominar|designar|definir|"
+    r"individuar|completar|indicar|verificar)\w*)|"
+    r"(?:nessun\w*|senza|no)\s+(?:dpo|rpd|responsabile|trasferiment\w*|decision\w*|process\w*|profilazion\w*|misur\w*)[^,;]{0,60})\W*$",
+    re.IGNORECASE,
+)
+
+
+def _testo_presente(valore: str | None) -> str:
+    """The text of an optional field, or "" when it only says that there is nothing."""
+    testo = (valore or "").strip()
+    return "" if _RE_ASSENTE.match(testo) else testo
+
+
+#: Words that deny what follows them in the same clause.
+_NEGAZIONE = r"(?:non|senza|nessun\w*|esclus\w*|tranne|salvo|eccetto|né|ne'|mancat\w*|assenza di|assente|priv[oaie] di)"
+
 _RE_LEGITTIMO_INTERESSE = re.compile(
     r"6\s*\(\s*1\s*\)\s*\(\s*f\s*\)|legittim[oi]\s+interess", re.IGNORECASE
 )
@@ -87,6 +108,10 @@ def _genera_informativa_privacy_impl(
             return valore
         da_completare.append(campo)
         return f"[DA COMPLETARE: {istruzione}]"
+
+    dpo = _testo_presente(dpo)
+    trasferimento_extra_ue = _testo_presente(trasferimento_extra_ue)
+    decisioni_automatizzate = _testo_presente(decisioni_automatizzate)
 
     # Sections in document order; the numbering is assigned at the end, so that an omitted
     # optional section never leaves a gap (1, 2, 3, ... N).
@@ -604,6 +629,7 @@ def _genera_informativa_dipendenti_impl(
     geolocalizzazione: bool = False,
     strumenti_aziendali: bool = False,
 ) -> dict:
+    dpo = _testo_presente(dpo)
     adempimenti_aggiuntivi = []
 
     video_section = ""
@@ -818,7 +844,7 @@ def _genera_informativa_videosorveglianza_impl(
 ) -> dict:
     finalita_text = "; ".join(finalita)
     aree_text = ", ".join(aree_riprese)
-    dpo = (dpo or "").strip()
+    dpo = _testo_presente(dpo)
     dove = (informativa_estesa_dove or "").strip()
     # First-layer sign (EDPB 3/2019, par. 114; Garante FAQ on video surveillance): controller,
     # purposes, rights, how and where to find the full notice, DPO contacts where designated.
@@ -1677,8 +1703,10 @@ def _seleziona_voce_matrice(contesto: str, tipo_trattamento: str, finalita: str,
     candidate = _VOCI_TRASVERSALI + list(_CONTESTI_MAP[contesto])
     for chiave in candidate:
         for kw in matrice.get(chiave, {}).get("parole_chiave", []):
-            if re.search(r"(?<![a-zà-ù])" + re.escape(kw.lower()), testo):
-                return chiave, True
+            for m in re.finditer(r"(?<![a-zà-ù])" + re.escape(kw.lower()), testo):
+                # «senza marketing», «esclusa la profilazione»: the word is there to rule the entry out
+                if not re.search(_NEGAZIONE + r"\b[^,;.:]{0,40}$", testo[:m.start()], re.IGNORECASE):
+                    return chiave, True
     return _CONTESTI_MAP[contesto][0], False
 
 
@@ -2105,6 +2133,7 @@ def _valutazione_data_breach_impl(
     dati_particolari: bool = False,
     misure_protezione: list[str] | None = None,
     impatto: str = "medio",
+    dati_incomprensibili: bool | None = None,
 ) -> dict:
     misure_protezione = misure_protezione or []
 
@@ -2143,11 +2172,14 @@ def _valutazione_data_breach_impl(
     cifratura_presente = any(
         _CIFRATURA.search(m) and not _CIFRATURA_NEGATA.search(m) for m in misure_protezione
     ) and not any(_CIFRATURA.search(m) and _CIFRATURA_NEGATA.search(m) for m in misure_protezione)
+    cifratura_nominata = any(_CIFRATURA.search(m) for m in misure_protezione)
     pseudonimizzazione_presente = any("pseudonimizz" in m.lower() for m in misure_protezione)
     # L'esenzione art. 34(3)(a) copre l'accesso non autorizzato a dati resi incomprensibili, cioe'
     # la riservatezza: la perdita o l'alterazione di dati cifrati resta un rischio (EDPB 9/2022
     # par. 76 e 79), per cui l'esenzione non opera per integrita' e disponibilita'.
-    esenzione_art34_3_a = cifratura_presente and tipo_violazione == "confidenzialita"
+    # The words of a measure never open the exemption: the data must be unintelligible to whoever has
+    # them (all of them encrypted, sound algorithm, key not taken), and only the caller can say so.
+    esenzione_art34_3_a = dati_incomprensibili is True and tipo_violazione == "confidenzialita"
 
     # Determinazione livello rischio
     livelli = {1: "improbabile", 2: "possibile", 3: "probabile", 4: "molto probabile"}
@@ -2162,9 +2194,8 @@ def _valutazione_data_breach_impl(
     if esenzione_art34_3_a:
         comunicazione_interessati = False
         motivo_no_comunicazione = (
-            "Violazione di riservatezza di dati cifrati: comunicazione agli interessati non "
-            "obbligatoria se i dati sono incomprensibili, cioe' se la chiave non e' compromessa "
-            "(art. 34(3)(a) GDPR; EDPB 9/2022 par. 76)"
+            "Violazione di riservatezza di dati dichiarati incomprensibili a chi li ha: comunicazione "
+            "agli interessati non obbligatoria (art. 34(3)(a) GDPR; EDPB 9/2022 par. 76)"
         )
     elif livello_rischio in ("probabile", "molto probabile"):
         comunicazione_interessati = True
@@ -2201,8 +2232,14 @@ def _valutazione_data_breach_impl(
 
     if esenzione_art34_3_a:
         azioni_consigliate.append(
-            "La cifratura puo' escludere la comunicazione agli interessati (art. 34(3)(a)) solo se la chiave non e' "
-            "compromessa: accertarlo e documentarlo; altrimenti valutare la comunicazione (EDPB 9/2022 par. 78)"
+            "Documentare perche' i dati sono incomprensibili: tutti cifrati, algoritmo adeguato, chiave non "
+            "compromessa; riesaminare se cambia (EDPB 9/2022 par. 78)"
+        )
+    elif tipo_violazione == "confidenzialita" and cifratura_nominata:
+        azioni_consigliate.append(
+            "Accertare se TUTTI i dati erano cifrati, con un algoritmo adeguato, e se la chiave non e' stata presa: solo "
+            "allora la comunicazione agli interessati non e' dovuta (art. 34(3)(a)). Se e' cosi' ripetere con "
+            "dati_incomprensibili=True"
         )
     elif cifratura_presente:
         azioni_consigliate.append(
@@ -2230,8 +2267,10 @@ def _valutazione_data_breach_impl(
         "comunicazione_interessati": comunicazione_interessati,
         "motivo_no_comunicazione": motivo_no_comunicazione,
         "esito_comunicazione": (
-            "da verificare: non dovuta solo se la chiave non è stata compromessa e la cifratura è adeguata"
+            "non dovuta: dati dichiarati incomprensibili a chi li ha (art. 34(3)(a) GDPR); la notifica al Garante si valuta a parte"
             if esenzione_art34_3_a
+            else "dovuta, salvo accertare che tutti i dati erano incomprensibili e la chiave non è stata presa"
+            if comunicazione_interessati and cifratura_nominata and tipo_violazione == "confidenzialita"
             else "dovuta" if comunicazione_interessati
             else "non dovuta sull'impatto dichiarato"
         ),
@@ -2261,14 +2300,17 @@ def valutazione_data_breach(
     dati_particolari: bool = False,
     misure_protezione: list[str] | None = None,
     impatto: str = "medio",
+    dati_incomprensibili: bool | None = None,
 ) -> dict:
     """Valuta un data breach e determina gli obblighi di notifica al Garante e comunicazione agli interessati.
 
     Usa questo tool quando: si verifica o si sospetta una violazione dei dati personali.
     Determina: (1) se notificare al Garante entro 72h (art. 33), (2) se comunicare agli
     interessati (art. 34), (3) il livello di rischio, (4) le azioni immediate da intraprendere.
-    La cifratura esclude l'obbligo di comunicazione agli interessati (art. 34(3)(a)) solo per le
-    violazioni di riservatezza (accesso non autorizzato a dati incomprensibili): per perdita o
+    La comunicazione agli interessati è esclusa (art. 34(3)(a)) solo se i dati sono incomprensibili a chi
+    li ha: chiedere se TUTTI i dati erano cifrati, con quale algoritmo e se la chiave è stata presa, e solo
+    in caso certo passare dati_incomprensibili=True. Le parole usate in misure_protezione non escludono mai
+    la comunicazione. Vale solo per le violazioni di riservatezza: per perdita o
     alterazione di dati cifrati la comunicazione resta dovuta se il rischio è elevato (EDPB 9/2022
     par. 76 e 79). La pseudonimizzazione da sola non rende i dati incomprensibili (par. 112).
     Il livello di rischio è una scala del tool (impatto dichiarato, +1 per dati particolari, +1 oltre
@@ -2286,8 +2328,9 @@ def valutazione_data_breach(
         categorie_dati: Categorie di dati coinvolti (es. ['email', 'password hash', 'dati anagrafici'])
         n_interessati: Numero stimato di interessati coinvolti
         dati_particolari: True se coinvolti dati ex art. 9 (salute, biometria, etnia) o art. 10 (giudiziari)
-        misure_protezione: Misure di sicurezza attive al momento della violazione (es. ['cifratura AES-256', 'controllo accessi']); solo la cifratura può escludere la comunicazione, e solo per violazioni di riservatezza
+        misure_protezione: Misure di sicurezza attive al momento della violazione (es. ['cifratura AES-256', 'controllo accessi']); da sole non escludono la comunicazione
         impatto: Impatto stimato della violazione sugli interessati: 'basso', 'medio', 'alto', 'molto_alto'
+        dati_incomprensibili: True solo se è accertato che tutti i dati erano cifrati in modo adeguato e la chiave non è stata presa (art. 34(3)(a)); omesso o False: nessun esonero
     """
     return _valutazione_data_breach_impl(
         tipo_violazione=tipo_violazione,
@@ -2296,6 +2339,7 @@ def valutazione_data_breach(
         dati_particolari=dati_particolari,
         misure_protezione=misure_protezione,
         impatto=impatto,
+        dati_incomprensibili=dati_incomprensibili,
     )
 
 
@@ -2325,6 +2369,16 @@ def _punto_di_partenza_edpb(
         minimo *= fascia_fatturato["da_pct"] / 100
         massimo *= fascia_fatturato["a_pct"] / 100
     return minimo, massimo
+
+
+#: «nessuna cooperazione» is no mitigating factor, «non doloso» no aggravating one.
+_FAVOREVOLE_NEGATO = re.compile(
+    _NEGAZIONE + r"\b[^,;.]{0,25}(?:cooperazion|collaborazion|misur|notific|adesion|certificazion|codic)", re.IGNORECASE
+)
+_SFAVOREVOLE_NEGATO = re.compile(
+    _NEGAZIONE + r"\b[^,;.]{0,25}(?:dol[oi]|negligenz|precedent|profitt|larga scala|particolari|vulnerabil|sistematic|recidiv)",
+    re.IGNORECASE,
+)
 
 
 def _calcolo_sanzione_gdpr_impl(
@@ -2412,6 +2466,12 @@ def _calcolo_sanzione_gdpr_impl(
             "dell'EDPB (par. 65-66), che dipende dal fatturato dell'impresa."
         )
 
+    # A factor whose words say the opposite of the list it is in never moves the estimate
+    fattori_scartati = [f for f in fattori_attenuanti if _FAVOREVOLE_NEGATO.search(f)]
+    fattori_scartati += [f for f in fattori_aggravanti if _SFAVOREVOLE_NEGATO.search(f)]
+    fattori_attenuanti = [f for f in fattori_attenuanti if f not in fattori_scartati]
+    fattori_aggravanti = [f for f in fattori_aggravanti if f not in fattori_scartati]
+
     # Analisi fattori
     fattori_aggravanti_match = []
     for fa in fattori_aggravanti:
@@ -2477,6 +2537,7 @@ def _calcolo_sanzione_gdpr_impl(
         "fattori_analisi": {
             "aggravanti_rilevati": fattori_aggravanti_match,
             "attenuanti_rilevati": fattori_attenuanti_match,
+            "non_contati": fattori_scartati,
             "precedenti": precedenti,
             "moltiplicatore_applicato": round(moltiplicatore, 2),
         },
@@ -2553,6 +2614,10 @@ def _genera_notifica_data_breach_impl(
     punto_contatto: str = "",
     n_registrazioni: int | None = None,
 ) -> dict:
+    dpo = _testo_presente(dpo)
+    punto_contatto = _testo_presente(punto_contatto)
+    misure_adottate = [m for m in misure_adottate if _testo_presente(m)]
+    conseguenze = _testo_presente(conseguenze)
     try:
         dt_scoperta = datetime.fromisoformat(data_scoperta)
     except ValueError:
