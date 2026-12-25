@@ -463,8 +463,9 @@ class TestGeneraInformativaDipendenti:
         r = _genera_informativa_dipendenti_impl(
             titolare=_TITOLARE, videosorveglianza=True, geolocalizzazione=True
         )
-        assert "Ispettorato Territoriale del Lavoro (art. 4(1) L. 300/1970)" in r["testo"]
-        assert "Ispettorato Territoriale del Lavoro (art. 4(2)" not in r["testo"]
+        testo = " ".join(r["testo"].split())
+        assert testo.count("dell'Ispettorato del lavoro n. ___ del ___] (art. 4(1) L. 300/1970)") == 2
+        assert "n. ___ del ___] (art. 4(2)" not in testo
 
     def test_strumenti_aziendali_art4_commi_2_e_3(self):
         # Art. 4(2) L. 300/1970: tools used to perform the work are outside paragraph 1 (no

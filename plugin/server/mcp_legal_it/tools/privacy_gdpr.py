@@ -164,10 +164,15 @@ def _genera_informativa_privacy_impl(
 
     # Sections in document order; the numbering is assigned at the end, so that an omitted
     # optional section never leaves a gap (1, 2, 3, ... N).
+    # Art. 13(1)(a) / 14(1)(a): identity AND contact details. An address, a number or an e-mail has a digit or an @.
+    recapiti = bool(re.search(r"[@\d]", titolare))
+    recapiti_text = "" if recapiti else (
+        "Recapiti: " + _o_segnaposto("", "recapiti_titolare", "indirizzo, telefono, e-mail o PEC del titolare") + "\n"
+    )
     sezioni: list[tuple[str, str]] = [
         (
             "TITOLARE DEL TRATTAMENTO",
-            f"{titolare}\n"
+            f"{titolare}\n{recapiti_text}"
             "Per esercitare i Suoi diritti o per qualsiasi informazione sul trattamento dei Suoi dati personali,\n"
             "può contattare il Titolare agli indirizzi sopra indicati.",
         )
@@ -306,6 +311,15 @@ def _genera_informativa_privacy_impl(
         "Il Titolare risponderà entro un mese dalla ricezione della richiesta, prorogabile di due mesi per richieste complesse o numerose (art. 12(3) GDPR).",
     ))
 
+    # Art. 21(4): brought to the person's attention clearly and separately from any other information.
+    if any(re.search(r"opposizione|art\. 21", d, re.IGNORECASE) for d in diritti_esercitabili):
+        sezioni.append((
+            "DIRITTO DI OPPOSIZIONE (art. 21 GDPR)",
+            "SE IL TRATTAMENTO SI BASA SUL LEGITTIMO INTERESSE O SU UN COMPITO DI INTERESSE PUBBLICO, LEI PUÒ OPPORSI IN\n"
+            "QUALSIASI MOMENTO PER MOTIVI CONNESSI ALLA SUA SITUAZIONE PARTICOLARE. SE I DATI SONO TRATTATI PER MARKETING\n"
+            "DIRETTO, LEI PUÒ OPPORSI IN QUALSIASI MOMENTO, SENZA INDICARE MOTIVI.",
+        ))
+
     sezioni.append((
         "DIRITTO DI PROPORRE RECLAMO",
         "Lei ha il diritto di proporre reclamo all'Autorità di controllo competente.\n"
@@ -339,6 +353,7 @@ come modificato dal D.Lgs. 101/2018.
     # text carries a "[DA COMPLETARE: ...]" placeholder and the element stays False.
     elementi_obbligatori = {
         "identita_titolare": bool(titolare),
+        "recapiti_titolare": recapiti,
         "finalita_trattamento": len(finalita) > 0,
         "base_giuridica": len(basi_giuridiche) > 0,
         "categorie_dati": len(categorie_dati) > 0,
@@ -486,7 +501,7 @@ def _genera_informativa_cookie_impl(
             "nome": nome,
             "tipo": "Tecnico",
             "finalita": "Funzionamento del sito, navigazione, sessione utente",
-            "durata": "Sessione / fino a 12 mesi",
+            "durata": "[DA COMPLETARE: durata effettiva, es. sessione]",
             "fornitore": titolare,
             "base_giuridica": "Art. 6(1)(b) GDPR — necessario per erogare il servizio; non richiede consenso (art. 122(1) D.Lgs. 196/2003)",
         })
@@ -496,8 +511,8 @@ def _genera_informativa_cookie_impl(
             "nome": nome,
             "tipo": "Analitico/statistico",
             "finalita": "Analisi statistica aggregata degli accessi e del comportamento degli utenti",
-            "durata": "Fino a 13 mesi",
-            "fornitore": "Terza parte (es. Google Analytics, Matomo)",
+            "durata": "[DA COMPLETARE: durata effettiva]",
+            "fornitore": "[DA COMPLETARE: chi installa e legge il cookie]",
             "base_giuridica": (
                 "Consenso (art. 122(1) D.Lgs. 196/2003; art. 6(1)(a) GDPR), salvo che il cookie sia "
                 "equiparato a un cookie tecnico (Linee guida Garante 10/06/2021, par. 7.2): IP mascherato "
@@ -511,8 +526,8 @@ def _genera_informativa_cookie_impl(
             "nome": nome,
             "tipo": "Profilazione/marketing",
             "finalita": "Profilazione dell'utente per finalità di marketing e pubblicità personalizzata",
-            "durata": "Fino a 12 mesi",
-            "fornitore": "Terza parte",
+            "durata": "[DA COMPLETARE: durata effettiva]",
+            "fornitore": "[DA COMPLETARE: chi installa e legge il cookie]",
             "base_giuridica": "Consenso esplicito (art. 6(1)(a) GDPR) — obbligatorio (Linee Guida Garante 10/06/2021)",
         })
 
@@ -718,11 +733,11 @@ def _genera_informativa_dipendenti_impl(
     if videosorveglianza:
         video_section = """
 VIDEOSORVEGLIANZA
-Il datore di lavoro utilizza sistemi di videosorveglianza nelle seguenti aree comuni aziendali
-per finalità di sicurezza, tutela del patrimonio aziendale e prevenzione di illeciti.
-I sistemi di videosorveglianza sono installati previa stipula di accordo sindacale (art. 4(1) L. 300/1970)
-ovvero autorizzazione dell'Ispettorato Territoriale del Lavoro (art. 4(1) L. 300/1970).
-Le immagini sono conservate per un massimo di 24-72 ore salvo esigenze investigative documentate.
+Il datore di lavoro utilizza sistemi di videosorveglianza nelle seguenti aree: [DA COMPLETARE: aree riprese]
+per finalità di sicurezza del lavoro, tutela del patrimonio aziendale, esigenze organizzative e produttive.
+Gli impianti sono installati in forza di [DA COMPLETARE: accordo sindacale del ___ OPPURE autorizzazione
+dell'Ispettorato del lavoro n. ___ del ___] (art. 4(1) L. 300/1970).
+Le immagini sono conservate per [DA COMPLETARE: durata, di regola 24-72 ore].
 Ulteriori informazioni sono disponibili nell'apposita informativa videosorveglianza esposta nei locali.
 """
         adempimenti_aggiuntivi.append(
@@ -736,11 +751,12 @@ Ulteriori informazioni sono disponibili nell'apposita informativa videosorveglia
     if geolocalizzazione:
         geo_section = """
 GEOLOCALIZZAZIONE
-Il datore di lavoro utilizza sistemi di geolocalizzazione su veicoli aziendali per finalità di:
+Il datore di lavoro utilizza sistemi di geolocalizzazione su [DA COMPLETARE: veicoli o dispositivi] per finalità di:
 sicurezza del lavoratore, organizzazione del lavoro, tutela del patrimonio aziendale.
-La geolocalizzazione avviene durante l'orario di lavoro. I dati sono conservati per 6 mesi.
-L'utilizzo dei sistemi di geolocalizzazione è avvenuto previa stipula di accordo sindacale
-(art. 4(1) L. 300/1970) ovvero autorizzazione dell'Ispettorato Territoriale del Lavoro (art. 4(1) L. 300/1970).
+La geolocalizzazione avviene [DA COMPLETARE: quando, con quale frequenza, come si disattiva fuori dall'orario].
+I dati sono conservati per [DA COMPLETARE: durata, proporzionata alla finalità].
+I sistemi sono utilizzati in forza di [DA COMPLETARE: accordo sindacale del ___ OPPURE autorizzazione
+dell'Ispettorato del lavoro n. ___ del ___] (art. 4(1) L. 300/1970).
 """
         adempimenti_aggiuntivi.append(
             "Accordo sindacale o autorizzazione ITL ex art. 4 L. 300/1970 per geolocalizzazione"
@@ -764,6 +780,9 @@ aziendali, che il dipendente è tenuto a leggere.
             "Policy aziendale utilizzo strumenti IT (PC, email, internet) da consegnare al dipendente"
         )
 
+    riga_video_conservazione = (
+        "  - Riprese di videosorveglianza: per la durata indicata nella sezione dedicata\n" if videosorveglianza else ""
+    )
     dpo_section = ""
     if dpo:
         dpo_section = f"""
@@ -779,6 +798,10 @@ Responsabile della protezione dei dati e suoi contatti: {dpo}
         "art. 2-quaterdecies D.Lgs. 196/2003)",
     ])
 
+    recapiti_text = "" if re.search(r"[@\d]", titolare) else (
+        "Recapiti: [DA COMPLETARE: indirizzo, telefono, e-mail o PEC del titolare]\n"
+    )
+
     testo = f"""INFORMATIVA SUL TRATTAMENTO DEI DATI PERSONALI DEI DIPENDENTI
 ai sensi dell'art. 13 Reg. UE 2016/679 (GDPR), dell'art. 88 GDPR, dell'art. 113 e dell'art. 114
 D.Lgs. 196/2003 e dell'art. 4 L. 300/1970
@@ -790,7 +813,7 @@ di raccolta, utilizzo e protezione dei Suoi dati personali.
 
 1. TITOLARE DEL TRATTAMENTO
 {titolare}
-{dpo_section}
+{recapiti_text}{dpo_section}
 2. FINALITÀ E BASI GIURIDICHE DEL TRATTAMENTO
 
 a) Gestione del rapporto di lavoro — Base: art. 6(1)(b) GDPR (esecuzione del contratto di lavoro)
@@ -804,7 +827,8 @@ b) Adempimenti di legge — Base: art. 6(1)(c) GDPR (obbligo legale)
 
 c) Dati sanitari (se presenti) — Base: art. 9(2)(b) GDPR + art. 6(1)(c) GDPR
    Finalità: sorveglianza sanitaria obbligatoria ex D.Lgs. 81/2008, gestione malattia/infortunio,
-   valutazione idoneità alla mansione. Trattamento effettuato dal medico competente.
+   valutazione idoneità alla mansione. La sorveglianza sanitaria è svolta dal medico competente; il
+   datore di lavoro tratta i soli dati necessari su malattia, infortunio e giudizio di idoneità.
 
 d) Tutela del patrimonio aziendale e sicurezza — Base: art. 6(1)(f) GDPR (legittimo interesse)
    Finalità: sicurezza degli accessi ai locali aziendali, tutela del patrimonio, prevenzione illeciti.
@@ -840,8 +864,7 @@ I dati potranno essere comunicati a:
     mutageni (art. 243(6) D.Lgs. 81/2008), ad amianto (art. 260(4) D.Lgs. 81/2008) e ad agenti
     biologici con gravi sequele (art. 280(4) D.Lgs. 81/2008) l'INAIL conserva la documentazione
     fino a 40 anni
-  - Riprese videosorveglianza: 24-72 ore salvo diverse esigenze documentate
-
+{riga_video_conservazione}
 6. DIRITTI DELL'INTERESSATO
 In qualità di interessato, Lei ha il diritto di:
   - Accesso ai dati che La riguardano (art. 15 GDPR)
@@ -856,6 +879,15 @@ ED effettuati con mezzi automatizzati; non si applica ai trattamenti basati su o
 7. DIRITTO DI PROPORRE RECLAMO
 Può proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).
 
+8. NATURA DEL CONFERIMENTO (art. 13(2)(e) GDPR)
+I dati necessari alla costituzione e alla gestione del rapporto e agli obblighi di legge vanno forniti: senza di
+essi il rapporto non può essere instaurato o eseguito. [DA COMPLETARE: dati facoltativi e conseguenze del rifiuto]
+
+9. TRASFERIMENTI E DECISIONI AUTOMATIZZATE (art. 13(1)(f) e (2)(f) GDPR)
+Trasferimento dei dati fuori dallo Spazio economico europeo: [DA COMPLETARE: no, OPPURE Paese e garanzia adottata]
+Decisioni basate unicamente su trattamenti automatizzati, compresa la profilazione: [DA COMPLETARE: no, OPPURE
+logica utilizzata, importanza e conseguenze per il lavoratore]
+
 Informativa resa ai sensi dell'art. 13 e dell'art. 88 GDPR, dell'art. 113 e dell'art. 114 D.Lgs. 196/2003
 e dell'art. 4 L. 300/1970.
 Data: ___________    Firma per ricevuta: ___________________________
@@ -864,6 +896,7 @@ Data: ___________    Firma per ricevuta: ___________________________
     return {
         "testo": testo.strip(),
         "adempimenti_aggiuntivi": adempimenti_aggiuntivi,
+        "campi_da_completare": re.findall(r"\[DA COMPLETARE: ([^\]]+)\]", testo),
         "riferimento_normativo": (
             "Art. 13 e art. 88 Reg. UE 2016/679 (GDPR); art. 113 e art. 114 D.Lgs. 196/2003; "
             "Art. 4 L. 300/1970 (Statuto dei Lavoratori); D.Lgs. 81/2008 (sicurezza sul lavoro)"
@@ -916,6 +949,13 @@ def genera_informativa_dipendenti(
 # Tool 4: genera_informativa_videosorveglianza
 # ---------------------------------------------------------------------------
 
+_RE_VIDEO_VIETATO = re.compile(
+    r"spogliato|\bbagn[oi]\b|toilet|servizi igienici|docc[ei]\b|(?:controll|sorvegli|monitor|verific|produttivit)\w*"
+    r"[^;.]{0,40}(?:dipendent|lavorator|personale|addett|operai|impiegat|collaborator|prestazion|attività lavorativa)",
+    re.IGNORECASE,
+)
+
+
 def _genera_informativa_videosorveglianza_impl(
     titolare: str,
     finalita: list[str],
@@ -951,7 +991,7 @@ Per maggiori informazioni e per esercitare i Suoi diritti: [recapiti titolare]
 
     adempimenti_preventivi = [
         "Accordo sindacale (art. 4(1) L. 300/1970) se il sistema controlla lavoratori dipendenti, OPPURE",
-        "Autorizzazione dell'Ispettorato nazionale del lavoro (sede territoriale competente; sede centrale per le imprese con unità in più regioni), art. 4(1) L. 300/1970, terzo periodo, in mancanza di accordo sindacale",
+        "Autorizzazione dell'Ispettorato nazionale del lavoro (sede territoriale competente; sede centrale per le imprese con unità dislocate negli ambiti di più sedi territoriali), art. 4(1) L. 300/1970, terzo periodo, in mancanza di accordo sindacale",
         "Richiamo dell'art. 114 D.Lgs. 196/2003: resta fermo quanto disposto dall'art. 4 L. 300/1970 (garanzie in materia di controllo a distanza)",
         "Esposizione del cartello informativo EDPB all'ingresso delle aree videosorvegliate",
         "Inserimento nel Registro dei trattamenti (art. 30 GDPR)",
@@ -960,6 +1000,20 @@ Per maggiori informazioni e per esercitare i Suoi diritti: [recapiti titolare]
         "Configurazione sistema per cancellazione automatica dopo il termine di conservazione",
         "Accesso limitato alle immagini: solo soggetti autorizzati e per le finalità dichiarate",
     ]
+
+    # Always said; said first and louder when the caller's own words name one of the two cases.
+    verifiche = [
+        "Il controllo dell'attività dei lavoratori NON può essere una finalità dell'impianto: sono ammesse solo esigenze "
+        "organizzative e produttive, sicurezza del lavoro e tutela del patrimonio (art. 4 co. 1 L. 300/1970); la "
+        "violazione è reato (art. 171 D.Lgs. 196/2003).",
+        "Bagni, spogliatoi, docce, locali di riposo e locali sindacali non si possono riprendere.",
+    ]
+    if _RE_VIDEO_VIETATO.search(f"{finalita_text} {aree_text}"):
+        verifiche.insert(0, (
+            "NON INSTALLARE NÉ PUBBLICARE COSÌ: fra le finalità o le aree indicate c'è un riferimento al controllo dei "
+            "lavoratori o a luoghi riservati. Se non è un'esclusione, l'impianto è illecito e questa informativa lo "
+            "documenterebbe: correggere finalità e aree."
+        ))
 
     aree_list = "\n".join(f"  - {area}" for area in aree_riprese)
     finalita_list = "\n".join(f"  - {f}" for f in finalita)
@@ -979,17 +1033,16 @@ Base giuridica del trattamento: art. 6(1)(f) GDPR — legittimo interesse del ti
 sicurezza delle persone, alla tutela del patrimonio e alla prevenzione di atti illeciti,
 bilanciato con i diritti degli interessati.
 
-Nei luoghi di lavoro, il sistema opera previa stipula di accordo sindacale (art. 4(1) L. 300/1970)
-ovvero previa autorizzazione dell'Ispettorato nazionale del lavoro (sede territoriale competente), prevista dall'art. 4(1) L. 300/1970, terzo periodo (art. 114 D.Lgs. 196/2003).
+[SE VI LAVORANO DIPENDENTI] Il sistema opera in forza di [DA COMPLETARE: accordo sindacale del ___ OPPURE
+autorizzazione dell'Ispettorato nazionale del lavoro n. ___ del ___] (art. 4(1) L. 300/1970; art. 114 D.Lgs. 196/2003).
 Il sistema non è utilizzabile per il controllo a distanza dell'attività lavorativa dei dipendenti.
 
 3. AREE SOTTOPOSTE A RIPRESA
 Le riprese video sono effettuate nelle seguenti aree:
 {aree_list}
 
-Non sono riprese aree dove è ragionevole attendersi riservatezza (bagni, spogliatoi, locali
-sindacali). Le telecamere non sono orientate verso aree pubbliche esterne ai locali, salvo
-stretta necessità documentata.
+Le telecamere non sono orientate verso aree pubbliche esterne ai locali, salvo stretta necessità
+documentata.
 
 4. PERIODO DI CONSERVAZIONE
 Le immagini registrate sono conservate per: {tempo_conservazione}
@@ -1007,9 +1060,9 @@ finalità di sicurezza. Potranno essere comunicate a:
 6. DIRITTI DELL'INTERESSATO
 Potrà esercitare i diritti di cui agli artt. 15-22 GDPR (accesso, rettifica, cancellazione,
 limitazione, opposizione) inviando richiesta scritta al titolare.
-Il diritto di accesso alle riprese dovrà essere motivato da un interesse personale all'accesso
-(es. identificazione di autori di illeciti subiti) e sarà soddisfatto garantendo la tutela
-della privacy degli altri soggetti eventualmente presenti nelle immagini.
+La richiesta di accesso alle riprese non va motivata; per trovare le immagini può essere necessario
+indicare data, ora e luogo della ripresa. L'accesso è dato tutelando i diritti delle altre persone
+eventualmente presenti nelle immagini (art. 15(4) GDPR).
 
 7. RECLAMO
 Garante per la protezione dei dati personali — www.garanteprivacy.it
@@ -1018,6 +1071,7 @@ Garante per la protezione dei dati personali — www.garanteprivacy.it
     return {
         "informativa_breve": informativa_breve.strip(),
         "informativa_estesa": informativa_estesa.strip(),
+        "verifiche_prima_dell_installazione": verifiche,
         "adempimenti_preventivi": adempimenti_preventivi,
         "riferimento_normativo": (
             "Art. 13 Reg. UE 2016/679 (GDPR); Linee Guida EDPB 3/2019 sul trattamento "
@@ -1596,6 +1650,13 @@ def _genera_dpia_impl(
     rischi: list[dict],
     misure_mitigazione: list[dict],
 ) -> dict:
+    # The risk text is what the DPIA is about: a differently named key must not drop it in silence.
+    rischi = [{**r, "desc": r.get("desc") or r.get("descrizione") or r.get("rischio") or ""} for r in rischi]
+    if any(not str(r["desc"]).strip() for r in rischi):
+        return {"errore": "ogni rischio deve avere la sua descrizione nel campo 'desc' (art. 35(7)(c) GDPR)"}
+    misure_mitigazione = [
+        {**m, "rischio_mitigato": m.get("rischio_mitigato") or m.get("rischio") or ""} for m in misure_mitigazione
+    ]
     matrice_rischi = []
     misure_usate: set[int] = set()
     for r in rischi:
@@ -1633,7 +1694,10 @@ def _genera_dpia_impl(
     elif "alto" in residui:
         rischio_residuo = "alto — rischio elevato residuo: consultazione preventiva obbligatoria (art. 36 GDPR)"
     elif "medio" in residui:
-        rischio_residuo = "medio — accettabile solo se le misure di mitigazione indicate sono già adottate"
+        rischio_residuo = (
+            "medio — accettabile solo se le misure di mitigazione indicate sono già adottate" if misure_mitigazione else
+            "medio — nessuna misura indicata: la DPIA è incompleta senza le misure previste per i rischi (art. 35(7)(d) GDPR)"
+        )
     else:
         rischio_residuo = "basso — rischio accettabile" + (" solo se le misure indicate sono già adottate" if misure_mitigazione else "")
     ordine = {lv: i for i, lv in enumerate(_LIVELLI_ORDINE)}
@@ -1701,6 +1765,10 @@ Principi GDPR verificati:
   □ Limitazione della conservazione (art. 5(1)(e))
   □ Privacy by design e by default (art. 25)
   □ Base giuridica adeguata (art. 6)
+  □ Categorie particolari, compresi i dati biometrici e sanitari: condizione dell'art. 9(2) e misure di
+    garanzia (art. 2-septies D.Lgs. 196/2003)
+  □ Riconoscimento facciale con videosorveglianza in luoghi pubblici o aperti al pubblico: sospeso dalla
+    legge fino al 31/12/2027, salve le eccezioni (art. 9 co. 9 ss. D.L. 139/2021)
   □ Trasparenza verso gli interessati (art. 13/14)
   □ Possibilità di esercizio dei diritti (artt. 15-22)
 

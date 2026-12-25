@@ -123,7 +123,7 @@ def test_a_dpo_that_does_not_exist_is_not_a_contact(dpo):
 
 
 def _informativa_r(**kw):
-    base = dict(titolare="X", finalita=["a"], basi_giuridiche=["contratto"], categorie_dati=["b"], destinatari=["c"],
+    base = dict(titolare="X, info@x.it", finalita=["a"], basi_giuridiche=["contratto"], categorie_dati=["b"], destinatari=["c"],
                 periodo_conservazione="1 anno")
     return _call(privacy_gdpr, "genera_informativa_privacy", **{**base, **kw})
 
