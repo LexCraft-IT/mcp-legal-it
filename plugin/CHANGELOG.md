@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.3] - 2026-12-26
+
+### Added
+- `atto_di_precetto` drafts the precetto for delivery or release (art. 605 c.p.c.) with the optional `tipo`, `beni` and
+  `termine_titolo`.
+- `sollecito_pagamento` takes an optional `rapporto`: `non_commerciale` applies the legal rate and leaves out the 40 euro.
+- `calcolo_maggior_danno` takes the optional `rendimenti_titoli_stato`, one yield per year, and then applies the criterion
+  of Cass. SU 19499/2008. `cedolare_secca` takes `unita_individuata` (short lets at 21%), `adeguamento_canone_locazione` and
+  `lettera_adeguamento_canone` take `cedolare_secca`, `pena_concordata` takes `esclusione_comma_1_bis`.
+
+### Fixed
+- **`leggi_sentenza` says when the text of a Cassazione decision is cut at the source.** Many texts of the public archive
+  stop before the end, some before the outcome, and the Dispositivo field is cut at the same point. The answer says so
+  first and last, tells the model not to infer the outcome and links the court's PDF (the official search only, when the text shows that a
+  name is hidden). A search result marks a short
+  operative part that is cut. In the library `leggi_decisione` adds the warning `testo_incompleto`.
+- **Where 3.0.2 only added a warning, the answer changes once the missing fact is given;** without it the warning is
+  in the draft or among the points to check. A precetto for payment says that it does not order a delivery or a
+  release; the reminder at the commercial rate and the rent letter open with a line to check and remove. With cedolare
+  secca the rent increase is refused. `patteggiamento_possibile` is null between two and five years when the offence
+  and the recidivism are not known. Every `procura_alle_liti` excludes the Cassazione, and an unknown `tipo` is
+  refused; five types of the catalogue sent one: four now send `speciale`, the professional engagement no longer uses
+  this tool. Short lets recall the limit of two flats (art. 1 co. 595 L. 178/2020).
+- `atto_di_precetto` refuses negative amounts. An agreed rate between businesses no longer leaves out the 40 euro when
+  `rapporto="commerciale"`. `cedolare_secca` no longer advises IRPEF for short lets when the choice depends on the
+  rate. `pena_concordata` looks at the sentence after the reduction when it was not applied. The catalogue says what
+  to take out of the drafts it routes to.
+
 ## [3.0.2] - 2026-12-25
 
 ### Changed
