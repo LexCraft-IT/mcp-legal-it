@@ -6,7 +6,7 @@ checksum pre-check avoids useless network calls. Member-state data
 """
 
 import httpx
-from mcp_legal_it.core._http import async_client
+from mcp_legal_it.core._http import async_client, causa
 
 from mcp_legal_it.lib._http import retry_request
 
@@ -55,7 +55,7 @@ async def check_vat(vat_number: str, country_code: str = "IT") -> dict:
             "valido": None,
             "denominazione": None,
             "indirizzo": None,
-            "errore": f"VIES non raggiungibile: {exc.__class__.__name__}",
+            "errore": f"VIES non raggiungibile: {causa(exc)}",
         }
 
     if not isinstance(data, dict):

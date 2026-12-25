@@ -58,10 +58,15 @@ from unittest.mock import patch
 
 import pytest
 
+from mcp_legal_it.lib.tmview import client as tmview_client
+
 import mcp_legal_it.server  # noqa: F401  (registers every tool module first: avoids a circular import)
 from mcp_legal_it.tools.tmview import cerca_marchi, leggi_marchio, verifica_anteriorita_marchio
 
 pytestmark = pytest.mark.live
+
+if tmview_client.SOSPESA:
+    pytest.skip("TMview suspended: never query it", allow_module_level=True)
 
 _ST13_FUORICORSO = "IT502013902128590"
 _ST13_INESISTENTE = "IT500000000000000"

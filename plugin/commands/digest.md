@@ -1,6 +1,6 @@
 ---
 name: digest
-description: Briefing giuridico settimanale dalle ultime novita di tutte le fonti (Cassazione, tributario, TAR/CdS, CGUE, Garante, CONSOB); opzionalmente pianificabile come cron settimanale
+description: Briefing giuridico settimanale dalle ultime novita di tutte le fonti (Cassazione, tributario, TAR/CdS (consultazione sospesa), CGUE, Garante, CONSOB); opzionalmente pianificabile come cron settimanale
 argument-hint: "[tema o settore opzionale, es. 'privacy' | 'schedule' per pianificare]"
 allowed-tools: mcp__legal-it__ultime_pronunce, mcp__plugin_legal-it_legal-it__ultime_pronunce, mcp__legal-it__ultime_sentenze_tributarie, mcp__plugin_legal-it_legal-it__ultime_sentenze_tributarie, mcp__legal-it__ultimi_provvedimenti_amm, mcp__plugin_legal-it_legal-it__ultimi_provvedimenti_amm, mcp__legal-it__ultime_sentenze_cgue, mcp__plugin_legal-it_legal-it__ultime_sentenze_cgue, mcp__legal-it__ultimi_provvedimenti_garante, mcp__plugin_legal-it_legal-it__ultimi_provvedimenti_garante, mcp__legal-it__ultime_delibere_consob, mcp__plugin_legal-it_legal-it__ultime_delibere_consob, mcp__legal-it__leggi_sentenza, mcp__plugin_legal-it_legal-it__leggi_sentenza, mcp__legal-it__cite_law, mcp__plugin_legal-it_legal-it__cite_law, CronCreate, CronDelete
 ---
@@ -16,7 +16,7 @@ Se l'argomento NON e' `schedule` (o e' vuoto / un tema), esegui subito il briefi
 1. Interroga **tutte e sei** le fonti `ultime_*`:
    - `legal-it:ultime_pronunce` (Cassazione)
    - `legal-it:ultime_sentenze_tributarie` (CeRDEF/MEF)
-   - `legal-it:ultimi_provvedimenti_amm` (TAR/CdS)
+   - `legal-it:ultimi_provvedimenti_amm` (TAR/CdS; fonte sospesa: riporta il collegamento ufficiale tra le fonti non disponibili, senza riprovare)
    - `legal-it:ultime_sentenze_cgue` (CGUE)
    - `legal-it:ultimi_provvedimenti_garante` (Garante Privacy)
    - `legal-it:ultime_delibere_consob` (CONSOB)

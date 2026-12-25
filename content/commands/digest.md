@@ -1,6 +1,6 @@
 ---
 name: digest
-description: Briefing giuridico settimanale dalle ultime novita di tutte le fonti (Cassazione, tributario, TAR/CdS, CGUE, Garante, CONSOB); opzionalmente pianificabile come cron settimanale
+description: Briefing giuridico settimanale dalle ultime novita di tutte le fonti (Cassazione, tributario, TAR/CdS (consultazione sospesa), CGUE, Garante, CONSOB); opzionalmente pianificabile come cron settimanale
 argument-hint: "[tema o settore opzionale, es. 'privacy' | 'schedule' per pianificare]"
 tools: ultime_pronunce, ultime_sentenze_tributarie, ultimi_provvedimenti_amm, ultime_sentenze_cgue, ultimi_provvedimenti_garante, ultime_delibere_consob, leggi_sentenza, cite_law, CronCreate, CronDelete
 ---
@@ -16,7 +16,7 @@ Se l'argomento NON e' `schedule` (o e' vuoto / un tema), esegui subito il briefi
 1. Interroga **tutte e sei** le fonti `ultime_*`:
    - `ultime_pronunce` (Cassazione)
    - `ultime_sentenze_tributarie` (CeRDEF/MEF)
-   - `ultimi_provvedimenti_amm` (TAR/CdS)
+   - `ultimi_provvedimenti_amm` (TAR/CdS; fonte sospesa: riporta il collegamento ufficiale tra le fonti non disponibili, senza riprovare)
    - `ultime_sentenze_cgue` (CGUE)
    - `ultimi_provvedimenti_garante` (Garante Privacy)
    - `ultime_delibere_consob` (CONSOB)

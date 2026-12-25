@@ -424,6 +424,15 @@ async def verifica_partita_iva_vies(partita_iva: str, codice_paese: str = "IT") 
     }
 
 
+def _avvertenza_dpa(verdetto: str) -> str | None:
+    if verdetto in ("dpa_dedicato", "clausola_in_condizioni"):
+        return (
+            "probabile accordo ex art. 28 GDPR, riconosciuto dalle parole della pagina: aprirlo e leggerlo prima di "
+            "rinunciare alla nomina del fornitore"
+        )
+    return None
+
+
 @mcp.tool(tags={"registri", "privacy", "utility"})
 async def verifica_dpa_fornitore(dominio: str, nome_fornitore: str = "") -> dict:
     """Verifica se un fornitore pubblica un proprio atto di nomina a responsabile ex art. 28 GDPR, sondandone il dominio.
@@ -483,6 +492,7 @@ async def verifica_dpa_fornitore(dominio: str, nome_fornitore: str = "") -> dict
             "verificato_il": voce["verificato_il"],
             "da_cache": True,
             "errore": None,
+            "avvertenza": _avvertenza_dpa(verdetto_cache),
         }
 
     esito: EsitoSonda = await sonda_dominio(host)
@@ -497,4 +507,5 @@ async def verifica_dpa_fornitore(dominio: str, nome_fornitore: str = "") -> dict
         "verificato_il": adesso.date().isoformat(),
         "da_cache": False,
         "errore": esito.errore,
+        "avvertenza": _avvertenza_dpa(esito.verdetto),
     }

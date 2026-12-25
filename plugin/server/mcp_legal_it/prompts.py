@@ -246,6 +246,20 @@ Esegui un'analisi della giurisprudenza amministrativa sul tema indicato.
 - **tema** — il tema amministrativo da analizzare. Se non fornito, chiedilo.
 - **sede** (opzionale) — filtro sede: consiglio_di_stato / tar_lazio / tar_lombardia / ...
 
+## Fonte sospesa
+
+Dal 24 dicembre 2026 il portale della Giustizia Amministrativa rifiuta le ricerche automatiche: i tool TAR/CdS
+non lo interrogano e rispondono «Fonte sospesa». In questo caso:
+
+1. dillo subito all'utente e dagli il collegamento alla ricerca ufficiale, da aprire nel suo browser:
+   https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri
+2. proponi le parole da cercare e la sede;
+3. svolgi intanto la Fase 4 (quadro normativo con `cite_law`);
+4. analizza le decisioni solo se l'utente ne incolla o allega il testo.
+
+Non aprire il portale con altri strumenti (web fetch, browser automatico) e non citare decisioni a memoria.
+Le Fasi 1-3 valgono solo quando i tool restituiscono risultati.
+
 ## Workflow
 
 ### Fase 1 — Ricerca provvedimenti
@@ -288,13 +302,13 @@ Raccomandazioni pratiche per il ricorrente/PA.
 
 ## Regole
 
-- Usare `cerca_giurisprudenza_amministrativa` e `leggi_provvedimento_amm` per i provvedimenti.
+- Quando la fonte non è sospesa, usare `cerca_giurisprudenza_amministrativa` e `leggi_provvedimento_amm` per i provvedimenti.
 - Usare `cite_law` per TUTTE le norme citate.
 - Non citare mai numeri di sentenza a memoria.
 """
 
 
-@mcp.prompt(description='Analisi giurisprudenza amministrativa: ricerca TAR/CdS, lettura provvedimenti e sintesi orientamenti')
+@mcp.prompt(description='Analisi giurisprudenza amministrativa: ricerca TAR/CdS (consultazione sospesa), lettura provvedimenti e sintesi orientamenti')
 def analisi_giurisprudenza_amministrativa(tema: str, sede: str = '') -> str:
     return (
         "DATI:\n"
@@ -436,14 +450,14 @@ Chiedi:
 Leggi SOLO le sentenze selezionate:
 - Cassazione: `leggi_sentenza(numero, anno)`
 - CeRDEF: `cerdef_leggi_provvedimento(guid)`
-- GA: `leggi_provvedimento_amm(sede, nrg, nome_file)`
+- GA: `leggi_provvedimento_amm(sede, nrg, nome_file)` (fonte sospesa: dà solo il collegamento ufficiale da aprire nel browser)
 - CGUE: `leggi_sentenza_cgue(cellar_uri)`
 
 Per articoli specifici, se `cerca_brocardi` è disponibile in questa installazione: `cerca_brocardi(reference)` per la ratio legis.
 
 ## Fase 4 — Fallback web (se necessario)
 
-Se fonti istituzionali restituiscono errore o zero risultati:
+Se fonti istituzionali restituiscono errore o zero risultati (non vale per «Fonte sospesa» di TAR/CdS: dai solo il collegamento ufficiale, senza cercare o aprire il portale con altri strumenti):
 1. Comunica: "La ricerca su [fonte] non ha prodotto risultati / non e' raggiungibile."
 2. Chiedi: "Vuoi che cerchi informazioni tramite ricerca web?"
 3. Se accetta: usa lo strumento di ricerca web disponibile nel tuo ambiente (es. una web search MCP) con query «giurisprudenza italiana Cassazione [tema]»
@@ -1732,7 +1746,9 @@ Verifica sospensione (artt. 2941-2942) e interruzione (art. 2943 c.c.): messa in
 Identifica anzitutto il reato (titolo e articolo c.p.): è il presupposto per calcolare il massimo edittale.
 
 Chiama `prescrizione_reato`:
-- Termine = massimo edittale (min 6 anni delitto, 4 contravvenzione)
+- Termine = massimo edittale (min 6 anni delitto, 4 contravvenzione), aumentato per le aggravanti ad effetto speciale, cioè oltre un terzo (artt. 157 co. 2 e 63 co. 3 c.p.)
+- Recidiva: chiedi se è contestata o ritenuta quella dell'art. 99 co. 2-4 c.p. e passa `recidiva`: alza sia il termine base sia l'aumento per le interruzioni. Per le altre aggravanti ad effetto speciale passa `aumento_effetto_speciale_pct`
+- Leggi `esito`, non solo la data: con «da verificare» non scrivere PRESCRITTA; riporta `data_prudente`, `avvertenze` e `non_verificato`
 - Sospensione (art. 159 c.p.), interruzione (art. 160 c.p.) e termine massimo con interruzioni (art. 161 c.p.)
 - Riforma Cartabia: improcedibilita in appello/cassazione — per il regime applicabile in base alla data del fatto, vedi «Avvertenze»
 
@@ -1741,11 +1757,11 @@ Chiama `prescrizione_reato`:
 - Data decorrenza: la data del fatto indicata
 - Data odierna: calcola il tempo trascorso
 - Data prescrizione: indica la scadenza esatta
-- Stato: PRESCRITTA / NON PRESCRITTA / IN SCADENZA (ultimi 6 mesi)
+- Stato: PRESCRITTA / NON PRESCRITTA / IN SCADENZA (ultimi 6 mesi) / DA VERIFICARE (se `prescrizione_reato` risponde così)
 
 ## Formato output
 
-Stato PRESCRITTA / NON PRESCRITTA / IN SCADENZA con data esatta, presentato in tabella:
+Stato PRESCRITTA / NON PRESCRITTA / IN SCADENZA / DA VERIFICARE con data esatta, presentato in tabella:
 
 ### Verifica Prescrizione — civile o penale
 

@@ -974,7 +974,8 @@ _MAX_CONCURRENT_VERIFICHE = 4
 # (_corte_citata, in core.citazioni, tells them apart).
 _CORTI_NON_VERIFICABILI = {
     "giustizia_amm": ("Giustizia amministrativa (Consiglio di Stato, TAR)",
-                      "cerca_giurisprudenza_amministrativa() e leggi_provvedimento_amm()"),
+                      "la ricerca ufficiale del portale, da aprire nel browser "
+                      "(https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri): i tool TAR/CdS sono sospesi"),
     "cgue": ("Corte di giustizia UE", "cerca_giurisprudenza_cgue() e leggi_sentenza_cgue()"),
     "tributaria": ("giurisdizione tributaria di merito", "cerca_giurisprudenza_tributaria()"),
     "cedu": ("Corte europea dei diritti dell'uomo", "nessuno strumento di questo server (la banca dati è HUDOC)"),

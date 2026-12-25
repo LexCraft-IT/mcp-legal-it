@@ -265,7 +265,7 @@ class TestFatturaAvvocato:
         assert r["imponibile_iva"] == pytest.approx(1040.0, abs=0.01)
         assert r["iva_22pct"] == pytest.approx(1040.0 * 0.22, abs=0.01)
         assert r["ritenuta_acconto_20pct"] == pytest.approx(200.0, abs=0.01)
-        totale_atteso = round(1040.0 + 1040.0 * 0.22 - 200.0, 2)
+        totale_atteso = round(1040.0 + 1040.0 * 0.22, 2)  # the withholding lowers the payment, not the invoice
         assert r["totale_fattura"] == pytest.approx(totale_atteso, abs=0.01)
 
     def test_forfettario_no_iva_no_ritenuta_con_bollo(self):

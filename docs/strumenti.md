@@ -7,7 +7,7 @@ trattato riporta parametri, uso tipico ed esempio concreto.
 > Gazzetta Ufficiale, Corte Costituzionale, giurisprudenza tributaria (CeRDEF), giustizia
 > amministrativa (TAR/CdS), CGUE, CONSOB, orientamenti, recepimento UE→IT, diritto del lavoro,
 > diritto societario, crisi d'impresa, procedura civile, modelli di atti, procure e quotazioni,
-> analisi fornitori (incluso `verifica_dpa_fornitore`), marchi TMview, gli strumenti di
+> analisi fornitori (incluso `verifica_dpa_fornitore`), marchi TMview (consultazione sospesa), gli strumenti di
 > provenienza dei dati (`verbale_mensile`, `backlog_riconciliazione`) e la generazione di documenti GDPR.
 >
 > L'elenco **completo e verificato** dei 235 tool, con firma e descrizione di ciascuno, è in
@@ -721,7 +721,7 @@ _Genera bozza di attestazione di conformità per il deposito telematico PCT (art
 ---
 
 ### `relata_notifica_pec`
-_Genera bozza di relata di notificazione a mezzo PEC ex art. 3-bis L. 53/1994._
+_Genera bozza di relata di notificazione a mezzo PEC: art. 3-bis L. 53/1994 o, in un procedimento penale, art. 56-bis disp. att. c.p.p._
 
 **Parametri**:
 - `avvocato` (str, obbligatorio) — nome dell'avvocato notificante.
@@ -729,8 +729,9 @@ _Genera bozza di relata di notificazione a mezzo PEC ex art. 3-bis L. 53/1994._
 - `pec_destinatario` (str, obbligatorio) — indirizzo PEC del destinatario (da INI-PEC/ReGIndE).
 - `atto_notificato` (str, obbligatorio) — descrizione dell'atto notificato.
 - `data_invio` (str, obbligatorio) — data di invio PEC (YYYY-MM-DD).
+- `materia` (str, opzionale, default `"civile"`) — `'civile'` (anche amministrativa e stragiudiziale) o `'penale'`.
 
-**Quando usare**: allegare la relata al deposito telematico dopo una notifica via PEC.
+**Quando usare**: redigere la relata da firmare digitalmente e allegare al messaggio PEC di notifica. Serve a notificare, non a depositare un atto in un ufficio giudiziario.
 
 **Esempio**: `relata_notifica_pec(avvocato="Avv. Esposito", destinatario="Beta Srl", pec_destinatario="beta@pec.it", atto_notificato="ricorso per decreto ingiuntivo", data_invio="2025-02-10")` → relata pronta per firma digitale.
 
@@ -1068,11 +1069,11 @@ _Strumenti per calcolare compensi e fatture di professionisti non avvocati: inge
 ### `fattura_professionista`
 _Calcola l'importo netto a pagare di una fattura professionale con rivalsa INPS, IVA 22% e ritenuta d'acconto._
 
-**Parametri**: `imponibile` (float, obbligatorio) — compenso professionale in €. `tipo` (str, opzionale, default `"ingegnere"`) — categoria: `ingegnere`, `architetto`, `geometra`, `commercialista`, `consulente_lavoro`, `psicologo`, `medico`. `regime` (str, opzionale, default `"ordinario"`) — `"ordinario"` (IVA 22% + ritenuta 20%) o `"forfettario"` (no IVA, no ritenuta, bollo se >€77,47).
+**Parametri**: `imponibile` (float, obbligatorio) — compenso professionale in €. `tipo` (str, opzionale, default `"ingegnere"`) — categoria: `ingegnere`, `architetto`, `geometra`, `commercialista`, `consulente_lavoro`, `psicologo`, `medico`. `regime` (str, opzionale, default `"ordinario"`) — `"ordinario"` (IVA 22% + ritenuta 20%) o `"forfettario"` (no IVA, no ritenuta, bollo se >€77,47). `prestazione_sanitaria` (bool, opzionale) — solo psicologo e medico: `True` se è diagnosi, cura o riabilitazione (esente da IVA), `False` se non lo è; se omesso è trattata come sanitaria e la risposta lo dice.
 
 **Quando usare**: per emettere o controllare una parcella di un professionista non avvocato, verificando rivalsa e ritenuta corrette.
 
-**Esempio**: `fattura_professionista(imponibile=5000, tipo="commercialista", regime="ordinario")` → netto da pagare €5.264 (rivalsa 4%, IVA 22%, ritenuta 20%).
+**Esempio**: `fattura_professionista(imponibile=5000, tipo="commercialista", regime="ordinario")` → netto da pagare €5.344 (contributo 4%, IVA 22%, ritenuta 20%).
 
 ---
 
@@ -1303,13 +1304,15 @@ _Calcola la data di fine pena con liberazione anticipata (45 giorni per semestre
 ---
 
 ### `prescrizione_reato`
-_Calcola il termine di prescrizione del reato e la data di prescrizione, con effetto delle interruzioni (+1/4 del termine base) e sospensioni._
+_Calcola il termine di prescrizione del reato e la data di prescrizione, con effetto della recidiva qualificata e delle altre aggravanti ad effetto speciale (art. 157 co. 2 c.p.), delle interruzioni e delle sospensioni._
 
-**Parametri**: `pena_massima_anni` (float, obbligatorio) — massimo edittale in anni. `data_commissione` (str, obbligatorio, formato `YYYY-MM-DD`). `interruzioni_giorni` (int, opzionale, default `0`). `sospensioni_giorni` (int, opzionale, default `0`). `tipo_reato` (str, opzionale, default `"delitto"`) — `"delitto"` (minimo 6 anni) o `"contravvenzione"` (minimo 4 anni).
+**Parametri**: `pena_massima_anni` (float, obbligatorio) — massimo edittale in anni. `data_commissione` (str, obbligatorio, formato `YYYY-MM-DD`). `interruzioni_giorni` (int, opzionale, default `0`). `sospensioni_giorni` (int, opzionale, default `0`). `tipo_reato` (str, opzionale, default `"delitto"`) — `"delitto"` (minimo 6 anni) o `"contravvenzione"` (minimo 4 anni). `recidiva` (str, opzionale, default `"nessuna"`) — `"aggravata"` (art. 99 co. 2-3), `"reiterata"` (co. 4), `"abituale"`. `aumento_effetto_speciale_pct` (float, opzionale, default `0`) — aumento massimo della più grave tra le altre aggravanti oltre un terzo. `data_sentenza_primo_grado`, `data_sentenza_appello`, `data_impugnazione` (str, opzionali).
+
+**Risposta**: `esito` vale `prescritto`, `non prescritto`, `da verificare` o `prescrizione cessata`; `prima_data_sostenibile` e `data_prudente` sono la prima e l'ultima data sostenibile (la prima lascia fuori recidiva e aumento per le interruzioni, la seconda conta tutto, anche le interruzioni non indicate); `non_verificato` elenca ciò che il tool non sa.
 
 **Quando usare**: per verificare se un reato è già prescritto o per stimare quando maturerà la prescrizione durante il dibattimento.
 
-**Esempio**: `prescrizione_reato(pena_massima_anni=4, data_commissione="2018-05-10", tipo_reato="delitto")` → termine 6 anni, data prescrizione 10/05/2024, già prescritto.
+**Esempio**: `prescrizione_reato(pena_massima_anni=4, data_commissione="2018-05-10", tipo_reato="delitto")` → termine 6 anni, data prescrizione 10/05/2024; `da verificare` fino al 10/11/2028, perché non si sa se ci sono stati atti interruttivi (+1/4) e per i fatti del 2018 una condanna può sospendere il corso fino a 36 mesi.
 
 ---
 

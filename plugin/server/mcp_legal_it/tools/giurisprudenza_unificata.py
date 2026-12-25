@@ -6,6 +6,7 @@ Launches parallel searches on all (or selected) sources and merges results with 
 import asyncio
 import re
 
+from mcp_legal_it.core._http import MARCA_RIFIUTO
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._result import SearchResult
 
@@ -200,12 +201,17 @@ async def _cerca_giurisprudenza_unificata_impl(
         elif isinstance(outcome, SearchResult):
             if not outcome.success and outcome.error_type == "source_down":
                 body = "non raggiungibile"
+                if MARCA_RIFIUTO in outcome.error_message:  # the site refused: say so, with its link
+                    body += f": {outcome.error_message}"
                 footer_parts.append(f"{label} (non raggiungibile)")
             elif not outcome.success and outcome.error_type == "no_results":
                 # Keep the source's own explanation (e.g. the note on the year filter, "Nessuna
                 # sentenza CGUE trovata per ..."): a bare "0 risultati" hides why.
                 body = outcome.results_text or "0 risultati"
                 footer_parts.append(f"{label} (0 risultati)")
+            elif not outcome.success and outcome.error_type == "suspended":
+                body = outcome.to_str()
+                footer_parts.append(f"{label} (non consultata: fonte sospesa)")
             elif not outcome.success:
                 # A source that answered with something unreadable failed: it is not "0 risultati".
                 body = outcome.to_str()
@@ -247,6 +253,9 @@ async def cerca_giurisprudenza_unificata(
     Lancia ricerche simultanee su Cassazione (Italgiure), giurisprudenza tributaria (CeRDEF),
     giustizia amministrativa (TAR/CdS) e Corte di Giustizia UE (CGUE).
     Restituisce risultati aggregati con indicazione della fonte per ciascuno.
+
+    La giustizia amministrativa è SOSPESA dal 24/12/2026 (il portale rifiuta le ricerche
+    automatiche): la sua sezione riporta solo il collegamento alla ricerca ufficiale.
 
     USARE per ricerche trasversali che possono coinvolgere piu' giurisdizioni.
     Per ricerche mirate su una singola fonte, usare i tool specifici.

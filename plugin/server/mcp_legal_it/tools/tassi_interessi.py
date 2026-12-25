@@ -355,6 +355,14 @@ def interessi_tasso_fisso(
         "tipo": tipo,
         "interessi": round(interessi, 2),
         "montante": round(montante, 2),
+        "da_verificare": [
+            "Un tasso superiore a quello legale vale solo se pattuito per iscritto (art. 1284 co. 3 c.c.) e sotto la "
+            "soglia di usura."
+        ] + ([
+            "Interessi composti: di regola VIETATI. Gli interessi scaduti producono interessi solo dal giorno della "
+            "domanda giudiziale o per accordo successivo alla loro scadenza, se dovuti da almeno sei mesi, salvo usi "
+            "contrari (art. 1283 c.c.). Senza queste condizioni usare tipo='semplici'."
+        ] if tipo == "composti" else []),
     }
 
 
@@ -790,7 +798,14 @@ def calcolo_maggior_danno(
         "importo_spettante": round(importo_spettante, 2),
         "totale_dovuto": round(capitale + importo_spettante, 2),
         "avvertenza": _rivalutazioni._formatta_avvertenza(sostituzioni),
-        "riferimento_normativo": "Art. 1224, co. 2 c.c. — Cass. SU 19499/2008",
+        "criterio_da_non_usare_in_giudizio": (
+            "STIMA, non il criterio delle Sezioni Unite. Cass. SU 19499/2008 presume il maggior danno nella differenza "
+            "tra il rendimento medio annuo netto dei titoli di Stato fino a dodici mesi e il saggio legale, NON nella "
+            "rivalutazione ISTAT usata qui: nei periodi di inflazione alta e tassi bassi questo importo è molto più alto "
+            "di quello presunto. Chi chiede di più lo deve provare. Nulla è dovuto se gli interessi moratori erano "
+            "pattuiti (art. 1224 co. 2, ultimo periodo)."
+        ),
+        "riferimento_normativo": "Art. 1224, co. 2 c.c. — Cass. SU 19499/2008 (criterio diverso da quello applicato)",
     }
 
 
@@ -968,8 +983,22 @@ def calcolo_surroga_mutuo(
         "risparmio_totale_interessi": round(risparmio_totale, 2),
         "break_even_mesi": break_even_mesi,
         "conviene": risparmio_totale > 0,
+        "avvertenza": _rata_incoerente(debito_residuo, tasso_attuale, mesi_residui, rata_attuale),
         "riferimento_normativo": "Art. 120-quater TUB — D.L. 7/2007 (Legge Bersani)",
     }
+
+
+def _rata_incoerente(debito: float, tasso: float, mesi: int, rata: float) -> str | None:
+    """Debt, rate, months and instalment are tied: when they disagree the comparison rests on a wrong figure."""
+    m = tasso / 1200
+    attesa = debito * m / (1 - (1 + m) ** -mesi) if m > 0 else debito / mesi
+    if abs(rata - attesa) <= attesa * 0.02:
+        return None
+    return (
+        f"I dati del mutuo attuale non tornano: {numero_it(debito)} euro al {numero_it(tasso)}% in {mesi} mesi danno una "
+        f"rata di {numero_it(attesa)}, non di {numero_it(rata)}. Il giudizio di convenienza non è affidabile finché debito "
+        "residuo, tasso, mesi e rata non sono presi dallo stesso conteggio della banca."
+    )
 
 
 @mcp.tool(tags={"calcolo", "interessi"})

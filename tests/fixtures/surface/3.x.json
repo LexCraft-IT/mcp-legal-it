@@ -7506,6 +7506,15 @@
    ],
    "values": null
   },
+  "materia": {
+   "default": "civile",
+   "null": false,
+   "required": false,
+   "types": [
+    "string"
+   ],
+   "values": null
+  },
   "numero_ruolo": {
    "default": "",
    "null": false,

@@ -258,6 +258,12 @@ def danno_parentale(
     vittima = vittima.lower()
     superstite = superstite.lower()
 
+    # Registered partner and cohabitant follow the spouse (art. 1 co. 20 and 49 L. 76/2016).
+    rapporto_dato = (vittima, superstite)
+    equiparati = ("convivente", "convivente di fatto", "unito civilmente", "unita civilmente", "partner")
+    if vittima in equiparati and superstite in equiparati:
+        vittima = superstite = "coniuge"
+
     if tabella not in _PARENTALE:
         return {"errore": f"Tabella non valida. Valori ammessi: milano, roma"}
 
@@ -296,9 +302,15 @@ def danno_parentale(
             "familiari): il range puo' non coprire la liquidazione effettiva."
         )
 
+    if (vittima, superstite) != rapporto_dato:
+        avvertenza += (
+            " Applicata la riga del coniuge: per il convivente di fatto valgono gli stessi criteri (art. 1 co. 49 "
+            "L. 76/2016), ma la convivenza stabile (co. 36) va provata; per l'unito civilmente art. 1 co. 20."
+        )
+
     return {
-        "vittima": vittima,
-        "superstite": superstite,
+        "vittima": rapporto_dato[0],
+        "superstite": rapporto_dato[1],
         "tabella": tabella,
         "avvertenza": avvertenza,
         "importo_minimo": importo_min,
@@ -398,7 +410,8 @@ def risarcimento_inail(
         return {"errore": "retribuzione_annua non puo essere negativa"}
 
     if tipo == "temporanea":
-        retribuzione_giornaliera = retribuzione_annua / 365
+        # Art. 117 with art. 116 co. 2: a sixth of the normal week's pay, not a calendar day's.
+        retribuzione_giornaliera = retribuzione_annua / (52 * 6)
         # Giorno dell'infortunio: intera retribuzione a carico del datore (art. 73 co. 1 DPR 1124/1965)
         # Tre giorni successivi (carenza): 60% a carico del datore, salvo migliori condizioni (art. 73)
         # Dal 4° giorno successivo al 90° giorno: INAIL paga 60% (art. 68 co. 1)
@@ -420,7 +433,12 @@ def risarcimento_inail(
                 "percentuale": "75%",
                 "indennita_giornaliera": round(indennita_75, 2),
             },
-            "riferimento_normativo": "D.P.R. 1124/1965 artt. 68 e 73 — TU INAIL",
+            "nota": (
+                "Importi STIMATI: la base di legge è un sesto della retribuzione della settimana normale, calcolata sul "
+                "guadagno medio orario dei quindici giorni prima dell'infortunio (artt. 116 co. 2 e 117); qui è "
+                "ricavata dalla retribuzione annua divisa per 312 (52 settimane di sei giorni)"
+            ),
+            "riferimento_normativo": "D.P.R. 1124/1965 artt. 68, 73, 116 e 117 — TU INAIL",
         }
 
     # Permanente

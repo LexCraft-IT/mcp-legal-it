@@ -701,6 +701,16 @@ def termini_separazione_divorzio(
             "Periodo minimo di separazione prima del divorzio, non un termine per "
             "compiere un atto: non si proroga se cade di sabato o in un giorno "
             "festivo (art. 155 c.p.c. non applicato)."
+        ) + (
+            " Se il giudizio di separazione si è trasformato in consensuale il periodo è di sei mesi, non dodici "
+            "(art. 3 n. 2 lett. b L. 898/1970): usare tipo='separazione_consensuale'."
+            if tipo == "separazione_giudiziale" else ""
+        ) + (
+            " La separazione deve essersi protratta ininterrottamente: la riconciliazione la interrompe. Il periodo si compie "
+            "alla fine del giorno indicato: per prudenza depositare dal giorno dopo. Il solo decorso non basta: serve anche la "
+            "sentenza di separazione passata in giudicato o la separazione consensuale omologata, o l'accordo di negoziazione "
+            "(art. 3 n. 2 lett. b L. 898/1970). Se il divorzio è chiesto insieme alla separazione, la domanda si propone subito "
+            "ed è procedibile quando il periodo è trascorso e la sentenza è definitiva (art. 473-bis.49 c.p.c.)."
         ),
         "riferimento_normativo": cfg["normativa"],
     }

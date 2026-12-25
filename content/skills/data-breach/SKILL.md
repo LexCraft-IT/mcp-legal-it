@@ -21,6 +21,8 @@ Chiama `valutazione_data_breach`:
 - Obbligo notifica Garante (art. 33 GDPR)
 - Obbligo comunicazione interessati (art. 34 GDPR)
 
+Se si parla di cifratura chiedi: erano cifrati TUTTI i dati? con quale algoritmo? la chiave è stata presa? Passa `dati_incomprensibili=True` solo se è accertato che chi ha i dati non può leggerli. Nel dubbio non passarlo: la comunicazione agli interessati resta dovuta se il rischio è elevato. La notifica al Garante si valuta a parte.
+
 ### 3. Notifica al Garante
 
 Se necessaria: chiama `genera_notifica_data_breach`.

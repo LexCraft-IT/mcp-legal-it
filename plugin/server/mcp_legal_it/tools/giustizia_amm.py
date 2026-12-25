@@ -13,6 +13,7 @@ from mcp_legal_it.lib._paging import invalid_start
 from mcp_legal_it.lib._result import SearchResult
 from mcp_legal_it.lib.giustizia_amm.client import (
     PortaleRifiuta,
+    PortaleSospeso,
     ProvvedimentoResult,
     QueryNonSupportata,
     fetch_provvedimento_document,
@@ -55,8 +56,12 @@ def _rifiuto(exc: Exception) -> SearchResult | None:
     """A query the portal refuses (or would): an error that says how to rephrase it.
 
     Never "non raggiungibile": the portal answered (#52). A 429, or a pause it asked for, says
-    to retry later. None for any other failure.
+    to retry later. A suspended source says so, with the official search page (nothing was sent).
+    None for any other failure.
     """
+    if isinstance(exc, PortaleSospeso):
+        return SearchResult(success=False, source="giustizia_amm", error_type="suspended",
+                            results_text=f"**Fonte sospesa**: {exc}")
     if isinstance(exc, (QueryNonSupportata, PortaleRifiuta)):
         error_type = "bad_input" if isinstance(exc, QueryNonSupportata) else "refused"
         return SearchResult(success=False, source="giustizia_amm", error_type=error_type,
@@ -239,6 +244,9 @@ async def cerca_giurisprudenza_amministrativa(
 ) -> str:
     """Cerca sentenze e provvedimenti di TAR e Consiglio di Stato.
 
+    SOSPESO dal 24/12/2026: il portale rifiuta le ricerche automatiche. Il tool non lo interroga
+    e risponde con il collegamento alla ricerca ufficiale, da aprire nel browser.
+
     USARE quando si parla di: sentenze TAR, Consiglio di Stato, giustizia amministrativa,
     appalti pubblici, urbanistica, edilizia, PA, accesso atti, silenzio-assenso,
     annullamento provvedimenti amministrativi, ricorso TAR, CGARS.
@@ -294,6 +302,9 @@ async def cerca_giurisprudenza_amministrativa(
 async def leggi_provvedimento_amm(sede: str, nrg: str, nome_file: str, da_carattere: int = 1) -> str:
     """Legge il testo completo di un provvedimento amministrativo (TAR/CdS) dal sottodominio mdp.
 
+    SOSPESO dal 24/12/2026: il portale rifiuta le ricerche automatiche e anche la lettura è
+    ferma. Il tool risponde con gli indirizzi ufficiali, da aprire nel browser.
+
     Usare dopo cerca_giurisprudenza_amministrativa() o ultimi_provvedimenti_amm()
     per leggere il testo integrale. I parametri sede, nrg e nome_file sono riportati
     in ogni risultato della ricerca.
@@ -333,6 +344,9 @@ async def giurisprudenza_amm_su_norma(
 ) -> str:
     """Trova provvedimenti TAR/CdS che citano una norma specifica.
 
+    SOSPESO dal 24/12/2026: il portale rifiuta le ricerche automatiche. Il tool non lo interroga
+    e risponde con il collegamento alla ricerca ufficiale, da aprire nel browser.
+
     USARE quando si vuole trovare giurisprudenza amministrativa su un articolo di legge
     specifico: CPA, Codice Appalti, L. 241/1990, TU Edilizia, TUEL, ecc.
     Dopo aver trovato i provvedimenti, usare leggi_provvedimento_amm() per il testo completo.
@@ -359,6 +373,9 @@ async def ultimi_provvedimenti_amm(
     max_risultati: int = 10,
 ) -> str:
     """Ultimi provvedimenti depositati da TAR e Consiglio di Stato, con filtro opzionale.
+
+    SOSPESO dal 24/12/2026: il portale rifiuta le ricerche automatiche. Il tool non lo interroga
+    e risponde con il collegamento alla ricerca ufficiale, da aprire nel browser.
 
     Dopo questo tool: leggi_provvedimento_amm() con sede, nrg e nome_file per il testo completo.
     Restituisce: lista cronologica degli ultimi provvedimenti amministrativi.

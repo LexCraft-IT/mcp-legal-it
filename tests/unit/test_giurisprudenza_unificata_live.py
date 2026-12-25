@@ -49,9 +49,14 @@ import re
 import pytest
 
 import mcp_legal_it.server  # noqa: F401  (registers every tool module first: avoids a circular import)
+from mcp_legal_it.lib.giustizia_amm import client as ga_client
 from mcp_legal_it.tools import giurisprudenza_unificata as gu_tools
 
 pytestmark = pytest.mark.live
+
+_ga_attiva = pytest.mark.skipif(
+    ga_client.SOSPESA, reason="Giustizia amministrativa suspended: never query the portal",
+)
 
 CASS = "Cassazione (Italgiure)"
 TRIB = "Tributaria (CeRDEF)"
@@ -202,6 +207,7 @@ def test_caso1_cgue_riepilogo_conta_decisioni_distinte():
 # ---------------------------------------------------------------------------
 
 
+@_ga_attiva
 def test_portale_ga_espone_adunanza_plenaria_17_2021():
     """Canary on the source: Ad. plen. 17/2021 is reachable with sede + numero (2021 + 00017)."""
     from mcp_legal_it.lib.giustizia_amm.client import search_provvedimenti
@@ -216,6 +222,7 @@ def test_portale_ga_espone_adunanza_plenaria_17_2021():
     assert any(d.ecli == AP17_ECLI for d in docs), [(d.numero, d.ecli) for d in docs]
 
 
+@_ga_attiva
 def test_caso2_anno_2021_spiega_lo_zero():
     """With anno 2021 the administrative section is empty (client-side year filter on the newest hits).
 
@@ -237,6 +244,7 @@ def test_caso2_anno_2021_spiega_lo_zero():
 # ---------------------------------------------------------------------------
 
 
+@_ga_attiva
 def test_tutte_quattro_sezioni_e_quattro_voci_di_riepilogo():
     """fonti='tutte' queries the four sources and reports each one in the footer."""
     out = _call(**TUTTE)
@@ -248,6 +256,7 @@ def test_tutte_quattro_sezioni_e_quattro_voci_di_riepilogo():
             pytest.skip(f"{label}: {voce}")
 
 
+@_ga_attiva
 def test_tutte_amministrativa_intervallo_include_anno_a():
     """anno_da=2025, anno_a=2026: the administrative source must not be cut to the exact year 2025.
 

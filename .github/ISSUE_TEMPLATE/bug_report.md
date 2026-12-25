@@ -1,10 +1,12 @@
 ---
-name: Bug Report
+name: Errore (bug report)
 about: Segnala un bug o un comportamento inatteso
 title: "[Bug] "
 labels: bug
 assignees: ''
 ---
+
+> Questa segnalazione è pubblica: niente nomi o fatti che facciano riconoscere un cliente.
 
 ## Descrizione
 
@@ -24,14 +26,14 @@ Cosa ti aspettavi che succedesse.
 
 ## Output effettivo
 
-Cosa e' successo invece (incolla l'output o screenshot).
+Cosa è successo invece (incolla l'output o screenshot).
 
 ## Ambiente
 
 - **OS**: [es. macOS 15, Ubuntu 24.04, Windows 11]
 - **Python**: [es. 3.11, 3.12]
 - **Client**: [Claude Desktop / Claude Code CLI]
-- **Versione plugin**: [es. 2.0.1]
+- **Versione plugin**: [es. 3.0.2]
 
 ## Contesto aggiuntivo
 

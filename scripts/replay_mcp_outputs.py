@@ -82,15 +82,15 @@ CALLS: list[tuple[str, dict]] = [
     ("leggi_pronuncia_costituzionale", {"numero": 242, "anno": 2019}),
     ("pronunce_cost_su_norma", {"riferimento": "art. 580 c.p.", "anno_da": 2019, "anno_a": 2020}),
     ("cerca_giurisprudenza_tributaria", {"query": "IVA soggettività passiva", "max_risultati": 3}),
-    ("cerca_giurisprudenza_amministrativa", {"query": "esclusione appalto", "sede": "CDS"}),
-    ("cerca_giurisprudenza_amministrativa", {"query": "accesso agli atti"}),
+    # No TAR/CdS call: the portal refuses automated searches (suspended, 2026-12-24).
     ("ultime_sentenze_tributarie", {}),
     ("ultime_sentenze_cgue", {}),
     # C-311/19 Bonver Win (not Schrems II, which is C-311/18, CELEX 62018CJ0311)
     ("leggi_sentenza_cgue", {"cellar_uri": "http://publications.europa.eu/resource/celex/62019CJ0311"}),
     ("cerca_giurisprudenza_cgue", {"query": "trasferimento dati personali", "anno_da": "2020"}),
     ("giurisprudenza_cgue_su_norma", {"riferimento": "art. 82 GDPR"}),
-    ("cerca_giurisprudenza_unificata", {"query": "responsabilità medica", "max_risultati": 2}),
+    ("cerca_giurisprudenza_unificata",
+     {"query": "responsabilità medica", "fonti": "cassazione,tributaria,ue", "max_risultati": 2}),
     ("verifica_citazioni", {"citazioni": "art. 2043 c.c.; Cass. n. 12345/2023; art. 99999 c.c."}),
     ("orientamento_su_norma", {"riferimento": "art. 2051 c.c."}),
 ]

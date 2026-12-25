@@ -1,6 +1,7 @@
 """Tests for the modelli_atti catalog and genera_modello_atto dispatcher."""
 
 import json
+import re
 from pathlib import Path
 
 from mcp_legal_it.tools.modelli_atti import genera_modello_atto, lista_categorie_atti, _CATALOGO
@@ -299,13 +300,13 @@ class TestRouteSulServer:
 class TestCatalogoNormeVigenti:
     def test_attestazioni_citano_artt_196_disp_att_cpc(self):
         # D.Lgs. 149/2022 art. 11 abroga artt. 16-bis e 16-undecies DL 179/2012; le attestazioni
-        # sono negli artt. 196-octies..196-undecies disp. att. c.p.c. (procedimenti dal 28/02/2023,
-        # art. 35 co. 1 D.Lgs. 149/2022)
+        # sono negli artt. 196-octies..196-undecies disp. att. c.p.c., che si applicano anche ai
+        # procedimenti pendenti (art. 35 co. 2 e 3 D.Lgs. 149/2022, not co. 1)
         r = genera_modello_atto("attestazione_copia_informatica")
         rif = " ".join(r["riferimenti_normativi"])
         assert "196-undecies" in rif and "196-novies" in rif and "196-decies" in rif
         assert "16-bis" not in rif
-        assert any("28/02/2023" in a for a in r["avvertenze"])
+        assert any("anche ai procedimenti pendenti" in a and "co. 2 e 3" in a for a in r["avvertenze"])
 
     def test_cerca_196_octies_trova_le_attestazioni(self):
         r = genera_modello_atto("cerca", {"query": "196-octies"})
@@ -370,7 +371,8 @@ class TestCatalogoNormeVigenti:
     def test_art_644_solo_nei_decreti_ingiuntivi(self):
         for tipo, e in _CATALOGO.items():
             if "art. 644" in " ".join(e.get("avvertenze", [])):
-                assert e["routing"].get("tool") == "decreto_ingiuntivo", tipo
+                # The relata is the very deed that has to respect the term.
+                assert e["routing"].get("tool") == "decreto_ingiuntivo" or tipo == "relata_pec_decreto_ingiuntivo", tipo
 
     def test_monitorio_e_precetto_non_prezzati_con_le_fasi_di_cognizione(self):
         # #195: parcella_avvocato_civile prices the cognition phases; the monitorio (single phase)
@@ -398,6 +400,41 @@ class TestCatalogoNormeVigenti:
     def test_relata_penale_art_152_cpp(self):
         rif = _CATALOGO["relata_pec_penale"]["riferimenti_normativi"]
         assert "art. 152 c.p.p." in rif and "L. 53/1994" not in rif
+        assert "art. 56-bis disp. att. c.p.p." in rif
+
+    def test_relata_penale_notifica_non_deposito(self):
+        # An appeal is filed (artt. 582, 111-bis c.p.p.), not served: the model must neither suggest PEC for it
+        # nor lead to the civil relata.
+        e = _CATALOGO["relata_pec_penale"]
+        assert not re.search("impugnazion|opposizion", e["descrizione"].lower())
+        assert e["routing"]["parametri_fissi"] == {"materia": "penale"}
+        avv = " ".join(e["avvertenze"])
+        for needle in ("non a depositarlo", "111-bis", "inammissibile", "D.M. 217/2023", "309 co. 4 e 7", "322-bis", "175-bis",
+                       "87-bis D.Lgs. 150/2022", "tribunale ordinario"):
+            assert needle in avv, needle
+
+    def test_catalogo_di_riferimento_allineato_ai_tier(self):
+        # The reference legal://riferimenti/modelli-atti-catalogo counts and lists the types by tier.
+        from collections import Counter
+
+        testo = (Path(__file__).resolve().parents[2] / "content/references/modelli-atti-catalogo.md").read_text("utf-8")
+        tier = Counter(e["tier"] for e in _CATALOGO.values() if isinstance(e, dict) and "tier" in e)
+        for n, quanti in tier.items():
+            assert re.search(rf"^Tier {n} — [^(]+\({quanti} tipi\)", testo, re.M), (n, quanti)
+        riga = next(r for r in testo.splitlines() if "relata_pec_penale" in r)
+        assert riga.strip().startswith("Tier 1:")
+
+    def test_relata_penale_campi_accettati_dal_tool(self):
+        import inspect
+        from mcp_legal_it.tools.atti_giudiziari import relata_notifica_pec
+
+        e = _CATALOGO["relata_pec_penale"]
+        fn = getattr(relata_notifica_pec, "fn", relata_notifica_pec)
+        campi = [*e["campi_obbligatori"], *e["campi_opzionali"]]
+        assert set(campi) <= set(inspect.signature(fn).parameters)
+        r = fn(**{c: "2026-12-23" if c == "data_invio" else "x" for c in campi if c != "atto_analogico"},
+               **e["routing"]["parametri_fissi"])
+        assert r["da_completare"] == [] and "56-bis" in r["riferimento_normativo"]
 
     def test_parametri_fissi_solo_parametri_del_tool_e_variante_separata(self):
         r = genera_modello_atto("relata_pec_appello")

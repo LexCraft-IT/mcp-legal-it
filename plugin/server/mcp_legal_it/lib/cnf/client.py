@@ -42,7 +42,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 import httpx
 
-from mcp_legal_it.core._http import async_client
+from mcp_legal_it.core._http import async_client, causa
 from mcp_legal_it.lib import _clock
 from mcp_legal_it.lib._cache import cache_enabled, cache_root
 from mcp_legal_it.lib._http import note_source, retry_request
@@ -181,7 +181,7 @@ async def _leggi_dal_sito() -> Edizione:
     try:
         pagina, pdf_url, dati = await asyncio.wait_for(_scarica(), TEMPO_RETE)
     except (httpx.TransportError, httpx.HTTPStatusError, asyncio.TimeoutError) as exc:
-        raise CnfNonDisponibile(f"sito del CNF non raggiungibile ({exc.__class__.__name__})") from exc
+        raise CnfNonDisponibile(f"sito del CNF non raggiungibile ({causa(exc)})") from exc
     try:
         codice = await asyncio.wait_for(asyncio.to_thread(analizza, dati), TIMEOUT_ANALISI)
     except asyncio.TimeoutError as exc:

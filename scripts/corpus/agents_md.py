@@ -24,7 +24,7 @@ _HEADER = """\
 Strumenti di diritto italiano esposti dal server MCP `legal_it`: calcoli \
 (interessi, rivalutazione, parcelle, danni, scadenze), consultazione \
 normativa (Normattiva, EUR-Lex, Brocardi), giurisprudenza (Cassazione, \
-Corte Costituzionale, CeRDEF, TAR/CdS, CGUE), CONSOB, Gazzetta Ufficiale, \
+Corte Costituzionale, CeRDEF, CGUE), CONSOB, Gazzetta Ufficiale, \
 recepimento UE→IT, compliance GDPR/privacy e redazione atti. Le skill in \
 `.agents/skills/` guidano l'agente su quando e come usare questi tool; il \
 server MCP fornisce gli strumenti esecutivi.
@@ -36,9 +36,11 @@ memoria.
 - **Sentenze con numero noto**: `leggi_sentenza(numero, anno)` diretto — mai \
 web search.
 - **Ricerca per tema**: prima un tool `cerca_*` (`cerca_giurisprudenza`, \
-`cerca_giurisprudenza_tributaria`, `cerca_giurisprudenza_amministrativa`, \
-`cerca_giurisprudenza_cgue`, ...) per trovare la fonte, poi il `leggi_*`/\
+`cerca_giurisprudenza_tributaria`, `cerca_giurisprudenza_cgue`, ...) per trovare la fonte, poi il `leggi_*`/\
 `fetch_*` corrispondente per leggerla per intero.
+- **TAR e Consiglio di Stato**: fonte sospesa, il portale rifiuta le \
+ricerche automatiche. I tool danno solo il collegamento alla ricerca \
+ufficiale, che l'utente apre nel browser: non aprirlo con altri strumenti.
 - **Calcoli**: i tool numerici applicano le norme internamente e non \
 richiedono `cite_law()`.
 

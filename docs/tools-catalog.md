@@ -24,7 +24,7 @@ descrizione di ogni tool.
 13. [Proprietà e successioni](#13-proprietà-e-successioni) — 12 tool
 14. [Investimenti](#14-investimenti) — 5 tool
 15. [Dichiarazione redditi](#15-dichiarazione-redditi) — 16 tool
-16. [Utilità generali](#16-utilità-generali) — 15 tool (+ 2 di provenienza dei dati)
+16. [Utilità generali](#16-utilità-generali) — 15 tool, tre dei quali di diagnostica e provenienza dei dati
 17. [Analisi fornitori (privacy)](#17-analisi-fornitori-privacy) — 3 tool
 18. [Gazzetta Ufficiale](#18-gazzetta-ufficiale) — 5 tool
 19. [Corte Costituzionale](#19-corte-costituzionale) — 4 tool
@@ -116,7 +116,7 @@ descrizione di ogni tool.
 | `genera_dpia` | `genera_dpia(titolare: str, descrizione: str, finalita: str, necessita_proporzionalita: str, rischi: list, misure_mitigazione: list)` | DPIA completa con matrice rischi e calcolo del rischio residuo. |
 | `analisi_base_giuridica` | `analisi_base_giuridica(tipo_trattamento: str, contesto: str, finalita: str, dati_particolari: bool = False)` | Analisi basi giuridiche applicabili (art. 6 GDPR) con raccomandazione motivata. |
 | `verifica_necessita_dpia` | `verifica_necessita_dpia(tipo_trattamento: str, profilazione: bool = False, dati_sensibili: bool = False, monitoraggio_sistematico: bool = False, larga_scala: bool = False, soggetti_vulnerabili: bool = False, nuove_tecnologie: bool = False, valutazione_scoring: bool = False, incrocio_dataset: bool = False, trasferimento_extra_ue: bool = False, impedimento_diritto: bool = False)` | Verifica i 9 criteri WP248: ≥2 criteri → DPIA obbligatoria. |
-| `valutazione_data_breach` | `valutazione_data_breach(tipo_violazione: str, categorie_dati: list, n_interessati: int, dati_particolari: bool = False, misure_protezione: list \| None = None, impatto: str = "medio")` | Valutazione rischio e obblighi di notifica/comunicazione del data breach. |
+| `valutazione_data_breach` | `valutazione_data_breach(tipo_violazione: str, categorie_dati: list, n_interessati: int, dati_particolari: bool = False, misure_protezione: list \| None = None, impatto: str = "medio", dati_incomprensibili: bool \| None = None)` | Valutazione rischio e obblighi di notifica/comunicazione del data breach. |
 | `calcolo_sanzione_gdpr` | `calcolo_sanzione_gdpr(tipo_violazione: str, fatturato_annuo: float \| None = None, fattori_aggravanti: list \| None = None, fattori_attenuanti: list \| None = None, precedenti: bool = False)` | Stima range sanzioni con analisi criteri art. 83(2) GDPR. |
 | `genera_notifica_data_breach` | `genera_notifica_data_breach(titolare: str, data_violazione: str, data_scoperta: str, descrizione: str, categorie_dati: list, n_interessati: int, conseguenze: str, misure_adottate: str, dpo: str = "")` | Modulo notifica al Garante con scadenza 72h (art. 33 GDPR). |
 
@@ -209,7 +209,7 @@ descrizione di ogni tool.
 | `fascicolo_di_parte` | `fascicolo_di_parte(avvocato: str, parte: str, controparte: str, tribunale: str, rg_numero: str \| None = None)` | Genera indice del fascicolo di parte per il deposito telematico. |
 | `procura_alle_liti` | `procura_alle_liti(parte: str, avvocato: str, cf_avvocato: str, foro: str, oggetto_causa: str, tipo: str = "generale")` | Genera bozza di procura alle liti (generale o speciale). |
 | `attestazione_conformita` | `attestazione_conformita(avvocato: str, tipo_documento: str, estremi_originale: str, modalita: str = "estratto")` | Genera attestazione di conformità per copie informatiche (art. 16-undecies DL 179/2012). |
-| `relata_notifica_pec` | `relata_notifica_pec(avvocato: str, destinatario: str, pec_destinatario: str, atto_notificato: str, data_invio: str)` | Genera relata di notifica a mezzo PEC (L. 53/1994). |
+| `relata_notifica_pec` | `relata_notifica_pec(avvocato: str, destinatario: str, pec_destinatario: str, atto_notificato: str, data_invio: str, …, materia: str = "civile")` | Genera relata di notifica a mezzo PEC (L. 53/1994; con `materia="penale"` art. 56-bis disp. att. c.p.p.). |
 | `indice_documenti` | `indice_documenti(documenti: list[dict])` | Genera indice numerato dei documenti allegati all'atto. |
 | `note_trattazione_scritta` | `note_trattazione_scritta(avvocato: str, parte: str, tribunale: str, rg_numero: str, giudice: str, conclusioni: str)` | Genera bozza note per trattazione scritta/cartolare. |
 | `sfratto_morosita` | `sfratto_morosita(locatore: str, conduttore: str, immobile: str, canone_mensile: float, mensilita_insolute: int, data_contratto: str)` | Genera bozza atto di intimazione di sfratto per morosità (art. 658 c.p.c.). |
@@ -254,7 +254,7 @@ descrizione di ogni tool.
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
-| `fattura_professionista` | `fattura_professionista(imponibile: float, tipo: str = "ingegnere", regime: str = "ordinario")` | Fattura professionista non-avvocato: rivalsa INPS (4-5%), IVA 22%, ritenuta 20%. |
+| `fattura_professionista` | `fattura_professionista(imponibile: float, tipo: str = "ingegnere", regime: str = "ordinario", prestazione_sanitaria: bool \| None = None)` | Fattura professionista non-avvocato: contributo di cassa o rivalsa INPS (0-5%), IVA 22%, ritenuta 20%. |
 | `compenso_ctu` | `compenso_ctu(tipo_incarico: str, valore_causa: float \| None = None, ore_lavoro: float \| None = None)` | Compenso indicativo CTU nominato dal giudice (range min-max per incarico). |
 | `spese_mediazione` | `spese_mediazione(valore_controversia: float, esito: str = "positivo")` | Indennità di mediazione civile per scaglione DM 150/2023. |
 | `compenso_orario` | `compenso_orario(tariffa_oraria: float, ore: int, minuti: int = 0, arrotondamento: str = "mezz_ora")` | Compenso professionale a ore con arrotondamento per eccesso. |
@@ -296,7 +296,7 @@ descrizione di ogni tool.
 | `aumenti_riduzioni_pena` | `aumenti_riduzioni_pena(pena_base_mesi: float, aggravanti: list \| None = None, attenuanti: list \| None = None, recidiva: bool = False)` | Calcola pena definitiva applicando aggravanti, attenuanti e recidiva. |
 | `conversione_pena` | `conversione_pena(importo: float, direzione: str = "detentiva_a_pecuniaria", tipo_pena: str = "reclusione")` | Conversione pena detentiva in pecuniaria e viceversa (art. 135 c.p.). |
 | `fine_pena` | `fine_pena(data_inizio_pena: str, pena_totale_mesi: float, liberazione_anticipata: bool = True, giorni_presofferto: int = 0)` | Calcola la data di fine pena con liberazione anticipata e presofferto. |
-| `prescrizione_reato` | `prescrizione_reato(pena_massima_anni: float, data_commissione: str, interruzioni_giorni: int = 0, sospensioni_giorni: int = 0, tipo_reato: str = "delitto")` | Calcola la data di prescrizione del reato (artt. 157-161 c.p., Riforma Cartabia). |
+| `prescrizione_reato` | `prescrizione_reato(pena_massima_anni: float, data_commissione: str, interruzioni_giorni: int = 0, sospensioni_giorni: int = 0, tipo_reato: str = "delitto", recidiva: str = "nessuna", ..., aumento_effetto_speciale_pct: float = 0)` | Calcola la data di prescrizione del reato (artt. 157-161 c.p., Riforma Cartabia). |
 | `pena_concordata` | `pena_concordata(pena_base_mesi: float, attenuanti_generiche: bool = True, diminuente_rito: bool = True)` | Calcola pena patteggiata con diminuzioni ex art. 444 c.p.p. |
 
 ---
@@ -457,6 +457,7 @@ descrizione di ogni tool.
 **Modulo:** `mcp_legal_it/tools/giustizia_amm.py`
 **Tag:** `giurisprudenza_amm`, `normativa`
 **API esterne:** giustizia-amministrativa.it + mdp.giustizia-amministrativa.it
+**Stato:** SOSPESA dal 24/12/2026. Il portale rifiuta le ricerche automatiche: i quattro tool non lo interrogano e danno il collegamento alla [ricerca ufficiale](https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri).
 **Note:** Portlet Liferay con id d'istanza letto a runtime; sedi indicate per citta; il filtro per anno vale solo insieme al numero.
 
 | Tool | Firma | Descrizione |
@@ -552,7 +553,7 @@ descrizione di ogni tool.
 | `indennita_licenziamento` | `indennita_licenziamento(anni_servizio: float, retribuzione_mensile: float, dimensione_azienda: str = 'grande', tipo: str = 'indennitario')` | Calcola la forbice dell'indennità di licenziamento per tutele crescenti (D.Lgs. 23/2015). |
 | `indennita_preavviso` | `indennita_preavviso(ccnl: str, livello: str, anzianita_anni: float, retribuzione_mensile: float, tipo: str = 'licenziamento')` | Calcola l'indennità sostitutiva del preavviso per CCNL principali. |
 | `offerta_conciliativa` | `offerta_conciliativa(anni_servizio: float, retribuzione_mensile: float, dimensione_azienda: str = 'grande')` | Calcola l'offerta conciliativa esente da IRPEF e contributi (art. 6 D.Lgs. 23/2015). |
-| `scadenze_licenziamento` | `scadenze_licenziamento(data_licenziamento: str)` | Calcola le scadenze perentorie per l'impugnazione del licenziamento. |
+| `scadenze_licenziamento` | `scadenze_licenziamento(data_licenziamento: str, data_impugnazione: str = None, data_rifiuto_conciliazione: str = None)` | Calcola le scadenze perentorie per l'impugnazione del licenziamento. |
 
 ---
 
@@ -735,7 +736,8 @@ prima dell'uso — non sono documenti legali pronti alla firma.
 **Modulo:** `mcp_legal_it/tools/tmview.py`
 **Tag:** `marchi`, `normativa`
 **API esterne:** tmdn.org (TMview — EUIPO/TMDN, JSON API)
-**Note:** Aggrega UIBM, EUIPO, WIPO e ~75 uffici nazionali (140M+ marchi). WAF anti-bot: richieste distanziate (min 1s); su blocco, riprovare dopo ~1 minuto. Dal 29/10/2026 la scheda (`leggi_marchio`) risponde HTTP 403 alle richieste automatiche: il tool restituisce una scheda parziale dichiarata, con i dati della ricerca e il link alla scheda TMview da aprire nel browser.
+**Stato:** SOSPESA dal 24/12/2026. Il sito respinge le richieste automatiche: i tre tool non lo interrogano e danno il collegamento alla [ricerca ufficiale](https://www.tmdn.org/tmview/).
+**Note:** Aggrega UIBM, EUIPO, WIPO e ~75 uffici nazionali (140M+ marchi).
 
 | Tool | Firma | Descrizione |
 |------|-------|-------------|

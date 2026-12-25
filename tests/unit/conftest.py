@@ -1,12 +1,18 @@
 """Shared fixtures for the unit tests."""
 
 import copy
+import dataclasses
 import importlib
 
 import re
 import sys
 
 import pytest
+
+from mcp_legal_it.core import _http as _regole_http
+
+#: The per-source limits as shipped, taken before any test sets the intervals to zero.
+_POLITICHE_VERE = dict(_regole_http.POLITICHE)
 
 # Last (year, month) of the frozen FOI series served by `foi_serie_fissa`.
 #
@@ -70,6 +76,12 @@ def foi_serie_fissa(monkeypatch) -> tuple[int, int]:
     return FOI_ULTIMO_MESE_FISSO
 
 
+@pytest.fixture(scope="session")
+def politiche_vere():
+    """``core/_http.POLITICHE`` as shipped: the tests run with the intervals set to zero."""
+    return _POLITICHE_VERE
+
+
 @pytest.fixture(autouse=True)
 def _regole_di_rete_neutre(monkeypatch):
     """Every test starts with no pause, no failure count and no interval between requests.
@@ -83,6 +95,9 @@ def _regole_di_rete_neutre(monkeypatch):
 
     _http._azzera_stato()
     monkeypatch.setattr(_http, "POLITICA", _http.Politica(intervallo=0.0))
+    monkeypatch.setattr(_http, "POLITICHE", {
+        fonte: dataclasses.replace(p, intervallo=0.0) for fonte, p in _http.POLITICHE.items()
+    })
     monkeypatch.delenv("LEGAL_CIRCUIT_BREAKER", raising=False)
     yield
     _http._azzera_stato()

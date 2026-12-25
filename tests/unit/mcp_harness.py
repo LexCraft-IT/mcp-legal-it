@@ -101,6 +101,13 @@ CURATED = {
                               "giorni_itp50": 20, "personalizzazione_pct": 5.0},
     "decodifica_codice_fiscale": {"codice_fiscale": "RSSMRA80A01H501U"},
     "menomazioni_plurime": {"percentuali": [15, 10, 5]},
+    "genera_dpia": {
+        "titolare": "x", "descrizione": "descrizione", "finalita": "x", "necessita_proporzionalita": "x",
+        "rischi": [{"desc": "accesso non autorizzato", "probabilita": "media", "gravita": "alta"}],
+        "misure_mitigazione": [
+            {"misura": "cifratura", "rischio_mitigato": "accesso non autorizzato", "efficacia": "media"}
+        ],
+    },
     "nota_spese": {"voci": [{"descrizione": "attività di studio", "importo": 2000.0,
                              "tipo": "compenso"}]},
     "pensione_reversibilita": {"pensione_de_cuius": 18000.0, "reddito_beneficiario": 20000.0,
