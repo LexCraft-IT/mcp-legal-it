@@ -96,3 +96,42 @@ def test_quote_instead_of_amount_is_refused_with_the_amount():
     b = _call("investimenti", "rendimento_btp", valore_nominale=10000, prezzo_acquisto=95, cedola_annua_pct=3, anni_scadenza=10)
     assert "9.500,00" in b["errore"]
     assert "errore" not in _call("investimenti", "rendimento_bot", valore_nominale=100, prezzo_acquisto=97.5, giorni_scadenza=365)
+
+
+# --- indexation and interest: what the answer rests on ----------------------------------------------
+
+def test_rent_letter_is_not_written_when_the_index_falls():
+    r = _call("rivalutazioni_istat", "lettera_adeguamento_canone", locatore="A", conduttore="B", indirizzo_immobile="x",
+              canone_attuale=600, data_stipula="2019-08-01", data_adeguamento="2020-08-01")
+    assert (r["lettera"], r["canone_nuovo"], r["esito"]) == (None, 600, "nessun_adeguamento")
+
+
+def test_rent_update_warns_about_cedolare_secca():
+    kw = dict(data_stipula="2024-03-01", data_adeguamento="2025-03-01")
+    lettera = _call("rivalutazioni_istat", "lettera_adeguamento_canone", locatore="A", conduttore="B",
+                    indirizzo_immobile="x", canone_attuale=800, **kw)
+    conto = _call("rivalutazioni_istat", "adeguamento_canone_locazione", canone_annuo=9600, **kw)
+    assert "cedolare secca" in lettera["da_verificare_prima_dell_invio"][0]
+    assert "cedolare secca" in conto["da_verificare"][0]
+
+
+def test_maggior_danno_says_it_is_not_the_criterion_of_the_sezioni_unite():
+    r = _call("tassi_interessi", "calcolo_maggior_danno", capitale=10000, data_inizio="2021-01-01", data_fine="2022-12-31")
+    assert "titoli di Stato" in r["criterio_da_non_usare_in_giudizio"]
+
+
+def test_compound_interest_is_declared_forbidden_as_a_rule():
+    kw = dict(capitale=1000, tasso_annuo=10, data_inizio="2022-12-31", data_fine="2024-12-31")
+    assert any("1283" in v for v in _call("tassi_interessi", "interessi_tasso_fisso", tipo="composti", **kw)["da_verificare"])
+    assert not any("1283" in v for v in _call("tassi_interessi", "interessi_tasso_fisso", **kw)["da_verificare"])
+
+
+def test_surroga_flags_figures_that_do_not_fit():
+    kw = dict(debito_residuo=80000, tasso_attuale=4.5, tasso_nuovo=3, mesi_residui=180)
+    assert "611,99" in _call("tassi_interessi", "calcolo_surroga_mutuo", rata_attuale=550, **kw)["avvertenza"]
+    assert _call("tassi_interessi", "calcolo_surroga_mutuo", rata_attuale=612, **kw)["avvertenza"] is None
+
+
+def test_tfr_states_the_years_counted():
+    r = _call("rivalutazioni_istat", "rivalutazione_tfr", retribuzione_annua=27000, anni_servizio=3, anno_cessazione=2025)
+    assert "31/12/2024" in r["anni_contati"] and "anno_cessazione=2026" in r["anni_contati"]

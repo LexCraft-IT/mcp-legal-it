@@ -484,8 +484,29 @@ def adeguamento_canone_locazione(
         "canone_annuo_aggiornato": round(canone_aggiornato, 2),
         "canone_mensile_aggiornato": round(canone_mensile_dopo, 2),
         "aumento_annuo": round(canone_aggiornato - canone_annuo, 2),
+        "da_verificare": _condizioni_aggiornamento(percentuale_istat) + (
+            ["L'indice è sceso: l'aggiornamento è una facoltà del locatore, quindi di regola il canone resta fermo; "
+             "la riduzione vale solo se il contratto prevede l'adeguamento anche in diminuzione."]
+            if variazione_piena_pct < 0 else []
+        ),
         "riferimento_normativo": "L. 392/1978, art. 32 — L. 431/1998",
     }
+
+
+def _condizioni_aggiornamento(percentuale_istat: float) -> list[str]:
+    """What the right to the update depends on and the caller was not asked."""
+    condizioni = [
+        "Con la cedolare secca l'aggiornamento NON si può chiedere, neppure se il contratto lo prevede, per tutta la "
+        "durata dell'opzione (art. 3 co. 11 D.Lgs. 23/2011).",
+        "L'aggiornamento spetta solo se il contratto lo prevede, e su richiesta del locatore.",
+    ]
+    if percentuale_istat > 75:
+        condizioni.append(
+            "Oltre il 75% della variazione: non ammesso per gli usi diversi dall'abitazione con durata non superiore a "
+            "quella minima dell'art. 27 (art. 32 co. 2 L. 392/1978), né per i contratti a canone concordato se l'accordo "
+            "territoriale fissa il 75%."
+        )
+    return condizioni
 
 
 @mcp.tool(tags={"calcolo", "rivalutazione"})
@@ -663,6 +684,11 @@ def rivalutazione_tfr(
             "imputata a riduzione del fondo"
         ),
         "avvertenza": _formatta_avvertenza(sostituzioni),
+        "anni_contati": (
+            f"Dal 01/01/{anno_inizio} al 31/12/{anno_cessazione - 1}: il rapporto è trattato come cessato all'inizio del "
+            f"{anno_cessazione}. Se è cessato il 31/12/{anno_cessazione} passare anno_cessazione={anno_cessazione + 1} "
+            "(calcolo_tfr conta invece l'anno di cessazione). Quota senza la trattenuta dello 0,50% (art. 3 L. 297/1982)."
+        ),
         "dettaglio_anni": dettaglio,
     }
 
@@ -816,6 +842,27 @@ def lettera_adeguamento_canone(
         return {"errore": "Indici FOI non disponibili per le date richieste"}
 
     variazione_piena_pct = variazione["pct"]
+    if variazione_piena_pct <= 0:
+        # The landlord asks for the update (art. 32): with the index down there is nothing to ask,
+        # and a letter announcing a lower rent would harm the person who sends it.
+        return {
+            "lettera": None,
+            "esito": "nessun_adeguamento",
+            "canone_attuale": canone_attuale,
+            "canone_nuovo": round(canone_attuale, 2),
+            "variazione_piena_pct": round(variazione_piena_pct, 2),
+            "variazione_applicata_pct": 0.0,
+            "aumento_mensile": 0.0,
+            "metodo_variazione": variazione["metodo"],
+            "fonte_variazione": variazione["fonte"],
+            "nota": (
+                "L'indice non è salito nel periodo: l'aggiornamento è una facoltà del locatore, quindi il canone resta "
+                "fermo e non c'è una lettera da inviare. Solo una clausola del contratto che preveda l'adeguamento anche "
+                "in diminuzione porterebbe a un canone più basso: controllarla."
+            ),
+            "avvertenza": _formatta_avvertenza(sostituzioni),
+            "riferimento_normativo": "L. 392/1978, art. 32 — L. 431/1998",
+        }
     variazione_applicata_pct = variazione_piena_pct * (percentuale_istat / 100)
     canone_nuovo = canone_attuale * (1 + variazione_applicata_pct / 100)
     avvertenza = _formatta_avvertenza(sostituzioni)
@@ -872,6 +919,7 @@ def lettera_adeguamento_canone(
         "avvertenza": avvertenza,
         "variazione_applicata_pct": round(variazione_applicata_pct, 2),
         "aumento_mensile": round(canone_nuovo - canone_attuale, 2),
+        "da_verificare_prima_dell_invio": _condizioni_aggiornamento(percentuale_istat),
         "riferimento_normativo": "L. 392/1978, art. 32 — L. 431/1998",
     }
 
