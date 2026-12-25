@@ -163,8 +163,10 @@ def test_il_catalogo_manda_alla_procura_solo_tipi_accettati():
 def test_tasso_pattuito_senza_rapporto_dice_dei_40_euro():
     avvisi = _f(ag.sollecito_pagamento)(**SOLLECITO, tasso_mora=5)["da_verificare_prima_dell_invio"]
     assert any("40 euro" in a and "rapporto='commerciale'" in a for a in avvisi)
+    vecchio = _f(ag.sollecito_pagamento)(**SOLLECITO, tasso_mora=5, data_contratto="2012-01-01")
+    assert not any("40 euro" in a for a in vecchio["da_verificare_prima_dell_invio"])
 
 
 def test_la_riduzione_fino_a_un_terzo_conta_solo_se_ricorre_l_esclusione():
     prima = lambda e: _f(dp.pena_concordata)(45, diminuente_rito=False, esclusione_comma_1_bis=e)["condizioni_da_verificare"][0]
-    assert prima(None).startswith("Se ricorre l'esclusione") and prima(True).startswith("possibile solo se")
+    assert prima(None).startswith("Se ricorre l'esclusione") and prima(True).startswith("Possibile solo se")

@@ -682,7 +682,7 @@ Distinti saluti,
             "I 40 euro spettano solo per i contratti conclusi dal 1° gennaio 2013 (art. 3 D.Lgs. 192/2012): la data del "
             "contratto non è indicata e lo strumento la presume. Se è anteriore, rifare la lettera con data_contratto."
         )
-    if tasso_mora is not None and rapporto is None:
+    if tasso_mora is not None and rapporto is None and dal_2013:
         avvertenza.append(
             "Tra imprese o professionisti, o con una pubblica amministrazione, spettano anche 40 euro forfettari (art. 6 "
             "D.Lgs. 231/2002), che questa lettera non chiede: per includerli rifarla con rapporto='commerciale'."
