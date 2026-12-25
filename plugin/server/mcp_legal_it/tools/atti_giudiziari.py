@@ -646,7 +646,28 @@ Distinti saluti,
     }
     if punti is not None:
         calcoli["maggiorazione_punti"] = punti
-    return {"testo_lettera": testo, "calcoli": calcoli}
+    risposta = {"testo_lettera": testo, "calcoli": calcoli}
+    avvertenza = _avvertenza_mora(importo, dt_scadenza, dt_sollecito, tasso_mora)
+    if avvertenza:
+        risposta["da_verificare_prima_dell_invio"] = avvertenza
+    return risposta
+
+
+def _avvertenza_mora(importo: float, scadenza: date, sollecito: date, tasso_mora: float | None) -> list[str]:
+    """The nature of the parties decides the rate, and the caller was not asked for it."""
+    if tasso_mora is not None:
+        return [
+            f"Il tasso del {numero_it(tasso_mora)}% deve risultare da un patto scritto se supera il saggio legale "
+            "(art. 1284 co. 3 c.c.) e non deve superare la soglia di usura del trimestre (art. 1815 co. 2 c.c.; "
+            "verifica_usura): lo strumento non lo controlla."
+        ]
+    return [
+        "Il tasso BCE più maggiorazione e i 40 euro forfettari spettano solo nelle transazioni commerciali, cioè tra "
+        "imprese o professionisti o con una pubblica amministrazione (artt. 1, 2 e 6 D.Lgs. 231/2002). Se il debitore "
+        "è un consumatore, o il credito nasce tra privati, da un prestito o da un risarcimento, prima della causa "
+        "spetta solo il saggio legale dell'art. 1284 co. 1 c.c. (interessi_legali), salvo un tasso pattuito per "
+        "iscritto: in quel caso NON inviare questa lettera, rifarla con tasso_mora."
+    ]
 
 
 @mcp.tool(tags={"redazione", "credito", "giudiziario"})
@@ -1188,6 +1209,20 @@ def note_iscrizione_ruolo(
         "monitorio": "monitorio",
         "volontaria_giurisdizione": "volontaria_giurisdizione",
     }
+    # Current names of the same rites. Any other value is refused: it used to be read as an
+    # ordinary case, and the full contributo was given for proceedings that pay half or nothing.
+    alias = {"cognizione": "cognizione_ordinaria", "ordinaria": "cognizione_ordinaria",
+             "decreto_ingiuntivo": "monitorio"}
+    tipo_dato = tipo_procedimento.strip().lower().replace(" ", "_")
+    if tipo_dato in ("sfratto", "convalida_sfratto", "sfratto_morosita"):
+        tipo_procedimento, convalida_sfratto = "locazione", True
+    else:
+        tipo_procedimento = alias.get(tipo_dato, tipo_dato)
+    if tipo_procedimento not in mapping_cu:
+        return {
+            "errore": f"tipo_procedimento non riconosciuto: {tipo_dato!r}. Per gli altri riti usare contributo_unificato",
+            "valori_ammessi": list(mapping_cu),
+        }
 
     mapping_materia = {
         "cognizione_ordinaria": "contratto",
@@ -1197,7 +1232,7 @@ def note_iscrizione_ruolo(
         "monitorio": "contratto",
     }
 
-    cu_tipo = mapping_cu.get(tipo_procedimento, "cognizione")
+    cu_tipo = mapping_cu[tipo_procedimento]
     # Convalida di sfratto: processo speciale del libro IV, titolo I, c.p.c. -> contributo ridotto
     # alla meta' (art. 13 co. 3 DPR 115/2002); la scala dimezzata e' quella del monitorio
     if tipo_procedimento == "locazione" and convalida_sfratto:
@@ -1217,7 +1252,9 @@ def note_iscrizione_ruolo(
             "valore_causa": valore_causa,
             "contributo_unificato": None,
             "codici_oggetto_suggeriti": codici_suggeriti,
-            "note": f"Iscrivere a ruolo come '{tipo_procedimento}'. valore_causa richiesto per il calcolo del CU.",
+            "note": f"Iscrivere a ruolo come '{tipo_procedimento}'. valore_causa richiesto per il calcolo del CU. "
+                    "Attenzione: se nell'atto manca la dichiarazione di valore il processo si presume del valore più "
+                    "alto (art. 13 co. 6 DPR 115/2002) e il contributo è quello dell'ultimo scaglione.",
             "riferimento_normativo": "DPR 115/2002 — Provvedimenti DGSIA per codici oggetto",
         }
 
@@ -1917,7 +1954,13 @@ Avv. _______________"""
         "canone_mensile": canone_mensile,
         "mensilita_insolute": mensilita_insolute,
         "totale_dovuto": totale_dovuto,
-        "riferimento_normativo": "Artt. 658-669 c.p.c. — Art. 55 L. 392/1978",
+        "da_verificare_prima_della_notifica": [
+            "Abitazione: la morosità è motivo di risoluzione solo decorsi venti giorni dalla scadenza del canone, o "
+            "per oneri accessori oltre due mensilità (art. 5 L. 392/1978): controllare la data di scadenza dell'ultimo "
+            "canone.",
+            "Uso diverso dall'abitazione: l'art. 5 non fissa la gravità, che il giudice valuta ex art. 1455 c.c.",
+        ],
+        "riferimento_normativo": "Artt. 658-669 c.p.c. — Artt. 5 e 55 L. 392/1978",
     }
 
 

@@ -835,8 +835,8 @@ def spese_trasferta_avvocati(
     albergo_maggiorato = _pct(costo_albergo, "110")
     extra_documentati = _q(Decimal(str(albergo_maggiorato)) + Decimal(str(pedaggi_parcheggi)))
 
-    # Indennità di trasferta basata su ore assenza
-    # Riferimento: onorario medio fase studio scaglione 26.000€ = 540€
+    # Art. 27 DM 55/2014 grants an indennità di trasferta without an amount: base and percentages
+    # are a convention of the tool, and the answer says so.
     onorario_riferimento = 540.0
     if ore_assenza <= 4:
         pct_indennita = 10
@@ -847,7 +847,7 @@ def spese_trasferta_avvocati(
     indennita = round(onorario_riferimento * pct_indennita / 100, 2)
 
     voci = [
-        {"voce": f"Indennità trasferta ({pct_indennita}% su €{numero_it(onorario_riferimento)})", "importo": indennita},
+        {"voce": f"Indennità trasferta — STIMA del tool, non un importo di legge ({pct_indennita}% su €{numero_it(onorario_riferimento)})", "importo": indennita},
     ]
     if mezzo == "auto":
         voci.append({"voce": f"Rimborso km ({km_distanza} km × {numero_it(euro_km, 4)} €/km, {carburante_note})", "importo": rimborso_km})
@@ -880,7 +880,9 @@ def spese_trasferta_avvocati(
         "voci": voci,
         "nota_pernottamento": nota_pernottamento,
         "note": [
-            "L'indennità è calcolata come percentuale dell'onorario medio (scaglione €26.000, fase studio)",
+            "L'indennità di trasferta è una STIMA: l'art. 27 DM 55/2014 non ne fissa l'importo, e la base di "
+            "540 euro e le percentuali per ore sono una convenzione del tool. In una nota spese va indicato "
+            "l'importo concordato con il cliente o motivata la misura chiesta",
             "Per treno/aereo il rimborso è a piè di lista su documentazione",
             "Il pernottamento è rimborsato a piè di lista (costo_albergo, limite quattro stelle) con maggiorazione del 10%",
         ],

@@ -5,6 +5,7 @@ import calendar
 import json
 import os
 import platform
+import re
 import sys
 import unicodedata
 from datetime import date, timedelta
@@ -318,6 +319,19 @@ def decodifica_codice_fiscale(codice_fiscale: str, mappa_comuni: dict | None = N
                 comune = nome + " (stato estero)"
                 break
 
+    nota = "L'anno di nascita è stimato (ambiguità secolo). I caratteri cognome/nome non sono reversibili."
+    # The code carries two digits of the year: below the current year both centuries are possible.
+    if data_nascita.year >= 2000 and oggi.year - (data_nascita.year - 100) <= 115:
+        nota = (
+            f"ATTENZIONE: il codice non dice il secolo. La nascita può essere del {data_nascita.year} o del "
+            f"{data_nascita.year - 100}: chiederlo prima di usare la data. " + nota
+        )
+    if not check_valido:
+        nota = (
+            "CODICE NON VALIDO: il carattere di controllo non corrisponde, quindi almeno un carattere è sbagliato e i "
+            "dati qui sotto, letti per posizione, possono essere errati. " + nota
+        )
+
     return {
         "codice_fiscale": cf,
         "carattere_controllo_valido": check_valido,
@@ -328,7 +342,7 @@ def decodifica_codice_fiscale(codice_fiscale: str, mappa_comuni: dict | None = N
             "comune_nascita": comune or f"Codice catastale {codice_catastale} (non trovato nel database)",
             "codice_catastale": codice_catastale,
         },
-        "nota": "L'anno di nascita è stimato (ambiguità secolo). I caratteri cognome/nome non sono reversibili.",
+        "nota": nota,
     }
 
 
@@ -837,7 +851,8 @@ def verifica_partita_iva(partita_iva: str) -> dict:
     Args:
         partita_iva: Numero di partita IVA italiano (11 cifre numeriche)
     """
-    piva = partita_iva.strip().replace(" ", "")
+    piva = re.sub(r"[\s.\-]", "", partita_iva.upper())
+    piva = piva.removeprefix("IT")
 
     if not piva.isdigit():
         return {"valido": False, "errore": "La partita IVA deve contenere solo cifre"}

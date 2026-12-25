@@ -168,7 +168,8 @@ def quorum_assembleari(
             q2 = "Oltre un terzo del capitale (art. 2369 co. 3 c.c.)"
             qu = "Non prevista per le società senza ricorso al mercato del capitale di rischio (art. 2369 co. 1 c.c.)"
             if convocazione == "prima":
-                cost = _fav_piu_meta_totale()
+                # Without the capital present, enough votes imply it: they are more than half by themselves.
+                cost = capitale_presente * 2 > capitale_totale if has_presente else (_fav_piu_meta_totale() or None)
                 delib = _fav_piu_meta_totale()
                 d_txt = "Voto favorevole di più della metà del capitale sociale (art. 2368 co. 2, primo periodo c.c.)"
             else:
@@ -229,9 +230,10 @@ def quorum_assembleari(
         "quorum_costitutivo_seconda_conv": q2,
         "quorum_costitutivo_unica_conv": qu,
         "quorum_deliberativo": d_txt,
-        "raggiunto_costitutivo": bool(cost),
-        "raggiunto_deliberativo": bool(delib),
-        "delibera_valida": bool(cost) and bool(delib),
+        # None = the figure that decides was not given: not the same as "not reached".
+        "raggiunto_costitutivo": cost,
+        "raggiunto_deliberativo": delib,
+        "delibera_valida": _and(cost, delib),
         "note": nota,
         "riferimento_normativo": rif,
     }

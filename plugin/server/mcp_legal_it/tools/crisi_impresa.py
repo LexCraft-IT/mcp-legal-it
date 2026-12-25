@@ -735,6 +735,11 @@ def compenso_occ(
         "riduzione_art_16_co_4": "dal 15% al 40%",
         "tetto_art_16_co_5": tetto,
         "tetto_applicato": tetto_applicato,
+        "nota_tetto": (
+            "Il tetto comprende le spese generali: `compenso_min` e `compenso_max` sono gli importi PRIMA del tetto, "
+            "quelli liquidabili sono `totale_con_spese_generali_min` e `totale_con_spese_generali_max`"
+            if tetto_applicato else None
+        ),
         "dettaglio_passivo": det_passivo,
         "dettaglio_attivo": det_attivo,
         "avvertenze": avvertenze,

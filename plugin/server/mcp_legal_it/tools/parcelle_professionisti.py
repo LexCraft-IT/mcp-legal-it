@@ -2,9 +2,10 @@
 mediazione civile (DM 150/2023), Enasarco, curatore fallimentare (DM 30/2012)."""
 
 import math
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
-from mcp_legal_it.lib import _data
+from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.lib._data import sourced
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
@@ -27,18 +28,30 @@ def _q2(valore) -> float:
 # Due regimi diversi: la rivalsa INPS 4% della gestione separata (professionisti senza cassa,
 # art. 1 co. 212 L. 662/1996) e' parte del compenso e quindi soggetta a ritenuta d'acconto;
 # il contributo integrativo delle casse di categoria (Inarcassa, CIPAG, CNPADC, ENPACL,
-# ENPAP, ENPAM) e' soggetto a IVA ma NON a ritenuta d'acconto. Le aliquote delle casse sono
-# quelle piu' diffuse e vanno verificate sul regolamento della cassa.
+# ENPAP) e' soggetto a IVA ma NON a ritenuta d'acconto. CIPAG: 5% dal 1/1/2015, 4% verso le PA.
+# ENPAP: 2% fino al 31/12/2026, 4% per le fatture dal 1/1/2027 (enpap.it, letto il 25/12/2026).
+# ENPAM: il medico non addebita al cliente un contributo integrativo.
 _CONTRIBUTO_PREVIDENZIALE = {
     "gestione_separata": {"cassa": "INPS Gestione separata (rivalsa)", "aliquota": 4.0, "ritenuta": True},
     "ingegnere": {"cassa": "Inarcassa (contributo integrativo)", "aliquota": 4.0, "ritenuta": False},
     "architetto": {"cassa": "Inarcassa (contributo integrativo)", "aliquota": 4.0, "ritenuta": False},
-    "geometra": {"cassa": "CIPAG (contributo integrativo)", "aliquota": 4.0, "ritenuta": False},
+    "geometra": {"cassa": "CIPAG (contributo integrativo)", "aliquota": 5.0, "ritenuta": False},
     "commercialista": {"cassa": "CNPADC (contributo integrativo)", "aliquota": 4.0, "ritenuta": False},
     "consulente_lavoro": {"cassa": "ENPACL (contributo integrativo)", "aliquota": 4.0, "ritenuta": False},
-    "psicologo": {"cassa": "ENPAP (contributo integrativo)", "aliquota": 5.0, "ritenuta": False},
-    "medico": {"cassa": "ENPAM (contributo integrativo)", "aliquota": 4.0, "ritenuta": False},
+    "psicologo": {"cassa": "ENPAP (contributo integrativo)", "aliquota": 4.0, "ritenuta": False},  # 2% before 2027
+    "medico": {"cassa": "ENPAM (nessun contributo in fattura)", "aliquota": 0.0, "ritenuta": False},
 }
+_ENPAP_4_PER_CENTO_DAL = date(2027, 1, 1)
+#: Health professions of the list: their services to the patient are exempt from IVA (art. 10 no. 18).
+_PROFESSIONI_SANITARIE = ("psicologo", "medico")
+
+
+def _aliquota_cassa(tipo: str) -> float:
+    if tipo == "psicologo" and _clock.today() < _ENPAP_4_PER_CENTO_DAL:
+        return 2.0
+    return _CONTRIBUTO_PREVIDENZIALE[tipo]["aliquota"]
+
+
 #: Compatibilita' con i lettori esterni della vecchia mappa.
 _RIVALSA_INPS = {k: v["aliquota"] for k, v in _CONTRIBUTO_PREVIDENZIALE.items()}
 
@@ -224,6 +237,7 @@ def fattura_professionista(
     imponibile: float,
     tipo: str = "ingegnere",
     regime: str = "ordinario",
+    prestazione_sanitaria: bool | None = None,
 ) -> dict:
     """Calcola fattura per professionista (non avvocato) con contributo previdenziale, IVA e ritenuta.
     Vigenza: DPR 633/1972 (IVA); DPR 600/1973 art. 25 (ritenuta d'acconto 20%); L. 190/2014
@@ -231,7 +245,8 @@ def fattura_professionista(
     a ritenuta); leggi istitutive delle casse per il contributo integrativo (non soggetto a ritenuta).
     Precisione: ESATTO per IVA 22%, ritenuta 20% e rivalsa INPS 4%, con arrotondamento commerciale al
     centesimo (mezzo centesimo per eccesso); INDICATIVO per le aliquote del contributo integrativo delle
-    casse di categoria (4-5%), da verificare sul regolamento della cassa, e per il forfettario, dove il
+    casse di categoria (geometri 5%, 4% verso le PA; psicologi 2% fino al 31/12/2026 e 4% dal 2027; medici
+    nessun contributo in fattura; altri 4%), da verificare sul regolamento della cassa, e per il forfettario, dove il
     bollo di 2 euro riaddebitato non entra nella base del contributo (la prassi lo include: da chiarire).
 
     Args:
@@ -240,6 +255,9 @@ def fattura_professionista(
               ritenuta), 'ingegnere', 'architetto', 'geometra', 'commercialista', 'consulente_lavoro',
               'psicologo', 'medico' (contributo integrativo della cassa, non soggetto a ritenuta)
         regime: Regime fiscale: 'ordinario' (IVA 22% + ritenuta 20%) o 'forfettario' (no IVA, no ritenuta, bollo se >77.47€)
+        prestazione_sanitaria: Solo 'psicologo' e 'medico': True se la prestazione e' di diagnosi, cura o riabilitazione
+              (esente da IVA, art. 10 co. 1 n. 18 DPR 633/1972), False se non lo e' (perizie, CTU, formazione).
+              Se omesso lo strumento la tratta come sanitaria e lo dichiara
     """
     if imponibile < 0:
         return {"errore": "Imponibile deve essere positivo"}
@@ -249,7 +267,26 @@ def fattura_professionista(
         return {"errore": "Regime deve essere 'ordinario' o 'forfettario'"}
 
     previdenza = _CONTRIBUTO_PREVIDENZIALE[tipo]
-    aliquota_rivalsa = previdenza["aliquota"]
+    aliquota_rivalsa = _aliquota_cassa(tipo)
+    sanitario = tipo in _PROFESSIONI_SANITARIE
+    esente = sanitario and prestazione_sanitaria is not False
+    da_verificare = [
+        "La ritenuta si applica solo se il committente e' un sostituto d'imposta (impresa, professionista, ente, "
+        "condominio): verso un privato non si applica e il netto coincide con il totale della fattura."
+    ] if regime == "ordinario" else []
+    if sanitario and prestazione_sanitaria is None:
+        da_verificare.append(
+            "Non e' stato detto se la prestazione e' sanitaria: e' trattata come diagnosi, cura o riabilitazione, quindi "
+            "esente da IVA (art. 10 co. 1 n. 18 DPR 633/1972). Perizie, consulenze tecniche, formazione e simili sono "
+            "imponibili al 22%: in quel caso passare prestazione_sanitaria=False."
+        )
+    if tipo == "geometra":
+        da_verificare.append("CIPAG: 5% verso i privati; verso le pubbliche amministrazioni il contributo e' del 4%.")
+    if tipo == "psicologo":
+        da_verificare.append(
+            "ENPAP: 2% per le fatture emesse fino al 31/12/2026, 4% per quelle emesse dal 1/1/2027 "
+            f"(qui applicato il {aliquota_rivalsa:g}%, alla data di oggi)."
+        )
     rivalsa = _q2(_d(imponibile) * _d(aliquota_rivalsa) / 100)
     base_imponibile_iva = _q2(_d(imponibile) + _d(rivalsa))
     # La rivalsa INPS e' compenso e sconta la ritenuta; il contributo integrativo di cassa no
@@ -259,13 +296,18 @@ def fattura_professionista(
         {"voce": "Compenso professionale", "importo": imponibile},
         {"voce": f"{previdenza['cassa']} {aliquota_rivalsa}%", "importo": rivalsa},
     ]
+    if not aliquota_rivalsa:
+        voci.pop()
 
     if regime == "ordinario":
-        iva = _q2(_d(base_imponibile_iva) * 22 / 100)
+        iva = 0.0 if esente else _q2(_d(base_imponibile_iva) * 22 / 100)
+        bollo = 2.0 if esente and base_imponibile_iva > 77.47 else 0.0
         ritenuta = _q2(_d(base_ritenuta) * 20 / 100)
-        totale = _q2(_d(base_imponibile_iva) + _d(iva) - _d(ritenuta))
+        totale = _q2(_d(base_imponibile_iva) + _d(iva) + _d(bollo) - _d(ritenuta))
 
-        voci.append({"voce": "IVA 22%", "importo": iva})
+        voci.append({"voce": "IVA: esente, art. 10 co. 1 n. 18 DPR 633/1972" if esente else "IVA 22%", "importo": iva})
+        if bollo:
+            voci.append({"voce": "Imposta di bollo", "importo": bollo})
         voci.append({"voce": "Ritenuta d'acconto 20% (-)", "importo": -ritenuta})
 
         return {
@@ -277,9 +319,11 @@ def fattura_professionista(
             "rivalsa_inps": rivalsa,
             "base_imponibile_iva": base_imponibile_iva,
             "iva": iva,
+            "esente_iva": esente,
+            "bollo": bollo,
             "base_ritenuta": base_ritenuta,
             "ritenuta_acconto": ritenuta,
-            "totale_fattura": _q2(_d(base_imponibile_iva) + _d(iva)),
+            "totale_fattura": _q2(_d(base_imponibile_iva) + _d(iva) + _d(bollo)),
             "netto_a_pagare": totale,
             "voci": voci,
             "nota": (
@@ -287,6 +331,7 @@ def fattura_professionista(
                 + ("La rivalsa INPS concorre alla base della ritenuta." if previdenza["ritenuta"]
                    else "Il contributo integrativo di cassa e' escluso dalla base della ritenuta.")
             ),
+            "da_verificare": da_verificare,
         }
     else:
         # Forfettario: no IVA, no ritenuta, bollo €2 se importo > 77.47
@@ -311,6 +356,7 @@ def fattura_professionista(
             "netto_a_pagare": totale,
             "voci": voci,
             "nota": "Regime forfettario: operazione senza IVA ex art. 1 co. 54-89 L. 190/2014, non soggetta a ritenuta",
+            "da_verificare": [v for v in da_verificare if "sanitaria" not in v],
         }
 
 @mcp.tool(tags={"calcolo", "parcelle_prof"})
@@ -841,6 +887,7 @@ def compenso_mediatore_familiare(
     return {
         "n_incontri_totali": n_incontri,
         "primo_incontro": "gratuito (informativo)",
+        "compenso_se_tutti_gli_incontri_sono_a_pagamento": round(n_incontri * tariffa_applicata, 2),
         "incontri_a_pagamento": incontri_a_pagamento,
         "complessita": complessita,
         "n_mediandi": n_mediandi,
@@ -852,7 +899,9 @@ def compenso_mediatore_familiare(
         "spese_forfettarie_21pct": spese_forfettarie,
         "totale_imponibile": round(compenso + spese_forfettarie, 2),
         "note": [
-            "Il primo incontro informativo e' gratuito in pendenza di procedura giudiziaria (art. 6 c. 10 lett. a DM 151/2023)",
+            "Il primo incontro e' contato come gratuito: la legge prevede gratuita solo l'informativa preliminare, e solo in "
+            "pendenza di una procedura giudiziaria (art. 6 c. 10 lett. a DM 151/2023). Fuori da quel caso, o se "
+            "l'informativa e' gia' stata data a parte, vale `compenso_se_tutti_gli_incontri_sono_a_pagamento`",
             "Compenso: 40 euro per incontro e per mediando x 1 / 1,5 / 2 secondo la complessita' (art. 8 c. 4-5)",
             "Le spese forfettarie del 21% sono dovute in aggiunta al compenso (art. 8 c. 6); il compenso non le comprende (c. 1)",
             "Oneri e contributi (IVA, cassa) restano esclusi; percorso tipico 8-12 incontri",

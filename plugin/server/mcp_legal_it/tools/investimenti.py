@@ -9,6 +9,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.lib._data import sourced
+from mcp_legal_it.lib._numeri import numero_it
 from mcp_legal_it.server import mcp
 
 
@@ -44,6 +45,21 @@ def _aggiungi_anni(giorno: date, anni: int) -> date:
         return giorno.replace(year=giorno.year + anni, day=28)
 
 
+def _quota_al_posto_dell_importo(valore_nominale: float, prezzo_acquisto: float) -> str | None:
+    """Markets quote a price per 100 of nominal; here the price is an amount in euro on the same nominal.
+
+    A quote read as an amount ("97,5" on 10.000) gives yields of thousands per cent: it is refused,
+    with the amount it probably stands for.
+    """
+    if valore_nominale > 200 and prezzo_acquisto <= 200 and prezzo_acquisto < valore_nominale * 0.2:
+        importo = valore_nominale * prezzo_acquisto / 100
+        return (
+            f"prezzo_acquisto è un importo in euro sul nominale indicato, non la quotazione per 100: con una quotazione "
+            f"di {numero_it(prezzo_acquisto)} su {numero_it(valore_nominale)} euro passare {numero_it(importo)}"
+        )
+    return None
+
+
 @mcp.tool(tags={"calcolo", "investimenti"})
 def rendimento_bot(
     valore_nominale: float,
@@ -67,6 +83,8 @@ def rendimento_bot(
         return {"errore": "prezzo_acquisto deve essere positivo"}
     if valore_nominale <= 0:
         return {"errore": "valore_nominale deve essere positivo"}
+    if errore := _quota_al_posto_dell_importo(valore_nominale, prezzo_acquisto):
+        return {"errore": errore}
 
     plusvalenza = valore_nominale - prezzo_acquisto
     imposta = plusvalenza * _ALIQUOTA_TITOLI_STATO / 100 if plusvalenza > 0 else 0.0
@@ -215,6 +233,8 @@ def rendimento_btp(
         return {"errore": "prezzo_acquisto deve essere positivo"}
     if valore_nominale <= 0:
         return {"errore": "valore_nominale deve essere positivo"}
+    if errore := _quota_al_posto_dell_importo(valore_nominale, prezzo_acquisto):
+        return {"errore": errore}
     if frequenza_cedola <= 0:
         return {"errore": "frequenza_cedola deve essere positiva (es. 1 annuale, 2 semestrale)"}
 

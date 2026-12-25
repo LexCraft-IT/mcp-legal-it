@@ -234,16 +234,16 @@ class TestQuorumAssembleari:
         assert "atto costitutivo" in result["quorum_costitutivo_prima_conv"].lower()
         assert "più uno" not in result["quorum_costitutivo_prima_conv"].lower()
 
-    def test_senza_valori_presenti_delibera_non_valida(self):
-        # Without capital_presente/voti_favorevoli, all quorum checks return False
+    def test_senza_valori_presenti_esito_non_determinato(self):
+        # Without capital_presente/voti_favorevoli nothing is known: None, not "not reached"
         result = _call(
             "quorum_assembleari",
             tipo_societa="spa",
             tipo_delibera="ordinaria",
             capitale_totale=1_000_000,
         )
-        assert result["raggiunto_costitutivo"] is False
-        assert result["delibera_valida"] is False
+        assert result["raggiunto_costitutivo"] is None
+        assert result["delibera_valida"] is None
         assert result["percentuale_presente"] == "n/a"
 
     def test_tipo_societa_invalido(self):

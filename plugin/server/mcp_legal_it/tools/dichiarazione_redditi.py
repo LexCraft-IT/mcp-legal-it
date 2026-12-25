@@ -1356,10 +1356,11 @@ def cerca_codice_tributo(query: str) -> str:
     if exact:
         results = exact
     else:
-        q_lower = q.lower()
+        # Every word must appear, in any order: "irpef saldo" finds "IRPEF — Saldo".
+        parole = q.lower().split()
         results = [
             c for c in _CODICI_TRIBUTO
-            if q_lower in c["descrizione"].lower() or q_lower in c["categoria"].lower()
+            if parole and all(p in f"{c['descrizione']} {c['categoria']}".lower() for p in parole)
         ]
 
     if not results:
