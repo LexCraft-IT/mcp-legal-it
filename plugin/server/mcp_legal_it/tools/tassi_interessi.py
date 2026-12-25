@@ -740,12 +740,13 @@ def calcolo_maggior_danno(
     capitale: float,
     data_inizio: str,
     data_fine: str,
+    rendimenti_titoli_stato: dict[str, float] | None = None,
 ) -> dict:
     """Calcola il maggior danno ex art. 1224 co. 2 c.c. per obbligazioni pecuniarie inadempiute.
 
-    Confronta rivalutazione ISTAT (indici FOI) e interessi legali, applicando il criterio
-    del maggiore tra i due (Cass. SU 19499/2008). Se la rivalutazione supera gli interessi,
-    il creditore ha diritto al maggior danno pari alla differenza.
+    Con `rendimenti_titoli_stato` applica il criterio presuntivo di Cass. SU 19499/2008: anno per anno, il rendimento
+    netto dei titoli di Stato fino a dodici mesi meno il saggio legale. Senza, confronta rivalutazione ISTAT (indici FOI) e
+    interessi legali: è solo una stima, da non usare in giudizio.
     Vigenza: Art. 1224 co. 2 c.c. — Cass. SU 19499/2008; indici FOI ISTAT base 2015=100
     raccordata (dal 2026 base 2025=100, coefficiente ufficiale 1,214), serie dal 1990.
     Precisione: INDICATIVO (Cass. SS.UU. 19499/2008 presume il maggior danno ex art. 1224 co. 2 c.c.
@@ -757,12 +758,17 @@ def calcolo_maggior_danno(
         capitale: Importo del credito originario in euro (€)
         data_inizio: Data dell'inadempimento/credito originario (formato YYYY-MM-DD)
         data_fine: Data di liquidazione (formato YYYY-MM-DD)
+        rendimenti_titoli_stato: Rendimento medio annuo netto dei titoli di Stato di durata non superiore a dodici mesi
+            per ogni anno del periodo, in percentuale e da fonte ufficiale (es. {"2022": 0.5, "2023": 3.3}): con questi dati
+            il tool applica il criterio delle Sezioni Unite; senza, dà solo la stima ISTAT
     """
     dt_inizio = _parse_date(data_inizio)
     dt_fine = _parse_date(data_fine)
 
     if dt_fine <= dt_inizio:
         return {"errore": "data_fine deve essere successiva a data_inizio"}
+    if rendimenti_titoli_stato is not None:
+        return _maggior_danno_sezioni_unite(capitale, dt_inizio, dt_fine, rendimenti_titoli_stato)
 
     # 1. Rivalutazione ISTAT (shared FOI series from rivalutazioni_istat)
     sostituzioni: list = []
@@ -806,6 +812,53 @@ def calcolo_maggior_danno(
             "pattuiti (art. 1224 co. 2, ultimo periodo)."
         ),
         "riferimento_normativo": "Art. 1224, co. 2 c.c. — Cass. SU 19499/2008 (criterio diverso da quello applicato)",
+    }
+
+
+def _maggior_danno_sezioni_unite(capitale: float, inizio: date, fine: date, rendimenti: dict[str, float]) -> dict:
+    """Presumed greater damage of Cass. SU 19499/2008, year by year: net yield of short government bonds less the legal rate."""
+    ultimo = _parse_date(_TASSI_LEGALI[-1]["al"])
+    primo = _parse_date(_TASSI_LEGALI[0]["dal"])
+    if fine > ultimo or inizio + timedelta(days=1) < primo:
+        return {"errore": f"Saggio legale disponibile dal {primo.strftime('%d/%m/%Y')} al {ultimo.strftime('%d/%m/%Y')}"}
+    anni = range((inizio + timedelta(days=1)).year, fine.year + 1)
+    dati = {str(k): v for k, v in rendimenti.items()}
+    if mancanti := [str(a) for a in anni if str(a) not in dati]:
+        return {"errore": f"rendimenti_titoli_stato: manca il rendimento per {', '.join(mancanti)}"}
+    if fuori := [str(a) for a in anni if not -5 <= dati[str(a)] <= 25]:  # NaN fails the comparison too
+        return {"errore": f"rendimenti_titoli_stato: valore non plausibile per {', '.join(fuori)} (percentuale annua, es. 2.4)"}
+    per_anno, interessi, danno = [], 0.0, 0.0
+    for anno in anni:
+        dal = max(inizio, date(anno - 1, 12, 31))  # the first day is not counted
+        al = min(fine, date(anno, 12, 31))
+        giorni = (al - dal).days
+        legale = _calc_interessi_periodo(capitale, dal, al)
+        # Same divisor as the legal interest, so that two equal rates give no damage.
+        rendimento = capitale * (dati[str(anno)] / 100) * giorni / 365
+        eccedenza = max(rendimento - legale, 0)
+        interessi += legale
+        danno += eccedenza
+        per_anno.append({"anno": anno, "giorni": giorni, "rendimento_pct": dati[str(anno)], "rendimento": round(rendimento, 2),
+                         "interessi_legali": round(legale, 2), "maggior_danno": round(eccedenza, 2)})
+    return {
+        "capitale": capitale,
+        "data_inizio": inizio.isoformat(),
+        "data_fine": fine.isoformat(),
+        "per_anno": per_anno,
+        "interessi_legali": round(interessi, 2),
+        "maggior_danno": round(danno, 2),
+        "criterio_applicato": "rendimento_titoli_stato" if danno > 0 else "interessi_legali",
+        "importo_spettante": round(interessi + danno, 2),
+        "totale_dovuto": round(capitale + interessi + danno, 2),
+        "da_verificare": [
+            "I rendimenti medi annui netti sono quelli indicati da chi chiede: documentarli con una fonte ufficiale.",
+            "Il confronto è fatto anno per anno: negli anni in cui il saggio legale è più alto il maggior danno è zero e non "
+            "riduce quello degli altri anni. Il principio parla di saggio legale determinato per ogni anno; un giudice "
+            "potrebbe confrontare i totali del periodo.",
+            "È il danno presunto: chi chiede di più lo deve provare. Nulla è dovuto oltre gli interessi se la misura degli "
+            "interessi moratori era pattuita (art. 1224 co. 2 c.c.).",
+        ],
+        "riferimento_normativo": "Art. 1224, co. 2 c.c. — Cass. SU 19499/2008",
     }
 
 
