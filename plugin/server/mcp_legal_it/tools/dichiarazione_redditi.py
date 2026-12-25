@@ -656,13 +656,14 @@ def assegno_unico(
             "maggiorazioni": maggiorazioni,
             "importo_mensile": round(importo_figlio, 2),
             **({"nota": (
-                "Tra 18 e 21 anni l'assegno spetta solo se il figlio studia o si forma, svolge un tirocinio o un lavoro con reddito "
+                "Tra 18 e 21 anni, salvo disabilità (nessuna condizione e importo più alto), l'assegno spetta solo se il figlio studia o si forma, svolge un tirocinio o un lavoro con reddito "
                 "sotto la soglia di legge, è registrato come disoccupato o fa il servizio civile (art. 2 D.Lgs. 230/2021)"
             )} if eta is not None and eta >= 18 else {}),
         })
 
     condizioni = [
-        "requisiti di cittadinanza o soggiorno, residenza e imposte in Italia (art. 3 D.Lgs. 230/2021)",
+        "requisiti di cittadinanza o soggiorno, imposte, residenza o lavoro in Italia (art. 3 D.Lgs. 230/2021)",
+        "maggiorazioni non calcolate: disabilità, madre sotto 21 anni, due genitori che lavorano, quattro o più figli (art. 4)",
         "figli a carico; per i figli con disabilità non ci sono limiti di età (art. 2 D.Lgs. 230/2021)",
     ]
     if eta_presunta:

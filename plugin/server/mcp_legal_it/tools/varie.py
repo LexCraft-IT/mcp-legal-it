@@ -525,7 +525,7 @@ def scorporo_iva(
 _NON_VERIFICATO_PATENTE = [
     "punteggio sotto venti punti: per molte violazioni si aggiunge la sospensione breve di 7 o 15 giorni (art. 218-ter CdS)",
     "violazioni uguali nei due anni precedenti: per diverse violazioni fanno scattare o allungano la sospensione",
-    "patente da meno di tre anni: i punti si raddoppiano (art. 126-bis CdS)",
+    "patente da meno di tre anni: di regola i punti si raddoppiano (tabella dell'art. 126-bis CdS) e la sospensione aumenta (art. 218-bis CdS)",
 ]
 
 
@@ -656,6 +656,7 @@ def tasso_alcolemico(
         "non_verificato": [
             "conducente con meno di 21 anni, neopatentato o professionale: vietato ogni tasso sopra zero, sanzioni aumentate (art. 186-bis)",
             "incidente provocato: sanzioni raddoppiate e, oltre 1,5 g/l, revoca della patente (art. 186 co. 2-bis)",
+            "conducente di mezzi pesanti oltre 1,5 g/l, o altro conducente dell'art. 186-bis recidivo nel triennio: revoca della patente",
             "precedenti, veicolo di un'altra persona, ora notturna: cambiano pena, sospensione, revoca e confisca (art. 186)",
         ] if tasso_attuale > 0 else [],
         "avvertenza": "Calcolo puramente indicativo basato su formula di Widmark. Il tasso reale dipende da metabolismo individuale, farmaci, condizioni fisiche.",
@@ -726,7 +727,17 @@ def prescrizione_diritti(
     if tipo_diritto == "crediti_professionisti":
         avvertenze.append(
             "È una prescrizione presuntiva (art. 2956 c.c.): si presume il pagamento, con i limiti di prova degli artt. 2959 e "
-            "2960 c.c.; il credito si estingue in dieci anni (art. 2946 c.c.)."
+            "2960 c.c.; il credito si estingue in dieci anni (art. 2946 c.c.). Decorre dal compimento della prestazione; per "
+            "l'avvocato dalla decisione della lite, dalla conciliazione o dalla revoca del mandato (art. 2957 c.c.)."
+        )
+    if tipo_diritto == "contributi_previdenziali":
+        avvertenze.append(
+            "Per i contributi pensionistici il termine resta di dieci anni in caso di denuncia del lavoratore o dei suoi "
+            "superstiti (art. 3 co. 9 lett. a L. 335/1995)."
+        )
+    if anni < 10:
+        avvertenze.append(
+            "Se sul diritto c'è una condanna passata in giudicato il termine è di dieci anni (art. 2953 c.c.)."
         )
     if tipo_diritto == "diritti_lavoro":
         avvertenze.append(
@@ -749,7 +760,9 @@ def prescrizione_diritti(
         "prorogata_per_festivo": data_prescrizione != scadenza_naturale,
         "prescritto": prescritto,
         "esito": (
-            "termine decorso: prescritto solo se non ci sono state interruzioni o sospensioni (artt. 2941-2945 c.c.)"
+            "termine decorso: presunzione di pagamento maturata, il credito non è estinto (artt. 2956-2960 c.c.)"
+            if prescritto and tipo_diritto == "crediti_professionisti"
+            else "termine decorso: prescritto solo se non ci sono state interruzioni o sospensioni (artt. 2941-2945 c.c.)"
             if prescritto else "termine non decorso"
         ),
         "giorni_mancanti": giorni_mancanti,

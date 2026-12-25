@@ -584,13 +584,16 @@ def concordato_preventivo(
             condizioni.append("Apporto di risorse esterne che incrementi di almeno il 10% l'attivo disponibile (art. 84 co. 4 CCII)")
         condizioni.append("Soddisfazione non inferiore a quella della liquidazione giudiziale (art. 84 co. 1 CCII)")
         if tipo == "continuita":
+            condizioni.append("Suddivisione dei creditori in classi (art. 85 co. 3 CCII)")
             condizioni.append("Utilità specificamente individuata ed economicamente valutabile per ciascun creditore (art. 84 co. 3 CCII)")
         if proposta_pct_privilegiati < 100.0:
             condizioni.append("Ai privilegiati non meno del valore di realizzo attestato da un professionista indipendente (art. 84 co. 5 CCII)")
 
     return {
         "ammissibile": ammissibile,
-        "esito": "da verificare: la percentuale è sufficiente, le altre condizioni non sono note" if ammissibile
+        "esito": "da verificare: in continuità non c'è una percentuale minima, le altre condizioni non sono note"
+        if ammissibile and tipo == "continuita"
+        else "da verificare: la percentuale è sufficiente, le altre condizioni non sono note" if ammissibile
         else "non ammissibile: percentuale sotto la soglia di legge",
         "condizioni_da_verificare": condizioni,
         "tipo": tipo,

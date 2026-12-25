@@ -2139,11 +2139,10 @@ def _valutazione_data_breach_impl(
 
     # Verifica cifratura / misure di protezione. Solo la cifratura rende i dati incomprensibili
     # (art. 34(3)(a)); la pseudonimizzazione da sola no (EDPB 9/2022 par. 112).
+    # A measure that denies encryption ("dati non cifrati") must never open the exemption: in doubt, none.
     cifratura_presente = any(
-        keyword in m.lower()
-        for m in misure_protezione
-        for keyword in ("cifratura", "crittografia", "encryption", "cifrat")
-    )
+        _CIFRATURA.search(m) and not _CIFRATURA_NEGATA.search(m) for m in misure_protezione
+    ) and not any(_CIFRATURA.search(m) and _CIFRATURA_NEGATA.search(m) for m in misure_protezione)
     pseudonimizzazione_presente = any("pseudonimizz" in m.lower() for m in misure_protezione)
     # L'esenzione art. 34(3)(a) copre l'accesso non autorizzato a dati resi incomprensibili, cioe'
     # la riservatezza: la perdita o l'alterazione di dati cifrati resta un rischio (EDPB 9/2022
@@ -2202,8 +2201,8 @@ def _valutazione_data_breach_impl(
 
     if esenzione_art34_3_a:
         azioni_consigliate.append(
-            "La cifratura ha escluso la comunicazione agli interessati (art. 34(3)(a)): documentare "
-            "che la chiave non e' compromessa e riesaminare il rischio se lo diventa (EDPB 9/2022 par. 78)"
+            "La cifratura puo' escludere la comunicazione agli interessati (art. 34(3)(a)) solo se la chiave non e' "
+            "compromessa: accertarlo e documentarlo; altrimenti valutare la comunicazione (EDPB 9/2022 par. 78)"
         )
     elif cifratura_presente:
         azioni_consigliate.append(
@@ -2245,6 +2244,13 @@ def _valutazione_data_breach_impl(
             "EDPB Linee guida 9/2022 v. 2.0 (notifica delle violazioni)"
         ),
     }
+
+
+_CIFRATURA = re.compile(r"\b(?:cifrat|crittograf|criptat|encrypt)", re.IGNORECASE)
+_CIFRATURA_NEGATA = re.compile(
+    r"\b(?:non|no|nessun\w*|senza|priv[oaie]|assen\w*|manca\w*|disattiv\w*|parzial\w*|not|without|unencrypted)\b",
+    re.IGNORECASE,
+)
 
 
 @mcp.tool(tags={"calcolo", "privacy"})

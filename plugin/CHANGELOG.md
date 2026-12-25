@@ -55,12 +55,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and stays right. `calcolo_eredita`: with siblings only, the whole estate is disposable (art. 536 c.c.), not zero.
 - **Answers no longer state as certain what depends on something the tool was not told.** `pena_concordata`: over two years
   the plea bargain is excluded for the offences and the recidivists of art. 444 co. 1-bis c.p.p., and the suspended
-  sentence reaches 30 or 36 months by age (art. 163 c.p.). `tasso_alcolemico`: below 0.5 g/l novice, under-21 and
+  sentence reaches 30 months by age (art. 163 c.p.). `tasso_alcolemico`: below 0.5 g/l novice, under-21 and
   professional drivers are still fined (art. 186-bis). `prescrizione_diritti`: interruptions, longer terms when the act is
   an offence (art. 2947 co. 3 c.c.), presumptive terms. `concordato_preventivo`: the percentage is not enough, the external
-  contribution and the liquidation value are listed. `soglie_organo_controllo_srl`: one year below the limits does not end
-  an obligation (art. 2477 co. 3 c.c.). `valutazione_data_breach`: encrypted data depend on the key. `assegno_unico`:
+  contribution and the liquidation value are listed. `soglie_organo_controllo_srl`: two years below the limits do not
+  end an obligation (art. 2477 co. 3 c.c.). `valutazione_data_breach`: encrypted data depend on the key.
+  `termini_separazione_divorzio`: the judgment or the approval of the separation is needed too. `assegno_unico`:
   conditions from 18 to 21. `test_crisi_impresa`: signals without data were not assessed.
+  `obbligo_nomina` and `sospendibile` may now be null instead of false.
+- **`valutazione_data_breach` read «dati non cifrati» as encryption** and excluded the communication to the people
+  concerned. A measure that denies encryption, or says it is partial, no longer opens the exemption. **Check again any
+  assessment where the measures mentioned encryption.**
 - `decurtazione_punti_patente`: for red light, seat belt, right of way and collision for lack of distance the licence is
   suspended from the second violation in two years, not from the first; short suspension of art. 218-ter, art. 222 for
   serious injuries and the current fine for driving uninsured added.

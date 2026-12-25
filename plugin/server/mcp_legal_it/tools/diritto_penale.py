@@ -670,11 +670,20 @@ def pena_concordata(
 
     # Patteggiamento limits
     patteggiamento_possibile = pena <= 60  # 5 years max
-    # Art. 163 c.p.: two years; two and a half for ages 18-20 and from 70; three for minors
-    sospendibile = True if pena <= 24 else None if pena <= 36 else False
+    # Art. 163 c.p.: two years; two and a half for ages 18-20 and from 70. The three years for minors
+    # do not matter here: plea bargaining is excluded before the juvenile court (art. 25 D.P.R. 448/1988).
+    sospendibile = True if pena <= 24 else None if pena <= 30 else False
 
     condizioni = []
-    if not patteggiamento_possibile:
+    if not patteggiamento_possibile and not diminuente_rito and pena * 2 / 3 <= 60:
+        esito_patteggiamento = (
+            "da verificare: la pena supera cinque anni senza la diminuzione dell'art. 444 c.p.p.; con la riduzione fino a un "
+            f"terzo scende a {numero_it(round(pena * 2 / 3, 2))} mesi e rientra nel limite"
+        )
+        condizioni.append(
+            "Oltre due anni il patteggiamento è escluso per i delitti e i recidivi dell'art. 444 co. 1-bis c.p.p."
+        )
+    elif not patteggiamento_possibile:
         esito_patteggiamento = "non ammissibile: la pena detentiva supera cinque anni (art. 444 co. 1 c.p.p.)"
     else:
         esito_patteggiamento = "da verificare: la misura della pena lo consente"
@@ -690,12 +699,14 @@ def pena_concordata(
         )
         condizioni.append("Servono il consenso delle parti e la valutazione di congruità del giudice (art. 444 co. 2 c.p.p.).")
     if sospendibile is False:
-        nota_sospensione = "Pena > 3 anni: sospensione condizionale non applicabile (art. 163 c.p.)"
+        nota_sospensione = (
+            "Pena > 2 anni e 6 mesi: sospensione condizionale non applicabile a una pena patteggiata (art. 163 c.p.; il limite di "
+            "tre anni vale per i minorenni, per i quali il patteggiamento è escluso, art. 25 D.P.R. 448/1988)"
+        )
     elif sospendibile is None:
         nota_sospensione = (
-            "Pena > 2 anni: sospensione condizionale possibile solo per il minorenne al momento del fatto (fino a 3 anni)"
-            + (" o per chi aveva tra 18 e 21 anni o ha compiuto 70 anni (fino a 2 anni e 6 mesi)" if pena <= 30 else "")
-            + " (art. 163 c.p.)"
+            "Pena > 2 anni: sospensione condizionale possibile solo per chi aveva tra 18 e 21 anni al momento del fatto o ha "
+            "compiuto 70 anni (fino a 2 anni e 6 mesi, art. 163 c.p.)"
         )
     else:
         nota_sospensione = (

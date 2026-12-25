@@ -256,7 +256,8 @@ def soglie_organo_controllo_srl(
     per DUE esercizi consecutivi almeno uno dei limiti: attivo 4 milioni, ricavi 4 milioni, 20 dipendenti
     medi (superamento stretto). Con i dati di un solo esercizio l'obbligo ex lett. c) non può essere
     accertato: `obbligo_nomina` è None e `limite_superato_ultimo_esercizio` segnala il superamento. Per
-    l'accertamento passare anche i dati dell'esercizio precedente. L'obbligo ex lett. c) cessa solo quando
+    l'accertamento passare anche i dati dell'esercizio precedente. `obbligo_nomina` è True o None, mai
+    False: due esercizi non bastano a escludere un obbligo già sorto. L'obbligo ex lett. c) cessa solo quando
     per tre esercizi consecutivi non è superato alcun limite (co. 3); l'assemblea che approva il bilancio
     con i limiti superati nomina entro trenta giorni (co. 5).
     Usare per capire se è necessario nominare sindaco unico, collegio sindacale o revisore legale.
@@ -324,24 +325,20 @@ def soglie_organo_controllo_srl(
             nota_c = ("Lett. c): nei due esercizi sono superati limiti diversi; se la lett. c) richieda il superamento "
                       "dello stesso limite è questione interpretativa: verificare.")
         else:
-            lett_c = False
-            nota_c = "Lett. c): nei due esercizi non c'è alcun limite superato per due esercizi consecutivi."
+            lett_c = None
+            nota_c = ("Lett. c): nei due esercizi non c'è alcun limite superato per due esercizi consecutivi, quindi nessun "
+                      "obbligo nuovo; per escludere un obbligo già sorto servono gli esercizi ancora precedenti.")
     elif limiti_superati:
         lett_c = None
         nota_c = ("Lett. c): limite superato nell'ultimo esercizio; l'obbligo sorge solo se il superamento si ripete "
                   "per due esercizi consecutivi: indicare i dati dell'esercizio precedente.")
     else:
-        # One year below the limits does not end an obligation already arisen: it takes three (co. 3)
+        # Fewer than three years below the limits do not end an obligation already arisen (co. 3)
         lett_c = None
         nota_c = ("Lett. c): nessun limite superato nell'esercizio fornito, quindi nessun obbligo nuovo; per escludere un "
                   "obbligo già sorto servono i dati degli esercizi precedenti.")
 
-    if obbligo_a_b or lett_c is True:
-        obbligo: bool | None = True
-    elif lett_c is None:
-        obbligo = None
-    else:
-        obbligo = False
+    obbligo: bool | None = True if obbligo_a_b or lett_c is True else None
 
     note = nota_c
     if obbligo_a_b:
@@ -353,7 +350,12 @@ def soglie_organo_controllo_srl(
              "limite (co. 3); l'assemblea che approva il bilancio con i limiti superati nomina entro trenta giorni "
              "(co. 5), altrimenti provvede il tribunale.")
 
-    esito = {True: "obbligo di nomina", None: "da verificare", False: "nessun obbligo sui dati forniti"}[obbligo]
+    if obbligo:
+        esito = "obbligo di nomina"
+    elif limiti_superati:
+        esito = "da verificare"
+    else:
+        esito = "da verificare: nessun obbligo nuovo, salvo uno già sorto negli esercizi precedenti"
 
     return {
         "obbligo_nomina": obbligo,

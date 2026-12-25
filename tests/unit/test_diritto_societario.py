@@ -311,7 +311,7 @@ class TestSoglieOrganoControlloSrl:
             dipendenti=5,
         )
         assert result["obbligo_nomina"] is None  # an obligation already arisen ends after three years (co. 3)
-        assert result["esito"] == "da verificare"
+        assert result["esito"] .startswith("da verificare")
         assert result["limiti_superati"] == []
         assert result["numero_limiti_superati"] == 0
 
@@ -387,7 +387,7 @@ class TestSoglieOrganoControlloSrl:
             ricavi=5_000_000, attivo=1_000_000, dipendenti=5,
             ricavi_precedente=3_000_000, attivo_precedente=1_000_000, dipendenti_precedente=5,
         )
-        assert result["obbligo_nomina"] is False
+        assert result["obbligo_nomina"] is None  # an older obligation cannot be excluded (co. 3)
 
     def test_lettere_a_e_b_obbligano_a_prescindere_dai_limiti(self):
         # Art. 2477 co. 2 lett. a) (bilancio consolidato) and b) (controls a company subject to audit)
