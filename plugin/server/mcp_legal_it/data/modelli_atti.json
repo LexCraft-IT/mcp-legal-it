@@ -134,7 +134,7 @@
     "campi_opzionali": ["tasso_mora", "data_contratto", "rapporto"],
     "tool_calcolo": ["interessi_legali"],
     "riferimenti_normativi": ["artt. 474-479 c.p.c."],
-    "avvertenze": ["Chiedere se il debitore è un consumatore o il credito nasce tra privati: in quel caso rapporto='non_commerciale' (saggio legale, senza i 40 euro)", "Allegare copia della sentenza"]
+    "avvertenze": ["Gli interessi sono quelli stabiliti dalla sentenza: leggerla prima di scegliere rapporto o tasso_mora. Dalla domanda giudiziale può valere il saggio dell'art. 1284 co. 4 c.c.", "Allegare copia della sentenza"]
   },
   "nota_precisazione_credito": {
     "categoria": "esecuzione",
