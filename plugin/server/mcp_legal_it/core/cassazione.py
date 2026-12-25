@@ -143,7 +143,7 @@ async def _italgiure_archive_start(archivio: str = "tutti") -> tuple[int, str]:
 
 
 #: Fields read for a decision found by number.
-_LOOKUP_FIELDS = "id,numdec,anno,datdep,szdec,materia,tipoprov,ocr,ocrdis,relatore,presidente,kind"
+_LOOKUP_FIELDS = "id,numdec,anno,datdep,szdec,materia,tipoprov,ocr,ocrdis,relatore,presidente,kind,filename"
 
 
 async def lookup_decisione(numero: int, anno: int, sezione: str, archivio: str) -> tuple[list[dict], bool]:

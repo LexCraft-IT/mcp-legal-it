@@ -30,7 +30,9 @@ from mcp_legal_it.api.tipi import (
 )
 from mcp_legal_it.core import cassazione
 from mcp_legal_it.lib import _clock
+from mcp_legal_it.lib.italgiure.completezza import stato_testo
 from mcp_legal_it.lib.italgiure.client import (
+    url_decisione,
     TIPO_PROV,
     build_norma_variants,
     build_search_params,
@@ -177,6 +179,8 @@ async def _leggi_cassazione(rif: RiferimentoDecisione) -> EsitoDecisione:
         testo = _v(doc, "ocr")
         if not testo:
             avvisi.append(Avviso("testo_non_disponibile"))
+        elif (stato := stato_testo(testo)) != "completo":
+            avvisi.append(Avviso("testo_incompleto", {"manca_esito": stato == "senza_esito", "url_pdf": url_decisione(doc)}))
         return EsitoDecisione(
             esito="trovata",
             identita=_identita_cass(doc),

@@ -653,6 +653,9 @@ async def leggi_sentenza(
     ATTENZIONE: il testo oltre 30000 caratteri è abbreviato (primi 12000 e ultimi 18000, parte
     centrale omessa, dichiarato in coda) e il campo Dispositivo può mancare alla fonte: in quel
     caso la decisione (rigetto, accoglimento, principio di diritto) è nella parte finale del testo.
+    Molti testi sono TAGLIATI ALLA FONTE prima della fine: la risposta lo dice in testa e in fondo («Testo incompleto alla
+    fonte»). In quel caso non dedurre l'esito dalla motivazione: riportare solo ciò che si legge, dirlo all'utente e dare
+    il collegamento al PDF ufficiale.
     La parte omessa si legge ripetendo la chiamata con il da_carattere indicato nella nota: le
     posizioni contano i caratteri del testo della decisione (esclusi intestazione e Dispositivo)
     e con da_carattere > 1 si ottengono i 30000 caratteri che partono da quella posizione.

@@ -1192,7 +1192,10 @@ One decision by court, number and year.
   - `cassazione`: `archivio` `civile`/`penale`, optional `sezione` (`"3"`,
     `"L"`, `"U"`/`"SU"`, `"T"`). Italgiure's archive is a moving window of about
     five years. A number found in both archives is `ambigua`. A section other
-    than the cited one adds the warning `sezione_diversa`.
+    than the cited one adds the warning `sezione_diversa`. Many texts are cut at
+    the source: they carry the warning `testo_incompleto` (`manca_esito`: the
+    outcome is not in the text; `url_pdf`: the court's PDF, or `None`). Do not
+    derive the outcome from the reasoning.
   - `corte_costituzionale`.
 - **Other courts** answer `non_supportata` (planned). Read them by the source
   key their search returns, with the readers below.

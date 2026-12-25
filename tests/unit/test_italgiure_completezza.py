@@ -1,0 +1,101 @@
+"""A Cassazione text cut at the source says so, first and last, and its outcome is never to be inferred."""
+
+import asyncio
+
+import pytest
+
+from mcp_legal_it.lib.italgiure.client import build_lookup_params, format_full_text, format_summary
+from mcp_legal_it.lib.italgiure.completezza import stato_testo, url_pdf
+
+MOTIVI = "1. Il primo motivo è fondato, perché la Corte d'appello ha omesso di pronunciare sulla domanda. " * 30
+CHIUSA = " Così deciso in Roma, nella camera di consiglio della Seconda Sezione Civile, il 7 novembre 2025. Il Presidente"
+
+
+@pytest.mark.parametrize("testo, stato", [
+    (MOTIVI + "P.Q.M. La Corte rigetta il ricorso e condanna il ricorrente alle spese." + CHIUSA, "completo"),
+    (MOTIVI + "P.Q.MLa Corte rigetta il ricorso.Così deciso in Roma il 22 maggio 2026Il PresidentePag. 19 di 19", "completo"),
+    (MOTIVI + "PER QUESTI MOTIVI Annulla la sentenza impugnata con rinvio. Così è deciso, 12/03/2024", "completo"),
+    (MOTIVI + "P. Q. M. Dichiara inammissibile il ricorso. Roma, 5 maggio 2024", "completo"),
+    # cut inside the outcome, or in the formula on the court fee
+    (MOTIVI + "P.Q.M. accoglie il ricorso, cassa la sentenza impugnata e rinvia alla Corte d'appello di Roma, in div", "senza_fine"),
+    (MOTIVI + "P.Q.M. La Corte rigetta il ricorso. Dà atto dei presupposti per il versamento, pari a quello, ove dov", "senza_fine"),
+    (MOTIVI + "P.Q.M. La Corte rigetta il ricorso.", "senza_fine"),
+    # cut before it
+    (MOTIVI + "P.Q.M La Corte Suprema di Cassazio", "senza_esito"),
+    (MOTIVI + "P . Q . M . la Corte a", "senza_esito"),
+    (MOTIVI + "In conclusione il ricorso va accolto e la sentenza va cassata con rinvio alla Corte d'appello di Catan", "senza_esito"),
+    # a P.Q.M. quoted from the judgment below, and a president named in the reasoning
+    ("Il Tribunale così provvedeva: «P.Q.M. rigetta la domanda». " + MOTIVI * 4 + "il Presidente del Tribunale ha rile", "senza_esito"),
+    ("", "assente"), (None, "assente"),
+])
+def test_stato_del_testo(testo, stato):
+    assert stato_testo(testo) == stato
+
+
+NOME = "./20251107/snciv@s20@a2025@n29482@tO.pdf"
+
+
+def test_url_del_pdf_solo_se_il_nome_e_di_questa_decisione():
+    url = url_pdf(NOME, "snciv", "29482", "2025")
+    assert url.endswith("db=snciv&id=./20251107/snciv@s20@a2025@n29482@tO.clean.pdf")
+    assert url_pdf(NOME, "snciv", "29483", "2025") is None and url_pdf(NOME, "snciv", "29482", "2024") is None
+    assert url_pdf(NOME, "snpen", "29482", "2025") is None
+    assert url_pdf("../../etc/passwd.pdf", "snciv", "1", "2025") is None and url_pdf("", "snciv", "1", "2025") is None
+    assert build_lookup_params(1, 2025)["fl"].endswith(",filename")
+
+
+def _doc(ocr, ocrdis="", **extra):
+    return {"kind": "snciv", "numdec": "29482", "anno": "2025", "szdec": "2", "datdep": ["20251107"], "ocr": [ocr],
+            "ocrdis": [ocrdis], "filename": [NOME], **extra}
+
+
+TAGLIO = "P.Q.M La Corte Suprema di Cassazio"
+
+
+def test_il_testo_senza_esito_avvisa_in_testa_e_in_fondo():
+    r = format_full_text(_doc(MOTIVI + TAGLIO, TAGLIO))
+    prima, dopo = r.split("## Testo della decisione")
+    for parte in (prima, dopo.split("## Dispositivo (tagliato alla fonte)")[1]):
+        assert "Testo incompleto alla fonte" in parte and "NON dedurre l'esito" in parte and "n29482@tO.clean.pdf" in parte
+
+
+def test_il_dispositivo_tagliato_non_va_completato():
+    r = format_full_text(_doc(MOTIVI + "P.Q.M. accoglie il ricorso, cassa la sentenza e rin"))
+    assert r.count("NON completarlo") == 2 and "è nella parte finale del testo" not in r
+
+
+def test_il_testo_intero_resta_senza_avviso():
+    r = format_full_text(_doc(MOTIVI + "P.Q.M. La Corte rigetta il ricorso." + CHIUSA))
+    assert "incompleto" not in r and "tagliato" not in r
+
+
+def test_testo_lungo_e_finestre_portano_l_avviso():
+    lungo = _doc(MOTIVI * 12 + TAGLIO)
+    prima = format_full_text(lungo)
+    assert prima.count("Testo incompleto alla fonte") == 2 and "sta in genere in coda" not in prima
+    assert format_full_text(lungo, da_carattere=12001).count("Testo incompleto alla fonte") == 2
+
+
+def test_senza_testo_e_senza_nome_del_pdf():
+    r = format_full_text(_doc("", filename=[""]))
+    assert "Testo non disponibile alla fonte" in r and "/sncass/" in r and "clean.pdf" not in r
+
+
+def test_la_scheda_dei_risultati_non_da_per_intero_un_dispositivo_tagliato():
+    assert "incompleto alla fonte" in format_summary(_doc("x", TAGLIO))
+    assert "incompleto" not in format_summary(_doc("x", "P.Q.M. Rigetta il ricorso. Così deciso in Roma il 3 marzo 2026."))
+
+
+@pytest.mark.parametrize("fine, atteso", [(TAGLIO, True), ("P.Q.M. La Corte rigetta il ricorso e cond", False)])
+def test_la_libreria_da_l_avviso(monkeypatch, fine, atteso):
+    from mcp_legal_it import api
+    from mcp_legal_it.core import cassazione
+
+    async def finto(*_a, **_k):
+        return [_doc(MOTIVI + fine, id="x")], False
+
+    monkeypatch.setattr(cassazione, "lookup_decisione", finto)
+    d = asyncio.run(api.leggi_decisione(api.RiferimentoDecisione(corte="cassazione", numero=29482, anno=2025, archivio="civile")))
+    avviso = next(a for a in d.avvisi if a.tipo == "testo_incompleto")
+    assert avviso.dettagli["manca_esito"] is atteso and avviso.dettagli["url_pdf"].endswith(".clean.pdf")
+    assert d.testo_grezzo.testo.endswith(fine)

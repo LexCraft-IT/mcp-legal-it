@@ -47,6 +47,10 @@ leggi_sentenza(numero=XXXXX, anno=2024)
 ```
 Privilegia: Sezioni Unite > sentenze recenti > sentenze (non ordinanze).
 
+**Testo incompleto alla fonte.** Molti testi dell'archivio sono tagliati prima della fine: la risposta lo dice in testa e
+in fondo. In quel caso NON dedurre l'esito dalla motivazione: riporta solo ciò che si legge, dillo all'utente e dai il
+collegamento al PDF ufficiale. Una decisione senza esito leggibile non va presentata come conforme o contraria.
+
 ═══════════════════════════════════════════════════════════
 SINTASSI QUERY SOLR
 ═══════════════════════════════════════════════════════════
