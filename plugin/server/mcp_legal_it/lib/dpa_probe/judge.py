@@ -221,17 +221,26 @@ _NEGATO_PRIMA = re.compile(
     r"[^.;:!?|]{0,60}$",
     re.I,
 )
-_NEGATO_DOPO = re.compile(
-    r"^[^.;:!?|]{0,30}\b(?:non|not|isn['’]t|unavailable)\b[^.;:!?|]{0,25}(?:disponibil|offert|fornit|previst|available|offered|provided|\b)",
-    re.I,
+_OFFERTA = (
+    r"(?:disponibil|offr|offer|forni|pubblic|rilasci|predispost|predisponi|pront|previst|costitui|available|provide|publish|release|ready|constitute)"
+)
+#: The page itself says that there is no such agreement: one such sentence settles it, whatever the title.
+_SMENTITA_PRIMA = re.compile(r"\b(?:non|not|cannot|don['’]t|doesn['’]t)\b[^.;!?|]{0,30}\b" + _OFFERTA + r"\w*[^.;!?|]{0,30}$", re.I)
+_SMENTITA_DOPO = re.compile(
+    r"^[^.;!?|]{0,30}?(?:\b(?:non|not)\b[^.;!?|]{0,30}\b" + _OFFERTA + r"|\bunavailable\b|\bcoming\s+soon\b|\bin\s+arrivo\b)", re.I
 )
 
 
+def _smentito(text: str) -> bool:
+    return any(
+        _SMENTITA_PRIMA.search(text[max(0, m.start() - 90): m.start()]) or _SMENTITA_DOPO.search(text[m.end(): m.end() + 90])
+        for rx in _FORTI.values()
+        for m in rx.finditer(text)
+    )
+
+
 def _affermato(text: str, inizio: int, fine: int) -> bool:
-    if _NEGATO_PRIMA.search(text[max(0, inizio - 90): inizio]):
-        return False
-    dopo = _NEGATO_DOPO.search(text[fine: fine + 90])
-    return not (dopo and re.search(r"disponibil|offert|fornit|previst|available|offered|provided|unavailable", dopo.group(0), re.I))
+    return not _NEGATO_PRIMA.search(text[max(0, inizio - 90): inizio])
 
 
 def _strong_markers(text: str) -> list[str]:
@@ -278,7 +287,7 @@ def giudica_html(html: str, url: str = "") -> Giudizio:
     soup = BeautifulSoup(html, "lxml")
     text = soup.get_text(" ", strip=True)
     heading_parts = _heading_parts(soup)
-    heading = " ".join(heading_parts)
+    heading = " | ".join(heading_parts)
     title = _title_text(soup)
     body_text = soup.body.get_text(" ", strip=True) if soup.body else text
 
@@ -286,6 +295,9 @@ def giudica_html(html: str, url: str = "") -> Giudizio:
     supporting = _supporting_markers(text)
 
     if not strong or not supporting:
+        return Giudizio(VERDETTO_NON_TROVATO, [])
+
+    if _smentito(text):
         return Giudizio(VERDETTO_NON_TROVATO, [])
 
     if not _markers_co_occur(heading, body_text):

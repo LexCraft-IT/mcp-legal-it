@@ -73,8 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   salvo Stati Uniti») is neither declared nor dropped: it stays in the document as «[DA VERIFICARE: …]» and the element is
   not complete. `genera_notifica_data_breach`: «non nominato» is not a contact. `genera_dpa` and `genera_informativa_cookie`:
   «nessuno» is not a sub-processor or a cookie. `genera_dpia`: a measure not yet adopted does not lower the risk.
-  `analisi_base_giuridica`: «senza marketing» does not choose marketing. `calcolo_sanzione_gdpr`: a mitigating factor that
-  denies itself is not counted (`non_contati`). `verifica_dpa_fornitore`: a page saying that there is no DPA is not one.
+  `analisi_base_giuridica`: «senza marketing» does not choose marketing. `calcolo_sanzione_gdpr`: a mitigating factor
+  counts only if it is an entry of the table; the others are listed in `non_contati`, to be checked. `verifica_dpa_fornitore`: a page saying that there is no DPA is not one.
 - `decurtazione_punti_patente`: for red light, seat belt, right of way and collision for lack of distance the licence is
   suspended from the second violation in two years, not from the first; short suspension of art. 218-ter, art. 222 for
   serious injuries and the current fine for driving uninsured added.
