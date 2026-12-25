@@ -1195,7 +1195,7 @@ One decision by court, number and year.
     than the cited one adds the warning `sezione_diversa`. Many texts are cut at
     the source: they carry the warning `testo_incompleto` (`manca_esito`: the
     outcome is not in the text; `url_pdf`: the court's PDF, or `None`, always so
-    when the text shows that a name is hidden). Do not derive the outcome from
+    when a sign of redaction is recognised). Do not derive the outcome from
     the reasoning. A text withheld while personal data are removed carries
     `testo_non_disponibile` (`motivo: oscuramento`): the text is the notice only.
   - `corte_costituzionale`.

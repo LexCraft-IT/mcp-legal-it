@@ -64,14 +64,14 @@ def _dispositivo(t: str) -> str:
 
 def stato_testo(testo: str | None) -> StatoTesto:
     """``completo``; ``senza_fine``: the outcome starts but its end is cut; ``senza_esito``: no outcome; ``assente``;
-    ``trattenuto``: the source gives a notice («in fase di oscuramento») in place of the text."""
+    ``trattenuto``: the source gives a notice (as a rule «in fase di oscuramento») in place of the text."""
     t = (testo or "").rstrip()
     if not t:
         return "assente"
-    if len(t) <= _AVVISO_MAX and "oscuramento" in t.lower():
-        return "trattenuto"
     coda = _dispositivo(t)
     esito = bool(_ESITO.search(coda))
+    if len(t) < _TESTO_MIN and not esito and not _CHIUSA.search(t) and _PAROLE_AVVISO.search(t):
+        return "trattenuto"
     chiusa = None
     for chiusa in _CHIUSA.finditer(t, max(0, len(t) - _CODA_CHIUSA)):
         pass
@@ -84,27 +84,35 @@ def stato_testo(testo: str | None) -> StatoTesto:
     return "senza_fine" if esito else "senza_esito"
 
 
-#: The notice of a withheld text is never longer; a judgment that discusses redaction always is.
-_AVVISO_MAX = 300
+#: The shortest of the 523 texts kept at home has 1,501 characters: below this, without an outcome and a closing
+#: formula, it is no judgment. With one of these words it is the source's notice; without, only the link is withheld.
+_TESTO_MIN = 1000
+_PAROLE_AVVISO = re.compile(r"oscura|anonimizza|sentenza\s+richiesta|non\s+(?:è\s+)?disponibil|in\s+(?:fase|corso)\s+di", re.IGNORECASE)
 #: Signs that personal data are, or are to be, hidden: the source's notices, the order of art. 52 D.Lgs. 196/2003,
 #: masks and initials in place of a name. A sign too many costs only the direct link.
 _OSCURAMENTO = re.compile(
-    r"fase\s+di\s+(?:valutazione\s+)?oscuramento|oscuramento\s+(?:disposto|dei\s+dati)|\bomissis\b|\*\s*\*|\bX{3,}|_{4,}|\.{6,}"
+    r"oscurament|anonimizza|\bomissis\b|\*\s*\*|\bX{3,}|_{4,}|\.{6,}"
+    r"|(?:\[\s*(?:\.{3}|…)\s*\]|\(\s*(?:\.{3}|…)\s*\))\s*,?\s*(?:nat[oa]\b|rappresentat|residente|elettivamente|domiciliat)"
     r"|(?:caso\s+di|di)\s*(?:diffusione|riproduzione)\s+del(?:la)?\s*presente"
-    r"|(?:omett\w+|omess\w+|omission\w+|oscur\w+)[^.;]{0,120}(?:generalit|identificativ)"
+    r"|(?:omett\w+|omess\w+|omission\w+|oscur\w+)[^.;]{0,120}(?:generalit|identificativ|\bnom[ei]\b|nominativ)"
     r"|(?:generalit|identificativ)[^.;]{0,120}(?:omett|omess|omission|oscur)"
-    r"|\bart(?:icolo|\.)?\s*52\b[^;]{0,60}\b196\b",
+    r"|\bart(?:icolo|\.)?\s*52\b[^;]{0,60}(?:\b196\b|privacy|protezione\s+dei\s+dati)",
     re.IGNORECASE,
 )
 _INIZIALI = re.compile(
     r"\b([ABD-RT-Z])\.\s?\1\."  # A.A., B.B.: the Court's own masks (not C.C. and S.S., which are abbreviations)
-    r"|\b(?:da|contro|confronti\s+di|ricorrente|minore)\s*:?\s*[A-Z]\.\s?[A-Z]\.(?:\s?[A-Z]\.)?\s*(?:,|\(|nat[oa]\b|rappresentat)"
+    r"|\b(?:da|contro|confronti\s+di|ricorrente|minore)\s*:?\s*[A-Z]\.\s?[A-Z]\.(?:\s?[A-Z]\.)?\s*"
+    r"(?:,|\(|e\s|nat[oa]\b|rappresentat|elettivamente|domiciliat|[A-Z]\.\s?[A-Z]\.)"
 )
 
 
 def segni_di_oscuramento(testo: str | None) -> bool:
-    """True when the text shows that a name is hidden, or must be: the court's PDF might still show it."""
-    return bool(_OSCURAMENTO.search(testo or "") or _INIZIALI.search(testo or ""))
+    """True when the text shows that a name is hidden, or must be: the court's PDF might still show it.
+
+    So for a text too short to be a judgment: whatever it is, it does not prove that nothing is hidden.
+    """
+    corto = 0 < len((testo or "").strip()) < _TESTO_MIN and stato_testo(testo) != "completo"
+    return corto or bool(_OSCURAMENTO.search(testo or "") or _INIZIALI.search(testo or ""))
 
 
 _ATTACH = "https://www.italgiure.giustizia.it/xway/application/nif/clean/hc.dll"
@@ -123,6 +131,11 @@ def url_pdf(filename: str, kind: str, numero: str, anno: str) -> str | None:
     return f"{_ATTACH}?verbo=attach&db={kind}&id={filename[:-4]}.clean.pdf"
 
 
+def solo_avviso(ocr: str | None, ocrdis: str | None) -> bool:
+    """True when the source gives a notice in place of the decision: no other field of the record is to be shown."""
+    return "trattenuto" in (stato_testo(ocr), stato_testo(ocrdis))
+
+
 def avviso_incompleto(stato: StatoTesto, pdf: str | None, solo_dispositivo: bool = False) -> str | None:
     """The warning, for the lawyer and for the model, that opens and closes an incomplete text."""
     if stato == "completo":
@@ -134,8 +147,8 @@ def avviso_incompleto(stato: StatoTesto, pdf: str | None, solo_dispositivo: bool
     ) + "https://www.italgiure.giustizia.it/sncass/)"
     if stato == "trattenuto":
         titolo, cosa = "Testo non disponibile alla fonte", (
-            "la Corte lo ha tolto per oscurare i dati personali. Non indicare contenuto, esito né nomi delle parti, e non "
-            "cercarli altrove"
+            "al suo posto la fonte dà solo un avviso, di regola perché la Corte sta oscurando i dati personali. Non indicare "
+            "contenuto, esito né nomi delle parti, e non cercarli altrove"
         )
     elif stato == "assente" and solo_dispositivo:
         titolo, cosa = "Testo incompleto alla fonte", (

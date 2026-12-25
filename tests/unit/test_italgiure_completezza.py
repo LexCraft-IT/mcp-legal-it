@@ -123,17 +123,23 @@ AVVISO_CORTE = "La sentenza richiesta è in fase di oscuramento"
 
 
 @pytest.mark.parametrize("notizia", [AVVISO_CORTE, "La sentenza richiesta è in fase di valutazione oscuramento",
-                                     "Oscuramento disposto Numero registro generale 1/2024"])
+                                     "Oscuramento disposto Numero registro generale 1/2024",
+                                     "Testo oscurato", "Provvedimento in corso di anonimizzazione", AVVISO_CORTE + " per disposizione. " * 20])
 def test_un_testo_trattenuto_non_da_ne_pdf_ne_dispositivo(notizia):
     r = format_full_text(_doc(notizia, "P.Q.M. Rigetta il ricorso di Mario Rossi."))
-    assert "la Corte lo ha tolto per oscurare i dati personali" in r and "/sncass/" in r
+    assert "la fonte dà solo un avviso" in r and "/sncass/" in r
     assert "clean.pdf" not in r and "Rossi" not in r
+    scheda = format_summary(_doc(notizia, "P.Q.M. Rigetta il ricorso di Mario Rossi."), {"ocrdis": ["ricorso di Mario Rossi"]})
+    assert "Rossi" not in scheda and "Testo non disponibile alla fonte" in scheda
 
 
 @pytest.mark.parametrize("segno", [
     "ricorso proposto da A.A., rappresentata", "sul ricorso proposto da M.R., elettivamente domiciliata", "il minore (OMISSIS)",
     "proposto da * * rappresentata", "Oscuramento disposto Numero registro generale 1/2024", AVVISO_CORTE + "* disposto d ufficio",
     "in caso di diffusione del presente provvedimento omettere le generalità", "sentenza contro XXXX per",
+    "contro S.P. S.L. P.S. S.I. rappresentati", "proposto da M.R. e L.B., elettivamente", "proposto da M. R. elettivamente",
+    "contro [...], nata a [...]", "proposto da (…) rappresentata", "si dispone l'oscuramento dei nomi", "oscurare i nomi",
+    "siano omessi i nominativi", "ai sensi dell'art. 52 del Codice della privacy",
     "siano omessi generalità ed altri dati identificativi", "ai sensi dell'art. 52 d.lgs. 196 del 2003",
 ])
 def test_con_un_segno_di_oscuramento_solo_la_ricerca_ufficiale(segno):
@@ -156,3 +162,7 @@ def test_la_libreria_non_da_il_pdf_di_un_testo_trattenuto(monkeypatch):
     d = asyncio.run(api.leggi_decisione(api.RiferimentoDecisione(corte="cassazione", numero=29482, anno=2025, archivio="civile")))
     assert [(a.tipo, a.dettagli) for a in d.avvisi] == [("testo_non_disponibile", {"motivo": "oscuramento"})]
     assert d.testo_grezzo.dispositivo is None
+
+
+def test_un_testo_troppo_breve_per_essere_una_decisione_non_da_il_pdf():
+    assert "clean.pdf" not in format_full_text(_doc("Documento del 3 marzo."))
