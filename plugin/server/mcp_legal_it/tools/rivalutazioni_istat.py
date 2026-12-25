@@ -498,7 +498,8 @@ def _condizioni_aggiornamento(percentuale_istat: float) -> list[str]:
     condizioni = [
         "Con la cedolare secca l'aggiornamento NON si può chiedere, neppure se il contratto lo prevede, per tutta la "
         "durata dell'opzione (art. 3 co. 11 D.Lgs. 23/2011).",
-        "L'aggiornamento spetta solo se il contratto lo prevede, e su richiesta del locatore.",
+        "L'aggiornamento spetta solo se il contratto lo prevede, e su richiesta del locatore: per i mesi già passati "
+        "prima della richiesta controllare la clausola, perché gli arretrati di regola non sono dovuti.",
     ]
     if percentuale_istat > 75:
         condizioni.append(
@@ -919,7 +920,10 @@ def lettera_adeguamento_canone(
         "avvertenza": avvertenza,
         "variazione_applicata_pct": round(variazione_applicata_pct, 2),
         "aumento_mensile": round(canone_nuovo - canone_attuale, 2),
-        "da_verificare_prima_dell_invio": _condizioni_aggiornamento(percentuale_istat),
+        "da_verificare_prima_dell_invio": [
+            "L'importo indicato è trattato come canone MENSILE: se è annuo la lettera chiede dodici volte il dovuto.",
+            *_condizioni_aggiornamento(percentuale_istat),
+        ],
         "riferimento_normativo": "L. 392/1978, art. 32 — L. 431/1998",
     }
 

@@ -108,7 +108,7 @@ def _genera_informativa_privacy_impl(
             "limitazione del trattamento (art. 18)",
             "portabilità dei dati (art. 20)",
             "opposizione al trattamento (art. 21)",
-            "revoca del consenso (art. 7(3))",
+            "revoca del consenso in qualsiasi momento, senza pregiudicare la liceità del trattamento anteriore alla revoca (art. 7(3))",
         ]
 
     if tipo not in ("art13", "art14"):
@@ -126,6 +126,13 @@ def _genera_informativa_privacy_impl(
     legittimo_interesse = any(_RE_LEGITTIMO_INTERESSE.search(b) for b in basi_giuridiche)
     da_completare: list[str] = []
     avvertenze: list[str] = []
+    for valore, frase in (
+        (dpo, "DPO non indicato: se è stato designato i suoi contatti sono obbligatori (art. 13(1)(b) / 14(1)(b) GDPR)"),
+        (trasferimento_extra_ue, "trasferimenti fuori dallo Spazio economico europeo non indicati: se un destinatario o un "
+                                 "fornitore è fuori dal SEE vanno dichiarati con la garanzia (art. 13(1)(f) / 14(1)(f) GDPR)"),
+    ):
+        if not valore.strip():
+            avvertenze.append(frase)
 
     def _o_segnaposto(valore: str, campo: str, istruzione: str) -> str:
         """The caller's text, or a visible placeholder that the checklist reports as open."""
@@ -559,7 +566,11 @@ def _genera_informativa_cookie_impl(
             "Per maggiori informazioni consulti la nostra Cookie Policy."
         )
     else:
-        banner_testo += ". Non utilizziamo cookie di profilazione o marketing."
+        banner_testo += "."
+        avvertenze.append(
+            "Non sono stati indicati cookie analitici né di profilazione: se il sito ne usa, anche di terze parti (mappe, "
+            "video, pixel), la policy è incompleta. Con i soli cookie tecnici il banner non è necessario."
+        )
 
     nomi_tecnici = ", ".join(cookie_tecnici) if cookie_tecnici else "nessuno"
     nomi_analytics = ", ".join(cookie_analytics) if cookie_analytics else "nessuno"
@@ -619,6 +630,7 @@ I cookie tecnici sono necessari per il corretto funzionamento del sito e per la 
 del servizio richiesto dall'utente. Non richiedono il consenso dell'utente (art. 122(1) D.Lgs. 196/2003).
 Utilizziamo i seguenti cookie tecnici:
   {nomi_tecnici}
+Durata di ciascun cookie e soggetto che lo installa: [DA COMPLETARE: riportare la tabella dei cookie]
 {analytics_section}{profilazione_section}
 5. COME GESTIRE I COOKIE
 Alla prima visita Le viene presentato un banner. La chiusura del banner mediante il comando X, in
@@ -783,7 +795,7 @@ aziendali, che il dipendente è tenuto a leggere.
     riga_video_conservazione = (
         "  - Riprese di videosorveglianza: per la durata indicata nella sezione dedicata\n" if videosorveglianza else ""
     )
-    dpo_section = ""
+    dpo_section = "Responsabile della protezione dei dati (DPO): [DA COMPLETARE: contatti, se designato]\n"
     if dpo:
         dpo_section = f"""
 RESPONSABILE DELLA PROTEZIONE DEI DATI (DPO)
@@ -818,7 +830,7 @@ di raccolta, utilizzo e protezione dei Suoi dati personali.
 
 a) Gestione del rapporto di lavoro — Base: art. 6(1)(b) GDPR (esecuzione del contratto di lavoro)
    Finalità: amministrazione del personale, pagamento retribuzioni, gestione presenze/assenze,
-   gestione ferie, permessi e trasferte, valutazione delle prestazioni.
+   gestione ferie, permessi e trasferte. [DA COMPLETARE: altre finalità, es. valutazione delle prestazioni]
 
 b) Adempimenti di legge — Base: art. 6(1)(c) GDPR (obbligo legale)
    Finalità: obblighi fiscali e previdenziali (INPS, INAIL, Agenzia delle Entrate), sicurezza sul
@@ -1007,6 +1019,8 @@ Per maggiori informazioni e per esercitare i Suoi diritti: [recapiti titolare]
         "organizzative e produttive, sicurezza del lavoro e tutela del patrimonio (art. 4 co. 1 L. 300/1970); la "
         "violazione è reato (art. 171 D.Lgs. 196/2003).",
         "Bagni, spogliatoi, docce, locali di riposo e locali sindacali non si possono riprendere.",
+        "Conservazione: di regola pochi giorni; oltre le 72 ore il titolare deve poter dimostrare perché serve "
+        "(art. 5(1)(e) e (2) GDPR; Linee guida EDPB 3/2019).",
     ]
     if _RE_VIDEO_VIETATO.search(f"{finalita_text} {aree_text}"):
         verifiche.insert(0, (
@@ -2942,7 +2956,7 @@ Titolare: {titolare}
 2. NATURA DELLA VIOLAZIONE [art. 33(3)(a)]
 {descrizione}
 
-Data e ora della violazione (stimata): {dt_violazione.strftime('%d/%m/%Y ore %H:%M')}
+Data e ora della violazione (stimata): {dt_violazione.strftime('%d/%m/%Y ore %H:%M') if len(data_violazione.strip()) > 10 else dt_violazione.strftime('%d/%m/%Y') + ' (ora non indicata)'}
 Data e ora della scoperta: {dt_scoperta.strftime('%d/%m/%Y ore %H:%M')}
 Data e ora della presente notifica: _______________
 

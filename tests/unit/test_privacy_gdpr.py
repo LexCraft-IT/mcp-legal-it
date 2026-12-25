@@ -197,14 +197,14 @@ class TestGeneraInformativaPrivacy:
         )
         senza = _genera_informativa_privacy_impl(**base)
         assert "non adotta alcun processo decisionale unicamente automatizzato" in senza["testo"]
-        assert len(senza["avvertenze"]) == 1
+        assert sum("decisioni_automatizzate" in a for a in senza["avvertenze"]) == 1
         con = _genera_informativa_privacy_impl(
             **base, decisioni_automatizzate="punteggio di affidabilita' calcolato sul pagamento storico"
         )
         # The caller's words under a neutral heading, not a statement built on them
         assert "Processi decisionali automatizzati" in con["testo"] and "non adotta alcun" not in con["testo"]
         assert "punteggio di affidabilita' calcolato sul pagamento storico" in con["testo"]
-        assert len(con["avvertenze"]) == 1 and "rileggerlo" in con["avvertenze"][0]
+        assert sum("rileggerlo" in a for a in con["avvertenze"]) == 1
 
     def test_art14_fonte_dati_art14_2_f(self):
         # Art. 14(2)(f) GDPR: the specific source of the data and whether it is publicly
@@ -366,7 +366,8 @@ class TestGeneraInformativaCookie:
             cookie_tecnici=["PHPSESSID"],
             sito_web="https://www.acme.it",
         )
-        assert "Non utilizziamo" in r["banner_testo_suggerito"]
+        assert "Non utilizziamo" not in r["banner_testo_suggerito"]  # nobody said there are none
+        assert any("Non sono stati indicati cookie" in a for a in r["avvertenze"])
 
     def test_banner_avvertenza_chiusura_con_x(self):
         # Garante cookie guidelines 10/06/2021, par. 7.1, point i): the banner must warn that

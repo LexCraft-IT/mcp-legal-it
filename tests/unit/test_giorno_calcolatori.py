@@ -111,7 +111,8 @@ def test_rent_update_warns_about_cedolare_secca():
     lettera = _call("rivalutazioni_istat", "lettera_adeguamento_canone", locatore="A", conduttore="B",
                     indirizzo_immobile="x", canone_attuale=800, **kw)
     conto = _call("rivalutazioni_istat", "adeguamento_canone_locazione", canone_annuo=9600, **kw)
-    assert "cedolare secca" in lettera["da_verificare_prima_dell_invio"][0]
+    assert "MENSILE" in lettera["da_verificare_prima_dell_invio"][0]
+    assert "cedolare secca" in lettera["da_verificare_prima_dell_invio"][1]
     assert "cedolare secca" in conto["da_verificare"][0]
 
 

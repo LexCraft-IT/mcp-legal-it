@@ -1428,7 +1428,7 @@ Prende atto che i dati personali sono trattati dal difensore per l'esecuzione de
 Luogo e data _______________
 
 Firma _______________
-({parte})
+({parte}[; se società o ente: nome, cognome e carica di chi firma])
 
 È vera la firma apposta in mia presenza.
 Avv. {avvocato}"""
@@ -1442,8 +1442,11 @@ Avv. {avvocato}"""
             "sentenza e che la indichi, a un avvocato iscritto nell'albo speciale, a pena d'inammissibilità (art. 365 c.p.c.).",
             "L'avvocato può certificare la firma solo se la procura è in calce, a margine o congiunta a uno degli atti "
             "dell'art. 83 co. 3 c.p.c.; una procura generale vuole l'atto pubblico o la scrittura privata autenticata (co. 2).",
-            "Nelle materie della mediazione il cliente va informato per iscritto, con documento a parte sottoscritto e "
-            "allegato all'atto introduttivo: senza, il contratto con l'avvocato è annullabile (art. 4 co. 3 D.Lgs. 28/2010).",
+            "Al conferimento dell'incarico il cliente va informato per iscritto della possibilità della mediazione, in ogni "
+            "controversia su diritti disponibili, con documento a parte sottoscritto e allegato all'atto introduttivo: senza, "
+            "il contratto con l'avvocato è annullabile (artt. 2 e 4 co. 3 D.Lgs. 28/2010).",
+            "Se la parte è una società o un ente la firma è del legale rappresentante, con nome e carica: una firma "
+            "senza nome rende incerta la procura (art. 75 co. 3 c.p.c.).",
         ],
         "riferimento_normativo": "Artt. 83 e 365 c.p.c. — Procura alle liti",
     }
@@ -1517,7 +1520,8 @@ Avv. {avvocato}
         }.get(modalita, []) + [
             "L'attestazione di una copia informatica sta nello stesso documento informatico della copia o, in "
             "alternativa, su un documento separato con le modalità delle specifiche tecniche (art. 196-undecies co. 2-3 "
-            "disp. att. c.p.c.): questa bozza da sola, non collegata alla copia, non basta."
+            "disp. att. c.p.c.): questa bozza da sola, non collegata alla copia, non basta. Se la copia è destinata alla "
+            "notifica, l'attestazione è inserita nella relazione di notificazione (co. 3)."
         ],
         "riferimento_normativo": "Artt. 196-octies, 196-novies e 196-undecies disp. att. c.p.c. (D.Lgs. 149/2022)",
     }
@@ -1718,7 +1722,7 @@ def relata_notifica_pec(
     cf_avv = cf_avvocato or _
     parte = parte_assistita or _
     cfp = cf_parte or _
-    elenco = elenco_pubblico or "INI-PEC, ReGIndE o Registro Imprese (indicare quello effettivo)"
+    elenco = elenco_pubblico or "[INDICARE IL PUBBLICO ELENCO EFFETTIVAMENTE CONSULTATO: INI-PEC, ReGIndE, Registro Imprese o altro di legge]"
     da_verificare = []
     if elenco_pubblico and not _RE_ELENCO_PUBBLICO.fullmatch(" ".join(elenco_pubblico.split()).rstrip(".")):
         # A closed list: a website, a letterhead or a contract is not a public register (co. 1 and 1-bis).
@@ -1876,8 +1880,9 @@ def note_trattazione_scritta(
     _ = "___"
     da_verificare = [
         "L'udienza non si può sostituire se richiede la presenza personale delle parti (interrogatorio libero o formale, "
-        "tentativo di conciliazione): in quel caso ciascuna parte può opporsi entro cinque giorni dalla comunicazione e "
-        "decide il giudice (art. 127-ter co. 1 e 2 c.p.c.).",
+        "tentativo di conciliazione): art. 127-ter co. 1 c.p.c.",
+        "Ciascuna parte costituita può SEMPRE opporsi alla sostituzione dell'udienza entro cinque giorni dalla comunicazione "
+        "del provvedimento; decide il giudice (art. 127-ter co. 2 c.p.c.). Il termine per le note è perentorio.",
         "Se nessuna delle parti deposita le note nel termine il giudice assegna un nuovo termine o fissa udienza; se "
         "ancora nessuno deposita o compare, la causa è cancellata dal ruolo e il processo estinto (co. 4).",
     ]
@@ -2105,7 +2110,7 @@ oltre interessi dalla data odierna al saldo effettivo, oltre spese del presente 
 
 AVVERTE
 
-il debitore che, in mancanza di pagamento nel termine suindicato, si procederà ad esecuzione forzata; che l'opposizione agli atti esecutivi per vizi del titolo o del precetto va proposta nel termine perentorio di venti giorni dalla notificazione del presente atto (art. 617 c.p.c.), mentre l'opposizione all'esecuzione ex art. 615 c.p.c., nell'espropriazione, è inammissibile dopo che è stata disposta la vendita o l'assegnazione, salvi i fatti sopravvenuti e la causa non imputabile (art. 615 co. 2 c.p.c.); e che, ai sensi dell'art. 480 co. 2 c.p.c., può porre rimedio alla situazione di sovraindebitamento concludendo con i creditori un accordo di composizione della crisi o proponendo un piano del consumatore, con l'ausilio di un organismo di composizione della crisi o di un professionista nominato dal giudice (D.Lgs. 14/2019).
+il debitore che, in mancanza di pagamento nel termine suindicato, si procederà ad esecuzione forzata; che l'opposizione agli atti esecutivi per vizi del titolo o del precetto va proposta nel termine perentorio di venti giorni dalla notificazione, rispettivamente, del titolo o del precetto (art. 617 co. 1 c.p.c.), mentre l'opposizione all'esecuzione ex art. 615 c.p.c., nell'espropriazione, è inammissibile dopo che è stata disposta la vendita o l'assegnazione, salvi i fatti sopravvenuti e la causa non imputabile (art. 615 co. 2 c.p.c.); e che, ai sensi dell'art. 480 co. 2 c.p.c., può porre rimedio alla situazione di sovraindebitamento concludendo con i creditori un accordo di composizione della crisi o proponendo un piano del consumatore, con l'ausilio di un organismo di composizione della crisi o di un professionista nominato dal giudice (D.Lgs. 14/2019).
 
 Giudice competente per l'esecuzione: ___________________ (art. 480 co. 3 c.p.c.).
 
@@ -2126,8 +2131,12 @@ Avv. _______________
         "spese": spese,
         "totale_intimato": totale,
         "da_verificare_prima_della_notifica": [
+            "La data di notificazione del titolo va indicata A PENA DI NULLITÀ se il titolo è notificato separatamente dal "
+            "precetto (art. 480 co. 2 c.p.c.): completare il campo lasciato in bianco.",
             "Cambiale, assegno e scrittura privata autenticata vanno trascritti per intero nel precetto, a pena di "
-            "nullità (art. 480 co. 2 c.p.c.; art. 63 R.D. 1669/1933): togliere o completare la riga tra parentesi quadre.",
+            "nullità, e l'ufficiale giudiziario certifica prima della relazione di notificazione che la trascrizione "
+            "corrisponde all'originale (art. 480 co. 2 c.p.c.; art. 63 R.D. 1669/1933): togliere o completare la riga "
+            "tra parentesi quadre.",
             "Decreto ingiuntivo: indicare il provvedimento che lo ha reso esecutivo (art. 654 co. 2 c.p.c.).",
             "Il precetto perde efficacia se l'esecuzione non comincia entro novanta giorni (art. 481 c.p.c.).",
         ],
@@ -2211,7 +2220,8 @@ Avv. _______________"""
             "Espropriazione immobiliare: non oltre trenta giorni prima dell'udienza dell'art. 569 c.p.c. va depositato un "
             "atto con il residuo credito, gli interessi, il loro criterio di calcolo e le spese, SOTTOSCRITTO PERSONALMENTE "
             "dal creditore e prima NOTIFICATO al debitore (art. 569 co. 1). Questa bozza, firmata dal difensore, non lo "
-            "sostituisce: senza quell'atto il credito resta quello del pignoramento o dell'intervento, con i soli accessori.",
+            "sostituisce: senza quell'atto, ai fini della conversione del pignoramento, il credito resta pari all'importo indicato nel precetto o nell'intervento, con i soli interessi "
+            "al tasso legale e le spese successive.",
         ],
         "riferimento_normativo": "Artt. 510, 553 e 596 c.p.c. — precisazione del credito ai fini dell'assegnazione o distribuzione (atto di prassi)",
     }

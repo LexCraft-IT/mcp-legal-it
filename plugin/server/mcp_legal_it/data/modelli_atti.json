@@ -342,8 +342,8 @@
     "campi_obbligatori": ["avvocato", "tipo_documento", "estremi_originale"],
     "campi_opzionali": ["pec_mittente", "pec_destinatario", "data_invio"],
     "tool_calcolo": [],
-    "riferimenti_normativi": ["art. 196-octies disp. att. c.p.c.", "art. 196-undecies disp. att. c.p.c.", "art. 3-bis L. 53/1994", "D.Lgs. 82/2005"],
-    "avvertenze": ["Includere ricevuta di accettazione e ricevuta di avvenuta consegna", "Artt. 16-bis co. 9-bis e 16-undecies DL 179/2012 sono abrogati dall'art. 11 D.Lgs. 149/2022: le norme nuove si applicano anche ai procedimenti pendenti, dal 1° gennaio 2023 davanti a tribunale, corte d'appello e Cassazione e dal 30 giugno 2023 davanti al giudice di pace e agli altri uffici (art. 35 co. 2 e 3 D.Lgs. 149/2022)"]
+    "riferimenti_normativi": ["art. 196-octies disp. att. c.p.c.", "art. 196-undecies disp. att. c.p.c.", "art. 3-bis L. 53/1994", "D.Lgs. 82/2005", "art. 9 co. 1-bis L. 53/1994"],
+    "avvertenze": ["Includere ricevuta di accettazione e ricevuta di avvenuta consegna", "Artt. 16-bis co. 9-bis e 16-undecies DL 179/2012 sono abrogati dall'art. 11 D.Lgs. 149/2022: le norme nuove si applicano anche ai procedimenti pendenti, dal 1° gennaio 2023 davanti a tribunale, corte d'appello e Cassazione e dal 30 giugno 2023 davanti al giudice di pace e agli altri uffici (art. 35 co. 2 e 3 D.Lgs. 149/2022)", "Per le stampe dei messaggi PEC notificati e delle ricevute la base è l'art. 9 co. 1-bis e 1-ter L. 53/1994, con l'art. 23 co. 1 D.Lgs. 82/2005, solo quando non si può procedere con deposito o prova telematici"]
   },
   "attestazione_composito_di": {
     "categoria": "attestazioni",
@@ -398,7 +398,7 @@
     "campi_opzionali": ["cf_avvocato", "parte_assistita", "cf_parte", "elenco_pubblico", "numero_ruolo"],
     "tool_calcolo": [],
     "riferimenti_normativi": ["L. 53/1994", "art. 641 c.p.c.", "art. 645 c.p.c.", "art. 650 c.p.c."],
-    "avvertenze": ["Termine: quello fissato nel decreto ingiuntivo, dalla notifica: di regola 40 giorni, riducibile fino a 10 o aumentabile a 60 per giusti motivi; 50 giorni, riducibili fino a 20, se l'intimato risiede in altro Stato UE; 60 giorni, tra 30 e 120, in altri Stati (art. 641 co. 1-2 c.p.c.)", "Dopo la scadenza l'opposizione è ammessa solo se l'intimato prova di non aver avuto tempestiva conoscenza del decreto per irregolarità della notifica, caso fortuito o forza maggiore (art. 650 co. 1 c.p.c.) o, pur avendone avuto conoscenza, di non aver potuto fare opposizione nel termine per caso fortuito o forza maggiore (C. Cost. 120/1976); mai oltre 10 giorni dal primo atto di esecuzione (art. 650 co. 3 c.p.c.)", "La relata contiene codice fiscale dell'avvocato, nome e codice fiscale della parte che ha conferito la procura, elenco pubblico da cui è tratta la PEC, attestazione di conformità se l'atto è una copia e, in corso di causa, ufficio, sezione, numero e anno di ruolo (art. 3-bis co. 5 e 6 L. 53/1994): il campo elenco_pubblico accetta solo un pubblico elenco"]
+    "avvertenze": ["Termine: quello fissato nel decreto ingiuntivo, dalla notifica: di regola 40 giorni, riducibile fino a 10 o aumentabile a 60 per giusti motivi; 50 giorni, riducibili fino a 20, se l'intimato risiede in altro Stato UE; 60 giorni, tra 30 e 120, in altri Stati (art. 641 co. 1-2 c.p.c.)", "Dopo la scadenza l'opposizione è ammessa solo se l'intimato prova di non aver avuto tempestiva conoscenza del decreto per irregolarità della notifica, caso fortuito o forza maggiore (art. 650 co. 1 c.p.c.) o, pur avendone avuto conoscenza, di non aver potuto fare opposizione nel termine per caso fortuito o forza maggiore (C. Cost. 120/1976); mai oltre 10 giorni dal primo atto di esecuzione (art. 650 co. 3 c.p.c.)", "La relata contiene codice fiscale dell'avvocato, nome e codice fiscale della parte che ha conferito la procura, elenco pubblico da cui è tratta la PEC, attestazione di conformità se l'atto è una copia e, in corso di causa, ufficio, sezione, numero e anno di ruolo (art. 3-bis co. 5 e 6 L. 53/1994): il campo elenco_pubblico accetta solo un pubblico elenco", "A chi si notifica: l'opposizione è notificata al ricorrente nel domicilio o presso il procuratore indicati nel ricorso, a norma dell'art. 638 c.p.c. (art. 645 co. 1 c.p.c.)"]
   },
   "relata_pec_appello": {
     "categoria": "notifiche",
@@ -409,7 +409,7 @@
     "campi_opzionali": ["cf_avvocato", "parte_assistita", "cf_parte", "elenco_pubblico", "numero_ruolo"],
     "tool_calcolo": ["scadenze_impugnazioni"],
     "riferimenti_normativi": ["L. 53/1994", "artt. 325-327 c.p.c."],
-    "avvertenze": ["Verificare termine breve (30 gg) o lungo (6 mesi)", "La relata contiene codice fiscale dell'avvocato, nome e codice fiscale della parte che ha conferito la procura, elenco pubblico da cui è tratta la PEC, attestazione di conformità se l'atto è una copia e, in corso di causa, ufficio, sezione, numero e anno di ruolo (art. 3-bis co. 5 e 6 L. 53/1994): il campo elenco_pubblico accetta solo un pubblico elenco"]
+    "avvertenze": ["Verificare termine breve (30 gg) o lungo (6 mesi)", "La relata contiene codice fiscale dell'avvocato, nome e codice fiscale della parte che ha conferito la procura, elenco pubblico da cui è tratta la PEC, attestazione di conformità se l'atto è una copia e, in corso di causa, ufficio, sezione, numero e anno di ruolo (art. 3-bis co. 5 e 6 L. 53/1994): il campo elenco_pubblico accetta solo un pubblico elenco", "A chi si notifica: l'impugnazione va notificata nella residenza o nel domicilio dichiarati con la notifica della sentenza o, se mancano, presso il procuratore costituito (art. 330 c.p.c.)"]
   },
   "relata_pec_sentenza_giudicato": {
     "categoria": "notifiche",
@@ -860,7 +860,7 @@
     "campi_opzionali": [],
     "tool_calcolo": [],
     "riferimenti_normativi": ["art. 497 c.p.c.", "art. 518 c.p.c.", "art. 543 c.p.c.", "art. 557 c.p.c.", "art. 551-bis c.p.c.", "art. 567 c.p.c."],
-    "avvertenze": ["Il pignoramento perde efficacia dopo 45 giorni dal suo compimento se non è stata richiesta l'assegnazione o la vendita (art. 497 c.p.c.)", "L'iscrizione a ruolo va fatta entro 15 gg dalla consegna degli atti (artt. 518 co. 6 e 557 co. 2 c.p.c.) o entro 30 gg (art. 543 co. 4 c.p.c.), a pena di inefficacia del pignoramento", "Altre cause: avviso di iscrizione a ruolo non notificato o non depositato nel presso terzi (art. 543 co. 5 c.p.c.); documentazione ipocatastale non depositata nel termine (art. 567 co. 3 c.p.c.); decorso di dieci anni nel pignoramento di crediti, nei casi dell'art. 551-bis c.p.c."]
+    "avvertenze": ["Il pignoramento perde efficacia dopo 45 giorni dal suo compimento se non è stata richiesta l'assegnazione o la vendita (art. 497 c.p.c.)", "L'iscrizione a ruolo va fatta entro 15 gg dalla consegna degli atti (artt. 518 co. 6 e 557 co. 2 c.p.c.) o entro 30 gg (art. 543 co. 4 c.p.c.), a pena di inefficacia del pignoramento", "Altre cause: avviso di iscrizione a ruolo non notificato o non depositato nel presso terzi (art. 543 co. 5 c.p.c.); documentazione ipocatastale non depositata nel termine (art. 567 co. 3 c.p.c.); decorso di dieci anni nel pignoramento di crediti, nei casi dell'art. 551-bis c.p.c.", "L'estinzione per inattività è dichiarata anche d'ufficio, ma non oltre la prima udienza successiva al suo verificarsi (art. 630 co. 2 c.p.c.): sollevare l'inefficacia subito"]
   },
   "assegnazione_510_cpc": {
     "categoria": "esecuzione",
@@ -893,7 +893,7 @@
     "campi_opzionali": [],
     "tool_calcolo": [],
     "riferimenti_normativi": ["D.L. 132/2014 conv. L. 162/2014"],
-    "avvertenze": ["Condizione di procedibilità per alcune materie", "Termine di risposta: 30 giorni", "L'invito contiene l'AVVERTIMENTO che la mancata risposta entro trenta giorni dalla ricezione, o il rifiuto, può essere valutata dal giudice per le spese e ai fini degli artt. 96 e 642 co. 1 c.p.c.; indica l'oggetto della controversia; la firma della parte è certificata dall'avvocato (art. 4 D.L. 132/2014)"]
+    "avvertenze": ["Condizione di procedibilità per alcune materie", "Termine di risposta: 30 giorni", "L'invito contiene l'AVVERTIMENTO che la mancata risposta entro trenta giorni dalla ricezione, o il rifiuto, può essere valutata dal giudice per le spese e ai fini degli artt. 96 e 642 co. 1 c.p.c.; indica l'oggetto della controversia; la firma della parte è certificata dall'avvocato (art. 4 D.L. 132/2014)", "L'invito interrompe la prescrizione e impedisce per una sola volta la decadenza; se è rifiutato o non accettato entro trenta giorni, la domanda giudiziale va proposta entro lo stesso termine di decadenza, che decorre dal rifiuto, dalla mancata accettazione o dalla dichiarazione di mancato accordo (art. 8 D.L. 132/2014)"]
   },
   "adesione_negoziazione": {
     "categoria": "stragiudiziale",
