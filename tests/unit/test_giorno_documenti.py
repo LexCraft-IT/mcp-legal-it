@@ -128,3 +128,24 @@ def test_dpia_never_drops_the_risk():
     r = _privacy("genera_dpia", rischi=[dict(descrizione="furto dei template", probabilita="media", gravita="media")], **kw)
     assert "furto dei template" in r["testo"] and "nessuna misura indicata" in r["rischio_residuo"]
     assert "desc" in _privacy("genera_dpia", rischi=[dict(probabilita="alta", gravita="alta")], **kw)["errore"]
+
+
+# --- the catalogue: what a type must say before the deed is written ---------------------------------
+
+@pytest.mark.parametrize("tipo, attesi", [
+    ("opposizione_decreto_ingiuntivo", ["COSTITUIRSI entro dieci giorni", "art. 647"]),
+    ("atto_appello", ["INAMMISSIBILITÀ", "art. 342", "IMPROCEDIBILE"]),
+    ("pignoramento_presso_terzi", ["TRENTA giorni", "AVVISO DI ISCRIZIONE", "art. 497"]),
+    ("pignoramento_immobiliare", ["QUINDICI giorni", "QUARANTACINQUE giorni"]),
+    ("vendita_mobili", ["QUARANTACINQUE", "art. 497"]),
+    ("citazione_ordinaria", ["NULLITÀ", "art. 163 n. 7"]),
+    ("relata_pec_sentenza_giudicato", ["PROCURATORE COSTITUITO"]),
+    ("lettera_adeguamento_istat", ["cedolare secca", "TETTO"]),
+])
+def test_catalogue_says_what_is_lost_for_good(tipo, attesi):
+    r = _call("modelli_atti", "genera_modello_atto", tipo_atto=tipo)
+    assert all(a in str(r) for a in attesi), r
+
+
+def test_catalogue_invents_no_term_for_the_enforceability_of_the_decree():
+    assert "40 giorni + 10" not in str(_call("modelli_atti", "genera_modello_atto", tipo_atto="istanza_esecutorieta"))

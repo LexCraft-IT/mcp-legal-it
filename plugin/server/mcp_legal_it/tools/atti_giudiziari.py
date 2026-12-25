@@ -1459,8 +1459,8 @@ def attestazione_conformita(
     """Genera bozza di attestazione di conformità per il deposito telematico PCT.
     Vigenza: artt. 196-octies, 196-novies, 196-decies e 196-undecies disp. att. c.p.c., introdotti
     dal D.Lgs. 149/2022 (Riforma Cartabia) in luogo degli artt. 16-bis co. 9-bis e 16-undecies
-    DL 179/2012 conv. L. 221/2012, che restano applicabili ai soli procedimenti pendenti al
-    28/02/2023 (gli artt. 16-bis e 16-undecies DL 179/2012 sono abrogati dal D.Lgs. 149/2022); art. 196-novies
+    DL 179/2012 conv. L. 221/2012, abrogati: le norme nuove valgono anche per i procedimenti pendenti
+    (dal 1/1/2023 in tribunale, appello e Cassazione, dal 30/6/2023 altrove: art. 35 co. 2-3 D.Lgs. 149/2022); art. 196-novies
     per la copia informatica di atto analogico depositata, art. 196-decies per le copie trasmesse all'ufficiale
     giudiziario (non gestite); DM 44/2011 e specifiche tecniche DGSIA per le modalità. Verificata al 2026-09-29.
     Precisione: INDICATIVO (bozza da completare e firmare digitalmente).
@@ -2086,7 +2086,7 @@ PREMESSO
 
 — che è in possesso del seguente titolo esecutivo: {titolo_esecutivo};
 — che il predetto titolo è stato notificato in data ___________ (art. 479 c.p.c.);
-[SE IL TITOLO È UN DECRETO INGIUNTIVO: — che il decreto è esecutivo in forza del provvedimento ___________ del ___________, apposta la formula se prevista (art. 654 co. 2 c.p.c.);]
+[SE IL TITOLO È UN DECRETO INGIUNTIVO: — che il decreto è esecutivo in forza del provvedimento ___________ del ___________ (art. 654 co. 2 c.p.c.);]
 [SE IL TITOLO È UNA CAMBIALE, UN ASSEGNO O UNA SCRITTURA PRIVATA AUTENTICATA: TRASCRIZIONE INTEGRALE DEL TITOLO, a pena di nullità (art. 480 co. 2 c.p.c.; art. 63 R.D. 1669/1933; art. 474 co. 2 e 3 c.p.c.): ___________]
 — che il/la debitore/trice non ha ancora provveduto al pagamento delle somme dovute;
 
