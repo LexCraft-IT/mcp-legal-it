@@ -906,15 +906,15 @@ RICORSO
 
 Il/La sottoscritto/a Avv. [LEGALE], C.F. [...], con studio in [...], quale procuratore/trice di:
 
-{creditore}, C.F./P.IVA [...], con sede in [...]
+{creditore}, C.F./P.IVA [...], residente/con sede in [...] [se società, ente o condominio: in persona di ___, legale rappresentante / amministratore]
 
 ESPONE
 
 Che il/la ricorrente vanta un credito di Euro {_eur_it(importo)} nei confronti di:
 
-{debitore}, C.F./P.IVA [...], con sede in [...]
+{debitore}, C.F./P.IVA [...], residente/con sede in [...]
 
-per le causali risultanti dalla documentazione allegata.
+per le seguenti ragioni: [INDICARE i fatti e il titolo del credito: contratto, data, prestazione, scadenza], come risulta dalle prove scritte indicate in calce (artt. 125 e 638 c.p.c.).
 
 Che il credito è certo, liquido ed esigibile, come risulta dalla prova scritta allegata.
 
@@ -954,7 +954,13 @@ Avv. [LEGALE]"""
             "provvisoria_esecuzione": provvisoria_esecuzione,
             "motivi_pe": motivi_pe if provvisoria_esecuzione else None,
         },
-        "avvertenze": avvertenze,
+        "avvertenze": avvertenze + [
+            "Il ricorso espone le ragioni della domanda e indica le prove (artt. 125 e 638 c.p.c.): completare la parte tra "
+            "parentesi quadre. Società, enti e condomìni stanno in giudizio con chi li rappresenta (art. 75 c.p.c.).",
+            "Mediazione: se la materia è tra quelle obbligatorie (es. condominio, locazione, contratti bancari), in caso di "
+            "opposizione l'onere di avviarla è di chi ha chiesto il decreto; se non è esperita il giudice dichiara "
+            "improcedibile la domanda e REVOCA il decreto (artt. 5 co. 1 e 5-bis D.Lgs. 28/2010).",
+        ],
         "termini": {
             "opposizione": (
                 "nel termine fissato nel decreto, dalla notifica: di regola 40 giorni, riducibile fino a 10 o "
@@ -1443,8 +1449,9 @@ Avv. {avvocato}"""
             "L'avvocato può certificare la firma solo se la procura è in calce, a margine o congiunta a uno degli atti "
             "dell'art. 83 co. 3 c.p.c.; una procura generale vuole l'atto pubblico o la scrittura privata autenticata (co. 2).",
             "Al conferimento dell'incarico il cliente va informato per iscritto della possibilità della mediazione, in ogni "
-            "controversia su diritti disponibili, con documento a parte sottoscritto e allegato all'atto introduttivo: senza, "
-            "il contratto con l'avvocato è annullabile (artt. 2 e 4 co. 3 D.Lgs. 28/2010).",
+            "controversia su diritti disponibili, e dei casi in cui è condizione di procedibilità: se l'informazione manca il "
+            "contratto con l'avvocato è annullabile. Il documento, sottoscritto dal cliente, va allegato all'atto introduttivo "
+            "(artt. 2 e 4 co. 3 D.Lgs. 28/2010).",
             "Se la parte è una società o un ente la firma è del legale rappresentante, con nome e carica: una firma "
             "senza nome rende incerta la procura (art. 75 co. 3 c.p.c.).",
         ],
@@ -1881,8 +1888,10 @@ def note_trattazione_scritta(
     da_verificare = [
         "L'udienza non si può sostituire se richiede la presenza personale delle parti (interrogatorio libero o formale, "
         "tentativo di conciliazione): art. 127-ter co. 1 c.p.c.",
-        "Ciascuna parte costituita può SEMPRE opporsi alla sostituzione dell'udienza entro cinque giorni dalla comunicazione "
-        "del provvedimento; decide il giudice (art. 127-ter co. 2 c.p.c.). Il termine per le note è perentorio.",
+        "Ciascuna parte costituita può opporsi alla sostituzione dell'udienza entro cinque giorni dalla comunicazione del "
+        "provvedimento (termine abbreviabile per urgenza): decide il giudice, ma nell'udienza di discussione dell'art. 128 "
+        "l'opposizione di una sola parte lo obbliga a revocare e, se l'istanza è di tutte le parti, provvede in conformità "
+        "(art. 127-ter co. 2 c.p.c.). Il termine per le note è perentorio.",
         "Se nessuna delle parti deposita le note nel termine il giudice assegna un nuovo termine o fissa udienza; se "
         "ancora nessuno deposita o compare, la causa è cancellata dal ruolo e il processo estinto (co. 4).",
     ]
@@ -1896,6 +1905,10 @@ def note_trattazione_scritta(
         da_verificare.insert(0, (
             "Il termine indicato è a meno di quindici giorni dal provvedimento: la legge vuole un termine non inferiore a "
             "quindici giorni, salvo l'abbreviazione per urgenza (art. 127-ter co. 2 c.p.c.). Controllare le date."
+        ))
+    if date_note["termine"] and date_note["termine"] < _clock.today():
+        da_verificare.insert(0, (
+            f"Il termine indicato ({date_note['termine'].strftime('%d/%m/%Y')}) è già scaduto alla data di oggi: è perentorio."
         ))
     data_provvedimento, termine_deposito, data_udienza_sostituita = (
         date_note[nome].strftime("%d/%m/%Y") if date_note[nome] else valore
@@ -2132,10 +2145,11 @@ Avv. _______________
         "totale_intimato": totale,
         "da_verificare_prima_della_notifica": [
             "La data di notificazione del titolo va indicata A PENA DI NULLITÀ se il titolo è notificato separatamente dal "
-            "precetto (art. 480 co. 2 c.p.c.): completare il campo lasciato in bianco.",
+            "precetto (art. 480 co. 2 c.p.c.): completare il campo lasciato in bianco. Se il titolo è notificato insieme al "
+            "precetto, o è trascritto e non notificato prima, TOGLIERE la premessa sulla notificazione.",
             "Cambiale, assegno e scrittura privata autenticata vanno trascritti per intero nel precetto, a pena di "
             "nullità, e l'ufficiale giudiziario certifica prima della relazione di notificazione che la trascrizione "
-            "corrisponde all'originale (art. 480 co. 2 c.p.c.; art. 63 R.D. 1669/1933): togliere o completare la riga "
+            "corrisponde all'originale (art. 480 co. 2 c.p.c.; art. 63 R.D. 1669/1933; assegno: art. 55 R.D. 1736/1933): togliere o completare la riga "
             "tra parentesi quadre.",
             "Decreto ingiuntivo: indicare il provvedimento che lo ha reso esecutivo (art. 654 co. 2 c.p.c.).",
             "Il precetto perde efficacia se l'esecuzione non comincia entro novanta giorni (art. 481 c.p.c.).",

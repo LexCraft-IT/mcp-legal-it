@@ -108,7 +108,7 @@ def _genera_informativa_privacy_impl(
             "limitazione del trattamento (art. 18)",
             "portabilità dei dati (art. 20)",
             "opposizione al trattamento (art. 21)",
-            "revoca del consenso in qualsiasi momento, senza pregiudicare la liceità del trattamento anteriore alla revoca (art. 7(3))",
+            "se il trattamento si basa sul consenso: revoca in qualsiasi momento, senza pregiudicare la liceità del trattamento anteriore alla revoca (art. 7(3))",
         ]
 
     if tipo not in ("art13", "art14"):
@@ -572,6 +572,14 @@ def _genera_informativa_cookie_impl(
             "video, pixel), la policy è incompleta. Con i soli cookie tecnici il banner non è necessario."
         )
 
+    banner_section = (
+        "Alla prima visita Le viene presentato un banner. La chiusura del banner mediante il comando X, in\n"
+        "alto a destra, mantiene le impostazioni di default: la navigazione prosegue senza cookie o altri\n"
+        "strumenti di tracciamento diversi da quelli tecnici. Il semplice scorrimento della pagina (scroll)\n"
+        "non costituisce consenso all'installazione di cookie diversi da quelli tecnici."
+        if ha_analytics or ha_profilazione else
+        "Il sito usa solo cookie tecnici, per i quali non è richiesto il consenso (art. 122(1) D.Lgs. 196/2003)."
+    )
     nomi_tecnici = ", ".join(cookie_tecnici) if cookie_tecnici else "nessuno"
     nomi_analytics = ", ".join(cookie_analytics) if cookie_analytics else "nessuno"
     nomi_profilazione = ", ".join(cookie_profilazione) if cookie_profilazione else "nessuno"
@@ -633,10 +641,7 @@ Utilizziamo i seguenti cookie tecnici:
 Durata di ciascun cookie e soggetto che lo installa: [DA COMPLETARE: riportare la tabella dei cookie]
 {analytics_section}{profilazione_section}
 5. COME GESTIRE I COOKIE
-Alla prima visita Le viene presentato un banner. La chiusura del banner mediante il comando X, in
-alto a destra, mantiene le impostazioni di default: la navigazione prosegue senza cookie o altri
-strumenti di tracciamento diversi da quelli tecnici. Il semplice scorrimento della pagina (scroll)
-non costituisce consenso all'installazione di cookie diversi da quelli tecnici.
+{banner_section}
 
 Lei può gestire le proprie preferenze relative ai cookie anche mediante le impostazioni del browser
 che utilizza. Tuttavia, la disabilitazione dei cookie tecnici potrebbe pregiudicare il

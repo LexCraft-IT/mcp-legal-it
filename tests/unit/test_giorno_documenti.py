@@ -57,11 +57,24 @@ def test_relata_does_not_certify_receipts_that_do_not_exist_yet():
 
 
 @pytest.mark.parametrize("termine, avvisa", [("2026-10-15", True), ("2026-10-16", False)])
-def test_note_flag_a_term_shorter_than_fifteen_days(termine, avvisa):
+def test_note_flag_a_term_shorter_than_fifteen_days(monkeypatch, termine, avvisa):
+    monkeypatch.setenv("LEGAL_TODAY", "2026-10-02")
     r = _atto("note_trattazione_scritta", avvocato="X", parte="A", tribunale="T", rg_numero="1/2026", giudice="G",
               conclusioni="c", data_provvedimento="2026-10-01", termine_deposito=termine)
     assert ("quindici giorni dal provvedimento" in r["da_verificare"][0]) is avvisa
     assert f"{termine[8:]}/10/2026" in r["testo"]
+
+
+def test_note_flag_a_term_already_over(monkeypatch):
+    monkeypatch.setenv("LEGAL_TODAY", "2026-12-25")
+    r = _atto("note_trattazione_scritta", avvocato="X", parte="A", tribunale="T", rg_numero="1/2026", giudice="G",
+              conclusioni="c", termine_deposito="2026-12-01")
+    assert "già scaduto" in r["da_verificare"][0]
+
+
+def test_injunction_asks_for_the_reasons_and_warns_about_mediation():
+    r = _atto("decreto_ingiuntivo", creditore="Condominio X", debitore="B", importo=3000, tipo_credito="condominiale")
+    assert "[INDICARE i fatti" in r["bozza_ricorso"] and any("5-bis" in a for a in r["avvertenze"])
 
 
 def test_sfratto_declares_the_value_and_invents_no_reminder():
