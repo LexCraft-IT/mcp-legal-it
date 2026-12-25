@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The clients of the suspended sources (TAR / Consiglio di Stato, TMview) carry the program's own name instead of a browser's, for when reading resumes.
 
 ### Added
+- `valutazione_data_breach` takes an optional `dati_incomprensibili`; `scadenze_licenziamento` and
+  `scadenze_societarie` take the optional `accetta_precisione`, because they now read the table of holidays.
 - `fattura_professionista` takes an optional `prestazione_sanitaria`: for psychologists and doctors it says whether the
   service is exempt from IVA (art. 10 no. 18 DPR 633/1972). Not given, the service is treated as health care and the
   answer says so.
