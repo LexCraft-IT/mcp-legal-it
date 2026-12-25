@@ -92,16 +92,16 @@ _PAROLE_AVVISO = re.compile(r"oscura|anonimizza|sentenza\s+richiesta|non\s+(?:è
 #: masks and initials in place of a name. A sign too many costs only the direct link.
 _OSCURAMENTO = re.compile(
     r"oscurament|oscurat[ioae]\b|anonimizza|\bomissis\b|\*\s*\*|\bX{3,}|_{4,}|\.{6,}"
-    r"|(?:\[\s*(?:\.{3}|…)\s*\]|\(\s*(?:\.{3}|…)\s*\))\s*,?\s*(?:nat[oa]\b|rappresentat|residente|elettivamente|domiciliat)"
+    r"|(?:\[\s*(?:\.{3}|…)\s*\]|\(\s*(?:\.{3}|…)\s*\))\s*(?:,\s*)?(?:nat[oa]\b|rappresentat|residente|elettivamente|domiciliat)"
     r"|(?:caso\s+di|di)\s*(?:diffusione|riproduzione)\s+del(?:la)?\s*presente"
-    r"|(?:omett\w+|omess\w+|omission\w+|oscur\w+)[^.;]{0,120}(?:generalit|identificativ|\bnom[ei]\b|nominativ)"
+    r"|(?:omett|omess|omission|oscur)[^.;]{0,120}(?:generalit|identificativ|\bnom[ei]\b|nominativ)"
     r"|(?:generalit|identificativ)[^.;]{0,120}(?:omett|omess|omission|oscur)"
     r"|\bart(?:icolo|\.)?\s*52\b[^;]{0,60}(?:\b196\b|privacy|protezione\s+dei\s+dati)",
     re.IGNORECASE,
 )
 _INIZIALI = re.compile(
     r"\b([ABD-RT-Z])\.\s?\1\."  # A.A., B.B.: the Court's own masks (not C.C. and S.S., which are abbreviations)
-    r"|\b(?:da|contro|confronti\s+di|ricorrente|minore)\s*:?\s*[A-Z]\.\s?[A-Z]\.(?:\s?[A-Z]\.)?\s*"
+    r"|\b(?:da|contro|confronti\s+di|ricorrente|minore)\s*(?::\s*)?[A-Z]\.\s?[A-Z]\.(?:\s?[A-Z]\.)?\s*"
     r"(?:,|\(|e\s|nat[oa]\b|rappresentat|elettivamente|domiciliat|[A-Z]\.\s?[A-Z]\.)"
 )
 

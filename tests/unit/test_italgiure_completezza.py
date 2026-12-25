@@ -5,7 +5,7 @@ import asyncio
 import pytest
 
 from mcp_legal_it.lib.italgiure.client import build_lookup_params, format_full_text, format_summary
-from mcp_legal_it.lib.italgiure.completezza import stato_testo, url_pdf
+from mcp_legal_it.lib.italgiure.completezza import segni_di_oscuramento, stato_testo, url_pdf
 
 MOTIVI = "1. Il primo motivo è fondato, perché la Corte d'appello ha omesso di pronunciare sulla domanda. " * 30
 CHIUSA = " Così deciso in Roma, nella camera di consiglio della Seconda Sezione Civile, il 7 novembre 2025. Il Presidente"
@@ -173,3 +173,19 @@ def test_un_dispositivo_tagliato_non_nasconde_una_sentenza_vera():
     r = format_full_text(_doc(MOTIVI + taglio, taglio))
     assert "Il primo motivo è fondato" in r and "Testo incompleto alla fonte" in r
     assert "Testo non disponibile" in format_summary(_doc("", AVVISO_CORTE))
+
+
+@pytest.mark.parametrize("pezzo", [
+    "omett", "omess", "oscur", "generalit", "identificativ", "art. 52 ", "da ", "da:", "A.B.", "[...] ", "* ", "P.", "P . Q . ", "p. q. m. ",
+    "per questi motivi ", "PER QUESTI ", "Così ", "Così è stato ", "Roma, ", "Il Presidente ", "cassa ", "rigetta", " ", "_", "X", ". Deciso ",
+])
+@pytest.mark.parametrize("prima", ["", "da", "[...]", "Così deciso", "Roma,", "P.Q.M. rigetta "])
+def test_tempi_lineari_su_testi_ripetitivi(prima, pezzo):
+    # The text comes from outside: no expression may take quadratic time on it (it took 31 s on 10,000 characters).
+    import time
+
+    testo = prima + pezzo * (60000 // len(pezzo)) + "x"
+    inizio = time.perf_counter()
+    segni_di_oscuramento(testo)
+    stato_testo(testo)
+    assert time.perf_counter() - inizio < 5
