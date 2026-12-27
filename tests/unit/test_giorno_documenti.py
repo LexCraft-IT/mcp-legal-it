@@ -27,7 +27,7 @@ def test_precetto_without_a_sum_is_refused():
 
 def test_precetto_asks_for_the_transcription_of_the_title():
     r = _atto("atto_di_precetto", creditore="A", debitore="B", titolo_esecutivo="cambiale", importo_capitale=100)
-    assert "TRASCRIZIONE INTEGRALE" in r["testo"] and "nullità" in r["da_verificare_prima_della_notifica"][1]
+    assert "TRASCRIZIONE INTEGRALE" in r["testo"] and any("trascritti per intero" in v for v in r["da_verificare_prima_della_notifica"])
     assert "non è soggetta a termine" not in r["testo"]
 
 

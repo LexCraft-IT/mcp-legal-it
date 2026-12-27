@@ -380,7 +380,8 @@
    ],
    "tools": [
     "interessi_acconti",
-    "interessi_corso_causa"
+    "interessi_corso_causa",
+    "sollecito_pagamento"
    ]
   },
   "tassi_mora": {
@@ -388,8 +389,7 @@
     "tassi_mora"
    ],
    "tools": [
-    "interessi_mora",
-    "sollecito_pagamento"
+    "interessi_mora"
    ]
   },
   "tegm": {
@@ -719,6 +719,7 @@
   "sfratto_morosita": [],
   "soglie_organo_controllo_srl": [],
   "sollecito_pagamento": [
+   "tassi_legali",
    "tassi_mora"
   ],
   "spese_condominiali": [],
