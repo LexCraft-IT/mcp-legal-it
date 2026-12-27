@@ -12,7 +12,7 @@ def _call(modulo, nome, **kw):
 
 def test_plea_bargain_over_two_years_depends_on_offence_and_recidivism():
     r = _call(diritto_penale, "pena_concordata", pena_base_mesi=72)  # 32 months
-    assert r["patteggiamento_possibile"] is True and r["esito_patteggiamento"].startswith("da verificare")
+    assert r["patteggiamento_possibile"] is None and r["esito_patteggiamento"].startswith("da verificare")
     assert any("1-bis" in c for c in r["condizioni_da_verificare"])
     breve = _call(diritto_penale, "pena_concordata", pena_base_mesi=36)
     assert not any("1-bis" in c for c in breve["condizioni_da_verificare"])

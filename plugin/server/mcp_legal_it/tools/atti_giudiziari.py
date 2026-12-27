@@ -23,6 +23,9 @@ _DATA = Path(__file__).resolve().parent.parent / "data"
 with open(_DATA / "contributo_unificato.json", encoding="utf-8") as f:
     _CU = json.load(f)
 
+with open(_DATA / "tassi_legali.json", encoding="utf-8") as f:
+    _TASSI_LEGALI = json.load(f)["tassi"]
+
 with open(_DATA / "tassi_mora.json", encoding="utf-8") as f:
     _TASSI_MORA = json.load(f)["tassi"]
 
@@ -502,7 +505,7 @@ _INIZIO_D_LGS_231 = date(2002, 8, 8)
 
 
 @mcp.tool(tags={"redazione", "credito", "giudiziario"})
-@sourced("tassi_mora")
+@sourced("tassi_mora", "tassi_legali")
 def sollecito_pagamento(
     creditore: str,
     debitore: str,
@@ -511,8 +514,10 @@ def sollecito_pagamento(
     data_sollecito: str,
     tasso_mora: float | None = None,
     data_contratto: str | None = None,
+    rapporto: str | None = None,
 ) -> dict:
     """Genera bozza di lettera di sollecito pagamento con calcolo degli interessi di mora.
+    Chiedere sempre se il debitore è un consumatore: in quel caso passare rapporto='non_commerciale'.
     Vigenza: D.Lgs. 231/2002 art. 5 (tasso BCE + 8 pp per le transazioni concluse dal 01/01/2013,
     + 7 pp per quelle concluse tra l'08/08/2002 e il 31/12/2012: art. 3 D.Lgs. 192/2012;
     tasso semestrale, verificato al 2026-09-29); per tasso convenzionale indicare manualmente
@@ -532,7 +537,15 @@ def sollecito_pagamento(
         data_contratto: Data di conclusione della transazione commerciale (YYYY-MM-DD,
                     facoltativa). Fino al 31/12/2012 la maggiorazione e' di 7 punti; se omessa
                     si assume 7 punti solo quando la scadenza e' anteriore al 2013.
+        rapporto: 'commerciale' (tra imprese o professionisti, o con una pubblica amministrazione) oppure
+                    'non_commerciale' (debitore consumatore, credito tra privati, prestito, risarcimento): saggio
+                    legale dell'art. 1284 c.c. e nessun importo forfettario. Se omesso la lettera usa il tasso
+                    commerciale e porta un avviso da togliere dopo la verifica
     """
+    if rapporto not in (None, "commerciale", "non_commerciale"):
+        return {"errore": "rapporto deve essere 'commerciale' o 'non_commerciale'"}
+    if rapporto == "non_commerciale" and data_contratto is not None:
+        return {"errore": "data_contratto serve solo per il tasso del D.Lgs. 231/2002: toglierla con rapporto='non_commerciale'"}
     dt_scadenza = _parse_date(data_scadenza)
     dt_sollecito = _parse_date(data_sollecito)
     giorni_ritardo = (dt_sollecito - dt_scadenza).days
@@ -553,6 +566,13 @@ def sollecito_pagamento(
             current = fine + timedelta(days=1)
         tasso_applicato = tasso_mora
         base_giuridica_tasso = f"Tasso convenzionale {tasso_mora}%"
+        punti = None
+    elif rapporto == "non_commerciale":
+        righe = _righe_saggio_legale(importo, dt_scadenza, dt_sollecito)
+        if not righe:
+            return {"errore": "Saggio legale non disponibile per l'intero periodo: indicare tasso_mora"}
+        tasso_applicato = righe[0]["tasso"]
+        base_giuridica_tasso = "Saggio legale art. 1284 co. 1 c.c., fissato per anno"
         punti = None
     else:
         # Punti di maggiorazione sul tasso BCE: 7 per le transazioni concluse entro il 31/12/2012
@@ -602,15 +622,23 @@ def sollecito_pagamento(
         f"  dal {r['dal'].strftime('%d/%m/%Y')} al {r['al'].strftime('%d/%m/%Y')}: {r['giorni']} gg al {r['tasso']}%"
         for r in righe
     )
+    # An agreed rate does not take the lump sum away: art. 6 ties it to the late payment, not to the rate.
+    dal_2013 = (_parse_date(data_contratto) if data_contratto else dt_scadenza) > _FINE_REGIME_7_PUNTI
     forfettario = (
         "\nSpetta inoltre il rimborso dei costi di recupero, con un importo forfettario di Euro 40,00 "
         "(art. 6 D.Lgs. 231/2002), salva la prova del maggior danno."
-        if tasso_mora is None and punti == 8 else ""
+        if punti == 8 or (tasso_mora is not None and rapporto == "commerciale" and dal_2013) else ""
     )
     # The 40 euro lump sum of art. 6 co. 2 D.Lgs. 231/2002 was introduced by D.Lgs. 192/2012 and only
     # applies to transactions concluded from 1/1/2013 (punti == 8); it is left out for the 7-point regime.
 
-    testo = f"""Egr. {debitore},
+    avviso = (
+        "[DA VERIFICARE PRIMA DELL'INVIO, POI TOGLIERE: tasso del D.Lgs. 231/2002, valido solo tra imprese o "
+        "professionisti o con una pubblica amministrazione. Se il debitore è un consumatore, o il credito nasce tra "
+        "privati, rifare la lettera con rapporto='non_commerciale'.]\n\n"
+        if tasso_mora is None and rapporto is None else ""
+    )
+    testo = f"""{avviso}Egr. {debitore},
 
 con la presente siamo a ricordarVi che alla data odierna risulta ancora insoluto il pagamento di Euro {_eur_it(importo)}, scaduto in data {dt_scadenza.strftime('%d/%m/%Y')}.
 
@@ -618,7 +646,7 @@ Ad oggi il ritardo ammonta a {giorni_ritardo} giorni.
 
 Vi invitiamo pertanto a provvedere al pagamento dell'importo complessivo di Euro {_eur_it(totale_dovuto)}, così composto:
 - Capitale: Euro {_eur_it(importo)}
-- Interessi di mora ({giorni_ritardo} gg): Euro {_eur_it(interessi)}
+- Interessi {"al saggio legale (art. 1284 c.c.)" if tasso_mora is None and rapporto == "non_commerciale" else "di mora"} ({giorni_ritardo} gg): Euro {_eur_it(interessi)}
 {dettaglio}{forfettario}
 
 La presente vale come messa in mora, ad ogni effetto di legge (art. 1219 c.c.).
@@ -648,13 +676,38 @@ Distinti saluti,
     if punti is not None:
         calcoli["maggiorazione_punti"] = punti
     risposta = {"testo_lettera": testo, "calcoli": calcoli}
-    avvertenza = _avvertenza_mora(importo, dt_scadenza, dt_sollecito, tasso_mora)
+    avvertenza = _avvertenza_mora(tasso_mora, rapporto)
+    if data_contratto is None and forfettario:
+        avvertenza.append(
+            "I 40 euro spettano solo per i contratti conclusi dal 1° gennaio 2013 (art. 3 D.Lgs. 192/2012): la data del "
+            "contratto non è indicata e lo strumento la presume. Se è anteriore, rifare la lettera con data_contratto."
+        )
+    if tasso_mora is not None and rapporto is None and dal_2013:
+        avvertenza.append(
+            "Tra imprese o professionisti, o con una pubblica amministrazione, spettano anche 40 euro forfettari (art. 6 "
+            "D.Lgs. 231/2002), che questa lettera non chiede: per includerli rifarla con rapporto='commerciale'."
+        )
     if avvertenza:
         risposta["da_verificare_prima_dell_invio"] = avvertenza
     return risposta
 
 
-def _avvertenza_mora(importo: float, scadenza: date, sollecito: date, tasso_mora: float | None) -> list[str]:
+def _righe_saggio_legale(importo: float, scadenza: date, sollecito: date) -> list[dict]:
+    """One row per rate period and calendar year at the legal rate (365-day year, as interessi_legali); [] if uncovered."""
+    righe, corrente = [], scadenza + timedelta(days=1)
+    while corrente <= sollecito:
+        voce = next((t for t in _TASSI_LEGALI if _parse_date(t["dal"]) <= corrente <= _parse_date(t["al"])), None)
+        if voce is None:
+            return []
+        fine = min(_parse_date(voce["al"]), date(corrente.year, 12, 31), sollecito)
+        giorni = (fine - corrente).days + 1
+        righe.append({"dal": corrente, "al": fine, "giorni": giorni, "tasso": voce["tasso"], "divisore": 365,
+                      "interessi": importo * (voce["tasso"] / 100) * giorni / 365})
+        corrente = fine + timedelta(days=1)
+    return righe
+
+
+def _avvertenza_mora(tasso_mora: float | None, rapporto: str | None) -> list[str]:
     """The nature of the parties decides the rate, and the caller was not asked for it."""
     if tasso_mora is not None:
         return [
@@ -662,12 +715,22 @@ def _avvertenza_mora(importo: float, scadenza: date, sollecito: date, tasso_mora
             "(art. 1284 co. 3 c.c.) e non deve superare la soglia di usura del trimestre (art. 1815 co. 2 c.c.; "
             "verifica_usura): lo strumento non lo controlla."
         ]
+    if rapporto == "non_commerciale":
+        return [
+            "Saggio legale dell'art. 1284 co. 1 c.c.: un tasso più alto spetta solo se pattuito per iscritto (co. 3) e va "
+            "indicato in tasso_mora. Gli interessi sono contati dal giorno dopo la scadenza: vale per i crediti liquidi ed "
+            "esigibili (art. 1282 co. 1 c.c.). Per fitti e pigioni, salvo patto contrario, decorrono dalla costituzione in mora "
+            "(art. 1282 co. 2 c.c.), che è automatica alla scadenza se il canone va pagato al domicilio del creditore (art. "
+            "1219 co. 2 n. 3 c.c.); altrimenti rifare il conto dalla richiesta scritta."
+        ]
+    if rapporto == "commerciale":
+        return []
     return [
         "Il tasso BCE più maggiorazione e i 40 euro forfettari spettano solo nelle transazioni commerciali, cioè tra "
         "imprese o professionisti o con una pubblica amministrazione (artt. 1, 2 e 6 D.Lgs. 231/2002). Se il debitore "
         "è un consumatore, o il credito nasce tra privati, da un prestito o da un risarcimento, prima della causa "
         "spetta solo il saggio legale dell'art. 1284 co. 1 c.c. (interessi_legali), salvo un tasso pattuito per "
-        "iscritto: in quel caso NON inviare questa lettera, rifarla con tasso_mora."
+        "iscritto: in quel caso NON inviare questa lettera, rifarla con rapporto='non_commerciale' o con tasso_mora."
     ]
 
 
@@ -1400,12 +1463,17 @@ def procura_alle_liti(
         tipo: Tipo di procura: 'generale' (ogni stato e grado), 'speciale' (solo questo giudizio),
               'appello' (solo per il giudizio di appello avverso sentenza specifica)
     """
+    if tipo not in ("generale", "speciale", "appello"):
+        return {
+            "errore": "tipo deve essere 'generale', 'speciale' o 'appello'. La procura per il ricorso per cassazione non è "
+                      "generata: deve essere speciale (art. 365 c.p.c.).",
+        }
     if tipo == "speciale":
         intestazione = "PROCURA SPECIALE ALLE LITI"
-        clausola_tipo = "con ogni più ampio potere per il presente giudizio, ivi compreso il potere di conciliare, transigere, incassare, rinunciare agli atti e accettare la rinuncia, chiamare in causa terzi, proporre domande riconvenzionali"
+        clausola_tipo = "con ogni più ampio potere per il presente giudizio, ivi compreso il potere di conciliare, transigere, incassare, rinunciare agli atti e accettare la rinuncia, chiamare in causa terzi, proporre domande riconvenzionali, escluso il ricorso per cassazione, che richiede una nuova procura speciale successiva alla sentenza impugnata (art. 365 c.p.c.)"
     elif tipo == "appello":
         intestazione = "PROCURA SPECIALE ALLE LITI PER L'APPELLO"
-        clausola_tipo = "con ogni più ampio potere per il giudizio di appello avverso la sentenza n. ___ del ___, ivi compreso il potere di conciliare, transigere, incassare, rinunciare agli atti e accettare la rinuncia"
+        clausola_tipo = "con ogni più ampio potere per il giudizio di appello avverso la sentenza n. ___ del ___, ivi compreso il potere di conciliare, transigere, incassare, rinunciare agli atti e accettare la rinuncia, escluso il ricorso per cassazione, che richiede una nuova procura speciale successiva alla sentenza impugnata (art. 365 c.p.c.)"
     else:
         # A lawyer may certify the signature only of a special power of attorney (art. 83 co. 3): this one is
         # special for the proceeding named, and says that it covers every grade (co. 4) except the Cassazione.
@@ -2069,8 +2137,13 @@ def atto_di_precetto(
     importo_capitale: float,
     interessi: float = 0,
     spese: float = 0,
+    tipo: str | None = None,
+    beni: str | None = None,
+    termine_titolo: str | None = None,
 ) -> dict:
     """Genera bozza di atto di precetto con avvertimento ex art. 480 c.p.c.
+    Per la consegna di beni mobili o il rilascio di un immobile (sfratto) passare tipo='consegna' o 'rilascio':
+    senza, la bozza intima solo il pagamento.
     Vigenza: artt. 475, 479, 480 co. 1-3, 615 e 617 c.p.c. nel testo del D.Lgs. 149/2022 e del D.Lgs. 164/2024:
     termine non minore di dieci giorni, data di notificazione del titolo a pena di nullità, avvertimento sul
     sovraindebitamento con l'ausilio dell'OCC, indicazione del giudice competente per l'esecuzione. Verificata
@@ -2085,19 +2158,39 @@ def atto_di_precetto(
         importo_capitale: Importo del capitale in euro (€)
         interessi: Interessi maturati fino alla data del precetto in euro (€)
         spese: Spese legali e di procedimento in euro (€)
+        tipo: 'pagamento', 'consegna' (beni mobili) o 'rilascio' (immobili, art. 605 c.p.c.). Se omesso la bozza
+              intima il pagamento e avverte che non ordina la consegna né il rilascio
+        beni: Descrizione sommaria dei beni da consegnare o rilasciare (art. 605 co. 1 c.p.c.)
+        termine_titolo: Termine fissato dal titolo per la consegna o il rilascio, se c'è (art. 605 co. 2 c.p.c.)
     """
+    if tipo not in (None, "pagamento", "consegna", "rilascio"):
+        return {"errore": "tipo deve essere 'pagamento', 'consegna' o 'rilascio'"}
+    if tipo not in ("consegna", "rilascio") and (beni is not None or termine_titolo is not None):
+        return {"errore": "beni e termine_titolo valgono solo con tipo='consegna' o tipo='rilascio' (art. 605 c.p.c.)"}
     totale = round(importo_capitale + interessi + spese, 2)
+    if min(importo_capitale, interessi, spese) < 0:
+        return {"errore": "gli importi non possono essere negativi"}
+    if tipo in ("consegna", "rilascio"):
+        return _precetto_consegna_rilascio(
+            creditore, debitore, titolo_esecutivo, importo_capitale, interessi, spese, tipo, beni, termine_titolo
+        )
     if totale <= 0:
         return {
             "errore": "Questa bozza intima il pagamento di una somma: con importo zero il precetto sarebbe senza oggetto. "
                       "Per la consegna di beni o il rilascio di un immobile il precetto intima la consegna o il rilascio, "
                       "descrive sommariamente i beni e richiama il termine fissato dal titolo (art. 605 c.p.c.); per gli "
-                      "obblighi di fare intima l'adempimento (art. 612 c.p.c.). Lo strumento non genera questi atti.",
+                      "obblighi di fare intima l'adempimento (art. 612 c.p.c.). Per la consegna o il rilascio usare tipo='consegna' o "
+                      "tipo='rilascio'; il precetto per obblighi di fare non è generato.",
         }
 
+    solo_pagamento = (
+        "\n[DA VERIFICARE, POI TOGLIERE: questa bozza intima SOLO il pagamento. Se il titolo ordina la consegna di beni o "
+        "il rilascio di un immobile serve il precetto dell'art. 605 c.p.c.: rifarla con tipo='consegna' o tipo='rilascio'.]\n"
+        if tipo is None else ""
+    )
     testo = f"""ATTO DI PRECETTO
 (Art. 480 c.p.c.)
-
+{solo_pagamento}
 Il/La sottoscritto/a {creditore}, C.F. ___, residente/con sede in ___, rappresentato/a e difeso/a dall'Avv. ___, giusta procura in calce/a margine,
 
 PREMESSO
@@ -2144,6 +2237,8 @@ Avv. _______________
         "spese": spese,
         "totale_intimato": totale,
         "da_verificare_prima_della_notifica": [
+            *(["La bozza intima SOLO il pagamento: per la consegna di beni o il rilascio di un immobile rifarla con "
+               "tipo='consegna' o tipo='rilascio' (art. 605 c.p.c.)."] if tipo is None else []),
             "La data di notificazione del titolo va indicata A PENA DI NULLITÀ se il titolo è notificato separatamente dal "
             "precetto (art. 480 co. 2 c.p.c.): completare il campo lasciato in bianco. Se il titolo è notificato insieme al "
             "precetto, o è trascritto e non notificato prima, TOGLIERE la premessa sulla notificazione.",
@@ -2155,6 +2250,107 @@ Avv. _______________
             "Il precetto perde efficacia se l'esecuzione non comincia entro novanta giorni (art. 481 c.p.c.).",
         ],
         "riferimento_normativo": "Artt. 475, 479 e 480 c.p.c. — forma e contenuto del precetto",
+    }
+
+
+def _precetto_consegna_rilascio(
+    creditore: str, debitore: str, titolo: str, capitale: float, interessi: float, spese: float,
+    tipo: str, beni: str | None, termine_titolo: str | None,
+) -> dict:
+    """The precetto of art. 605 c.p.c.: it orders the delivery or the release, and the sums only besides."""
+    totale = round(capitale + interessi + spese, 2)
+    rilascio = tipo == "rilascio"
+    cosa = "l'immobile" if rilascio else "i beni mobili"
+    descrizione = (beni or "").strip() or "[DA COMPLETARE: descrizione sommaria dei beni, art. 605 co. 1 c.p.c.]"
+    termine = (termine_titolo or "").strip()
+    entro = (
+        f"entro il termine fissato dal titolo esecutivo ({termine}) ovvero, se questo è già scaduto o scade prima di "
+        "dieci giorni dalla notificazione del presente atto, entro dieci giorni dalla stessa"
+        if termine else "entro il termine di dieci giorni dalla notificazione del presente atto"
+    )
+    ordine = (
+        f"di rilasciare, libero da persone e cose e nella piena disponibilità di {creditore}, l'immobile di seguito descritto"
+        if rilascio else f"di consegnare a {creditore} i beni mobili di seguito descritti"
+    )
+    somme = ""
+    if totale > 0:
+        somme = f"""
+
+INTIMA ALTRESÌ
+
+di pagare, entro il termine di dieci giorni dalla notificazione del presente atto, la complessiva somma di Euro {numero_it(totale)}, così composta:
+
+— Capitale:                Euro {numero_it(capitale):>12}
+— Interessi:               Euro {numero_it(interessi):>12}
+— Spese legali:            Euro {numero_it(spese):>12}
+— TOTALE:                  Euro {numero_it(totale):>12}
+
+oltre interessi dalla data odierna al saldo effettivo, oltre spese del presente atto di precetto e successive occorrende."""
+    testo = f"""ATTO DI PRECETTO PER {'RILASCIO DI IMMOBILE' if rilascio else 'CONSEGNA DI BENI MOBILI'}
+(Artt. 480 e 605 c.p.c.)
+
+Il/La sottoscritto/a {creditore}, C.F. ___, residente/con sede in ___, rappresentato/a e difeso/a dall'Avv. ___, giusta procura in calce/a margine,
+
+PREMESSO
+
+— che è in possesso del seguente titolo esecutivo: {titolo};
+— che il predetto titolo è stato notificato in data ___________ (art. 479 c.p.c.);
+— che la parte intimata non ha ancora {'rilasciato' if rilascio else 'consegnato'} {cosa};
+
+INTIMA
+
+a {debitore}, C.F. ___, residente/con sede in ___,
+
+{ordine}, {entro}:
+
+{descrizione}{somme}
+
+AVVERTE
+
+la parte intimata che, in mancanza, si procederà ad esecuzione forzata; che l'opposizione agli atti esecutivi per vizi del titolo o del precetto va proposta nel termine perentorio di venti giorni dalla notificazione, rispettivamente, del titolo o del precetto (art. 617 co. 1 c.p.c.); e che, ai sensi dell'art. 480 co. 2 c.p.c., può porre rimedio alla situazione di sovraindebitamento concludendo con i creditori un accordo di composizione della crisi o proponendo un piano del consumatore, con l'ausilio di un organismo di composizione della crisi o di un professionista nominato dal giudice (D.Lgs. 14/2019).
+
+Giudice competente per l'esecuzione: ___________________ (art. 480 co. 3 c.p.c.).
+
+Il creditore dichiara la propria residenza o elegge domicilio in ___________________ / indica il proprio indirizzo PEC ___________________ (art. 480 co. 3 c.p.c., se il precetto è sottoscritto dalla parte).
+
+Con riserva di ogni ulteriore diritto e azione.
+
+[Luogo], [Data]
+
+Avv. _______________
+(per {creditore})"""
+    da_verificare = [
+        "La data di notificazione del titolo va indicata A PENA DI NULLITÀ se il titolo è notificato separatamente dal "
+        "precetto (art. 480 co. 2 c.p.c.): completare il campo in bianco, o togliere la premessa se è notificato insieme.",
+        "Se il titolo dispone sul termine della consegna o del rilascio, l'intimazione va fatta con riferimento a quel "
+        "termine (art. 605 co. 2 c.p.c.)" + (
+            ": controllare quello indicato e, se è già scaduto, lasciare nella bozza solo i dieci giorni." if termine else
+            ": qui non è indicato e la bozza usa i dieci giorni. Leggere il titolo e, se lo fissa, rifarla con termine_titolo."
+        ),
+        "Il precetto perde efficacia se l'esecuzione non comincia entro novanta giorni (art. 481 c.p.c.)"
+        + ("; il rilascio comincia con la notifica dell'avviso dell'ufficiale giudiziario, almeno dieci giorni prima "
+           "dell'accesso (art. 608 co. 1 c.p.c.)." if rilascio else "."),
+    ]
+    da_verificare.append(
+        "La scrittura privata autenticata non basta per la consegna o il rilascio: serve una sentenza o altro atto a cui la "
+        "legge dà efficacia esecutiva, o un atto di notaio o di altro pubblico ufficiale (art. 474 co. 3 c.p.c.)."
+    )
+    if not (beni or "").strip():
+        da_verificare.insert(0, "Manca la descrizione sommaria dei beni (art. 605 co. 1 c.p.c.): completarla.")
+    if totale > 0:
+        da_verificare.append(
+            "Le somme vanno intimate solo se risultano dal titolo esecutivo: controllare che le contenga."
+        )
+    return {
+        "testo": testo,
+        "tipo_atto": "atto_di_precetto",
+        "tipo": tipo,
+        "importo_capitale": capitale,
+        "interessi": interessi,
+        "spese": spese,
+        "totale_intimato": totale,
+        "da_verificare_prima_della_notifica": da_verificare,
+        "riferimento_normativo": "Artt. 479, 480 e 605 c.p.c. — precetto per consegna o rilascio",
     }
 
 

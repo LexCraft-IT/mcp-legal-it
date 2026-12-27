@@ -24,6 +24,13 @@ from mcp_legal_it.core.identita import USER_AGENT
 from mcp_legal_it.lib._http import retry_request
 from mcp_legal_it.lib.visualex.article_suffixes import ARTICLE_SUFFIX_ALTERNATION
 from mcp_legal_it.lib._paging import page, resume_hint
+from mcp_legal_it.lib.italgiure.completezza import (
+    avviso_incompleto,
+    segni_di_oscuramento,
+    solo_avviso,
+    stato_testo,
+    url_pdf,
+)
 
 _BASE = "https://www.italgiure.giustizia.it/sncass"
 _SOLR_URL = f"{_BASE}/isapi/hc.dll/sn.solr/sn-collection/select?app.query"
@@ -625,7 +632,7 @@ def build_lookup_params(
     return {
         "q": q,
         "rows": 5,
-        "fl": "id,numdec,anno,datdep,szdec,materia,tipoprov,ocr,ocrdis,relatore,presidente,kind",
+        "fl": "id,numdec,anno,datdep,szdec,materia,tipoprov,ocr,ocrdis,relatore,presidente,kind,filename",
     }
 
 
@@ -827,6 +834,10 @@ def format_summary(
     lines = [f"### {estremi}"]
     if materia:
         lines.append(f"**Materia**: {materia}")
+    # A search does not ask for the text (`ocr`): there only a notice in the Dispositivo can be seen.
+    if solo_avviso(_first(doc.get("ocr", "")), ocrdis):
+        lines.append(f"**Testo**: {avviso_incompleto('trattenuto', None)}")
+        return "\n".join(lines)
     if highlights:
         hl_dis = highlights.get("ocrdis", [])
         hl_ocr = highlights.get("ocr", [])
@@ -838,9 +849,20 @@ def format_summary(
         disp = ocrdis[:200].strip()
         if len(ocrdis) > 200:
             disp += "…"
+        if stato_testo(ocrdis) != "completo":
+            disp += " [tagliato alla fonte: non completarlo]"
         lines.append(f"**Dispositivo**: {disp}")
 
     return "\n".join(lines)
+
+
+def url_decisione(doc: dict) -> str | None:
+    """Address of the court's PDF of a record; None when unknown or when a name is, or may be, hidden."""
+    # The Dispositivo is the tail of the text: it is looked at too, but it may well be short.
+    ocr, ocrdis = _first(doc.get("ocr", "")), _first(doc.get("ocrdis", ""))
+    if segni_di_oscuramento(ocr) or (ocrdis and segni_di_oscuramento(ocr + "\n" + ocrdis)):
+        return None
+    return url_pdf(*(_first(doc.get(k, "")).strip() for k in ("filename", "kind", "numdec", "anno")))
 
 
 def format_full_text(doc: dict, da_carattere: int = 1) -> str:
@@ -864,6 +886,14 @@ def format_full_text(doc: dict, da_carattere: int = 1) -> str:
     if presidente:
         lines.append(f"**Presidente**: {presidente}")
     lines.append("")
+    # Said first and last: a long answer is often read, or summarised, from one end only.
+    if solo_avviso(ocr, ocrdis):
+        # The notice is the whole answer: another field might still carry what the court is removing.
+        lines.append(f"> {avviso_incompleto('trattenuto', None)}")
+        return "\n".join(lines)
+    avviso = avviso_incompleto(stato_testo(ocr), url_decisione(doc), solo_dispositivo=bool(ocrdis))
+    if avviso:
+        lines.append(f"> {avviso}\n")
 
     if da_carattere > 1:
         body, note = page(ocr, da_carattere, _MAX_OCR_LENGTH)
@@ -871,6 +901,8 @@ def format_full_text(doc: dict, da_carattere: int = 1) -> str:
         if body:
             lines.append(body)
         lines.append(f"\n---\n{note}")
+        if avviso and body:
+            lines.append(f"\n> {avviso}")
         return "\n".join(lines)
 
     if ocr:
@@ -889,18 +921,21 @@ def format_full_text(doc: dict, da_carattere: int = 1) -> str:
                 f"\n---\n*[Testo troncato a {_MAX_OCR_LENGTH} caratteri su {len(ocr)} totali: "
                 f"{resume_hint(resume)}]* "
                 f"Mostrati i primi {_OCR_HEAD_LENGTH} e gli ultimi {_OCR_TAIL_LENGTH} caratteri; la parte "
-                f"centrale è omessa. La decisione (rigetto, accoglimento, P.Q.M.) sta in genere in coda."
+                f"centrale è omessa."
+                + ("" if avviso else " La decisione (rigetto, accoglimento, P.Q.M.) sta in genere in coda.")
             )
         else:
             lines.append(ocr)
 
     if ocrdis:
-        lines.append("\n## Dispositivo")
+        lines.append("\n## Dispositivo (tagliato alla fonte)" if stato_testo(ocrdis) != "completo" else "\n## Dispositivo")
         lines.append(ocrdis)
-    elif ocr:
+    elif ocr and not avviso:
         lines.append(
             "\n*[Il campo Dispositivo non è valorizzato alla fonte per questa decisione: "
             "il dispositivo, se presente, è nella parte finale del testo]*"
         )
+    if avviso and (ocr or ocrdis):
+        lines.append(f"\n---\n> {avviso}")
 
     return "\n".join(lines)

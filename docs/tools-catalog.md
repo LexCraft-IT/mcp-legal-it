@@ -132,11 +132,11 @@ descrizione di ogni tool.
 |------|-------|-------------|
 | `rivalutazione_monetaria` | `rivalutazione_monetaria(capitale: float, data_inizio: str, data_fine: str, con_interessi_legali: bool = True)` | Rivalutazione ISTAT del capitale con o senza interessi legali. |
 | `rivalutazione_mensile` | `rivalutazione_mensile(importo_mensile: float, data_inizio: str, data_fine: str)` | Rivalutazione di un importo mensile su base ISTAT FOI. |
-| `adeguamento_canone_locazione` | `adeguamento_canone_locazione(canone_annuo: float, data_stipula: str, data_adeguamento: str, percentuale_istat: float = 75.0)` | Adeguamento ISTAT del canone di locazione con percentuale configurabile. |
+| `adeguamento_canone_locazione` | `adeguamento_canone_locazione(canone_annuo: float, data_stipula: str, data_adeguamento: str, percentuale_istat: float = 75.0, cedolare_secca: bool \| None = None)` | Adeguamento ISTAT del canone di locazione con percentuale configurabile. |
 | `calcolo_inflazione` | `calcolo_inflazione(data_inizio: str, data_fine: str)` | Variazione percentuale dell'indice FOI tra due date. |
 | `rivalutazione_tfr` | `rivalutazione_tfr(retribuzione_annua: float, anni_servizio: int, anno_cessazione: int)` | Rivalutazione del TFR (art. 2120 c.c.): 1,5% fisso + 75% FOI annuo. |
 | `interessi_vari_capitale_rivalutato` | `interessi_vari_capitale_rivalutato(capitale: float, data_inizio: str, data_fine: str, tasso_personalizzato: float \| None = None)` | Interessi su capitale rivalutato ISTAT, con tasso legale o personalizzato. |
-| `lettera_adeguamento_canone` | `lettera_adeguamento_canone(locatore: str, conduttore: str, indirizzo_immobile: str, canone_attuale: float, data_stipula: str, data_adeguamento: str, percentuale_istat: float = 75.0)` | Genera testo della lettera di adeguamento ISTAT del canone. |
+| `lettera_adeguamento_canone` | `lettera_adeguamento_canone(locatore: str, conduttore: str, indirizzo_immobile: str, canone_attuale: float, data_stipula: str, data_adeguamento: str, percentuale_istat: float = 75.0, cedolare_secca: bool \| None = None)` | Genera testo della lettera di adeguamento ISTAT del canone. |
 | `calcolo_devalutazione` | `calcolo_devalutazione(importo_attuale: float, data_attuale: str, data_passata: str)` | Calcola il valore passato equivalente a un importo attuale (devalutazione). |
 | `rivalutazione_storica` | `rivalutazione_storica(importo: float, anno_partenza: int, anno_arrivo: int)` | Rivalutazione ISTAT per anno intero, senza granularità mensile. |
 | `inflazione_titoli_stato` | `inflazione_titoli_stato(capitale_investito: float, rendimento_lordo_annuo_pct: float, data_inizio: str, data_fine: str)` | Confronta il rendimento nominale di un investimento con l'inflazione FOI nello stesso periodo. |
@@ -159,7 +159,7 @@ descrizione di ogni tool.
 | `calcolo_ammortamento` | `calcolo_ammortamento(capitale: float, tasso_annuo: float, durata_mesi: int, tipo: str = "francese")` | Piano di ammortamento (francese/italiano/americano) con tabella rate. |
 | `verifica_usura` | `verifica_usura(tasso_applicato: float, tipo_operazione: str = "mutuo_prima_casa", trimestre: str \| None = None)` | Verifica superamento soglia usura (TEGM + spread L. 108/1996). |
 | `interessi_acconti` | `interessi_acconti(capitale: float, data_inizio: str, acconti: list[dict], data_fine: str, imputazione: str = 'interessi', saggio: str = 'legale', data_domanda: str | None = None, contratto_ante_2013: bool | None = None)` | Interessi su credito con defalco progressivo degli acconti versati. |
-| `calcolo_maggior_danno` | `calcolo_maggior_danno(capitale: float, data_inizio: str, data_fine: str)` | Maggior danno da svalutazione monetaria (art. 1224 co. 2 c.c.). |
+| `calcolo_maggior_danno` | `calcolo_maggior_danno(capitale: float, data_inizio: str, data_fine: str, rendimenti_titoli_stato: dict[str, float] \| None = None)` | Maggior danno da svalutazione monetaria (art. 1224 co. 2 c.c.). |
 | `interessi_corso_causa` | `interessi_corso_causa(capitale: float, data_citazione: str, data_sentenza: str, data_pagamento: str \| None = None)` | Interessi dalla citazione alla sentenza e al pagamento effettivo. |
 | `calcolo_surroga_mutuo` | `calcolo_surroga_mutuo(debito_residuo: float, rata_attuale: float, tasso_attuale: float, tasso_nuovo: float, mesi_residui: int)` | Convenienza della surroga mutuo: confronto rata e risparmio totale. |
 | `calcolo_taeg` | `calcolo_taeg(capitale: float, rate: int, importi_rate: list[float], spese_iniziali: float = 0, spese_periodiche: float = 0)` | Calcolo TAEG (Tasso Annuo Effettivo Globale) secondo Dir. 2008/48/CE. |
@@ -199,7 +199,7 @@ descrizione di ogni tool.
 | `contributo_unificato` | `contributo_unificato(valore_causa: float, tipo_procedimento: str = "cognizione", grado: str = "primo")` | Calcola il contributo unificato per valore e tipo di procedimento. |
 | `diritti_copia` | `diritti_copia(n_pagine: int, tipo: str = "semplice", formato: str = "digitale", urgente: bool = False)` | Diritti di copia atti giudiziari (digitali e cartacei). |
 | `pignoramento_stipendio` | `pignoramento_stipendio(stipendio_netto_mensile: float, tipo_credito: str = "ordinario")` | Calcola la quota pignorabile dello stipendio (art. 545 c.p.c.). |
-| `sollecito_pagamento` | `sollecito_pagamento(creditore: str, debitore: str, importo: float, data_scadenza: str, data_sollecito: str, tasso_mora: float \| None = None)` | Genera bozza lettera di sollecito con conteggio interessi di mora. |
+| `sollecito_pagamento` | `sollecito_pagamento(creditore: str, debitore: str, importo: float, data_scadenza: str, data_sollecito: str, tasso_mora: float \| None = None, data_contratto: str \| None = None, rapporto: str \| None = None)` | Genera bozza lettera di sollecito con conteggio interessi di mora. |
 | `decreto_ingiuntivo` | `decreto_ingiuntivo(creditore: str, debitore: str, importo: float, tipo_credito: str = "ordinario", provvisoria_esecuzione: bool = False)` | Genera bozza ricorso per decreto ingiuntivo con calcolo contributo unificato. |
 | `calcolo_hash` | `calcolo_hash(testo: str)` | Calcola hash SHA-256 di un testo (per integrità atti telematici PCT). |
 | `tassazione_atti` | `tassazione_atti(tipo_atto: str, valore: float, prima_casa: bool = False)` | Calcola imposta di registro, ipotecaria e catastale per atti notarili. |
@@ -213,7 +213,7 @@ descrizione di ogni tool.
 | `indice_documenti` | `indice_documenti(documenti: list[dict])` | Genera indice numerato dei documenti allegati all'atto. |
 | `note_trattazione_scritta` | `note_trattazione_scritta(avvocato: str, parte: str, tribunale: str, rg_numero: str, giudice: str, conclusioni: str)` | Genera bozza note per trattazione scritta/cartolare. |
 | `sfratto_morosita` | `sfratto_morosita(locatore: str, conduttore: str, immobile: str, canone_mensile: float, mensilita_insolute: int, data_contratto: str)` | Genera bozza atto di intimazione di sfratto per morosità (art. 658 c.p.c.). |
-| `atto_di_precetto` | `atto_di_precetto(creditore: str, debitore: str, titolo_esecutivo: str, importo_capitale: float, interessi: float = 0, spese: float = 0)` | Genera bozza atto di precetto con avvertimento ex art. 480 c.p.c. |
+| `atto_di_precetto` | `atto_di_precetto(creditore: str, debitore: str, titolo_esecutivo: str, importo_capitale: float, interessi: float = 0, spese: float = 0, tipo: str \| None = None, beni: str \| None = None, termine_titolo: str \| None = None)` | Genera bozza atto di precetto per pagamento (art. 480 c.p.c.), consegna o rilascio (art. 605 c.p.c.). |
 | `nota_precisazione_credito` | `nota_precisazione_credito(creditore: str, debitore: str, procedura_esecutiva: str, capitale: float, interessi: float, spese_legali: float, spese_esecuzione: float)` | Genera bozza nota di precisazione del credito per procedure esecutive. |
 | `dichiarazione_553_cpc` | `dichiarazione_553_cpc(terzo_pignorato: str, debitore: str, procedura: str, tipo_rapporto: str = "conto_corrente")` | Genera bozza dichiarazione del terzo pignorato ex art. 547 c.p.c. |
 | `testimonianza_scritta` | `testimonianza_scritta(teste: str, capitoli_prova: list[str])` | Genera modulo per testimonianza scritta con capitoli e ammonizione (art. 257-bis c.p.c.). |
@@ -297,7 +297,7 @@ descrizione di ogni tool.
 | `conversione_pena` | `conversione_pena(importo: float, direzione: str = "detentiva_a_pecuniaria", tipo_pena: str = "reclusione")` | Conversione pena detentiva in pecuniaria e viceversa (art. 135 c.p.). |
 | `fine_pena` | `fine_pena(data_inizio_pena: str, pena_totale_mesi: float, liberazione_anticipata: bool = True, giorni_presofferto: int = 0)` | Calcola la data di fine pena con liberazione anticipata e presofferto. |
 | `prescrizione_reato` | `prescrizione_reato(pena_massima_anni: float, data_commissione: str, interruzioni_giorni: int = 0, sospensioni_giorni: int = 0, tipo_reato: str = "delitto", recidiva: str = "nessuna", ..., aumento_effetto_speciale_pct: float = 0)` | Calcola la data di prescrizione del reato (artt. 157-161 c.p., Riforma Cartabia). |
-| `pena_concordata` | `pena_concordata(pena_base_mesi: float, attenuanti_generiche: bool = True, diminuente_rito: bool = True)` | Calcola pena patteggiata con diminuzioni ex art. 444 c.p.p. |
+| `pena_concordata` | `pena_concordata(pena_base_mesi: float, attenuanti_generiche: bool = True, diminuente_rito: bool = True, esclusione_comma_1_bis: bool \| None = None)` | Calcola pena patteggiata con diminuzioni ex art. 444 c.p.p. |
 
 ---
 
@@ -318,7 +318,7 @@ descrizione di ogni tool.
 | `grado_parentela` | `grado_parentela(relazione: str)` | Calcola grado di parentela con rilevanza successoria e fiscale. |
 | `calcolo_valore_catastale` | `calcolo_valore_catastale(rendita_catastale: float, categoria: str, tipo: str = "successione")` | Valore catastale rivalutato per successione, compravendita o IMU. |
 | `calcolo_superficie_commerciale` | `calcolo_superficie_commerciale(superficie_calpestabile: float, balconi: float = 0, terrazzi: float = 0, giardino: float = 0, cantina: float = 0, garage: float = 0)` | Superficie commerciale con coefficienti DPR 138/1998. |
-| `cedolare_secca` | `cedolare_secca(canone_annuo: float, tipo_contratto: str = "libero", irpef_marginale: float = 38)` | Confronto convenienza cedolare secca vs. IRPEF ordinaria. |
+| `cedolare_secca` | `cedolare_secca(canone_annuo: float, tipo_contratto: str = "libero", irpef_marginale: float = 38, unita_individuata: bool \| None = None)` | Confronto convenienza cedolare secca vs. IRPEF ordinaria. |
 | `imposta_registro_locazioni` | `imposta_registro_locazioni(canone_annuo: float, durata_anni: int = 4, tipo_contratto: str = "libero", prima_registrazione: bool = True)` | Imposta di registro per contratti di locazione abitativa. |
 | `spese_condominiali` | `spese_condominiali(importo_totale: float, millesimi_proprietario: float, tipo_spesa: str = "ordinaria", piano: int = 0, immobile_locato: bool = False)` | Quota condominiale per millesimi e ripartizione proprietario/inquilino. |
 

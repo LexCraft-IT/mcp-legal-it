@@ -70,6 +70,7 @@ _Calcola il nuovo canone applicando la variazione FOI nella percentuale prevista
 - `data_stipula` (str, obbligatorio) — data di stipula o dell'ultimo adeguamento (YYYY-MM-DD).
 - `data_adeguamento` (str, obbligatorio) — data del nuovo adeguamento (YYYY-MM-DD).
 - `percentuale_istat` (float, opzionale, default `75.0`) — percentuale della variazione FOI da applicare.
+- `cedolare_secca` (bool, opzionale) — `True`: l'aggiornamento è rifiutato (art. 3 co. 11 D.Lgs. 23/2011).
 
 **Quando usare**: aggiornamento annuale del canone ai sensi dell'art. 32 L. 392/1978.
 
@@ -130,6 +131,7 @@ _Genera il testo completo della lettera formale di comunicazione dell'adeguament
 - `data_stipula` (str, obbligatorio) — data di stipula o ultimo adeguamento (YYYY-MM-DD).
 - `data_adeguamento` (str, obbligatorio) — data di decorrenza del nuovo canone (YYYY-MM-DD).
 - `percentuale_istat` (float, opzionale, default `75.0`) — percentuale della variazione FOI da applicare.
+- `cedolare_secca` (bool, opzionale) — `True`: nessuna lettera; senza, la lettera porta un avviso da togliere.
 
 **Quando usare**: invio della comunicazione annuale di adeguamento ISTAT, pronta per la firma e la spedizione.
 
@@ -307,16 +309,17 @@ _Interessi legali con acconti intermedi: ogni pagamento parziale è imputato pri
 ---
 
 ### `calcolo_maggior_danno`
-_Calcola il maggior danno ex art. 1224 co. 2 c.c.: confronta rivalutazione ISTAT e interessi legali, applica il criterio Cass. SU 19499/2008._
+_Calcola il maggior danno ex art. 1224 co. 2 c.c.: con i rendimenti dei titoli di Stato applica il criterio di Cass. SU 19499/2008; senza, dà una stima ISTAT._
 
 **Parametri**:
 - `capitale` (float, obbligatorio) — importo del credito originario in euro.
 - `data_inizio` (str, obbligatorio) — data dell'inadempimento (YYYY-MM-DD).
 - `data_fine` (str, obbligatorio) — data di liquidazione (YYYY-MM-DD).
+- `rendimenti_titoli_stato` (dict, opzionale) — rendimento medio annuo netto dei titoli di Stato fino a dodici mesi per ogni anno, es. `{"2023": 3.3}`: applica il criterio di Cass. SU 19499/2008. Senza, il risultato è solo una stima ISTAT.
 
-**Quando usare**: obbligazioni pecuniarie inadempiute da privati; quando l'inflazione supera gli interessi legali il creditore ha diritto alla differenza.
+**Quando usare**: obbligazioni pecuniarie inadempiute, se la misura degli interessi moratori non era pattuita. Per un atto indicare i rendimenti: la stima ISTAT non è il criterio delle Sezioni Unite.
 
-**Esempio**: `calcolo_maggior_danno(capitale=30000, data_inizio="2015-01-01", data_fine="2025-01-01")` → maggior danno = rivalutazione - interessi legali se positivo; totale dovuto con criterio applicato.
+**Esempio**: `calcolo_maggior_danno(capitale=30000, data_inizio="2015-01-01", data_fine="2025-01-01")` → stima ISTAT, da non usare in giudizio.
 
 ---
 
@@ -584,6 +587,7 @@ _Genera bozza di lettera di sollecito pagamento con calcolo degli interessi di m
 - `data_scadenza` (str, obbligatorio) — data di scadenza originale (YYYY-MM-DD).
 - `data_sollecito` (str, obbligatorio) — data di emissione del sollecito (YYYY-MM-DD).
 - `tasso_mora` (float, opzionale, default `None`) — tasso personalizzato %; se `None` usa D.Lgs. 231/2002.
+- `rapporto` (str, opzionale) — `commerciale` o `non_commerciale` (consumatore, privati): il secondo usa il saggio legale senza i 40 euro. Senza, la lettera porta un avviso da togliere.
 
 **Quando usare**: prima di intraprendere vie legali, per mettere in mora formalmente il debitore.
 
@@ -793,6 +797,9 @@ _Genera bozza di atto di precetto ex art. 480 c.p.c. con avvertimento per opposi
 - `importo_capitale` (float, obbligatorio) — capitale in euro.
 - `interessi` (float, opzionale, default `0`) — interessi maturati in euro.
 - `spese` (float, opzionale, default `0`) — spese legali in euro.
+- `tipo` (str, opzionale) — `pagamento`, `consegna` o `rilascio` (art. 605 c.p.c.); senza, la bozza intima solo il pagamento e lo dice.
+- `beni` (str, opzionale) — descrizione sommaria dei beni da consegnare o rilasciare.
+- `termine_titolo` (str, opzionale) — termine fissato dal titolo per la consegna o il rilascio.
 
 **Quando usare**: dopo il passaggio in giudicato di una sentenza o decreto ingiuntivo, prima di pignorare.
 
@@ -1320,6 +1327,7 @@ _Calcola il termine di prescrizione del reato e la data di prescrizione, con eff
 _Simula la pena patteggiata (art. 444 c.p.p.) applicando -1/3 per attenuanti generiche e -1/3 per la diminuente di rito, con verifica del limite di 5 anni per l'ammissibilità._
 
 **Parametri**: `pena_base_mesi` (float, obbligatorio). `attenuanti_generiche` (bool, opzionale, default `True`) — applica -1/3 ex art. 62-bis c.p. `diminuente_rito` (bool, opzionale, default `True`) — applica -1/3 ex art. 444 c.p.p.
+- `esclusione_comma_1_bis` (bool, opzionale) — reato o recidiva dell'art. 444 co. 1-bis c.p.p.; senza, oltre due anni `patteggiamento_possibile` resta vuoto.
 
 **Quando usare**: per valutare la convenienza del patteggiamento e verificare se la pena finale è entro i limiti di ammissibilità e sospensione condizionale.
 
@@ -1433,6 +1441,7 @@ _Calcola la superficie commerciale dell'immobile applicando i coefficienti DPR 1
 _Confronta la convenienza tra cedolare secca e IRPEF ordinaria per redditi da locazione, calcolando il risparmio fiscale per ciascuna opzione._
 
 **Parametri**: `canone_annuo` (float, obbligatorio) — canone annuo in €. `tipo_contratto` (str, opzionale, default `"libero"`) — `"libero"` (21%), `"concordato"` (10%), `"brevi"` (26%). `irpef_marginale` (float, opzionale, default `38`) — aliquota marginale IRPEF del locatore.
+- `unita_individuata` (bool, opzionale) — solo per `brevi`: `True` 21%, `False` 26%.
 
 **Quando usare**: per decidere se optare per la cedolare secca al momento della registrazione del contratto di locazione.
 

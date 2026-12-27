@@ -2812,7 +2812,10 @@ class TestFormatFullTextHeadAndTail:
         assert f"[... omessi {total - 30000} caratteri della parte centrale (caratteri 12001-{total - 18000}): " in out
 
     def test_missing_dispositivo_is_declared(self):
-        out = format_full_text(self._doc())
+        doc = self._doc()
+        # a whole text: without the closing formula the answer says instead that the end is missing
+        doc["ocr"] = [doc["ocr"][0] + " P.Q.M. La Corte rigetta il ricorso. Così deciso in Roma, il 7 maggio 2025."]
+        out = format_full_text(doc)
         assert "## Dispositivo" not in out
         assert "campo Dispositivo non è valorizzato alla fonte" in out
 
