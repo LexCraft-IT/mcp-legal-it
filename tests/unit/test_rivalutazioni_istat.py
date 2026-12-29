@@ -1,4 +1,5 @@
 import importlib
+from datetime import date
 
 import pytest
 
@@ -925,11 +926,12 @@ class TestSerieFoiUfficiale:
 
     def test_serie_2026_raccordata(self):
         # Base 2025=100 (GU n.144 del 24-6-2026, GU n.201 del 31-8-2026,
-        # GU n.248 del 24-10-2026 per agosto e settembre, GU n.274 del 24-11-2026) x 1.214
+        # GU n.248 del 24-10-2026 per agosto e settembre, GU n.274 del 24-11-2026,
+        # GU n.299 del 24-12-2026 per novembre) x 1.214
         attesi = {
             "01": 121.9, "02": 122.5, "03": 123.2,
             "04": 124.4, "05": 124.8, "06": 124.8, "07": 125.2, "08": 125.9,
-            "09": 126.6, "10": 128.0,
+            "09": 126.6, "10": 128.0, "11": 127.6,
         }
         assert _mod()._INDICI_FOI["2026"] == attesi
 
@@ -937,7 +939,7 @@ class TestSerieFoiUfficiale:
         attesi = {
             "01": 100.4, "02": 100.9, "03": 101.5,
             "04": 102.5, "05": 102.8, "06": 102.8, "07": 103.1, "08": 103.7,
-            "09": 104.3, "10": 105.4,
+            "09": 104.3, "10": 105.4, "11": 105.1,
         }
         assert _mod()._FOI_DATA["indici_base_2025"]["2026"] == attesi
 
@@ -951,10 +953,36 @@ class TestSerieFoiUfficiale:
                 round(val * coeff, 1)
             ), f"mese {mese}"
 
+    def test_raccordo_riproduce_le_variazioni_pubblicate(self):
+        # Splice check across the 2025 rebasing: index (base 2025) x 1.214 over the index of 12
+        # and 24 months before (base 2015), unrounded, is the variation ISTAT printed in the GU,
+        # within the rounding of one decimal (0.05 points).
+        data = _mod()._FOI_DATA
+        coeff = data["raccordo_basi"]["coefficiente"]
+        ufficiali = data["variazioni_ufficiali"]["2026"]
+        base_2025 = data["indici_base_2025"]["2026"]
+        assert set(ufficiali) == set(base_2025) == set(data["indici"]["2026"])
+        for mese, indice in base_2025.items():
+            for anno, campo in (("2025", "annuale_pct"), ("2024", "biennale_pct")):
+                pct = (indice * coeff / data["indici"][anno][mese] - 1) * 100
+                assert abs(pct - ufficiali[mese][campo]) <= 0.05 + 1e-6, f"mese {mese}, {campo}: {pct}"
+
+    @pytest.mark.parametrize("anno_prima,attesa", [("2025", 5.2), ("2024", 6.2)])
+    def test_novembre_2026_dalla_sola_serie(self, monkeypatch, anno_prima, attesa):
+        # GU n.299 del 24-12-2026 (26A06674): November 105.1, +5.2% and +6.2%. The official entry
+        # is taken away, so that the figure comes from the spliced series: 127.6 / 121.3, / 120.1.
+        mod = _mod()
+        assert mod._variazione_foi(date(int(anno_prima), 11, 1), date(2026, 11, 1))["pct"] == attesa
+        monkeypatch.setitem(mod._VARIAZIONI_UFFICIALI, "2026", {})
+        calcolata = mod._variazione_foi(date(int(anno_prima), 11, 1), date(2026, 11, 1))
+        assert "calcolata" in calcolata["metodo"]
+        assert round(calcolata["pct"], 1) == attesa
+
     def test_variazioni_ufficiali_2026(self):
         attese = {
             "01": (0.8, 2.2), "02": (1.1, 2.7), "03": (1.5, 3.2),
             "04": (2.6, 4.3), "05": (3.0, 4.4), "06": (2.9, 4.4), "07": (2.8, 4.3),
+            "08": (3.4, 4.8), "09": (4.0, 5.5), "10": (5.4, 6.5), "11": (5.2, 6.2),
         }
         var = _mod()._FOI_DATA["variazioni_ufficiali"]["2026"]
         for mese, (annuale, biennale) in attese.items():
@@ -969,6 +997,7 @@ class TestSerieFoiUfficiale:
         # giugno e luglio 2026 pubblicati insieme in GU n.201 del 31-8-2026
         assert "26A04494" in var["06"]["gu"]
         assert "26A04495" in var["07"]["gu"]
+        assert "26A06674" in var["11"]["gu"]
 
     def test_media_2025_ufficiale(self):
         # media annua 2025 = 121,4 (GU n.43 del 21-2-2026)
