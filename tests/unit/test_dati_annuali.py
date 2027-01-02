@@ -80,6 +80,40 @@ def test_every_yearly_tool_refuses_or_warns_once_its_table_has_ended():
     assert not muti, f"answer after {OLTRE} with no refusal and no warning: {muti}"
 
 
+#: The tables waiting for the act of the new year, and every tool that reads one.
+IN_ATTESA = {n: v for n in _data.all_datasets() if (v := _data.vintage(n)).atteso_entro}
+#: The first year the waiting tables do not cover.
+_ANNO_ATTESO = max((v.copre_fino_a.year for v in IN_ATTESA.values()), default=2026) + 1
+#: Calls whose answer depends on the waiting table: (tool, arguments, refused or only flagged).
+CHIAMATE_IN_ATTESA = {
+    "inps_parametri": [("calcolo_naspi", {"retribuzione_media_mensile": 2500.0, "settimane_contributive": 104, "eta_anni": 40}, True),
+                       ("costo_lavoro", {"retribuzione_lorda_annua": 30000.0}, True)],
+    "assegno_unico": [("assegno_unico", {"isee": 20000, "n_figli": 1}, True)],
+    "inps_occasionali": [("ricevuta_prestazione_occasionale",
+                          {"compenso_lordo": 6000, "committente": "x", "prestatore": "y", "descrizione": "z", **anno}, False)
+                         for anno in ({}, {"anno": _ANNO_ATTESO})],
+    "enasarco_limiti": [("fattura_enasarco", {"provvigioni": 60000, **anno}, False) for anno in ({}, {"anno": _ANNO_ATTESO})],
+}
+
+
+def test_a_table_may_wait_only_if_its_tools_refuse_or_warn_the_user():
+    """The CI gate lets an ended table wait for its act. The user must never meet it in silence."""
+    assert set(IN_ATTESA) <= set(CHIAMATE_IN_ATTESA), "add the calls of the new waiting table"
+    for tabella, attesa in IN_ATTESA.items():
+        casi = CHIAMATE_IN_ATTESA[tabella]
+        assert {n for n, *_ in casi} == {t for t, tab in TOOL_TABLES.items() if tabella in tab}, tabella
+        for giorno in (attesa.copre_fino_a + timedelta(days=1), attesa.atteso_entro):
+            for nome, argomenti, rifiuta in casi:
+                r = _chiama(giorno.isoformat(), {nome: argomenti})[nome]
+                assert (r.get("errore") == "dati_non_affidabili") is rifiuta, (giorno, nome, r)
+                if rifiuta:  # because of this table, not of another one the tool reads
+                    assert tabella in {a["tabella"] for a in r["avvisi_dati"]}, (giorno, nome, r)
+                else:
+                    anno = str(attesa.copre_fino_a.year)
+                    detto = r.get("avvertenza") if "anno" not in argomenti else str(r.get("avvisi_dati"))
+                    assert detto and (anno in detto or "periodo_non_coperto" in detto), (giorno, nome, r)
+
+
 @pytest.mark.parametrize("tabella, chiave", [
     ("assegno_unico", "anni"), ("enasarco_limiti", "anni"), ("inps_occasionali", "anni"),
     ("inps_pensioni", "anni"), ("inps_parametri", "anni"), ("usufrutto_coefficienti", "anni"),
