@@ -16,8 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`cedolare_secca` on contracts signed in 2027** (art. 1 co. 23 L. 242/2026): 5% at an agreed rent, 1% with a tenant under 36;
   3.0.3 answered 10% with no notice. New `negozio` type for C/1 shops, 21% or 10% in the chief towns of the metropolitan
   cities. New optional `anno_stipula`, `conduttore_under_36`, `citta_metropolitana`; the exclusions of the law are listed.
-- **Invoices of the regime forfettario from 2027** cite the norm in force (art. 234 D.Lgs. 117/2026; L. 190/2014 is repealed) and
-  say when VAT may be due: `fattura_avvocato`, `fattura_professionista`.
+- **Invoices of the regime forfettario from 2027** cite the norm in force (art. 234 D.Lgs. 117/2026; art. 1 co. 54-89
+  L. 190/2014 is repealed) and say when VAT may be due: `fattura_avvocato`, `fattura_professionista`.
+- **`prescrizione_diritti` on social contributions for public employees** says that for some funds the terms are suspended until
+  31 December 2027 (art. 3 co. 10-bis and 10-ter L. 335/1995, d.l. 244/2026).
 
 ### Changed
 - IRPEF of 2027: the second bracket (33%) runs up to 55,000 euro, for that year only (art. 1 co. 29 L. 242/2026, GU n. 302 of
@@ -37,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   notice in GU n. 299 of 24 December 2026 (26A06674).
 - From 2027 the answers cite the testi unici that apply (D.Lgs. 117/2026, 33/2025, 173/2024) for deductions, instalments, late
   payment and cedolare secca; the amounts are the same. New notices from L. 242/2026 and d.l. 244/2026: application for legal
-  aid, terms of the first-home relief, social contributions owed by public bodies.
+  aid, terms of the first-home relief.
 - Registration tax, inheritance and gift tax: the notice of a corrective decree still to come is gone. The decree is out
   (D.Lgs. 243/2026, GU n. 302 of 30 December 2026) and changes no rate, allowance, threshold or date used here.
 
