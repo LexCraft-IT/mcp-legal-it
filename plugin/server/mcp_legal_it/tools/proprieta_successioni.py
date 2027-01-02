@@ -446,6 +446,8 @@ def imposte_compravendita(
         "prima_casa": prima_casa,
         "da_costruttore": da_costruttore,
         **imposte,
+        **({"condizioni_prima_casa": _TERMINI_PRIMA_CASA_2027}
+           if prima_casa and not DPR_131_1986.applicabile(_clock.today()) else {}),
         "riferimento_normativo": DPR_131_1986.norma(
             "DPR 131/1986 — TU Imposta di registro",
             # A sale with VAT pays the three fixed amounts, not the rates of art. 1 Tariffa I.
@@ -952,6 +954,16 @@ def cedolare_secca(
 
 #: Art. 360-quinquies D.Lgs. 117/2026, added by art. 1 co. 23 L. 242/2026: one year of contracts.
 _ANNO_CONTRATTI_AGEVOLATI = 2027
+
+
+#: Nota I to art. 1 Tariffa I, allegato 1 D.Lgs. 123/2025, as amended by art. 1 co. 158-159 L. 242/2026.
+_TERMINI_PRIMA_CASA_2027 = (
+    "Dal 1/1/2027 la residenza nel comune va trasferita entro due anni dall'acquisto (prima diciotto mesi); chi rivende prima di "
+    "cinque anni non perde l'agevolazione se riacquista entro due anni (prima uno), e due anni valgono anche per il credito "
+    "d'imposta sul riacquisto (nota I all'art. 1 della Tariffa, parte I, allegato 1 D.Lgs. 123/2025, mod. art. 1 co. 158 L. "
+    "242/2026). I nuovi termini valgono anche per gli acquisti e le vendite precedenti, se al 1/1/2027 i vecchi non erano "
+    "ancora scaduti (co. 159)."
+)
 
 
 def _condizioni_contratti_2027(tipo: str, canone: float, stipula: int | None, under_36: bool | None,

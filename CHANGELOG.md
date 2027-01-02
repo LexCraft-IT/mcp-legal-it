@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- From 2027 the answers cite the testi unici that apply (D.Lgs. 117/2026, 33/2025, 173/2024) for deductions, instalments, late
+  payment and cedolare secca; the amounts are the same. New notices from L. 242/2026 and d.l. 244/2026: application for legal
+  aid, terms of the first-home relief, social contributions owed by public bodies.
 - `cedolare_secca`: contracts signed in 2027 (art. 1 co. 23 L. 242/2026): 5% at an agreed rent, 1% with a tenant under 36, and
   the new `negozio` type for C/1 shops, 21% or 10% in the metropolitan cities. New optional `anno_stipula`,
   `conduttore_under_36`, `citta_metropolitana`; the exclusions of the law are listed. Older contracts are unchanged.

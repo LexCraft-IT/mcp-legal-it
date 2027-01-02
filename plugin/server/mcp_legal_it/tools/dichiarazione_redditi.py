@@ -591,7 +591,10 @@ def ravvedimento_operoso(
             "importo": interessi,
         },
         "totale_dovuto": totale_dovuto,
-        "riferimento_normativo": "Art. 13 D.Lgs. 472/1997 (mod. D.Lgs. 87/2024)",
+        "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 13 D.Lgs. 472/1997 (mod. D.Lgs. 87/2024)",
+            "Artt. 14 e 38 D.Lgs. 173/2024 (fino al 2026: art. 13 D.Lgs. 472/1997 e art. 13 D.Lgs. 471/1997, mod. D.Lgs. 87/2024)",
+        ),
     }
     if segmenti is not None:
         out["interessi_legali"]["periodi"] = segmenti
@@ -807,7 +810,10 @@ def detrazione_figli(
         "rapporto": float(rapporto) if compete else 0.0,
         "dettaglio": dettaglio,
         "detrazione_totale": _centesimi(totale),
-        "riferimento_normativo": "Art. 12, comma 1, lett. c) e comma 4 TUIR — D.P.R. 917/1986 (mod. D.Lgs. 230/2021)",
+        "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 12, comma 1, lett. c) e comma 4 TUIR — D.P.R. 917/1986 (mod. D.Lgs. 230/2021)",
+            "Art. 12, comma 1, lett. c) e comma 5 D.Lgs. 117/2026 (fino all'anno d'imposta 2026: art. 12 D.P.R. 917/1986, stessi importi)",
+        ),
     }
 
 
@@ -863,7 +869,10 @@ def detrazione_coniuge(reddito_complessivo: float) -> dict:
         "maggiorazione": maggiorazione,
         "detrazione": round(detrazione, 2),
         "limite_reddito_coniuge": 2840.51,
-        "riferimento_normativo": "Art. 12, comma 1, lett. a) e b), commi 2 e 4 TUIR — D.P.R. 917/1986",
+        "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 12, comma 1, lett. a) e b), commi 2 e 4 TUIR — D.P.R. 917/1986",
+            "Art. 12, comma 1, lett. a) e b), commi 2 e 5 D.Lgs. 117/2026 (fino all'anno d'imposta 2026: art. 12 D.P.R. 917/1986, stessi importi)",
+        ),
     }
 
 
@@ -906,7 +915,10 @@ def detrazione_altri_familiari(
         "detrazione_unitaria_teorica": detrazione_unitaria,
         "detrazione_per_familiare": _centesimi(per_familiare),
         "detrazione_totale": _centesimi(per_familiare * n_familiari),
-        "riferimento_normativo": "Art. 12, comma 1, lett. d) e comma 4 TUIR — D.P.R. 917/1986",
+        "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 12, comma 1, lett. d) e comma 4 TUIR — D.P.R. 917/1986",
+            "Art. 12, comma 1, lett. d) e comma 5 D.Lgs. 117/2026 (fino all'anno d'imposta 2026: art. 12 D.P.R. 917/1986, stessi importi)",
+        ),
     }
 
 
@@ -964,7 +976,10 @@ def detrazione_lavoro_dipendente(
         "minimo_applicabile": minimo,
         "aumento_comma_1_1": aumento,
         "detrazione_rapportata": detrazione,
-        "riferimento_normativo": "Art. 13, commi 1, 1.1 e 6 TUIR — D.P.R. 917/1986",
+        "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 13, commi 1, 1.1 e 6 TUIR — D.P.R. 917/1986",
+            "Art. 13, commi 1, 2 e 8 D.Lgs. 117/2026 (fino all'anno d'imposta 2026: art. 13 D.P.R. 917/1986, stessi importi)",
+        ),
     }
 
 
@@ -1017,7 +1032,10 @@ def detrazione_pensione(
         "minimo_applicabile": minimo,
         "aumento_comma_3_bis": aumento,
         "detrazione_rapportata": detrazione,
-        "riferimento_normativo": "Art. 13, commi 3, 3-bis e 6 TUIR — D.P.R. 917/1986",
+        "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 13, commi 3, 3-bis e 6 TUIR — D.P.R. 917/1986",
+            "Art. 13, commi 3, 4 e 8 D.Lgs. 117/2026 (fino all'anno d'imposta 2026: art. 13 D.P.R. 917/1986, stessi importi)",
+        ),
     }
 
 
@@ -1056,7 +1074,10 @@ def detrazione_assegno_coniuge(reddito_complessivo: float) -> dict:
         "fascia": fascia,
         "detrazione": round(detrazione, 2),
         "nota": "L'assegno periodico al coniuge e reddito assimilato al lavoro dipendente per il percipiente e onere deducibile per chi lo versa.",
-        "riferimento_normativo": "Art. 13, commi 5-bis e 6 TUIR (misura del comma 3) — Art. 10, comma 1, lett. c) TUIR",
+        "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 13, commi 5-bis e 6 TUIR (misura del comma 3) — Art. 10, comma 1, lett. c) TUIR",
+            "Art. 13, commi 6 e 8 D.Lgs. 117/2026 (misura del comma 3) — Art. 10, comma 1, lett. c) D.Lgs. 117/2026 (fino all'anno d'imposta 2026: artt. 13 e 10 D.P.R. 917/1986, stessi importi)",
+        ),
     }
 
 
@@ -1121,7 +1142,10 @@ def detrazione_canone_locazione(
             + ("" if canone_annuo > 0 else ". Canone non indicato: applicato il minimo di legge, "
                "passare canone_annuo per il calcolo del 20%")
         ) if tipo_contratto == "giovani_under31" else None,
-        "riferimento_normativo": "Art. 16 TUIR — D.P.R. 917/1986",
+        "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 16 TUIR — D.P.R. 917/1986",
+            "Art. 16 D.Lgs. 117/2026 (fino all'anno d'imposta 2026: art. 16 D.P.R. 917/1986, stessi importi)",
+        ),
     }
 
 
@@ -1189,7 +1213,10 @@ def acconto_irpef(
             },
             "motivo": "Prima rata (40%) non superiore a 103€: versamento in unica soluzione entro il 30 novembre",
             "nota_previsionale": "Con metodo previsionale, gli importi vanno calcolati sull'imposta stimata per l'anno corrente" if metodo == "previsionale" else None,
-            "riferimento_normativo": "Art. 17 D.P.R. 435/2001 — Art. 4 D.L. 69/1989",
+            "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 17 D.P.R. 435/2001 — Art. 4 D.L. 69/1989",
+            "Art. 72 D.Lgs. 33/2025 (soglia di esenzione al co. 1-bis, inserito dal D.Lgs. 243/2026) — Art. 17 D.P.R. 435/2001",
+        ),
         }
 
     primo_acconto = round(acconto_totale * 0.40, 2)
@@ -1211,7 +1238,10 @@ def acconto_irpef(
             "scadenza": "30 novembre",
         },
         "nota_previsionale": "Con metodo previsionale, gli importi vanno calcolati sull'imposta stimata per l'anno corrente" if metodo == "previsionale" else None,
-        "riferimento_normativo": "Art. 17 D.P.R. 435/2001 — Art. 4 D.L. 69/1989",
+        "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 17 D.P.R. 435/2001 — Art. 4 D.L. 69/1989",
+            "Art. 72 D.Lgs. 33/2025 (soglia di esenzione al co. 1-bis, inserito dal D.Lgs. 243/2026) — Art. 17 D.P.R. 435/2001",
+        ),
     }
 
 
@@ -1252,7 +1282,9 @@ def acconto_cedolare_secca(imposta_anno_precedente: float) -> dict:
                 "scadenza": "30 novembre",
             },
             "motivo": "Prima rata (40%) non superiore a 103€: versamento in unica soluzione entro il 30 novembre",
-            "riferimento_normativo": "Art. 3, comma 4, D.Lgs. 23/2011",
+            "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 3, comma 4, D.Lgs. 23/2011", "Art. 203, comma 4, D.Lgs. 117/2026",
+        ),
         }
 
     primo_acconto = round(acconto_totale * 0.40, 2)
@@ -1272,7 +1304,9 @@ def acconto_cedolare_secca(imposta_anno_precedente: float) -> dict:
             "percentuale": 60,
             "scadenza": "30 novembre",
         },
-        "riferimento_normativo": "Art. 3, comma 4, D.Lgs. 23/2011",
+        "riferimento_normativo": TUIR_917_1986.norma(
+            "Art. 3, comma 4, D.Lgs. 23/2011", "Art. 203, comma 4, D.Lgs. 117/2026",
+        ),
     }
 
 
