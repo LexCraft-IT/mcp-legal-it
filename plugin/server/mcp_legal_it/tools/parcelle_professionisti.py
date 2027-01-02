@@ -7,6 +7,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.lib._data import sourced
+from mcp_legal_it.lib._transizione import TUIR_917_1986, avviso_iva_forfettario
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 
@@ -242,7 +243,7 @@ def fattura_professionista(
 ) -> dict:
     """Calcola fattura per professionista (non avvocato) con contributo previdenziale, IVA e ritenuta.
     Vigenza: DPR 633/1972 (IVA); DPR 600/1973 art. 25 (ritenuta d'acconto 20%); L. 190/2014
-    (forfettario); art. 1 co. 212 L. 662/1996 (rivalsa INPS 4% della gestione separata, soggetta
+    (forfettario; dal 2027 artt. 232-238 D.Lgs. 117/2026); art. 1 co. 212 L. 662/1996 (rivalsa INPS 4% della gestione separata, soggetta
     a ritenuta); leggi istitutive delle casse per il contributo integrativo (non soggetto a ritenuta).
     Precisione: ESATTO per IVA 22%, ritenuta 20% e rivalsa INPS 4%, con arrotondamento commerciale al
     centesimo (mezzo centesimo per eccesso); INDICATIVO per le aliquote del contributo integrativo delle
@@ -359,8 +360,10 @@ def fattura_professionista(
             "totale_fattura": totale,
             "netto_a_pagare": totale,
             "voci": voci,
-            "nota": "Regime forfettario: operazione senza IVA ex art. 1 co. 54-89 L. 190/2014, non soggetta a ritenuta",
-            "da_verificare": [v for v in da_verificare if "sanitaria" not in v],
+            "nota": "Regime forfettario: operazione senza IVA ex " + TUIR_917_1986.norma(
+                "art. 1 co. 54-89 L. 190/2014", "art. 234 co. 1 lett. a D.Lgs. 117/2026") + ", non soggetta a ritenuta",
+            "da_verificare": [v for v in da_verificare if "sanitaria" not in v]
+            + ([avviso] if (avviso := avviso_iva_forfettario()) else []),
         }
 
 @mcp.tool(tags={"calcolo", "parcelle_prof"})
