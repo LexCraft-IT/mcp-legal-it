@@ -164,10 +164,11 @@ class TestImposteSuccessione:
 # ---------------------------------------------------------------------------
 
 class TestCalcoloUsufrutto:
+    """The prospetto of 2026 (2.5%): a deed of 2026 keeps it, whatever day it is valued."""
 
     def test_eta_giovane(self):
         # Età 20, coefficiente 38, tasso 2.5%
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=20)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=20, anno=2026)
         assert r["coefficiente"] == 38.0
         assert r["tasso_legale_pct"] == 2.5
         expected_usufrutto = round(100000 * 0.025 * 38, 2)
@@ -176,35 +177,79 @@ class TestCalcoloUsufrutto:
 
     def test_eta_anziana(self):
         # Età 80, coefficiente 10
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=200000, eta_usufruttuario=80)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=200000, eta_usufruttuario=80, anno=2026)
         assert r["coefficiente"] == 10.0
         expected = round(200000 * 0.025 * 10, 2)
         assert r["valore_usufrutto"] == pytest.approx(expected)
 
     def test_percentuali_somma_100(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=50)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=50, anno=2026)
         assert r["percentuale_usufrutto"] + r["percentuale_nuda_proprieta"] == pytest.approx(100.0, abs=0.01)
 
     def test_nuda_proprieta_piu_piccola_per_giovani(self):
-        r_giovane = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=20)
-        r_anziano = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=90)
+        r_giovane = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=20, anno=2026)
+        r_anziano = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=90, anno=2026)
         assert r_giovane["valore_usufrutto"] > r_anziano["valore_usufrutto"]
 
     def test_eta_fuori_range(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=130)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=130, anno=2026)
         assert "errore" in r
 
     def test_eta_zero(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=0)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=0, anno=2026)
         assert r["coefficiente"] == 38.0
 
-    def test_eta_100(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=100)
-        assert r["coefficiente"] == 2.0
+    def test_da_100_anni_nessun_importo(self, monkeypatch):
+        # D.Lgs. 139/2024, allegato 1 (GU n. 231 of 2/10/2024): the last row is «da 93 a 99», 4. Until 3.0.3 the
+        # table had a row of 2 for 100-120 with no source.
+        for oggi in ("2026-06-30", "2027-01-02"):
+            monkeypatch.setenv("LEGAL_TODAY", oggi)
+            assert _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=99, anno=2026)["coefficiente"] == 4.0
+            for eta in (100, 120):
+                r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2026)
+                assert "allegato 1 del D.Lgs. 139/2024" in r["errore"] and "si ferma a 99 anni" in r["errore"]
+                assert "valore_usufrutto" not in r and "valore_nuda_proprieta" not in r
 
     def test_rendita_annua(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=50)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=50, anno=2026)
         assert r["rendita_annua"] == pytest.approx(2500.0)  # 100000 * 2.5%
+
+
+# DM MEF 17/12/2026 (GU n. 303 del 31/12/2026, 26A06806), prospetto allegato, 3.40%.
+PROSPETTO_2027 = [
+    (0, 20, 27.94), (21, 30, 26.47), (31, 40, 25.00), (41, 45, 23.52), (46, 50, 22.05), (51, 53, 20.58),
+    (54, 56, 19.11), (57, 60, 17.64), (61, 63, 16.17), (64, 66, 14.70), (67, 69, 13.23), (70, 72, 11.76),
+    (73, 75, 10.29), (76, 78, 8.82), (79, 82, 7.35), (83, 86, 5.88), (87, 92, 4.41), (93, 99, 2.94),
+]
+
+
+class TestUsufrutto2027:
+    def test_ogni_eta_come_nel_decreto(self):
+        for da, a, coefficiente in PROSPETTO_2027:
+            for eta in (da, a):
+                r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2027)
+                assert (r["coefficiente"], r["tasso_legale_pct"]) == (coefficiente, 3.4), eta
+                assert r["valore_usufrutto"] == pytest.approx(3400 * coefficiente)
+                assert r["valore_usufrutto"] + r["valore_nuda_proprieta"] == pytest.approx(100000)
+
+    def test_oltre_99_anni_il_prospetto_non_dice_nulla(self):
+        for eta in (100, 120):
+            r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2027)
+            assert "si ferma a 99 anni" in r["errore"] and "DM MEF 17/12/2026" in r["errore"]
+            assert "coefficiente" not in r and "valore_nuda_proprieta" not in r
+
+    def test_un_anno_fuori_tabella_dice_quali_ci_sono(self):
+        for eta in (70, 100):
+            r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2025)
+            assert "partono dal 2026" in r["errore"]
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=100, anno=2028)
+        assert "anno 2028 non in tabella" in r["errore"] and "arrivano al 2027" in r["errore"]
+
+    @pytest.mark.parametrize("oggi,anno", [("2026-12-31", 2026), ("2027-01-01", 2027)])
+    def test_senza_anno_vale_quello_del_giorno(self, monkeypatch, oggi, anno):
+        monkeypatch.setenv("LEGAL_TODAY", oggi)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=70)
+        assert r["anno_coefficienti"] == anno
 
 
 # ---------------------------------------------------------------------------

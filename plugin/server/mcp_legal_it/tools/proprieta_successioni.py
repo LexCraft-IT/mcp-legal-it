@@ -227,17 +227,19 @@ def calcolo_usufrutto(
 
     Args:
         valore_piena_proprieta: Valore della piena proprietà in euro (€)
-        eta_usufruttuario: Età dell'usufruttuario in anni compiuti (0-120)
-        anno: Anno dell'atto o dell'apertura della successione (default: anno corrente; in tabella: 2026).
+        eta_usufruttuario: Età dell'usufruttuario in anni compiuti (0-99: il prospetto ufficiale non va oltre)
+        anno: Anno dell'atto o dell'apertura della successione (default: anno corrente; in tabella: 2026 e 2027).
               Un anno non in tabella viene rifiutato
     """
     if valore_piena_proprieta <= 0:
         return {"errore": "valore_piena_proprieta deve essere positivo"}
 
     richiesto = _data.anno_di_calcolo(anno)
-    anno_tabella, prospetto = _data.voce_annuale(_data.load("usufrutto_coefficienti"), richiesto)
-    if richiesto < anno_tabella:
-        return {"errore": f"anno {richiesto} non in tabella: i coefficienti disponibili partono dal {anno_tabella}"}
+    tabella = _data.load("usufrutto_coefficienti")
+    anno_tabella, prospetto = _data.voce_annuale(tabella, richiesto)
+    primo = min(int(a) for a in tabella["anni"])
+    if richiesto < primo:
+        return {"errore": f"anno {richiesto} non in tabella: i coefficienti disponibili partono dal {primo}"}
     tasso_legale = prospetto["tasso_legale"]
     coefficiente = None
 
@@ -247,7 +249,15 @@ def calcolo_usufrutto(
             break
 
     if coefficiente is None:
-        return {"errore": f"Età {eta_usufruttuario} fuori range (0-120)"}
+        if 99 < eta_usufruttuario <= 120 and richiesto != anno_tabella:
+            return {"errore": f"anno {richiesto} non in tabella: i coefficienti disponibili arrivano al {anno_tabella}"}
+        if 99 < eta_usufruttuario <= 120:
+            return {
+                "errore": f"Età {eta_usufruttuario} non prevista: il prospetto ufficiale del {anno_tabella} "
+                f"({prospetto['prospetto']}) si ferma a 99 anni. Nessun importo viene fornito: il valore dell'usufrutto e "
+                "della nuda proprietà va verificato con il notaio o con l'Agenzia delle entrate"
+            }
+        return {"errore": f"Età {eta_usufruttuario} fuori range (0-99)"}
 
     rendita_annua = valore_piena_proprieta * tasso_legale / 100
     valore_usufrutto = round(rendita_annua * coefficiente, 2)

@@ -133,11 +133,12 @@ def test_the_usufrutto_follows_the_year_of_the_deed(monkeypatch):
     assert r["valore_usufrutto"] == 40000.0  # 100.000 x 2,5% x 16
     assert r[CAMPO_AVVISO] == AVVISO and "avvisi_dati" not in r
     assert _run(lambda **_: fn(100000, 70, 2026)) == r  # by position too
-    # 2027 asked before or after New Year: refused until the decree of the year is in the table.
-    if "2027" not in _data._read("usufrutto_coefficienti")["anni"]:
-        assert _run(fn, **argomenti, anno=2027)["errore"] == "dati_non_affidabili"
-        monkeypatch.setenv("LEGAL_TODAY", "2026-12-30")
-        assert _run(fn, **argomenti, anno=2027)["errore"] == "dati_non_affidabili"
+    # 2027 asked before or after New Year: the prospetto of the decree of 17/12/2026.
+    for oggi in ("2027-03-01", "2026-12-31"):
+        monkeypatch.setenv("LEGAL_TODAY", oggi)
+        assert _run(fn, **argomenti, anno=2027)["valore_usufrutto"] == 39984.0  # 100.000 x 3,4% x 11,76
+    # A year whose decree is not in the table yet is refused.
+    assert _run(fn, **argomenti, anno=2028)["errore"] == "dati_non_affidabili"
     assert "errore" in _run(fn, **argomenti, anno=2020)
 
 

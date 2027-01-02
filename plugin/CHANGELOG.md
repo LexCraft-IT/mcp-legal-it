@@ -8,8 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- `calcolo_usufrutto`: coefficients of 2027 at the legal rate of 3.40%, from the decree of 17 December 2026 (GU n. 303 of
+  31 December 2026, 26A06806), for deeds, successions and gifts from 1 January 2027. Those of 2026 stay for `anno: 2026`.
 - FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the
   ISTAT notice in GU n. 299 of 24 December 2026 (26A06674).
+
+### Fixed
+- **`calcolo_usufrutto` gives no figure from 100 years of age on, for 2026 too.** Earlier versions applied a coefficient of 2
+  that is not in the official prospetto (D.Lgs. 139/2024, annex 1), which stops at 99 years, as the one of 2027 does. Check
+  again any value of an usufrutto or of a bare ownership worked out for a person of 100 or more.
 
 ## [3.0.3] - 2026-12-27
 
