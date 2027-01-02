@@ -852,7 +852,7 @@ def cedolare_secca(
     citta_metropolitana: bool | None = None,
 ) -> dict:
     """Confronta la convenienza tra cedolare secca e IRPEF ordinaria per redditi da locazione.
-    Vigenza: D.Lgs. 23/2011 art. 3 co. 2 — aliquote: 21% (libero), 10% (concordato), 26% (brevi periodi); IRPEF ordinaria: base 95% del canone, 66,5% per il concordato (art. 8 co. 1 L. 431/1998, riduzione ulteriore del 30%). Dal 2027 artt. 203-207 D.Lgs. 117/2026, stesse aliquote. Solo per i contratti stipulati nel 2027 (art. 360-quinquies, inserito dall'art. 1 co. 23 L. 242/2026): concordato al 5%, o all'1% con conduttore sotto i 36 anni; negozi C/1 fino a 200 mq al 21%, o al 10% nei capoluoghi di città metropolitana. Verificata al 2027-01-02.
+    Vigenza: D.Lgs. 23/2011 art. 3 co. 2 — aliquote: 21% (libero), 10% (concordato), 26% (brevi periodi); IRPEF ordinaria: base 95% del canone, 66,5% per il concordato (art. 8 co. 1 L. 431/1998, riduzione ulteriore del 30%). Dal 2027 artt. 203-207 D.Lgs. 117/2026, stesse aliquote. Solo per i contratti stipulati dal 1/1/2027 al 31/12/2027 (art. 360-quinquies, inserito dall'art. 1 co. 23 L. 242/2026): concordato al 5%, o all'1% con conduttore sotto i 36 anni; negozi C/1 fino a 200 mq al 21%, o al 10% nei capoluoghi di città metropolitana. Verificata al 2027-01-02.
     Precisione: INDICATIVO per IRPEF (le addizionali regionali/comunali stimate al 2% variano per comune).
 
     Args:
@@ -879,7 +879,7 @@ def cedolare_secca(
         return {"errore": "citta_metropolitana vale solo con tipo_contratto='negozio'"}
     if tipo == "negozio" and not agevolato:
         return {"errore": "Per i negozi C/1 lo strumento applica solo la cedolare dei contratti stipulati nel 2027 "
-                          "(art. 360-quinquies co. 1 D.Lgs. 117/2026): indicare anno_stipula=2027. I contratti prorogati o "
+                          "(dal 1/1 al 31/12/2027, art. 360-quinquies co. 1 D.Lgs. 117/2026): indicare anno_stipula=2027. I contratti prorogati o "
                           "rinnovati nel 2027 sono esclusi"}
 
     if tipo == "libero":
@@ -970,7 +970,7 @@ def _condizioni_contratti_2027(tipo: str, canone: float, stipula: int | None, un
             *([] if metropolitana is not None else [
                 "L'aliquota è il 10% se l'immobile è in un comune capoluogo di città metropolitana: indicare "
                 "`citta_metropolitana`."]),
-            "Solo unità di categoria C/1 fino a 200 mq, pertinenze escluse, date da una persona fisica a un conduttore che le usa "
+            "Solo contratti stipulati dal 1/1/2027 al 31/12/2027, per unità di categoria C/1 fino a 200 mq, pertinenze escluse, date da una persona fisica a un conduttore che le usa "
             "esclusivamente per un'arte, una professione o un'impresa commerciale (art. 360-quinquies co. 1 D.Lgs. 117/2026).",
             interrotto + " (co. 1). Sono esclusi i contratti prorogati o rinnovati nel 2027 (co. 6).",
         ]}
@@ -983,7 +983,7 @@ def _condizioni_contratti_2027(tipo: str, canone: float, stipula: int | None, un
             comuni[0].replace("Il 10%", "L'aliquota ridotta"),
             *([] if under_36 is not None else [
                 "L'aliquota è l'1% se alla stipula il conduttore ha meno di 36 anni: indicare `conduttore_under_36`."]),
-            "Il 5% o l'1% vale per i canoni dovuti dal 1/1/2027 al 31/12/2031, primo rinnovo compreso "
+            "Il 5% o l'1% vale per i contratti stipulati dal 1/1/2027 al 31/12/2027 e per i canoni dovuti dal 1/1/2027 al 31/12/2031, primo rinnovo compreso "
             "(art. 360-quinquies co. 2-4 D.Lgs. 117/2026).",
             interrotto + ", né se dopo l'interruzione il nuovo contratto è concluso con chi al 30/9/2026 vi risiedeva o era "
             "domiciliato, o con un familiare del precedente conduttore (co. 5). Sono esclusi i contratti prorogati o rinnovati "
@@ -993,7 +993,7 @@ def _condizioni_contratti_2027(tipo: str, canone: float, stipula: int | None, un
         return {"cedolare_contratto_stipulato_nel_2027": {**voce(5.0), "conduttore_under_36": voce(1.0)},
                 "condizioni_da_verificare": [
             *comuni,
-            "Se il contratto è stipulato nel 2027 (non prorogato né rinnovato) l'aliquota è il 5%, o l'1% con un conduttore "
+            "Se il contratto è stipulato dal 1/1/2027 al 31/12/2027 (non prorogato né rinnovato) l'aliquota è il 5%, o l'1% con un conduttore "
             "sotto i 36 anni (art. 360-quinquies D.Lgs. 117/2026): indicare `anno_stipula`.",
         ]}
     return {}

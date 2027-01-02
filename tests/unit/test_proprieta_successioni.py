@@ -690,7 +690,7 @@ class TestCedolareContratti2027:
         for tipo in ("concordato", "negozio"):
             r = _call("cedolare_secca", canone_annuo=10000, tipo_contratto=tipo, anno_stipula=2027)
             testo = " ".join(r["condizioni_da_verificare"])
-            assert "30/9/2026" in testo and "prorogati o rinnovati" in testo and "360-quinquies" in r["riferimento_normativo"]
+            assert "dal 1/1/2027 al 31/12/2027" in testo and "30/9/2026" in testo and "prorogati o rinnovati" in testo and "360-quinquies" in r["riferimento_normativo"]
 
     @pytest.mark.parametrize("extra", [
         {"tipo_contratto": "negozio"}, {"tipo_contratto": "negozio", "anno_stipula": 2026},
