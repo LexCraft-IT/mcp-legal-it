@@ -142,6 +142,59 @@ class TestCalcoloIrpef:
 # regime_forfettario
 # ---------------------------------------------------------------------------
 
+class TestIrpef2027:
+    """Art. 1 co. 29 L. 242/2026 (GU n. 302 of 30/12/2026, S.O. 48): second bracket up to 55,000, 2027 only."""
+
+    @pytest.mark.parametrize("reddito,imposta", [
+        (28000, 6440.0), (50000, 13700.0), (55000, 15350.0), (60000, 17500.0), (100000, 34700.0),
+    ])
+    def test_scaglioni(self, reddito, imposta):
+        # 28,000 x 23% = 6,440; 27,000 x 33% = 8,910; the rest at 43%.
+        r = _call("calcolo_irpef", reddito_complessivo=reddito, anno_fiscale=2027)
+        assert r["imposta_lorda"] == imposta
+        assert "solo 2027" in r["nota"] and "117/2026" in r["riferimento_normativo"]
+
+    def test_il_2026_non_cambia(self, monkeypatch):
+        for oggi in ("2026-12-31", "2027-01-02"):
+            monkeypatch.setenv("LEGAL_TODAY", oggi)
+            r = _call("calcolo_irpef", reddito_complessivo=60000, anno_fiscale=2026)
+            assert r["imposta_lorda"] == 18000.0 and "nota" not in r
+            assert r["riferimento_normativo"] == "TUIR — D.P.R. 917/1986, art. 11-13"
+
+    def test_la_detrazione_si_azzera_ancora_a_50000(self):
+        assert _call("calcolo_irpef", reddito_complessivo=52000, anno_fiscale=2027)["detrazioni"]["lavoro"] == 0
+
+    def test_tfr_del_2027(self):
+        alto = _call("calcolo_tfr", retribuzione_annua_lorda=70000, anni_servizio=10, anno_cessazione=2027)
+        assert "tassazione separata" in alto["avvertenza"] and "artt. 19 e 21" in alto["riferimento_normativo"]
+        prima = _call("calcolo_tfr", retribuzione_annua_lorda=70000, anni_servizio=10, anno_cessazione=2026)
+        assert "avvertenza" not in prima and prima["tassazione_separata"]["imposta"] > alto["tassazione_separata"]["imposta"]
+        assert "avvertenza" not in _call(
+            "calcolo_tfr", retribuzione_annua_lorda=30000, anni_servizio=10, anno_cessazione=2027)
+
+
+class TestForfettario2027:
+    """Art. 1 co. 30-31 L. 242/2026."""
+
+    def test_limite_per_le_imposte_sui_redditi(self):
+        r = _call("regime_forfettario", ricavi=100000, anno=2027)
+        assert r["imposta_sostitutiva"] == 3900.0 and any("per l'IVA il limite resta" in v for v in r["da_verificare"])
+        oltre = _call("regime_forfettario", ricavi=100000.01, anno=2027)
+        assert oltre["limite_ricavi"] == 100000 and "115.000" in oltre["nota"]
+        assert not any("IVA" in v for v in _call("regime_forfettario", ricavi=85000, anno=2027)["da_verificare"])
+
+    def test_il_2026_non_cambia(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_TODAY", "2026-12-31")
+        senza_anno = _call("regime_forfettario", ricavi=50000)
+        monkeypatch.setenv("LEGAL_TODAY", "2027-01-02")
+        assert _call("regime_forfettario", ricavi=50000, anno=2026) == senza_anno
+        assert "da_verificare" not in senza_anno and "190/2014" in senza_anno["riferimento_normativo"]
+        assert _call("regime_forfettario", ricavi=90000, anno=2026)["limite_ricavi"] == 85000
+
+    def test_anno_non_in_tabella(self):
+        assert "errore" in _call("regime_forfettario", ricavi=50000, anno=2023)
+
+
 class TestRegimeForfettario:
 
     def test_startup_aliquota_5pct(self):
@@ -172,7 +225,7 @@ class TestRegimeForfettario:
         assert "risparmio_forfettario" in r["confronto_ordinario"]
 
     def test_ricavi_exceed_limit_error(self):
-        r = _call("regime_forfettario", ricavi=90000)
+        r = _call("regime_forfettario", ricavi=90000, anno=2026)
         assert "errore" in r
         assert "85.000" in r["errore"] or "85000" in str(r["errore"])
 

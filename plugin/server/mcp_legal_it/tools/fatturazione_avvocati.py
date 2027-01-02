@@ -8,6 +8,7 @@ from pathlib import Path
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 from mcp_legal_it.lib._data import sourced
+from mcp_legal_it.lib._transizione import avviso_iva_forfettario
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -502,7 +503,7 @@ def fattura_avvocato(
         totale = _q(Decimal(str(imponibile_iva)) + Decimal(str(bollo)))
         netto = totale
 
-    return {
+    fattura = {
         "regime": regime,
         "imponibile": _q(imponibile),
         "cpa_4pct": cpa_importo,
@@ -514,6 +515,9 @@ def fattura_avvocato(
         "netto_a_pagare": netto,
         "voci": voci,
     }
+    if regime == "forfettario" and (avviso := avviso_iva_forfettario()):
+        fattura["avvertenza"] = avviso
+    return fattura
 
 
 @mcp.tool(tags={"calcolo", "parcelle_avv"})

@@ -1537,7 +1537,7 @@ _Calcoli fiscali per la dichiarazione dei redditi: IRPEF, regime forfettario, TF
 ### `calcolo_irpef`
 _Calcola IRPEF lorda/netta con scaglioni 2026, detrazioni da lavoro e addizionali regionali/comunali medie._
 
-**Parametri**: `reddito_complessivo` (float, obbligatorio) — RAL annua in euro; `tipo_reddito` (str, opzionale, default `"dipendente"`) — `"dipendente"`, `"pensionato"` o `"autonomo"`; `deduzioni` (float, opzionale, default `0`) — oneri deducibili; `detrazioni_extra` (float, opzionale, default `0`) — detrazioni aggiuntive.
+**Parametri**: `reddito_complessivo` (float, obbligatorio) — RAL annua in euro; `tipo_reddito` (str, opzionale, default `"dipendente"`) — `"dipendente"`, `"pensionato"` o `"autonomo"`; `deduzioni` (float, opzionale, default `0`) — oneri deducibili; `detrazioni_extra` (float, opzionale, default `0`) — detrazioni aggiuntive; `anno_fiscale` (int, opzionale, default anno corrente) — dal 2024 al 2027 (nel solo 2027 il secondo scaglione arriva a 55.000€).
 
 **Quando usare**: stimare l'imposta netta annua di un lavoratore dipendente, pensionato o autonomo.
 
@@ -1546,9 +1546,9 @@ _Calcola IRPEF lorda/netta con scaglioni 2026, detrazioni da lavoro e addizional
 ---
 
 ### `regime_forfettario`
-_Simula l'imposta sostitutiva forfettaria e la confronta con l'IRPEF ordinaria (art. 1, commi 54-89, L. 190/2014)._
+_Simula l'imposta sostitutiva forfettaria e la confronta con l'IRPEF ordinaria (art. 1, commi 54-89, L. 190/2014; dal 2027 artt. 232-243 D.Lgs. 117/2026)._
 
-**Parametri**: `ricavi` (float, obbligatorio) — ricavi annui ≤85.000€; `coefficiente_redditivita` (float, opzionale, default `78`) — da Allegato L. 190/2014 per categoria ATECO; `anni_attivita` (int, opzionale, default `1`) — 1-5 = aliquota startup 5%, >5 = 15%; `contributi_inps` (float, opzionale, default `0`) — contributi INPS deducibili.
+**Parametri**: `ricavi` (float, obbligatorio) — ricavi annui ≤85.000€ (dal 2027 ≤100.000€, ma per l'IVA il limite resta 85.000€); `coefficiente_redditivita` (float, opzionale, default `78`) — da Allegato L. 190/2014 per categoria ATECO; `anni_attivita` (int, opzionale, default `1`) — 1-5 = aliquota startup 5%, >5 = 15%; `contributi_inps` (float, opzionale, default `0`) — contributi INPS deducibili; `anno` (int, opzionale, default anno corrente) — anno d'imposta, dal 2024 al 2027.
 
 **Quando usare**: verificare la convenienza del forfettario rispetto all'IRPEF ordinaria per un professionista o piccolo commerciante.
 

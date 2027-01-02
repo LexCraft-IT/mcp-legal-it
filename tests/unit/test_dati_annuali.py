@@ -142,6 +142,7 @@ ANNO_INDICATO = {
     "calcolo_irpef": ("irpef_scaglioni", "anno_fiscale", {"reddito_complessivo": 52000}, True),
     "calcolo_tfr": ("irpef_scaglioni", "anno_cessazione",
                     {"retribuzione_annua_lorda": 30000, "anni_servizio": 5}, True),
+    "regime_forfettario": ("irpef_scaglioni", "anno", {"ricavi": 50000}, True),
     "assegno_unico": ("assegno_unico", "anno", {"isee": 20000, "n_figli": 1}, True),
     "pensione_reversibilita": ("inps_pensioni", "anno", ARGOMENTI["pensione_reversibilita"], True),
     "calcolo_usufrutto": ("usufrutto_coefficienti", "anno",
