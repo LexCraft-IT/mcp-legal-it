@@ -5,7 +5,7 @@ import unicodedata
 
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
-from mcp_legal_it.lib import _data
+from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.lib._data import sourced
 
 
@@ -288,6 +288,25 @@ def verifica_mediazione_obbligatoria(materia: str) -> dict:
     )
 
 
+def _istanza_dal_2027(ambito: str) -> dict:
+    """What art. 1 co. 871 L. 242/2026 changes in the application, from 1 January 2027."""
+    if _clock.today().year < 2027:
+        return {}
+    avvisi = [
+        "Dal 1/1/2027 la firma sull'istanza è autenticata dal difensore; solo nelle cause in cui la parte può stare in giudizio "
+        "da sola vale anche l'autentica con le modalità dell'art. 38 co. 3 D.P.R. 445/2000 (art. 78 co. 2 D.P.R. 115/2002).",
+        "L'istanza deve illustrare le ragioni della pretesa o della difesa e l'ammissibilità processuale della domanda "
+        "(art. 79 co. 1 lett. a-bis D.P.R. 115/2002).",
+    ]
+    if ambito != "penale":
+        avvisi.append(
+            "L'ammissione del Consiglio dell'Ordine è anticipata e provvisoria; il Consiglio verifica anche il rispetto dei "
+            "termini previsti per l'atto difensivo (art. 126 D.P.R. 115/2002)."
+        )
+    return {"istanza_dal_2027": [*avvisi, "Norme modificate dall'art. 1 co. 871 L. 242/2026, senza disciplina transitoria per le "
+                                 "istanze già presentate."]}
+
+
 @mcp.tool(tags={"calcolo", "giudiziario"})
 def gratuito_patrocinio(
     reddito_richiedente: float,
@@ -342,6 +361,7 @@ def gratuito_patrocinio(
             "soglia_applicata": SOGLIA_BASE,
             "margine": None,
             "ambito": ambito,
+            **_istanza_dal_2027(ambito),
             "note": "Ammissione automatica per vittime di violenza domestica/di genere/stalking indipendentemente dal reddito (art. 76 co. 4-ter DPR 115/2002)",
             "riferimento_normativo": "DPR 115/2002 artt. 76, 92 — D.M. 22 aprile 2025 (soglia €13.659,64)",
         }
@@ -388,5 +408,6 @@ def gratuito_patrocinio(
         "margine": margine,
         "ambito": ambito,
         "note": note_calc,
+        **_istanza_dal_2027(ambito),
         "riferimento_normativo": "DPR 115/2002 artt. 76, 92 — D.M. 22 aprile 2025 (soglia €13.659,64)",
     }
