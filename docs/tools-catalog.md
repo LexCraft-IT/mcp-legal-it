@@ -318,7 +318,7 @@ descrizione di ogni tool.
 | `grado_parentela` | `grado_parentela(relazione: str)` | Calcola grado di parentela con rilevanza successoria e fiscale. |
 | `calcolo_valore_catastale` | `calcolo_valore_catastale(rendita_catastale: float, categoria: str, tipo: str = "successione")` | Valore catastale rivalutato per successione, compravendita o IMU. |
 | `calcolo_superficie_commerciale` | `calcolo_superficie_commerciale(superficie_calpestabile: float, balconi: float = 0, terrazzi: float = 0, giardino: float = 0, cantina: float = 0, garage: float = 0)` | Superficie commerciale con coefficienti DPR 138/1998. |
-| `cedolare_secca` | `cedolare_secca(canone_annuo: float, tipo_contratto: str = "libero", irpef_marginale: float = 38, unita_individuata: bool \| None = None)` | Confronto convenienza cedolare secca vs. IRPEF ordinaria. |
+| `cedolare_secca` | `cedolare_secca(canone_annuo: float, tipo_contratto: str = "libero", irpef_marginale: float = 38, unita_individuata: bool \| None = None, anno_stipula: int \| None = None, conduttore_under_36: bool \| None = None, citta_metropolitana: bool \| None = None)` | Confronto convenienza cedolare secca vs. IRPEF ordinaria. |
 | `imposta_registro_locazioni` | `imposta_registro_locazioni(canone_annuo: float, durata_anni: int = 4, tipo_contratto: str = "libero", prima_registrazione: bool = True)` | Imposta di registro per contratti di locazione abitativa. |
 | `spese_condominiali` | `spese_condominiali(importo_totale: float, millesimi_proprietario: float, tipo_spesa: str = "ordinaria", piano: int = 0, immobile_locato: bool = False)` | Quota condominiale per millesimi e ripartizione proprietario/inquilino. |
 
@@ -350,7 +350,7 @@ descrizione di ogni tool.
 | Tool | Firma | Descrizione |
 |------|-------|-------------|
 | `calcolo_irpef` | `calcolo_irpef(reddito_complessivo: float, tipo_reddito: str = "dipendente", deduzioni: float = 0, detrazioni_extra: float = 0)` | IRPEF con scaglioni 2026, detrazioni da lavoro e addizionali medie. |
-| `regime_forfettario` | `regime_forfettario(ricavi: float, coefficiente_redditivita: float = 78, anni_attivita: int = 1, contributi_inps: float = 0)` | Imposta sostitutiva forfettaria 15% (5% startup) con confronto IRPEF ordinaria. |
+| `regime_forfettario` | `regime_forfettario(ricavi: float, coefficiente_redditivita: float = 78, anni_attivita: int = 1, contributi_inps: float = 0, anno: int \| None = None)` | Imposta sostitutiva forfettaria 15% (5% startup) con confronto IRPEF ordinaria. |
 | `calcolo_tfr` | `calcolo_tfr(retribuzione_annua_lorda: float, anni_servizio: int, rivalutazione_media_pct: float = 2.0)` | TFR lordo e netto con tassazione separata (art. 2120 c.c., artt. 17-19 TUIR). |
 | `ravvedimento_operoso` | `ravvedimento_operoso(imposta_dovuta: float, giorni_ritardo: int, tipo: str = "omesso_versamento")` | Sanzioni ridotte e interessi per ravvedimento (D.Lgs. 87/2024 — sanzione base 25%). |
 | `assegno_unico` | `assegno_unico(isee: float, n_figli: int, eta_figli: list[int] \| None = None, genitore_solo: bool = False, anno: int \| None = None)` | Assegno Unico Universale dell'anno (in tabella: 2026) con maggiorazioni per età. |
