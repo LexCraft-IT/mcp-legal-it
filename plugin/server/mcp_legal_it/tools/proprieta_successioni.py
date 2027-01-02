@@ -477,14 +477,14 @@ def pensione_reversibilita(
     salvaguardia (il trattamento cumulato non puo' essere inferiore a quello spettante con reddito pari al
     limite della fascia precedente) e senza riduzione se il beneficiario fa parte di un nucleo con figli
     minori, studenti o inabili (art. 1 co. 41 L. 335/1995).
-    Vigenza: L. 335/1995 art. 1 co. 41; Tabella F; trattamento minimo INPS annuo (2024: 7.781,93; 2025: 7.844,20; 2026: 7.954,05). Verificata al 2026-09-29.
+    Vigenza: L. 335/1995 art. 1 co. 41; Tabella F; trattamento minimo INPS annuo (2024: 7.781,93; 2025: 7.844,20; 2026: 7.954,05; 2027: 8.208,59, provvisorio). Verificata al 2027-01-02.
     Precisione: INDICATIVO (il trattamento minimo di riferimento viene aggiornato ogni anno dall'INPS; la riduzione e' applicata all'intera quota, non per singolo beneficiario).
 
     Args:
         pensione_de_cuius: Importo annuo lordo della pensione del defunto in euro (€)
         beneficiari: Composizione dei beneficiari: {'coniuge': bool, 'figli': int, 'figli_minori': int, 'genitori': int}; 'figli_minori' = figli minorenni, studenti o inabili nel nucleo (se > 0 non si applica alcuna riduzione per cumulo)
         reddito_beneficiario: Reddito annuo lordo del beneficiario principale in euro (€, per verifica tetto cumulo)
-        anno: Anno del trattamento minimo di riferimento (2024, 2025, 2026; default: anno corrente). Se serve per la riduzione da cumulo e l'anno non è in tabella, il calcolo viene rifiutato
+        anno: Anno del trattamento minimo di riferimento (2024, 2025, 2026, 2027; default: anno corrente). Se serve per la riduzione da cumulo e l'anno non è in tabella, il calcolo viene rifiutato
     """
     coniuge = beneficiari.get("coniuge", False)
     figli = beneficiari.get("figli", 0)

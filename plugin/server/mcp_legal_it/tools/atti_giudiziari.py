@@ -392,7 +392,7 @@ def pignoramento_stipendio(
     i crediti fiscali dell'agente della riscossione.
     Precisione: ESATTO per le quote di legge (1/5 ordinario, fino a 1/3 alimentare, scaglioni
     fiscali); INDICATIVO per le pensioni, perché il minimo impignorabile dipende dall'assegno
-    sociale dell'anno (in tabella: 2026, circolare INPS 153/2025); se quello dell'anno manca il calcolo è rifiutato.
+    sociale dell'anno (in tabella: 2026, circolare INPS 153/2025; 2027, circolare INPS 134/2026); se quello dell'anno manca il calcolo è rifiutato.
 
     Args:
         stipendio_netto_mensile: Stipendio o pensione netta mensile in euro (€)

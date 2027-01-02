@@ -251,21 +251,31 @@ class TestPignoramentoStipendio:
         r = _call("pignoramento_stipendio", stipendio_netto_mensile=2000, tipo_credito="speciale")
         assert "errore" in r
 
-    def test_contiene_minimo_impignorabile_pensioni(self):
+    def test_contiene_minimo_impignorabile_pensioni(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_TODAY", "2026-12-31")
         r = _call("pignoramento_stipendio", stipendio_netto_mensile=1000, tipo_credito="ordinario")
         # Assegno sociale 2026: 546,24 euro/month (INPS circular 153 of 19/12/2025,
         # 7.101,12 / 13). Art. 545 co. 7 c.p.c.: twice the assegno sociale, minimum 1.000 euro.
         assert r["assegno_sociale_mensile"] == 546.24
         assert r["minimo_impignorabile_pensioni"] == 1092.48
 
-    def test_pensione_quota_solo_sull_eccedenza(self):
+    def test_pensione_nel_2027(self, monkeypatch):
+        # INPS circular 134 of 30/12/2026: 563,72 euro a month; 1.500 - 1.127,44 = 372,56; 1/5 = 74,51.
+        monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
+        r = _call("pignoramento_stipendio", stipendio_netto_mensile=1500, tipo_credito="ordinario", pensione=True)
+        assert (r["assegno_sociale_mensile"], r["minimo_impignorabile_pensioni"]) == (563.72, 1127.44)
+        assert (r["base_di_calcolo"], r["importo_pignorabile"]) == (372.56, 74.51)
+
+    def test_pensione_quota_solo_sull_eccedenza(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_TODAY", "2026-12-31")
         r = _call("pignoramento_stipendio", stipendio_netto_mensile=1500, tipo_credito="ordinario", pensione=True)
         # 1.500 - 2 x 546,24 = 407,52; 1/5 = 81,504 -> 81,50 (art. 545 co. 7 and 4 c.p.c.)
         assert r["base_di_calcolo"] == 407.52
         assert r["importo_pignorabile"] == 81.50
         assert "avvertenza" in r
 
-    def test_arrotondamento_mezzo_centesimo_per_eccesso(self):
+    def test_arrotondamento_mezzo_centesimo_per_eccesso(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_TODAY", "2026-12-31")
         # 1.107,53 - 1.092,48 = 15,05; 1/10 (art. 72-ter DPR 602/1973) = 1,505 -> 1,51.
         # Binary floats give 15,04999... and 1,50: the base is now computed in Decimal.
         r = _call("pignoramento_stipendio", stipendio_netto_mensile=1107.53, tipo_credito="fiscale",

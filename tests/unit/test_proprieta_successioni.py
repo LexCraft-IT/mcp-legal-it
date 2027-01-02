@@ -462,6 +462,16 @@ class TestPensioneReversibilita:
         assert r["riduzione_cumulo"]["trattamento_minimo"] == pytest.approx(7954.05)
         assert r["pensione_netta_annua"] == pytest.approx(12000.0)
 
+    @pytest.mark.parametrize("reddito,riduzione", [
+        (24625.77, 0), (24625.78, 25), (32834.36, 25), (32834.37, 40), (41042.95, 40), (41042.96, 50),
+    ])
+    def test_fasce_2027_come_nella_circolare(self, reddito, riduzione):
+        # INPS circular 134 of 30/12/2026, annex 2: limits of the survivor's pension for 2027.
+        r = _call("pensione_reversibilita", pensione_de_cuius=20000, anno=2027,
+                  beneficiari={"coniuge": True}, reddito_beneficiario=reddito)
+        assert r["riduzione_cumulo"]["trattamento_minimo"] == 8208.59
+        assert r["riduzione_cumulo"]["riduzione_pct"] == riduzione
+
     def test_nucleo_con_figli_minori_nessuna_riduzione(self):
         # Art. 1 co. 41 L. 335/1995: the cumulation limits do not apply to a beneficiary in a household
         # with minor, student or disabled children: 80% x 20000 = 16000 even with income 50000.
