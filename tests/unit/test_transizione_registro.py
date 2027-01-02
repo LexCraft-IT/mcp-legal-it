@@ -27,17 +27,11 @@ from mcp_legal_it.lib._transizione import CAMPO_AVVISO, DPR_131_1986, ERRORE, tr
 
 from .mcp_harness import tool_body
 
-CORRETTIVO = (
-    "Un decreto legislativo correttivo dei decreti della delega fiscale è stato approvato "
-    "in esame definitivo dal Consiglio dei ministri il 3/12/2026 (comunicato n. 201) e al "
-    "22/12/2026 non risulta in Gazzetta Ufficiale: potrebbe toccare questa disciplina."
-)
 AVVISO = (
     "Calcolo secondo il D.P.R. 131/1986, applicabile fino al 31/12/2026. "
     "Dal 1° gennaio 2027 si applica il testo unico di cui al D.Lgs. 123/2025 "
     "(art. 205, come modificato dall'art. 4, comma 5, del d.l. 200/2025): "
-    "per atti con effetti da quella data il calcolo va rifatto. "
-    + CORRETTIVO
+    "per atti con effetti da quella data il calcolo va rifatto."
 )
 
 #: (module, tool, arguments, a key that only a computed answer carries)
@@ -97,7 +91,7 @@ def test_first_day_of_the_testo_unico_applies_it(monkeypatch, module, name, kwar
     assert dopo[CAMPO_AVVISO].startswith(
         "Calcolo secondo il testo unico di cui al D.Lgs. 123/2025 (art. 205, come modificato dall'art. 4, "
         "comma 5, del d.l. 200/2025), applicabile dal 1° gennaio 2027.")
-    assert dopo[CAMPO_AVVISO].endswith(CORRETTIVO)
+    assert "correttivo" not in dopo[CAMPO_AVVISO]
     testo = str({k: v for k, v in dopo.items() if k not in (CAMPO_AVVISO, "dati_applicati")})
     assert "D.Lgs. 123/2025" in testo
     for vecchia in ("131/1986", "346/1990", "347/1990", "642/1972", "28/2010", "633/1972"):

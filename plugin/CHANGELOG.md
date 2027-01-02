@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the
   ISTAT notice in GU n. 299 of 24 December 2026 (26A06674).
 
+### Fixed
+- Registration tax, inheritance and gift tax, usufrutto: the notice of a corrective decree still to come is gone. The decree
+  is out (D.Lgs. 243/2026, GU n. 302 of 30 December 2026) and changes no rate, allowance, threshold or date used here.
+
 ## [3.0.3] - 2026-12-27
 
 ### Added
