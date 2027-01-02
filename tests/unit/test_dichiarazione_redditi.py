@@ -225,7 +225,7 @@ class TestRegimeForfettario:
         assert "risparmio_forfettario" in r["confronto_ordinario"]
 
     def test_ricavi_exceed_limit_error(self):
-        r = _call("regime_forfettario", ricavi=90000)
+        r = _call("regime_forfettario", ricavi=90000, anno=2026)
         assert "errore" in r
         assert "85.000" in r["errore"] or "85000" in str(r["errore"])
 
