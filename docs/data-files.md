@@ -12,6 +12,7 @@ Ogni file porta un blocco `_vintage` che il server legge a runtime (`mcp_legal_i
 | `copre_fino_a` / `aggiornato_al` | Periodo coperto (tabelle periodiche) o data dell'ultimo riscontro (tabelle stabili) |
 | `verifica` | `automatica` (rinfrescata da `scripts/refresh_data.py`), `manuale` (trascritta e riscontrata a mano), `da_verificare` (nessuno ne ha ancora stabilito la provenienza) |
 | `tolleranza_giorni` | Per le tabelle periodiche: quanto oltre `copre_fino_a` la tabella resta valida |
+| `attesa` | Solo per una tabella finita il cui nuovo atto non è ancora uscito: `atto`, `entro` (al massimo 59 giorni dopo `copre_fino_a`) e `messa_da`. Fino a quel giorno il controllo di freschezza avvisa invece di fallire; le risposte degli strumenti non cambiano |
 
 Il vintage **pesa sulle risposte**: il footer `dati_applicati` di ogni tool nomina le
 tabelle lette e la loro data; una tabella `da_verificare` ritira la pretesa
@@ -20,7 +21,7 @@ ancorati a oggi (rifiuto negoziabile con `accetta_precisione`) — vedi
 [guida-precisione.md](guida-precisione.md).
 
 - `scripts/update-data.py --strict` è il controllo di freschezza: fallisce sulle tabelle
-  scadute o `da_verificare` e viene eseguito dal cron mensile `data-freshness.yml`.
+  scadute (salvo un'`attesa` ancora aperta) o `da_verificare` e viene eseguito dal cron mensile `data-freshness.yml`.
 - `scripts/refresh_data.py` rinfresca da solo FOI (pagina ISTAT rivalutazioni) e tassi
   di mora (Data Portal BCE); tutto il resto si aggiorna a mano seguendo la fonte.
 - Dopo ogni refresh: `GOLDEN_UPDATE=1 pytest tests/unit/test_golden_calcoli.py` (i footer

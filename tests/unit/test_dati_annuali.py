@@ -82,6 +82,8 @@ def test_every_yearly_tool_refuses_or_warns_once_its_table_has_ended():
 
 #: The tables waiting for the act of the new year, and every tool that reads one.
 IN_ATTESA = {n: v for n in _data.all_datasets() if (v := _data.vintage(n)).atteso_entro}
+#: The first year the waiting tables do not cover.
+_ANNO_ATTESO = max((v.copre_fino_a.year for v in IN_ATTESA.values()), default=2026) + 1
 #: Calls whose answer depends on the waiting table: (tool, arguments, refused or only flagged).
 CHIAMATE_IN_ATTESA = {
     "inps_parametri": [("calcolo_naspi", {"retribuzione_media_mensile": 2500.0, "settimane_contributive": 104, "eta_anni": 40}, True),
@@ -89,8 +91,8 @@ CHIAMATE_IN_ATTESA = {
     "assegno_unico": [("assegno_unico", {"isee": 20000, "n_figli": 1}, True)],
     "inps_occasionali": [("ricevuta_prestazione_occasionale",
                           {"compenso_lordo": 6000, "committente": "x", "prestatore": "y", "descrizione": "z", **anno}, False)
-                         for anno in ({}, {"anno": 2027})],
-    "enasarco_limiti": [("fattura_enasarco", {"provvigioni": 60000, **anno}, False) for anno in ({}, {"anno": 2027})],
+                         for anno in ({}, {"anno": _ANNO_ATTESO})],
+    "enasarco_limiti": [("fattura_enasarco", {"provvigioni": 60000, **anno}, False) for anno in ({}, {"anno": _ANNO_ATTESO})],
 }
 
 
@@ -104,7 +106,9 @@ def test_a_table_may_wait_only_if_its_tools_refuse_or_warn_the_user():
             for nome, argomenti, rifiuta in casi:
                 r = _chiama(giorno.isoformat(), {nome: argomenti})[nome]
                 assert (r.get("errore") == "dati_non_affidabili") is rifiuta, (giorno, nome, r)
-                if not rifiuta:
+                if rifiuta:  # because of this table, not of another one the tool reads
+                    assert tabella in {a["tabella"] for a in r["avvisi_dati"]}, (giorno, nome, r)
+                else:
                     anno = str(attesa.copre_fino_a.year)
                     detto = r.get("avvertenza") if "anno" not in argomenti else str(r.get("avvisi_dati"))
                     assert detto and (anno in detto or "periodo_non_coperto" in detto), (giorno, nome, r)

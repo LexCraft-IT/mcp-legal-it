@@ -8,7 +8,7 @@ line the tool prints next to the number it derived from it.
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
@@ -68,7 +68,8 @@ def test_declared_coverage_has_not_elapsed(dataset):
 
 
 def _tabella(**extra) -> Vintage:
-    return Vintage(dataset="x", aggiornato_al=None, copre_fino_a=date(2026, 12, 31), fonte="f", verifica="manuale", **extra)
+    return Vintage(dataset="x", aggiornato_al=None, copre_fino_a=date(2026, 12, 31), fonte="f", verifica="manuale",
+                   **{"attesa_messa_da": "x, 2027-01-02", **extra})
 
 
 def test_waiting_for_an_act_ends_on_its_day():
@@ -79,8 +80,18 @@ def test_waiting_for_an_act_ends_on_its_day():
     assert not _tabella().in_attesa(date(2027, 1, 1))
 
 
+@pytest.mark.parametrize("extra", [
+    {"atteso_entro": date(2027, 3, 1)},  # one day past the limit
+    {"atteso_entro": date(2028, 2, 28)},
+    {"atteso_entro": date(2027, 2, 28), "attesa_messa_da": " "},
+])
+def test_a_wait_too_long_or_without_an_author_is_no_wait(extra):
+    assert _tabella(atteso_entro=date(2027, 2, 28)).in_attesa(date(2027, 1, 2))
+    assert not _tabella(**extra).in_attesa(date(2027, 1, 2))
+
+
 def test_waiting_never_hides_an_ended_table_from_the_caller():
-    senza, con = _tabella(), _tabella(atteso_entro=date(2099, 1, 1))
+    senza, con = _tabella(), _tabella(atteso_entro=date(2027, 2, 28))
     giorno = date(2027, 1, 2)
     assert senza.scaduto(giorno) and con.scaduto(giorno)
     assert senza.to_line() == con.to_line()
@@ -97,9 +108,9 @@ def test_a_wait_names_its_act_its_last_day_and_its_author(dataset):
     if dichiarata is None:
         assert v.atteso_entro is None
         return
-    assert set(dichiarata) == {"atto", "entro", "messa_da"} and all(dichiarata.values())
+    assert set(dichiarata) == {"atto", "entro", "messa_da"} and all(x.strip() for x in dichiarata.values())
     assert v.verifica == MANUAL
-    assert v.copre_fino_a < v.atteso_entro <= date(v.copre_fino_a.year + 1, 2, 28)
+    assert v.copre_fino_a < v.atteso_entro <= v.copre_fino_a + timedelta(days=59)
 
 
 def test_unverified_table_says_so_instead_of_staying_silent():
