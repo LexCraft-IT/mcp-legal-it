@@ -25,7 +25,6 @@ import pytest
 from .conftest import accept_cookies, assert_close, parse_euro
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 if REPO not in sys.path:
     sys.path.insert(0, REPO)
 

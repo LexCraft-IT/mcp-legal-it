@@ -749,6 +749,14 @@ def prescrizione_diritti(
             "Per i contributi pensionistici il termine resta di dieci anni in caso di denuncia del lavoratore o dei suoi "
             "superstiti (art. 3 co. 9 lett. a L. 335/1995)."
         )
+        if oggi.year == 2027:
+            avvertenze.append(
+                "Per i dipendenti delle amministrazioni pubbliche, nelle gestioni previdenziali esclusive e nei fondi di previdenza, TFR e "
+                "TFS amministrati dall'INPS, i termini di prescrizione dei contributi di competenza fino al 31/12/2022 non si "
+                "applicano fino al 31/12/2027, salvi i provvedimenti passati in giudicato (art. 3 co. 10-bis L. 335/1995, "
+                "mod. art. 1 co. 8 D.L. 244/2026, da convertire in legge); una regola simile vale per i collaboratori "
+                "iscritti alla Gestione separata (co. 10-ter). In quei casi «prescritto» può non essere vero."
+            )
     if anni < 10:
         avvertenze.append(
             "Se sul diritto c'è una condanna passata in giudicato il termine è di dieci anni (art. 2953 c.c.)."

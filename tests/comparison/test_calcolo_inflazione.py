@@ -18,8 +18,6 @@ import os
 import re
 import sys
 
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
-
 import pytest
 
 from tests.comparison.conftest import goto

@@ -29,13 +29,10 @@ Tolleranza: 0,01 euro (brief). Il sito e' un benchmark, non una fonte: gli scost
 restano registrati come tali e li giudica la fase 2.
 """
 
-import os
 import re
 import time
 
 import pytest
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 from tests.comparison.conftest import assert_close, goto, parse_euro  # noqa: E402
 

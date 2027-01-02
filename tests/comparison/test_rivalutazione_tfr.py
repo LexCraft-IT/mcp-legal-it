@@ -34,8 +34,6 @@ Tolleranza 0,01 euro (brief).
 import os
 import re
 
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
-
 import pytest
 
 from tests.comparison.conftest import parse_euro

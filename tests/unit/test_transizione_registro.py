@@ -27,17 +27,11 @@ from mcp_legal_it.lib._transizione import CAMPO_AVVISO, DPR_131_1986, ERRORE, tr
 
 from .mcp_harness import tool_body
 
-CORRETTIVO = (
-    "Un decreto legislativo correttivo dei decreti della delega fiscale è stato approvato "
-    "in esame definitivo dal Consiglio dei ministri il 3/12/2026 (comunicato n. 201) e al "
-    "22/12/2026 non risulta in Gazzetta Ufficiale: potrebbe toccare questa disciplina."
-)
 AVVISO = (
     "Calcolo secondo il D.P.R. 131/1986, applicabile fino al 31/12/2026. "
     "Dal 1° gennaio 2027 si applica il testo unico di cui al D.Lgs. 123/2025 "
     "(art. 205, come modificato dall'art. 4, comma 5, del d.l. 200/2025): "
-    "per atti con effetti da quella data il calcolo va rifatto. "
-    + CORRETTIVO
+    "per atti con effetti da quella data il calcolo va rifatto."
 )
 
 #: (module, tool, arguments, a key that only a computed answer carries)
@@ -97,7 +91,7 @@ def test_first_day_of_the_testo_unico_applies_it(monkeypatch, module, name, kwar
     assert dopo[CAMPO_AVVISO].startswith(
         "Calcolo secondo il testo unico di cui al D.Lgs. 123/2025 (art. 205, come modificato dall'art. 4, "
         "comma 5, del d.l. 200/2025), applicabile dal 1° gennaio 2027.")
-    assert dopo[CAMPO_AVVISO].endswith(CORRETTIVO)
+    assert "correttivo" not in dopo[CAMPO_AVVISO]
     testo = str({k: v for k, v in dopo.items() if k not in (CAMPO_AVVISO, "dati_applicati")})
     assert "D.Lgs. 123/2025" in testo
     for vecchia in ("131/1986", "346/1990", "347/1990", "642/1972", "28/2010", "633/1972"):
@@ -133,11 +127,12 @@ def test_the_usufrutto_follows_the_year_of_the_deed(monkeypatch):
     assert r["valore_usufrutto"] == 40000.0  # 100.000 x 2,5% x 16
     assert r[CAMPO_AVVISO] == AVVISO and "avvisi_dati" not in r
     assert _run(lambda **_: fn(100000, 70, 2026)) == r  # by position too
-    # 2027 asked before or after New Year: refused until the decree of the year is in the table.
-    if "2027" not in _data._read("usufrutto_coefficienti")["anni"]:
-        assert _run(fn, **argomenti, anno=2027)["errore"] == "dati_non_affidabili"
-        monkeypatch.setenv("LEGAL_TODAY", "2026-12-30")
-        assert _run(fn, **argomenti, anno=2027)["errore"] == "dati_non_affidabili"
+    # 2027 asked before or after New Year: the prospetto of the decree of 17/12/2026.
+    for oggi in ("2027-03-01", "2026-12-31"):
+        monkeypatch.setenv("LEGAL_TODAY", oggi)
+        assert _run(fn, **argomenti, anno=2027)["valore_usufrutto"] == 39984.0  # 100.000 x 3,4% x 11,76
+    # A year whose decree is not in the table yet is refused.
+    assert _run(fn, **argomenti, anno=2028)["errore"] == "dati_non_affidabili"
     assert "errore" in _run(fn, **argomenti, anno=2020)
 
 

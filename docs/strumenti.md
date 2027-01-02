@@ -1363,11 +1363,11 @@ _Calcola imposta di successione con franchigie e aliquote per grado di parentela
 ### `calcolo_usufrutto`
 _Calcola il valore dell'usufrutto e della nuda proprietà in base all'età dell'usufruttuario, usando i coefficienti ufficiali Agenzia delle Entrate._
 
-**Parametri**: `valore_piena_proprieta` (float, obbligatorio) — valore dell'immobile in €. `eta_usufruttuario` (int, obbligatorio) — età in anni compiuti (0-120).
+**Parametri**: `valore_piena_proprieta` (float, obbligatorio) — valore dell'immobile in €. `eta_usufruttuario` (int, obbligatorio) — età in anni compiuti (0-99: il prospetto ufficiale non va oltre, e da 100 anni lo strumento non dà importi). `anno` (int, opzionale, default anno corrente) — 2026 o 2027.
 
 **Quando usare**: per donazioni con riserva di usufrutto, successioni con usufrutto legale del coniuge, o per calcolare l'imposta sulla nuda proprietà.
 
-**Esempio**: `calcolo_usufrutto(valore_piena_proprieta=400000, eta_usufruttuario=70)` → usufrutto €160.000 (40%), nuda proprietà €240.000 (60%), coefficienti 2026.
+**Esempio**: `calcolo_usufrutto(valore_piena_proprieta=400000, eta_usufruttuario=70, anno=2027)` → usufrutto €159.936 (39,98%), nuda proprietà €240.064 (60,02%), coefficienti 2027.
 
 ---
 
@@ -1440,7 +1440,7 @@ _Calcola la superficie commerciale dell'immobile applicando i coefficienti DPR 1
 ### `cedolare_secca`
 _Confronta la convenienza tra cedolare secca e IRPEF ordinaria per redditi da locazione, calcolando il risparmio fiscale per ciascuna opzione._
 
-**Parametri**: `canone_annuo` (float, obbligatorio) — canone annuo in €. `tipo_contratto` (str, opzionale, default `"libero"`) — `"libero"` (21%), `"concordato"` (10%), `"brevi"` (26%). `irpef_marginale` (float, opzionale, default `38`) — aliquota marginale IRPEF del locatore.
+**Parametri**: `canone_annuo` (float, obbligatorio) — canone annuo in €. `tipo_contratto` (str, opzionale, default `"libero"`) — `"libero"` (21%), `"concordato"` (10%), `"brevi"` (26%). `irpef_marginale` (float, opzionale, default `38`) — aliquota marginale IRPEF del locatore; `anno_stipula` (int, opzionale) — per `"concordato"` stipulato nel 2027 la cedolare è al 5%; `conduttore_under_36` (bool, opzionale) — con `True` scende all'1%; `citta_metropolitana` (bool, opzionale) — solo per `tipo_contratto="negozio"` (C/1, contratti stipulati nel 2027): 10% con `True`, 21% altrimenti.
 - `unita_individuata` (bool, opzionale) — solo per `brevi`: `True` 21%, `False` 26%.
 
 **Quando usare**: per decidere se optare per la cedolare secca al momento della registrazione del contratto di locazione.
@@ -1537,7 +1537,7 @@ _Calcoli fiscali per la dichiarazione dei redditi: IRPEF, regime forfettario, TF
 ### `calcolo_irpef`
 _Calcola IRPEF lorda/netta con scaglioni 2026, detrazioni da lavoro e addizionali regionali/comunali medie._
 
-**Parametri**: `reddito_complessivo` (float, obbligatorio) — RAL annua in euro; `tipo_reddito` (str, opzionale, default `"dipendente"`) — `"dipendente"`, `"pensionato"` o `"autonomo"`; `deduzioni` (float, opzionale, default `0`) — oneri deducibili; `detrazioni_extra` (float, opzionale, default `0`) — detrazioni aggiuntive.
+**Parametri**: `reddito_complessivo` (float, obbligatorio) — RAL annua in euro; `tipo_reddito` (str, opzionale, default `"dipendente"`) — `"dipendente"`, `"pensionato"` o `"autonomo"`; `deduzioni` (float, opzionale, default `0`) — oneri deducibili; `detrazioni_extra` (float, opzionale, default `0`) — detrazioni aggiuntive; `anno_fiscale` (int, opzionale, default anno corrente) — dal 2024 al 2027 (nel solo 2027 il secondo scaglione arriva a 55.000€).
 
 **Quando usare**: stimare l'imposta netta annua di un lavoratore dipendente, pensionato o autonomo.
 
@@ -1546,9 +1546,9 @@ _Calcola IRPEF lorda/netta con scaglioni 2026, detrazioni da lavoro e addizional
 ---
 
 ### `regime_forfettario`
-_Simula l'imposta sostitutiva forfettaria e la confronta con l'IRPEF ordinaria (art. 1, commi 54-89, L. 190/2014)._
+_Simula l'imposta sostitutiva forfettaria e la confronta con l'IRPEF ordinaria (art. 1, commi 54-89, L. 190/2014; dal 2027 artt. 232-243 D.Lgs. 117/2026)._
 
-**Parametri**: `ricavi` (float, obbligatorio) — ricavi annui ≤85.000€; `coefficiente_redditivita` (float, opzionale, default `78`) — da Allegato L. 190/2014 per categoria ATECO; `anni_attivita` (int, opzionale, default `1`) — 1-5 = aliquota startup 5%, >5 = 15%; `contributi_inps` (float, opzionale, default `0`) — contributi INPS deducibili.
+**Parametri**: `ricavi` (float, obbligatorio) — ricavi annui ≤85.000€ (dal 2027 ≤100.000€, ma per l'IVA il limite resta 85.000€); `coefficiente_redditivita` (float, opzionale, default `78`) — da Allegato L. 190/2014 per categoria ATECO; `anni_attivita` (int, opzionale, default `1`) — 1-5 = aliquota startup 5%, >5 = 15%; `contributi_inps` (float, opzionale, default `0`) — contributi INPS deducibili; `anno` (int, opzionale, default anno corrente) — anno d'imposta, dal 2024 al 2027.
 
 **Quando usare**: verificare la convenienza del forfettario rispetto all'IRPEF ordinaria per un professionista o piccolo commerciante.
 

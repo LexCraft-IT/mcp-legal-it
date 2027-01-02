@@ -13,8 +13,6 @@ is not comparable. The only comparable quantity is the mileage refund
 
 import os
 
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
-
 import sys
 
 import pytest

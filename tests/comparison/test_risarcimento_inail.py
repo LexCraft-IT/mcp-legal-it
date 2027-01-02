@@ -13,9 +13,6 @@ quota + patrimonial quota = retribuzione x coefficiente x grado);
 DPR 1124/1965 artt. 68, 116 (temporary disability, minimale/massimale).
 """
 
-import os
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import re
 

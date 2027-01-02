@@ -7,9 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.4] - AAAA-MM-GG
+
+### Fixed
+- **`calcolo_usufrutto` gives no figure from 100 years of age on, for 2026 too.** Earlier versions applied a coefficient of 2
+  that is not in the official prospetto (D.Lgs. 139/2024, annex 1), which stops at 99 years, as the one of 2027 does. Check
+  again any value of an usufrutto or of a bare ownership worked out for a person of 100 or more.
+- **`cedolare_secca` on contracts signed in 2027** (art. 1 co. 23 L. 242/2026): 5% at an agreed rent, 1% with a tenant under 36;
+  3.0.3 answered 10% with no notice. New `negozio` type for C/1 shops, 21% or 10% in the chief towns of the metropolitan
+  cities. New optional `anno_stipula`, `conduttore_under_36`, `citta_metropolitana`; the exclusions of the law are listed.
+- **Invoices of the regime forfettario from 2027** cite the norm in force (art. 234 D.Lgs. 117/2026; art. 1 co. 54-89
+  L. 190/2014 is repealed) and say when VAT may be due: `fattura_avvocato`, `fattura_professionista`.
+- **`prescrizione_diritti` on social contributions for public employees** says that for some funds the terms are suspended until
+  31 December 2027 (art. 3 co. 10-bis and 10-ter L. 335/1995, d.l. 244/2026).
+
 ### Changed
-- FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the
-  ISTAT notice in GU n. 299 of 24 December 2026 (26A06674).
+- IRPEF of 2027: the second bracket (33%) runs up to 55,000 euro, for that year only (art. 1 co. 29 L. 242/2026, GU n. 302 of
+  30 December 2026). It applies to `calcolo_irpef` and `calcolo_tfr`; `costo_lavoro` refuses 2027 until the INPS circulars of
+  the year are out.
+- `regime_forfettario`: from 2027 the limit is 100,000 euro for income tax, while for VAT it stays 85,000 (art. 1 co. 30-31
+  L. 242/2026). The optional `anno` asks for a past year.
+- `calcolo_usufrutto`: coefficients of 2027 at the legal rate of 3.40%, from the decree of 17 December 2026 (GU n. 303 of
+  31 December 2026, 26A06806), for deeds, successions and gifts from 1 January 2027.
+- `verifica_usura`: average rates and limits of the first quarter of 2027, from the decree of 23 December 2026 (GU n. 303 of
+  31 December 2026, 26A06782).
+- Late-payment interest, first half of 2027: the ECB rate in force on 1 January is 2.90%, read on the ECB Data Portal; the rate
+  stays 10.90%.
+- `pensione_reversibilita` and `pignoramento_stipendio` (pensions): minimum treatment of 8,208.59 euro a year and social
+  allowance of 563.72 euro a month for 2027, provisional, from INPS circular 134 of 30 December 2026.
+- FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the ISTAT
+  notice in GU n. 299 of 24 December 2026 (26A06674).
+- From 2027 the answers cite the testi unici that apply (D.Lgs. 117/2026, 33/2025, 173/2024) for deductions, instalments, late
+  payment and cedolare secca; the amounts are the same. New notices from L. 242/2026 and d.l. 244/2026: application for legal
+  aid, terms of the first-home relief.
+- Registration tax, inheritance and gift tax: the notice of a corrective decree still to come is gone. The decree is out
+  (D.Lgs. 243/2026, GU n. 302 of 30 December 2026) and changes no rate, allowance, threshold or date used here.
+
+### Security
+- Pillow 13.1.0, which fixes GHSA-rr9w-vmjp-9cg9 and other defects in opening and saving images: the temporary exception of
+  the vulnerability check is removed (#221).
 
 ## [3.0.3] - 2026-12-27
 
@@ -2521,62 +2557,7 @@ Thanks to Felix85397 for the report and the diagnosis.
   process and kept in memory for at most seven days, like the disk cache.
 - Tests no longer carry a developer's local path.
 
-## [2.17.0] - 2026-10-20
-
-### Changed
-- Plugin first start: `server/bootstrap.py` (standard library only) answers
-  Claude Code as soon as Python is available, installs the locked libraries in
-  the background with no time limit, then hands the session to the real server
-  and announces the tools (`notifications/tools/list_changed`). Before, the
-  whole download had to fit in Claude Code's 30-second start limit, and on a
-  slow network the server stayed "failed" until `/mcp` -> Reconnect. Tool calls
-  made while it prepares get a plain «Legal IT si sta preparando» message.
-- Data: TEGM table for Q4 2026 (DM MEF 28/09/2026, GU n. 227 del 30/09/2026).
-- Plugin launcher: the MCP server starts with `uv run --frozen --project
-  ${CLAUDE_PLUGIN_ROOT}/server`, from the exact versions pinned in the new
-  `plugin/server/uv.lock` (FastMCP 3.4.9), in an environment of the plugin's own.
-  `start_server.sh` is gone: no shell between Claude Code and the server, so
-  Windows no longer needs Git Bash to start it. The system-Python fallback is
-  gone too; `uv` is the one prerequisite. `plugin/server/pyproject.toml` is now
-  the plugin's own project: Python 3.12 only (it always ran on 3.12) and no
-  `dev` extras, which keeps the lock under the directory's 256 KiB file limit.
-- Security audit: a weekly `pip-audit` of the versions pinned in the plugin lock,
-  next to the existing audit of the library's resolved dependencies.
-- Citation gate (plugin Stop hook): it runs in the same locked uv environment
-  instead of a bare `python3`, which on Windows is usually the Microsoft Store
-  alias (exit 9009) and turned every reply into a "Stop hook error".
-- The plugin folder now meets the Claude directory's automated checks:
-  `scripts/check_directory_readiness.py` replays them and runs in CI
-  (job `directory-readiness`), replacing the tarball check.
-- `.gitattributes` export-ignore rules removed (the directory refuses them); the
-  GitHub archive of a tag contains the whole tree again.
-- Skills for claude.ai upload are built outside the plugin folder and ship as one
-  release asset, `legal-it-skills-X.Y.Z.zip`.
-- `esporta-documento`: the .docx renderer no longer loads a style module from
-  `~/.claude/skills`; it uses only its own code and the `docx` package. The PDF
-  renderer runs in the plugin's locked environment.
-- Plugin README: installation for Claude Code, first start, and a «Rete e dati»
-  section listing everything the plugin downloads and every host it contacts.
-
-### Fixed
-- Security: `cryptography` 50 for every platform except Intel Macs (which have
-  no wheels after 48.x and keep it). The plugin lock used to ship 48.0.1 to
-  every machine, with PYSEC-2026-3552/3553/3554; the per-platform declaration
-  makes the lock fork. `check_deps_sync.py` now tells per-platform entries apart.
-- Starting the server from a folder that holds a `pyproject.toml` no longer syncs
-  that project's `.venv` (`uv run --with` resolved the session's working
-  directory as a project). The `.mcpb` launcher passes `--no-project` as well.
-- FastMCP no longer asks pypi.org for a newer release at startup
-  (`FASTMCP_CHECK_FOR_UPDATES=off` unless set): the server contacts only the
-  hosts in `_egress.py`.
-- Citation gate timeout: `15000` was read as seconds; it is now `120`.
-
-### Removed
-- `plugin/settings.json`: a plugin loads only `agent` and `subagentStatusLine`
-  from it, so its `permissions` block never applied. Commands keep declaring
-  `allowed-tools` under both tool prefixes.
-
 ## Earlier versions
 
-The entries from 1.0.0 to 2.16.1 are in
+The entries from 1.0.0 to 2.17.0 are in
 [`docs/CHANGELOG-plugin-1.0-2.16.md`](https://github.com/LexCraft-IT/mcp-legal-it/blob/main/docs/CHANGELOG-plugin-1.0-2.16.md).

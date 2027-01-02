@@ -80,6 +80,40 @@ def test_every_yearly_tool_refuses_or_warns_once_its_table_has_ended():
     assert not muti, f"answer after {OLTRE} with no refusal and no warning: {muti}"
 
 
+#: The tables waiting for the act of the new year, and every tool that reads one.
+IN_ATTESA = {n: v for n in _data.all_datasets() if (v := _data.vintage(n)).atteso_entro}
+#: The first year the waiting tables do not cover.
+_ANNO_ATTESO = max((v.copre_fino_a.year for v in IN_ATTESA.values()), default=2026) + 1
+#: Calls whose answer depends on the waiting table: (tool, arguments, refused or only flagged).
+CHIAMATE_IN_ATTESA = {
+    "inps_parametri": [("calcolo_naspi", {"retribuzione_media_mensile": 2500.0, "settimane_contributive": 104, "eta_anni": 40}, True),
+                       ("costo_lavoro", {"retribuzione_lorda_annua": 30000.0}, True)],
+    "assegno_unico": [("assegno_unico", {"isee": 20000, "n_figli": 1}, True)],
+    "inps_occasionali": [("ricevuta_prestazione_occasionale",
+                          {"compenso_lordo": 6000, "committente": "x", "prestatore": "y", "descrizione": "z", **anno}, False)
+                         for anno in ({}, {"anno": _ANNO_ATTESO})],
+    "enasarco_limiti": [("fattura_enasarco", {"provvigioni": 60000, **anno}, False) for anno in ({}, {"anno": _ANNO_ATTESO})],
+}
+
+
+def test_a_table_may_wait_only_if_its_tools_refuse_or_warn_the_user():
+    """The CI gate lets an ended table wait for its act. The user must never meet it in silence."""
+    assert set(IN_ATTESA) <= set(CHIAMATE_IN_ATTESA), "add the calls of the new waiting table"
+    for tabella, attesa in IN_ATTESA.items():
+        casi = CHIAMATE_IN_ATTESA[tabella]
+        assert {n for n, *_ in casi} == {t for t, tab in TOOL_TABLES.items() if tabella in tab}, tabella
+        for giorno in (attesa.copre_fino_a + timedelta(days=1), attesa.atteso_entro):
+            for nome, argomenti, rifiuta in casi:
+                r = _chiama(giorno.isoformat(), {nome: argomenti})[nome]
+                assert (r.get("errore") == "dati_non_affidabili") is rifiuta, (giorno, nome, r)
+                if rifiuta:  # because of this table, not of another one the tool reads
+                    assert tabella in {a["tabella"] for a in r["avvisi_dati"]}, (giorno, nome, r)
+                else:
+                    anno = str(attesa.copre_fino_a.year)
+                    detto = r.get("avvertenza") if "anno" not in argomenti else str(r.get("avvisi_dati"))
+                    assert detto and (anno in detto or "periodo_non_coperto" in detto), (giorno, nome, r)
+
+
 @pytest.mark.parametrize("tabella, chiave", [
     ("assegno_unico", "anni"), ("enasarco_limiti", "anni"), ("inps_occasionali", "anni"),
     ("inps_pensioni", "anni"), ("inps_parametri", "anni"), ("usufrutto_coefficienti", "anni"),
@@ -112,6 +146,7 @@ ANNO_INDICATO = {
     "calcolo_irpef": ("irpef_scaglioni", "anno_fiscale", {"reddito_complessivo": 52000}, True),
     "calcolo_tfr": ("irpef_scaglioni", "anno_cessazione",
                     {"retribuzione_annua_lorda": 30000, "anni_servizio": 5}, True),
+    "regime_forfettario": ("irpef_scaglioni", "anno", {"ricavi": 50000}, True),
     "assegno_unico": ("assegno_unico", "anno", {"isee": 20000, "n_figli": 1}, True),
     "pensione_reversibilita": ("inps_pensioni", "anno", ARGOMENTI["pensione_reversibilita"], True),
     "calcolo_usufrutto": ("usufrutto_coefficienti", "anno",
@@ -211,7 +246,8 @@ def test_a_pension_garnishment_is_refused_only_when_the_amount_matters():
     assert "tipo_credito non riconosciuto" in prova(tipo_credito="x")["errore"]
     # The salary's quota stands; the old assegno sociale shown next to it is named as such.
     stipendio = prova(pensione=False)
-    assert stipendio["importo_pignorabile"] == 300.0 and "2026" in stipendio["avvertenza"]
+    ultimo = max(_data._read("inps_pensioni")["anni"])
+    assert stipendio["importo_pignorabile"] == 300.0 and ultimo in stipendio["avvertenza"]
 
 
 def test_a_clock_before_the_first_assegno_sociale_does_not_crash():
@@ -230,6 +266,7 @@ AMMESSI = {
     ("parcelle_professionisti.py", "_ENASARCO_ALIQUOTE"): "statutory scale, closed in 2020",
     ("parcelle_professionisti.py", "fattura_enasarco"): "default kept by the 3.x promise, flagged above",
     ("parcelle_professionisti.py", "ricevuta_prestazione_occasionale"): "same",
+    ("proprieta_successioni.py", "_ANNO_CONTRATTI_AGEVOLATI"): "the year of the contract is the rule itself (art. 360-quinquies)",
 }
 
 

@@ -164,10 +164,11 @@ class TestImposteSuccessione:
 # ---------------------------------------------------------------------------
 
 class TestCalcoloUsufrutto:
+    """The prospetto of 2026 (2.5%): a deed of 2026 keeps it, whatever day it is valued."""
 
     def test_eta_giovane(self):
         # Età 20, coefficiente 38, tasso 2.5%
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=20)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=20, anno=2026)
         assert r["coefficiente"] == 38.0
         assert r["tasso_legale_pct"] == 2.5
         expected_usufrutto = round(100000 * 0.025 * 38, 2)
@@ -176,35 +177,79 @@ class TestCalcoloUsufrutto:
 
     def test_eta_anziana(self):
         # Età 80, coefficiente 10
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=200000, eta_usufruttuario=80)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=200000, eta_usufruttuario=80, anno=2026)
         assert r["coefficiente"] == 10.0
         expected = round(200000 * 0.025 * 10, 2)
         assert r["valore_usufrutto"] == pytest.approx(expected)
 
     def test_percentuali_somma_100(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=50)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=50, anno=2026)
         assert r["percentuale_usufrutto"] + r["percentuale_nuda_proprieta"] == pytest.approx(100.0, abs=0.01)
 
     def test_nuda_proprieta_piu_piccola_per_giovani(self):
-        r_giovane = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=20)
-        r_anziano = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=90)
+        r_giovane = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=20, anno=2026)
+        r_anziano = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=90, anno=2026)
         assert r_giovane["valore_usufrutto"] > r_anziano["valore_usufrutto"]
 
     def test_eta_fuori_range(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=130)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=130, anno=2026)
         assert "errore" in r
 
     def test_eta_zero(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=0)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=0, anno=2026)
         assert r["coefficiente"] == 38.0
 
-    def test_eta_100(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=100)
-        assert r["coefficiente"] == 2.0
+    def test_da_100_anni_nessun_importo(self, monkeypatch):
+        # D.Lgs. 139/2024, allegato 1 (GU n. 231 of 2/10/2024): the last row is «da 93 a 99», 4. Until 3.0.3 the
+        # table had a row of 2 for 100-120 with no source.
+        for oggi in ("2026-06-30", "2027-01-02"):
+            monkeypatch.setenv("LEGAL_TODAY", oggi)
+            assert _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=99, anno=2026)["coefficiente"] == 4.0
+            for eta in (100, 120):
+                r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2026)
+                assert "allegato 1 del D.Lgs. 139/2024" in r["errore"] and "si ferma a 99 anni" in r["errore"]
+                assert "valore_usufrutto" not in r and "valore_nuda_proprieta" not in r
 
     def test_rendita_annua(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=50)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=50, anno=2026)
         assert r["rendita_annua"] == pytest.approx(2500.0)  # 100000 * 2.5%
+
+
+# DM MEF 17/12/2026 (GU n. 303 del 31/12/2026, 26A06806), prospetto allegato, 3.40%.
+PROSPETTO_2027 = [
+    (0, 20, 27.94), (21, 30, 26.47), (31, 40, 25.00), (41, 45, 23.52), (46, 50, 22.05), (51, 53, 20.58),
+    (54, 56, 19.11), (57, 60, 17.64), (61, 63, 16.17), (64, 66, 14.70), (67, 69, 13.23), (70, 72, 11.76),
+    (73, 75, 10.29), (76, 78, 8.82), (79, 82, 7.35), (83, 86, 5.88), (87, 92, 4.41), (93, 99, 2.94),
+]
+
+
+class TestUsufrutto2027:
+    def test_ogni_eta_come_nel_decreto(self):
+        for da, a, coefficiente in PROSPETTO_2027:
+            for eta in (da, a):
+                r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2027)
+                assert (r["coefficiente"], r["tasso_legale_pct"]) == (coefficiente, 3.4), eta
+                assert r["valore_usufrutto"] == pytest.approx(3400 * coefficiente)
+                assert r["valore_usufrutto"] + r["valore_nuda_proprieta"] == pytest.approx(100000)
+
+    def test_oltre_99_anni_il_prospetto_non_dice_nulla(self):
+        for eta in (100, 120):
+            r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2027)
+            assert "si ferma a 99 anni" in r["errore"] and "DM MEF 17/12/2026" in r["errore"]
+            assert "coefficiente" not in r and "valore_nuda_proprieta" not in r
+
+    def test_un_anno_fuori_tabella_dice_quali_ci_sono(self):
+        for eta in (70, 100):
+            r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2025)
+            assert "partono dal 2026" in r["errore"]
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=100, anno=2028)
+        assert "anno 2028 non in tabella" in r["errore"] and "arrivano al 2027" in r["errore"]
+
+    @pytest.mark.parametrize("oggi,anno", [("2026-12-31", 2026), ("2027-01-01", 2027)])
+    def test_senza_anno_vale_quello_del_giorno(self, monkeypatch, oggi, anno):
+        monkeypatch.setenv("LEGAL_TODAY", oggi)
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=70)
+        assert r["anno_coefficienti"] == anno
 
 
 # ---------------------------------------------------------------------------
@@ -432,6 +477,16 @@ class TestPensioneReversibilita:
         assert r["riduzione_cumulo"]["trattamento_minimo"] == pytest.approx(7954.05)
         assert r["pensione_netta_annua"] == pytest.approx(12000.0)
 
+    @pytest.mark.parametrize("reddito,riduzione", [
+        (24625.77, 0), (24625.78, 25), (32834.36, 25), (32834.37, 40), (41042.95, 40), (41042.96, 50),
+    ])
+    def test_fasce_2027_come_nella_circolare(self, reddito, riduzione):
+        # INPS circular 134 of 30/12/2026, annex 2: limits of the survivor's pension for 2027.
+        r = _call("pensione_reversibilita", pensione_de_cuius=20000, anno=2027,
+                  beneficiari={"coniuge": True}, reddito_beneficiario=reddito)
+        assert r["riduzione_cumulo"]["trattamento_minimo"] == 8208.59
+        assert r["riduzione_cumulo"]["riduzione_pct"] == riduzione
+
     def test_nucleo_con_figli_minori_nessuna_riduzione(self):
         # Art. 1 co. 41 L. 335/1995: the cumulation limits do not apply to a beneficiary in a household
         # with minor, student or disabled children: 80% x 20000 = 16000 even with income 50000.
@@ -656,6 +711,61 @@ class TestCalcoloSuperficieCommerciale:
 # ---------------------------------------------------------------------------
 # cedolare_secca
 # ---------------------------------------------------------------------------
+
+class TestCedolareContratti2027:
+    """Art. 360-quinquies D.Lgs. 117/2026, added by art. 1 co. 23 L. 242/2026 (GU n. 302 of 30/12/2026, S.O. 48)."""
+
+    @pytest.mark.parametrize("extra,aliquota", [
+        ({"tipo_contratto": "concordato", "anno_stipula": 2027}, 5.0),
+        ({"tipo_contratto": "concordato", "anno_stipula": 2027, "conduttore_under_36": False}, 5.0),
+        ({"tipo_contratto": "concordato", "anno_stipula": 2027, "conduttore_under_36": True}, 1.0),
+        ({"tipo_contratto": "concordato", "anno_stipula": 2026}, 10.0),
+        ({"tipo_contratto": "concordato", "anno_stipula": 2028}, 10.0),
+        ({"tipo_contratto": "libero", "anno_stipula": 2027}, 21.0),
+        ({"tipo_contratto": "negozio", "anno_stipula": 2027}, 21.0),
+        ({"tipo_contratto": "negozio", "anno_stipula": 2027, "citta_metropolitana": True}, 10.0),
+    ])
+    def test_aliquote(self, extra, aliquota):
+        r = _call("cedolare_secca", canone_annuo=10000, **extra)
+        assert r["cedolare_secca"] == {"aliquota_pct": aliquota, "imposta": aliquota * 100}
+
+    def test_il_dato_che_manca_e_segnalato(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_TODAY", "2027-01-02")
+        senza_anno = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="concordato", irpef_marginale=10)
+        assert senza_anno["cedolare_secca"]["aliquota_pct"] == 10.0
+        assert senza_anno["cedolare_contratto_stipulato_nel_2027"]["imposta"] == 500.0
+        # IRPEF 665 + 133 = 798: less than the 10%, more than the 5%: no advice without the year.
+        assert senza_anno["opzione_conveniente"].startswith("da verificare")
+        senza_eta = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="concordato", anno_stipula=2027)
+        assert senza_eta["cedolare_conduttore_under_36"]["imposta"] == 100.0
+        senza_comune = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="negozio", anno_stipula=2027)
+        assert senza_comune["cedolare_citta_metropolitana"]["imposta"] == 1000.0
+
+    def test_le_esclusioni_sono_dette(self):
+        for tipo in ("concordato", "negozio"):
+            r = _call("cedolare_secca", canone_annuo=10000, tipo_contratto=tipo, anno_stipula=2027)
+            testo = " ".join(r["condizioni_da_verificare"])
+            assert "dal 1/1/2027 al 31/12/2027" in testo and "30/9/2026" in testo and "prorogati o rinnovati" in testo and "360-quinquies" in r["riferimento_normativo"]
+
+    @pytest.mark.parametrize("extra", [
+        {"tipo_contratto": "negozio"}, {"tipo_contratto": "negozio", "anno_stipula": 2026},
+        {"tipo_contratto": "concordato", "conduttore_under_36": True},
+        {"tipo_contratto": "libero", "anno_stipula": 2027, "conduttore_under_36": True},
+        {"tipo_contratto": "concordato", "anno_stipula": 2027, "citta_metropolitana": True},
+    ])
+    def test_dati_incoerenti_rifiutati(self, extra):
+        assert "errore" in _call("cedolare_secca", canone_annuo=10000, **extra)
+
+    def test_negozio_di_un_altro_anno(self):
+        r = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="negozio", anno_stipula=2026)
+        assert "2026 non è coperta" in r["errore"] and "indicare" not in r["errore"]
+
+    def test_nel_2026_la_risposta_non_cambia(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_TODAY", "2026-12-31")
+        r = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="concordato")
+        assert len(r["condizioni_da_verificare"]) == 1 and "cedolare_contratto_stipulato_nel_2027" not in r
+        assert r["riferimento_normativo"] == "D.Lgs. 23/2011 art. 3 — Cedolare secca sugli affitti"
+
 
 class TestCedolareSecca:
 

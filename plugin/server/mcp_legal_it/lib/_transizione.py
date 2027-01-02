@@ -98,6 +98,10 @@ class Disciplina:
     def applicabile(self, giorno: date) -> bool:
         return giorno <= self.ultimo_giorno
 
+    def applicabile_all_anno(self, anno: int) -> bool:
+        """Whether the rule governs the whole tax year `anno`."""
+        return anno <= self.ultimo_giorno.year
+
     def rifiuto(self, giorno: date, grado: str | None) -> dict:
         """The answer when the calculation date is past the rule's last day."""
         return {
@@ -139,11 +143,11 @@ def _giorno_esteso(giorno: date) -> str:
 #: 123/2025 abrogates its articles 1-50, 54-68, 77, 79-81, the tariffa, the tabella
 #: and the prospetto dei coefficienti from the date of art. 205 co. 1, which art. 4
 #: co. 5 d.l. 200/2025 set to 1 January 2027 (both read on Normattiva, 2 Nov 2026).
-#: `in_corso` is the Consiglio dei ministri press release n. 201 of 3 Dec 2026
-#: (governo.it): a correttivo of the tax delegation decrees, approved in final
-#: examination and not in the Gazzetta on 22 Dec 2026. The release does not say which
-#: articles it touches. Read the decree against the tools when it is published, then
-#: drop the sentence.
+#: The correttivo is out: D.Lgs. 28 December 2026, n. 243 (GU n. 302 of 30 Dec 2026), in
+#: force since 31 Dec 2026. Its art. 1 co. 6 amends the D.Lgs. 123/2025 in cross-references,
+#: titles, misprints and a few provisions no tool applies (arts. 54, 55, 60 on deeds registered
+#: on credit, 186, 204); rates, allowances, fixed amounts, coefficients and the date of
+#: art. 205 are untouched. Read on 2 Jan 2027 by two readers, one unaware of the other's answer.
 #: `raffronto`: rates and fixed amounts read on 22 Dec 2026 in the tariffa annexed to the
 #: testo unico (allegati 1 and 2, GU n. 186 of 12 Aug 2025, S.O. 29) and in its amendments
 #: (D.Lgs. 141/2026, GU n. 181 of 6 Aug 2026, S.O. 28), which change citations only.
@@ -153,11 +157,6 @@ DPR_131_1986 = Disciplina(
     subentra=(
         "il testo unico di cui al D.Lgs. 123/2025 (art. 205, come modificato dall'art. 4, "
         "comma 5, del d.l. 200/2025)"
-    ),
-    in_corso=(
-        "Un decreto legislativo correttivo dei decreti della delega fiscale è stato approvato "
-        "in esame definitivo dal Consiglio dei ministri il 3/12/2026 (comunicato n. 201) e al "
-        "22/12/2026 non risulta in Gazzetta Ufficiale: potrebbe toccare questa disciplina."
     ),
     raffronto=(
         "Per gli atti fino al 31/12/2026 si applica il D.P.R. 131/1986, con le stesse "
@@ -196,6 +195,32 @@ DLGS_346_1990 = replace(
         "D.Lgs. 347/1990, con le stesse aliquote, franchigie e misure fisse."
     ),
 )
+
+
+#: The income tax rule: the testo unico of D.Lgs. 117/2026 applies from 1 January 2027 (art. 377 co. 1). The
+#: rule is that of the tax year, not of the day of the calculation: `applicabile_all_anno`.
+TUIR_917_1986 = Disciplina(
+    nome="D.P.R. 917/1986",
+    ultimo_giorno=date(2026, 12, 31),
+    subentra="il testo unico di cui al D.Lgs. 117/2026 (art. 377)",
+)
+
+
+def avviso_iva_forfettario() -> str | None:
+    """From 2027 an invoice of the regime forfettario is not always without VAT.
+
+    Art. 1 co. 30 L. 242/2026 raises the limit to 100,000 euro for income tax only (art. 232
+    co. 1-bis D.Lgs. 117/2026); for VAT it stays 85,000.
+    """
+    if _clock.today().year < 2027:
+        return None
+    return (
+        "Fattura senza IVA solo se ricavi o compensi dell'anno precedente non superano 85.000 euro e se nell'anno in corso non "
+        "si superano 100.000 euro: oltre, l'IVA è dovuta già dalle operazioni che comportano il superamento (art. 238 co. 1 "
+        "D.Lgs. 117/2026). Dal 2027 il limite "
+        "del forfettario sale a 100.000 euro per le sole imposte sui redditi (art. 232 co. 1-bis D.Lgs. 117/2026; "
+        "art. 1 co. 30 L. 242/2026), non per l'IVA. Nella fascia intermedia verificare con un consulente."
+    )
 
 
 def _attach(result: object, avviso: str) -> object:

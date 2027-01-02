@@ -20,7 +20,6 @@ import os
 import re
 
 # Pin della data "ad oggi" PRIMA dell'import del tool (trimestre = None).
-os.environ["LEGAL_TODAY"] = "2026-09-25"
 
 import pytest  # noqa: E402
 

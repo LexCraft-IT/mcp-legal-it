@@ -20,6 +20,7 @@ from pathlib import Path
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 from mcp_legal_it.lib._data import sourced
+from mcp_legal_it.lib._transizione import TUIR_917_1986
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -436,7 +437,7 @@ def adeguamento_canone_locazione(
     if cedolare_secca:
         return {
             "errore": "Con la cedolare secca l'aggiornamento del canone non si può chiedere, neppure se il contratto lo "
-                      "prevede, per tutta la durata dell'opzione (art. 3 co. 11 D.Lgs. 23/2011).",
+                      f"prevede, per tutta la durata dell'opzione ({_divieto_cedolare()}).",
         }
     if canone_annuo < 0:
         return {"errore": "canone_annuo deve essere maggiore o uguale a zero"}
@@ -501,11 +502,16 @@ def adeguamento_canone_locazione(
     }
 
 
+def _divieto_cedolare() -> str:
+    """The provision that suspends the update of the rent under cedolare secca."""
+    return TUIR_917_1986.norma("art. 3 co. 11 D.Lgs. 23/2011", "art. 206 co. 3 D.Lgs. 117/2026")
+
+
 def _condizioni_aggiornamento(percentuale_istat: float, cedolare_secca: bool | None = None) -> list[str]:
     """What the right to the update depends on and the caller was not asked."""
     condizioni = [
         "Con la cedolare secca l'aggiornamento NON si può chiedere, neppure se il contratto lo prevede, per tutta la "
-        "durata dell'opzione (art. 3 co. 11 D.Lgs. 23/2011).",
+        f"durata dell'opzione ({_divieto_cedolare()}).",
         "L'aggiornamento spetta solo se il contratto lo prevede, e su richiesta del locatore: per i mesi già passati "
         "prima della richiesta controllare la clausola, perché gli arretrati di regola non sono dovuti.",
     ]
@@ -834,7 +840,7 @@ def lettera_adeguamento_canone(
     if cedolare_secca:
         return {
             "errore": "Con la cedolare secca l'aggiornamento del canone non si può chiedere, neppure se il contratto lo "
-                      "prevede, per tutta la durata dell'opzione (art. 3 co. 11 D.Lgs. 23/2011).",
+                      f"prevede, per tutta la durata dell'opzione ({_divieto_cedolare()}).",
         }
     if canone_attuale < 0:
         return {"errore": "canone_attuale deve essere maggiore o uguale a zero"}
@@ -927,7 +933,7 @@ def lettera_adeguamento_canone(
     if cedolare_secca is None:
         lettera = (
             "[DA VERIFICARE PRIMA DELL'INVIO, POI TOGLIERE: se il locatore ha scelto la cedolare secca questa richiesta "
-            "non si può fare (art. 3 co. 11 D.Lgs. 23/2011).]\n\n" + lettera
+            f"non si può fare ({_divieto_cedolare()}).]\n\n" + lettera
         )
     if avvertenza:
         # A letter based on a not-yet-published index must say so in the draft.

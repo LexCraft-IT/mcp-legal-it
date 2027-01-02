@@ -8,9 +8,6 @@ Tool convention: simple = divisor of the start year (366 if leap); compound =
 Norma: artt. 1282-1284 c.c. (interessi), art. 1283 c.c. (anatocismo).
 """
 
-import os
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import time
 

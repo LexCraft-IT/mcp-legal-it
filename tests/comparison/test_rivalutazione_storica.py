@@ -19,10 +19,7 @@ Tolerance: 0,01 EUR on the revalued amount (brief). No wider tolerance is used.
 # the last published month. The cases stay failing as documented differences.
 
 
-import os
 import re
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import pytest
 

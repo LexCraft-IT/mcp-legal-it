@@ -7,9 +7,6 @@ Dates are compared exactly. The site's 'Sospensione straordinaria' checkbox
 (pandemic suspension) is unchecked: it is irrelevant for 2025+ hearings.
 """
 import asyncio
-import os
-
-os.environ["LEGAL_TODAY"] = "2026-09-25"
 
 import re
 from datetime import date

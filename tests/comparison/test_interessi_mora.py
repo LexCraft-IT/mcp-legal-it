@@ -10,9 +10,6 @@ virgola mobile su una differenza di esattamente un centesimo (il sito somma righ
 arrotondate, il tool arrotonda il totale).
 """
 
-import os
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import re
 
