@@ -1440,7 +1440,7 @@ _Calcola la superficie commerciale dell'immobile applicando i coefficienti DPR 1
 ### `cedolare_secca`
 _Confronta la convenienza tra cedolare secca e IRPEF ordinaria per redditi da locazione, calcolando il risparmio fiscale per ciascuna opzione._
 
-**Parametri**: `canone_annuo` (float, obbligatorio) — canone annuo in €. `tipo_contratto` (str, opzionale, default `"libero"`) — `"libero"` (21%), `"concordato"` (10%), `"brevi"` (26%). `irpef_marginale` (float, opzionale, default `38`) — aliquota marginale IRPEF del locatore.
+**Parametri**: `canone_annuo` (float, obbligatorio) — canone annuo in €. `tipo_contratto` (str, opzionale, default `"libero"`) — `"libero"` (21%), `"concordato"` (10%), `"brevi"` (26%). `irpef_marginale` (float, opzionale, default `38`) — aliquota marginale IRPEF del locatore; `anno_stipula` (int, opzionale) — per `"concordato"` stipulato nel 2027 la cedolare è al 5%; `conduttore_under_36` (bool, opzionale) — con `True` scende all'1%; `citta_metropolitana` (bool, opzionale) — solo per `tipo_contratto="negozio"` (C/1, contratti stipulati nel 2027): 10% con `True`, 21% altrimenti.
 - `unita_individuata` (bool, opzionale) — solo per `brevi`: `True` 21%, `False` 26%.
 
 **Quando usare**: per decidere se optare per la cedolare secca al momento della registrazione del contratto di locazione.

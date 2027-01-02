@@ -14,6 +14,7 @@ from mcp_legal_it.lib._transizione import (
     DPR_131_1986,
     DPR_131_1986_LOCAZIONI,
     DPR_131_1986_USUFRUTTO,
+    TUIR_917_1986,
     transitoria,
 )
 
@@ -846,28 +847,47 @@ def cedolare_secca(
     tipo_contratto: str = "libero",
     irpef_marginale: float = 38,
     unita_individuata: bool | None = None,
+    anno_stipula: int | None = None,
+    conduttore_under_36: bool | None = None,
+    citta_metropolitana: bool | None = None,
 ) -> dict:
     """Confronta la convenienza tra cedolare secca e IRPEF ordinaria per redditi da locazione.
-    Vigenza: D.Lgs. 23/2011 art. 3 co. 2 — aliquote: 21% (libero), 10% (concordato), 26% (brevi periodi); IRPEF ordinaria: base 95% del canone, 66,5% per il concordato (art. 8 co. 1 L. 431/1998, riduzione ulteriore del 30%). Verificata al 2026-09-29.
+    Vigenza: D.Lgs. 23/2011 art. 3 co. 2 — aliquote: 21% (libero), 10% (concordato), 26% (brevi periodi); IRPEF ordinaria: base 95% del canone, 66,5% per il concordato (art. 8 co. 1 L. 431/1998, riduzione ulteriore del 30%). Dal 2027 artt. 203-207 D.Lgs. 117/2026, stesse aliquote. Solo per i contratti stipulati nel 2027 (art. 360-quinquies, inserito dall'art. 1 co. 23 L. 242/2026): concordato al 5%, o all'1% con conduttore sotto i 36 anni; negozi C/1 fino a 200 mq al 21%, o al 10% nei capoluoghi di città metropolitana. Verificata al 2027-01-02.
     Precisione: INDICATIVO per IRPEF (le addizionali regionali/comunali stimate al 2% variano per comune).
 
     Args:
         canone_annuo: Canone annuo di locazione in euro (€)
-        tipo_contratto: Tipo di contratto: 'libero' (cedolare 21%), 'concordato' (cedolare 10%), 'brevi' (cedolare 26%)
-        irpef_marginale: Aliquota IRPEF marginale del locatore in percentuale (es. 23, 35, 43)
+        tipo_contratto: Tipo di contratto: 'libero' (cedolare 21%), 'concordato' (cedolare 10%), 'brevi' (cedolare 26%),
+            'negozio' (categoria C/1, solo contratti stipulati nel 2027)
+        irpef_marginale: Aliquota IRPEF marginale del locatore in percentuale (es. 23, 33, 43)
         unita_individuata: Solo per 'brevi': True se è l'unica unità affittata, o quella che il contribuente indica
             nella dichiarazione (21%); False per le altre (26%). Se omesso: 26%, con il 21% indicato a parte
+        anno_stipula: Anno di stipula del contratto. Conta per 'concordato' (nel 2027: 5% o 1%) e serve per 'negozio'
+        conduttore_under_36: Solo 'concordato' stipulato nel 2027: True se alla stipula il conduttore ha meno di 36 anni (1%)
+        citta_metropolitana: Solo 'negozio': True se il comune è capoluogo di città metropolitana (10%), False altrimenti (21%)
     """
     tipo = tipo_contratto.lower()
-    if tipo not in ("libero", "concordato", "brevi"):
-        return {"errore": "tipo_contratto deve essere 'libero', 'concordato' o 'brevi'"}
+    if tipo not in ("libero", "concordato", "brevi", "negozio"):
+        return {"errore": "tipo_contratto deve essere 'libero', 'concordato', 'brevi' o 'negozio'"}
     if unita_individuata is not None and tipo != "brevi":
         return {"errore": "unita_individuata vale solo con tipo_contratto='brevi'"}
 
+    agevolato = anno_stipula == _ANNO_CONTRATTI_AGEVOLATI
+    if conduttore_under_36 is not None and not (tipo == "concordato" and agevolato):
+        return {"errore": "conduttore_under_36 vale solo con tipo_contratto='concordato' e anno_stipula=2027"}
+    if citta_metropolitana is not None and tipo != "negozio":
+        return {"errore": "citta_metropolitana vale solo con tipo_contratto='negozio'"}
+    if tipo == "negozio" and not agevolato:
+        return {"errore": "Per i negozi C/1 lo strumento applica solo la cedolare dei contratti stipulati nel 2027 "
+                          "(art. 360-quinquies co. 1 D.Lgs. 117/2026): indicare anno_stipula=2027. I contratti prorogati o "
+                          "rinnovati nel 2027 sono esclusi"}
+
     if tipo == "libero":
         aliquota_cedolare = 21.0
+    elif tipo == "negozio":
+        aliquota_cedolare = 10.0 if citta_metropolitana else 21.0
     elif tipo == "concordato":
-        aliquota_cedolare = 10.0
+        aliquota_cedolare = (1.0 if conduttore_under_36 else 5.0) if agevolato else 10.0
     else:  # brevi
         aliquota_cedolare = 21.0 if unita_individuata else 26.0
     imposta_cedolare = round(canone_annuo * aliquota_cedolare / 100, 2)
@@ -888,6 +908,16 @@ def cedolare_secca(
     conveniente = "cedolare_secca" if risparmio > 0 else "irpef_ordinaria"
     if tipo == "brevi" and unita_individuata is None and risparmio <= 0 < totale_irpef - canone_annuo * 0.21:
         conveniente = "da verificare: dipende dall'aliquota (21% per l'unità individuata, 26% per le altre)"
+    # The better rate the caller was not asked about, when it would change the advice.
+    possibile = None
+    if tipo == "negozio" and citta_metropolitana is None:
+        possibile, motivo = 10.0, "10% nei capoluoghi di città metropolitana, 21% altrove"
+    elif tipo == "concordato" and agevolato and conduttore_under_36 is None:
+        possibile, motivo = 1.0, "1% se il conduttore ha meno di 36 anni, 5% altrimenti"
+    elif tipo == "concordato" and anno_stipula is None and _clock.today().year >= _ANNO_CONTRATTI_AGEVOLATI:
+        possibile, motivo = 1.0, "5% o 1% se il contratto è stipulato nel 2027, 10% altrimenti"
+    if possibile is not None and risparmio <= 0 < totale_irpef - canone_annuo * possibile / 100:
+        conveniente = f"da verificare: dipende dall'aliquota ({motivo})"
 
     return {
         "canone_annuo": canone_annuo,
@@ -908,20 +938,79 @@ def cedolare_secca(
         "opzione_conveniente": conveniente,
         "nota": "Con cedolare secca: nessun adeguamento ISTAT, no addizionali, no imposta registro",
         **_condizioni_cedolare(tipo, canone_annuo, unita_individuata),
-        "riferimento_normativo": "D.Lgs. 23/2011 art. 3 — Cedolare secca sugli affitti",
+        **_condizioni_contratti_2027(tipo, canone_annuo, anno_stipula, conduttore_under_36, citta_metropolitana),
+        "riferimento_normativo": (
+            "D.Lgs. 117/2026, artt. 203-206 e 360-quinquies — Cedolare secca sugli affitti"
+            if agevolato and tipo in ("concordato", "negozio")
+            else TUIR_917_1986.norma(
+                "D.Lgs. 23/2011 art. 3 — Cedolare secca sugli affitti",
+                "D.Lgs. 117/2026, artt. 203-207 — Cedolare secca sugli affitti",
+            )
+        ),
     }
+
+
+#: Art. 360-quinquies D.Lgs. 117/2026, added by art. 1 co. 23 L. 242/2026: one year of contracts.
+_ANNO_CONTRATTI_AGEVOLATI = 2027
+
+
+def _condizioni_contratti_2027(tipo: str, canone: float, stipula: int | None, under_36: bool | None,
+                               metropolitana: bool | None) -> dict:
+    """What the rates of the contracts signed in 2027 depend on. Empty for every other contract."""
+    def voce(aliquota: float) -> dict:
+        return {"aliquota_pct": aliquota, "imposta": round(canone * aliquota / 100, 2)}
+
+    interrotto = (
+        "L'agevolazione non spetta se al 30/9/2026 era in corso fra le stesse parti, per lo stesso immobile, un contratto "
+        "poi interrotto prima della scadenza"
+    )
+    if tipo == "negozio":
+        out = {} if metropolitana is not None else {"cedolare_citta_metropolitana": voce(10.0)}
+        return {**out, "condizioni_da_verificare": [
+            *([] if metropolitana is not None else [
+                "L'aliquota è il 10% se l'immobile è in un comune capoluogo di città metropolitana: indicare "
+                "`citta_metropolitana`."]),
+            "Solo unità di categoria C/1 fino a 200 mq, pertinenze escluse, date da una persona fisica a un conduttore che le usa "
+            "esclusivamente per un'arte, una professione o un'impresa commerciale (art. 360-quinquies co. 1 D.Lgs. 117/2026).",
+            interrotto + " (co. 1). Sono esclusi i contratti prorogati o rinnovati nel 2027 (co. 6).",
+        ]}
+    if tipo != "concordato":
+        return {}
+    comuni = _condizioni_cedolare("concordato", canone)["condizioni_da_verificare"]
+    if stipula == _ANNO_CONTRATTI_AGEVOLATI:
+        out = {} if under_36 is not None else {"cedolare_conduttore_under_36": voce(1.0)}
+        return {**out, "condizioni_da_verificare": [
+            comuni[0].replace("Il 10%", "L'aliquota ridotta"),
+            *([] if under_36 is not None else [
+                "L'aliquota è l'1% se alla stipula il conduttore ha meno di 36 anni: indicare `conduttore_under_36`."]),
+            "Il 5% o l'1% vale per i canoni dovuti dal 1/1/2027 al 31/12/2031, primo rinnovo compreso "
+            "(art. 360-quinquies co. 2-4 D.Lgs. 117/2026).",
+            interrotto + ", né se dopo l'interruzione il nuovo contratto è concluso con chi al 30/9/2026 vi risiedeva o era "
+            "domiciliato, o con un familiare del precedente conduttore (co. 5). Sono esclusi i contratti prorogati o rinnovati "
+            "nel 2027 (co. 6).",
+        ]}
+    if stipula is None and _clock.today().year >= _ANNO_CONTRATTI_AGEVOLATI:
+        return {"cedolare_contratto_stipulato_nel_2027": {**voce(5.0), "conduttore_under_36": voce(1.0)},
+                "condizioni_da_verificare": [
+            *comuni,
+            "Se il contratto è stipulato nel 2027 (non prorogato né rinnovato) l'aliquota è il 5%, o l'1% con un conduttore "
+            "sotto i 36 anni (art. 360-quinquies D.Lgs. 117/2026): indicare `anno_stipula`.",
+        ]}
+    return {}
 
 
 def _condizioni_cedolare(tipo: str, canone_annuo: float, unita_individuata: bool | None = None) -> dict:
     """What the rate applied depends on and the caller was not asked."""
     limite = (
         "Dal 2026 il regime delle locazioni brevi vale solo se nell'anno non vi si destinano più di due appartamenti: oltre, "
-        "l'attività si presume d'impresa e la cedolare non spetta (art. 1 co. 595 L. 178/2020)."
+        "l'attività si presume d'impresa e la cedolare non spetta ("
+        + TUIR_917_1986.norma("art. 1 co. 595 L. 178/2020", "art. 207 co. 4 D.Lgs. 117/2026") + ")."
     )
+    una_unita = TUIR_917_1986.norma("art. 4 co. 2 D.L. 50/2017", "art. 207 co. 2 D.Lgs. 117/2026")
     if tipo == "brevi" and unita_individuata is not None:
         return {
             "condizioni_da_verificare": [
-                *(["Il 21% spetta per una sola unità, da indicare nella dichiarazione dei redditi (art. 4 co. 2 D.L. 50/2017)."]
+                *([f"Il 21% spetta per una sola unità, da indicare nella dichiarazione dei redditi ({una_unita})."]
                   if unita_individuata else []),
                 limite,
             ],
@@ -931,7 +1020,7 @@ def _condizioni_cedolare(tipo: str, canone_annuo: float, unita_individuata: bool
             "cedolare_unita_individuata": {"aliquota_pct": 21.0, "imposta": round(canone_annuo * 0.21, 2)},
             "condizioni_da_verificare": [
                 "Il 26% è ridotto al 21% per i redditi di UNA unità immobiliare, che il contribuente individua "
-                "nella dichiarazione dei redditi (art. 4 co. 2 D.L. 50/2017): chi affitta un solo appartamento "
+                f"nella dichiarazione dei redditi ({una_unita}): chi affitta un solo appartamento "
                 "paga l'importo di `cedolare_unita_individuata`.",
                 limite,
             ],

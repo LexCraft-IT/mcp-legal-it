@@ -657,6 +657,57 @@ class TestCalcoloSuperficieCommerciale:
 # cedolare_secca
 # ---------------------------------------------------------------------------
 
+class TestCedolareContratti2027:
+    """Art. 360-quinquies D.Lgs. 117/2026, added by art. 1 co. 23 L. 242/2026 (GU n. 302 of 30/12/2026, S.O. 48)."""
+
+    @pytest.mark.parametrize("extra,aliquota", [
+        ({"tipo_contratto": "concordato", "anno_stipula": 2027}, 5.0),
+        ({"tipo_contratto": "concordato", "anno_stipula": 2027, "conduttore_under_36": False}, 5.0),
+        ({"tipo_contratto": "concordato", "anno_stipula": 2027, "conduttore_under_36": True}, 1.0),
+        ({"tipo_contratto": "concordato", "anno_stipula": 2026}, 10.0),
+        ({"tipo_contratto": "concordato", "anno_stipula": 2028}, 10.0),
+        ({"tipo_contratto": "libero", "anno_stipula": 2027}, 21.0),
+        ({"tipo_contratto": "negozio", "anno_stipula": 2027}, 21.0),
+        ({"tipo_contratto": "negozio", "anno_stipula": 2027, "citta_metropolitana": True}, 10.0),
+    ])
+    def test_aliquote(self, extra, aliquota):
+        r = _call("cedolare_secca", canone_annuo=10000, **extra)
+        assert r["cedolare_secca"] == {"aliquota_pct": aliquota, "imposta": aliquota * 100}
+
+    def test_il_dato_che_manca_e_segnalato(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_TODAY", "2027-01-02")
+        senza_anno = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="concordato", irpef_marginale=10)
+        assert senza_anno["cedolare_secca"]["aliquota_pct"] == 10.0
+        assert senza_anno["cedolare_contratto_stipulato_nel_2027"]["imposta"] == 500.0
+        # IRPEF 665 + 133 = 798: less than the 10%, more than the 5%: no advice without the year.
+        assert senza_anno["opzione_conveniente"].startswith("da verificare")
+        senza_eta = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="concordato", anno_stipula=2027)
+        assert senza_eta["cedolare_conduttore_under_36"]["imposta"] == 100.0
+        senza_comune = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="negozio", anno_stipula=2027)
+        assert senza_comune["cedolare_citta_metropolitana"]["imposta"] == 1000.0
+
+    def test_le_esclusioni_sono_dette(self):
+        for tipo in ("concordato", "negozio"):
+            r = _call("cedolare_secca", canone_annuo=10000, tipo_contratto=tipo, anno_stipula=2027)
+            testo = " ".join(r["condizioni_da_verificare"])
+            assert "30/9/2026" in testo and "prorogati o rinnovati" in testo and "360-quinquies" in r["riferimento_normativo"]
+
+    @pytest.mark.parametrize("extra", [
+        {"tipo_contratto": "negozio"}, {"tipo_contratto": "negozio", "anno_stipula": 2026},
+        {"tipo_contratto": "concordato", "conduttore_under_36": True},
+        {"tipo_contratto": "libero", "anno_stipula": 2027, "conduttore_under_36": True},
+        {"tipo_contratto": "concordato", "anno_stipula": 2027, "citta_metropolitana": True},
+    ])
+    def test_dati_incoerenti_rifiutati(self, extra):
+        assert "errore" in _call("cedolare_secca", canone_annuo=10000, **extra)
+
+    def test_nel_2026_la_risposta_non_cambia(self, monkeypatch):
+        monkeypatch.setenv("LEGAL_TODAY", "2026-12-31")
+        r = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="concordato")
+        assert len(r["condizioni_da_verificare"]) == 1 and "cedolare_contratto_stipulato_nel_2027" not in r
+        assert r["riferimento_normativo"] == "D.Lgs. 23/2011 art. 3 — Cedolare secca sugli affitti"
+
+
 class TestCedolareSecca:
 
     def test_contratto_libero_21_pct(self):

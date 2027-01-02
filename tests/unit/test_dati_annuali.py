@@ -231,6 +231,7 @@ AMMESSI = {
     ("parcelle_professionisti.py", "_ENASARCO_ALIQUOTE"): "statutory scale, closed in 2020",
     ("parcelle_professionisti.py", "fattura_enasarco"): "default kept by the 3.x promise, flagged above",
     ("parcelle_professionisti.py", "ricevuta_prestazione_occasionale"): "same",
+    ("proprieta_successioni.py", "_ANNO_CONTRATTI_AGEVOLATI"): "the year of the contract is the rule itself (art. 360-quinquies)",
 }
 
 
