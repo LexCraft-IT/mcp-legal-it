@@ -64,6 +64,10 @@ AUTOMATIC = "automatica"
 MANUAL = "manuale"
 
 
+#: The longest a table may wait for its next act after its period: 28 February for a table of the year.
+ATTESA_MASSIMA_GIORNI = 59
+
+
 @dataclass(frozen=True)
 class Vintage:
     """What a table says about its own currency.
@@ -112,8 +116,10 @@ class Vintage:
         Nothing can be transcribed before the act exists, so a gate that asks for the
         update must wait; from the day after it asks again. Not used by any answer.
         """
-        if self.atteso_entro is None:
+        if self.atteso_entro is None or self.copre_fino_a is None or not self.attesa_messa_da.strip():
             return False
+        if self.atteso_entro > self.copre_fino_a + timedelta(days=ATTESA_MASSIMA_GIORNI):
+            return False  # too long a wait is no wait: the gate stays red
         return self.scaduto(oggi) and (oggi or _clock.today()) <= self.atteso_entro
 
     def to_line(self, segnala_scaduta: bool = True) -> str:
