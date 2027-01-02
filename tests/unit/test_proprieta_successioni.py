@@ -741,6 +741,10 @@ class TestCedolareContratti2027:
     def test_dati_incoerenti_rifiutati(self, extra):
         assert "errore" in _call("cedolare_secca", canone_annuo=10000, **extra)
 
+    def test_negozio_di_un_altro_anno(self):
+        r = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="negozio", anno_stipula=2026)
+        assert "2026 non è coperta" in r["errore"] and "indicare" not in r["errore"]
+
     def test_nel_2026_la_risposta_non_cambia(self, monkeypatch):
         monkeypatch.setenv("LEGAL_TODAY", "2026-12-31")
         r = _call("cedolare_secca", canone_annuo=10000, tipo_contratto="concordato")

@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   payment and cedolare secca; the amounts are the same. New notices from L. 242/2026 and d.l. 244/2026: application for legal
   aid, terms of the first-home relief, social contributions owed by public bodies.
 - `cedolare_secca`: contracts signed in 2027 (art. 1 co. 23 L. 242/2026): 5% at an agreed rent, 1% with a tenant under 36, and
-  the new `negozio` type for C/1 shops, 21% or 10% in the metropolitan cities. New optional `anno_stipula`,
+  the new `negozio` type for C/1 shops, 21% or 10% in the chief towns of the metropolitan cities. New optional `anno_stipula`,
   `conduttore_under_36`, `citta_metropolitana`; the exclusions of the law are listed. Older contracts are unchanged.
 - IRPEF of 2027: the second bracket (33%) runs up to 55,000 euro, for that year only (art. 1 co. 29 L. 242/2026, GU n. 302 of
   30 December 2026). It applies to `calcolo_irpef` and `calcolo_tfr`, and to `costo_lavoro`, which
