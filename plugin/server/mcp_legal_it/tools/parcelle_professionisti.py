@@ -7,6 +7,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.lib._data import sourced
+from mcp_legal_it.lib._transizione import avviso_iva_forfettario
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 
@@ -360,7 +361,8 @@ def fattura_professionista(
             "netto_a_pagare": totale,
             "voci": voci,
             "nota": "Regime forfettario: operazione senza IVA ex art. 1 co. 54-89 L. 190/2014, non soggetta a ritenuta",
-            "da_verificare": [v for v in da_verificare if "sanitaria" not in v],
+            "da_verificare": [v for v in da_verificare if "sanitaria" not in v]
+            + ([avviso] if (avviso := avviso_iva_forfettario()) else []),
         }
 
 @mcp.tool(tags={"calcolo", "parcelle_prof"})

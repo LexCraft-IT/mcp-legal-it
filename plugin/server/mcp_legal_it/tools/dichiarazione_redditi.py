@@ -1,5 +1,5 @@
-"""Calcoli fiscali per la dichiarazione dei redditi: IRPEF 2026 (L. 199/2025), regime forfettario
-(L. 190/2014), TFR, ravvedimento operoso (D.Lgs. 87/2024), Assegno Unico Universale 2026,
+"""Calcoli fiscali per la dichiarazione dei redditi: IRPEF 2026 (L. 199/2025) e 2027 (L. 242/2026), regime
+forfettario (L. 190/2014; dal 2027 D.Lgs. 117/2026), TFR, ravvedimento operoso (D.Lgs. 87/2024), Assegno Unico Universale 2026,
 detrazioni familiari, lavoro dipendente, pensione, locazione e rateizzazione imposte."""
 
 import json
@@ -11,6 +11,7 @@ from mcp_legal_it.lib import _clock, _data
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 from mcp_legal_it.lib._data import sourced
+from mcp_legal_it.lib._transizione import TUIR_917_1986
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -101,8 +102,9 @@ def calcolo_irpef(
 ) -> dict:
     """Calcola l'IRPEF con scaglioni, detrazioni da lavoro e addizionali regionali e comunali.
     Vigenza: scaglioni IRPEF storicizzati per anno (art. 11 TUIR: 2024-2025: 23-35-43%,
-    2026: 23-33-43%, L. 199/2025); detrazioni dell'art. 13 TUIR nel testo vigente al 2026-09-29
-    (commi 1, 1.1, 3, 3-bis, 5, 5-ter, 6, 6-bis), calcolate sul reddito complessivo con i rapporti
+    2026: 23-33-43%, L. 199/2025; 2027: stesse aliquote con il secondo scaglione fino a 55.000 € invece di
+    50.000, solo per quell'anno, art. 11 co. 5-bis D.Lgs. 117/2026, inserito dalla L. 242/2026); detrazioni dell'art. 13 TUIR nel testo vigente al 2026-09-29
+    (commi 1, 1.1, 3, 3-bis, 5, 5-ter, 6, 6-bis; dal 2027 art. 13 D.Lgs. 117/2026, stessi importi e limite di 50.000 €), calcolate sul reddito complessivo con i rapporti
     troncati alla quarta cifra decimale; anni anteriori al 2024 non supportati.
     Precisione: INDICATIVO (le addizionali regionali e comunali variano per ente impositore;
     i valori usati sono medie nazionali — per il calcolo esatto serve l'aliquota del comune/regione;
@@ -115,7 +117,8 @@ def calcolo_irpef(
         tipo_reddito: Tipo di reddito prevalente: 'dipendente', 'pensionato' o 'autonomo'
         deduzioni: Oneri deducibili in euro (€) — riducono il reddito imponibile prima del calcolo
         detrazioni_extra: Detrazioni aggiuntive in euro (€) — riducono l'imposta lorda calcolata
-        anno_fiscale: Anno fiscale di riferimento (default: anno corrente). 2024-2025: aliquota 35%; 2026: aliquota 33%.
+        anno_fiscale: Anno fiscale di riferimento (default: anno corrente). 2024-2025: aliquota 35%; 2026: aliquota 33%;
+                      2027: aliquota 33% fino a 55.000 €.
                       Un anno oltre quelli in tabella viene rifiutato.
     """
     if reddito_complessivo <= 0:
@@ -147,7 +150,7 @@ def calcolo_irpef(
     totale_imposte = round(imposta_netta + addizionali, 2)
     reddito_netto = round(reddito_complessivo - totale_imposte, 2)
 
-    return {
+    risultato = {
         "reddito_complessivo": reddito_complessivo,
         "deduzioni": deduzioni,
         "reddito_imponibile": round(imponibile, 2),
@@ -171,8 +174,18 @@ def calcolo_irpef(
         "reddito_netto": reddito_netto,
         "aliquota_effettiva_pct": round(totale_imposte / reddito_complessivo * 100, 2),
         "anno_fiscale": anno,
-        "riferimento_normativo": "TUIR — D.P.R. 917/1986, art. 11-13",
+        "riferimento_normativo": (
+            "TUIR — D.P.R. 917/1986, art. 11-13" if TUIR_917_1986.applicabile_all_anno(anno)
+            else "Testo unico delle imposte sui redditi — D.Lgs. 117/2026, artt. 11-13"
+        ),
     }
+    if anno == 2027:
+        risultato["nota"] = (
+            "Scaglioni del solo 2027: il secondo arriva a 55.000 euro (art. 11 co. 5-bis D.Lgs. 117/2026, inserito "
+            "dall'art. 1 co. 29 L. 242/2026). Senza una nuova legge, dal 2028 torna a 50.000. Le detrazioni "
+            "restano quelle dell'art. 13, che si azzerano a 50.000 euro."
+        )
+    return risultato
 
 
 @mcp.tool(tags={"calcolo", "fiscale"})
@@ -182,22 +195,29 @@ def regime_forfettario(
     coefficiente_redditivita: float = 78,
     anni_attivita: int = 1,
     contributi_inps: float = 0,
+    anno: int | None = None,
 ) -> dict:
     """Simula il regime forfettario: imposta sostitutiva e confronto con l'IRPEF ordinaria.
-    Vigenza: art. 1, commi 54-89, L. 190/2014 (mod. L. 208/2015 e L. 145/2018);
-    limite ricavi 85.000€; aliquota ordinaria 15%, startup 5% (primi 5 anni).
+    Vigenza: fino al 2026 art. 1, commi 54-89, L. 190/2014 (mod. L. 208/2015 e L. 145/2018), limite ricavi
+    85.000€; dal 2027 artt. 232-243 D.Lgs. 117/2026 (mod. art. 1 co. 30-31 L. 242/2026), limite 100.000€ per le
+    imposte sui redditi, mentre per l'IVA resta 85.000€; aliquota ordinaria 15%, startup 5% (primi 5 anni).
     Precisione: ESATTO per l'imposta sostitutiva; INDICATIVO per il confronto con l'IRPEF ordinaria
     (usa medie addizionali e non considera detrazioni da lavoro autonomo).
 
     Args:
-        ricavi: Ricavi o compensi annui lordi in euro (€) — deve essere ≤85.000€
+        ricavi: Ricavi o compensi annui lordi in euro (€) — deve essere ≤85.000€ fino al 2026, ≤100.000€ dal 2027
         coefficiente_redditivita: Coefficiente di redditivita in percentuale per categoria
                                   ATECO (es. 78 per professionisti, 67 per commercio)
         anni_attivita: Anni di attività dall'inizio — 1-5 = aliquota startup 5%, oltre 5 = 15%
         contributi_inps: Contributi INPS versati nell'anno in euro (€), deducibili dal reddito imponibile
+        anno: Anno d'imposta (default: anno corrente; in tabella: dal 2024 al 2027)
     """
     forfettario = _IRPEF["forfettario"]
-    limite = forfettario["limite_ricavi"]
+    if anno is not None and anno < 2024:
+        return {"errore": f"anno {anno} non in tabella: il confronto con l'IRPEF è disponibile dal 2024"}
+    anno_imposta = _data.anno_di_calcolo(anno)
+    nuovo = None if TUIR_917_1986.applicabile_all_anno(anno_imposta) else forfettario["dal_2027"]
+    limite = (nuovo or forfettario)["limite_ricavi"]
 
     if ricavi <= 0:
         return {"errore": "I ricavi devono essere positivi"}
@@ -207,10 +227,17 @@ def regime_forfettario(
         return {"errore": "Gli anni di attività devono essere almeno 1"}
 
     if ricavi > limite:
-        return {
+        superamento = {
             "errore": f"Ricavi {numero_it(ricavi)}€ superano il limite di {numero_it(limite, 0)}€ per il regime forfettario",
             "limite_ricavi": limite,
         }
+        if nuovo:
+            superamento["nota"] = (
+                "Se il limite è superato durante l'anno, il regime cessa dall'anno successivo; cessa nell'anno stesso "
+                f"oltre {numero_it(nuovo['uscita_immediata_redditi'], 0)} euro per le imposte sui redditi e oltre "
+                f"{numero_it(nuovo['uscita_immediata_iva'], 0)} euro per l'IVA (art. 238 co. 1 D.Lgs. 117/2026)."
+            )
+        return superamento
 
     reddito_lordo = round(ricavi * coefficiente_redditivita / 100, 2)
     imponibile = round(max(reddito_lordo - contributi_inps, 0), 2)
@@ -220,12 +247,12 @@ def regime_forfettario(
     reddito_netto = round(ricavi - contributi_inps - imposta, 2)
 
     # Confronto con ordinario (stima IRPEF)
-    irpef_lorda, _ = _calcola_imposta_lorda(imponibile)
+    irpef_lorda, _ = _calcola_imposta_lorda(imponibile, anno_imposta)
     add_pct = _IRPEF["addizionale_regionale_media"] + _IRPEF["addizionale_comunale_media"]
     stima_ordinario = round(irpef_lorda + imponibile * add_pct / 100, 2)
     risparmio = round(stima_ordinario - imposta, 2)
 
-    return {
+    risultato = {
         "ricavi": ricavi,
         "coefficiente_redditivita_pct": coefficiente_redditivita,
         "reddito_lordo": reddito_lordo,
@@ -239,8 +266,31 @@ def regime_forfettario(
             "stima_irpef_addizionali": stima_ordinario,
             "risparmio_forfettario": risparmio,
         },
-        "riferimento_normativo": "Art. 1, commi 54-89, L. 190/2014 (mod. L. 208/2015, L. 145/2018)",
+        "riferimento_normativo": (
+            "Artt. 232-243 D.Lgs. 117/2026 (mod. art. 1 co. 30-31 L. 242/2026)" if nuovo
+            else "Art. 1, commi 54-89, L. 190/2014 (mod. L. 208/2015, L. 145/2018)"
+        ),
     }
+    if nuovo:
+        risultato["anno_imposta"] = anno_imposta
+        da_verificare = [
+            f"Il limite di {numero_it(limite, 0)} euro si misura sui ricavi o compensi dell'anno precedente, ragguagliati ad "
+            "anno (art. 232 D.Lgs. 117/2026): qui è confrontato con i ricavi indicati.",
+        ]
+        if ricavi > nuovo["limite_ricavi_iva"]:
+            da_verificare.append(
+                f"Tra {numero_it(nuovo['limite_ricavi_iva'], 0)} e {numero_it(limite, 0)} euro l'innalzamento vale solo per le "
+                "imposte sui redditi e le addizionali (art. 232 co. 1-bis): per l'IVA il limite resta quello del co. 1, quindi "
+                "le fatture potrebbero dover essere emesse con IVA. Il calcolo non ne tiene conto: verificare con un consulente."
+            )
+        if anno_imposta == 2027:
+            da_verificare.append(
+                "Solo per il 2027 è escluso chi nell'anno precedente ha avuto redditi di lavoro dipendente o assimilati oltre "
+                "35.000 euro, invece di 30.000 (art. 233 co. 1 lett. f D.Lgs. 117/2026; art. 1 co. 31 L. 242/2026), salvo "
+                "che il rapporto sia cessato."
+            )
+        risultato["da_verificare"] = da_verificare
+    return risultato
 
 
 # Imposta sostitutiva sulle rivalutazioni del fondo TFR: art. 11 c. 3 D.Lgs. 47/2000, 11% fino alle
@@ -270,7 +320,7 @@ def calcolo_tfr(
     (imposta sostitutiva 11% fino al 2014, 17% dal 2015 sulle rivalutazioni); artt. 17 e 19 TUIR
     (tassazione separata con aliquota dell'anno di cessazione, rivalutazioni già tassate escluse
     dall'imponibile e dal reddito di riferimento; detrazione del c. 1-ter solo per i rapporti a tempo
-    determinato fino a due anni). Aggiornata al 2026-09-29.
+    determinato fino a due anni; dal 2027 artt. 19 e 21 D.Lgs. 117/2026, stesse regole). Aggiornata al 2027-01-02.
     Precisione: INDICATIVO (anni interi allineati all'anno solare; la riliquidazione degli uffici
     sull'aliquota media dei cinque anni precedenti (art. 19 c. 1) dipende dalla storia reddituale e non
     è calcolata; non sono modellate le detrazioni ulteriori applicate dal sito di confronto né la clausola di
@@ -355,9 +405,16 @@ def calcolo_tfr(
         },
         "tfr_netto": tfr_netto,
         "riferimento_normativo": (
-            "Art. 2120 c.c.; art. 3 L. 297/1982; art. 11 c. 3 D.Lgs. 47/2000; artt. 17 e 19 TUIR"
+            "Art. 2120 c.c.; art. 3 L. 297/1982; art. 11 c. 3 D.Lgs. 47/2000; "
+            + ("artt. 17 e 19 TUIR" if TUIR_917_1986.applicabile_all_anno(anno_fine) else "artt. 19 e 21 D.Lgs. 117/2026")
         ),
     }
+    if anno_fine == 2027 and reddito_riferimento > 50000:
+        result["avvertenza"] = (
+            "Aliquota calcolata con gli scaglioni del 2027 (secondo scaglione fino a 55.000 euro). L'art. 11 co. 5-bis "
+            "D.Lgs. 117/2026 parla di «imposta lorda» e non nomina la tassazione separata: con gli scaglioni ordinari, "
+            "fino a 50.000 euro, l'imposta sarebbe più alta. Verificare le istruzioni dell'Agenzia delle entrate."
+        )
     if anno_fine < min(int(a) for a in _IRPEF["scaglioni_per_anno"]):
         result["avvertenza"] = (
             f"Scaglioni IRPEF del {anno_fine} non in tabella: l'aliquota della tassazione separata è calcolata "

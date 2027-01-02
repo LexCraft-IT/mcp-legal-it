@@ -256,6 +256,14 @@ class TestPreventivoVolontariaGiurisdizione:
 # ---------------------------------------------------------------------------
 
 class TestFatturaAvvocato:
+    def test_dal_2027_il_forfettario_avvisa_sull_iva(self, monkeypatch):
+        # Art. 1 co. 30 L. 242/2026: the limit rises to 100,000 euro for income tax, not for VAT.
+        monkeypatch.setenv("LEGAL_TODAY", "2026-12-31")
+        assert "85.000" not in str(_call("fattura_avvocato", imponibile=1000, regime="forfettario"))
+        monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
+        assert "85.000" in str(_call("fattura_avvocato", imponibile=1000, regime="forfettario"))
+        assert "85.000" not in str(_call("fattura_avvocato", imponibile=1000, regime="ordinario"))
+
 
     def test_ordinario_con_cpa(self):
         r = _call("fattura_avvocato", imponibile=1000.0)

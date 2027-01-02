@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- IRPEF of 2027: the second bracket (33%) runs up to 55,000 euro, for that year only (art. 1 co. 29 L. 242/2026, GU n. 302 of
+  30 December 2026). It applies to `calcolo_irpef`, `calcolo_tfr` and `costo_lavoro`; the years up to 2026 are unchanged.
+- `regime_forfettario`: from 2027 the limit is 100,000 euro for income tax, while for VAT it stays 85,000 (art. 1 co. 30-31
+  L. 242/2026). The optional `anno` asks for a past year. An invoice under the regime says when VAT may be due.
 - FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the
   ISTAT notice in GU n. 299 of 24 December 2026 (26A06674).
 
