@@ -18,6 +18,8 @@ def test_la_vede_ancora_vera(): assert os.environ.get("LEGAL_TODAY") is None
 ALL_IMPORT = 'import os\nos.environ["LEGAL_TODAY"] = "2026-09-25"\ndef test_x(): pass\n'
 ALL_IMPORT_SETDEFAULT = 'import os\nos.environ.setdefault("LEGAL_TODAY", "2026-09-25")\ndef test_x(): pass\n'
 NEL_TEST = 'import os\ndef test_x(): os.environ["LEGAL_NOW"] = "2026-09-25T10:00:00"\n'
+XFAIL = 'import os, pytest\n@pytest.mark.xfail(strict=True)\ndef test_x():\n    os.environ["LEGAL_TODAY"] = "2026-09-25"\n    assert False\n'
+ROTTO = ALL_IMPORT + "import modulo_che_non_esiste\n"
 TOGLIE = 'import os\ndef test_x(): os.environ.pop("LEGAL_TODAY", None)\n'
 
 
@@ -31,12 +33,18 @@ def _lancia(cartella, file: dict, **ambiente):
         cwd=cartella, env=env, capture_output=True, text=True, timeout=120)
 
 
-@pytest.mark.parametrize("colpevole", [ALL_IMPORT, ALL_IMPORT_SETDEFAULT, NEL_TEST], ids=["import", "setdefault", "test"])
+@pytest.mark.parametrize("colpevole", [ALL_IMPORT, ALL_IMPORT_SETDEFAULT, NEL_TEST, XFAIL],
+                         ids=["import", "setdefault", "test", "xfail"])
 @pytest.mark.parametrize("nomi", [("test_a.py", "test_b.py"), ("test_b.py", "test_a.py")], ids=["prima", "dopo"])
 def test_the_culprit_fails_and_the_others_see_the_real_day(tmp_path, colpevole, nomi):
     r = _lancia(tmp_path, dict(sorted({nomi[0]: colpevole, nomi[1]: ONESTO}.items())))
     assert r.returncode != 0 and "left pinned" in r.stdout and nomi[0] in r.stdout, r.stdout
     assert "test_vede_la_data_vera" not in r.stdout and "test_la_vede_ancora_vera" not in r.stdout, r.stdout
+
+
+def test_a_broken_import_is_still_named(tmp_path):
+    r = _lancia(tmp_path, {"test_a.py": ROTTO})
+    assert "left pinned" in r.stdout and "modulo_che_non_esiste" in r.stdout
 
 
 def test_an_honest_file_passes(tmp_path):

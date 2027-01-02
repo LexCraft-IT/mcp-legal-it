@@ -13,6 +13,7 @@ import pytest
 
 CHIAVI = ("LEGAL_TODAY", "LEGAL_NOW")
 _PRIMA = pytest.StashKey[dict]()
+_PERDITA = pytest.StashKey[str]()
 
 
 def _leggi() -> dict:
@@ -39,8 +40,9 @@ def pytest_make_collect_report(collector):
     dopo = _leggi()
     if dopo != prima:
         _rimetti(prima)
+        errore = f"\n\n{rapporto.longrepr}" if rapporto.outcome == "failed" else ""
+        rapporto.longrepr = f"{collector.nodeid}: {_detto(prima, dopo)}{errore}"
         rapporto.outcome = "failed"
-        rapporto.longrepr = f"{collector.nodeid}: {_detto(prima, dopo)}"
         rapporto.result = []
     return rapporto
 
@@ -60,4 +62,16 @@ def pytest_runtest_teardown(item):
         prima, dopo = item.stash[_PRIMA], _leggi()
         if dopo != prima:
             _rimetti(prima)
-            pytest.fail(f"{item.nodeid}: {_detto(prima, dopo)}", pytrace=False)
+            item.stash[_PERDITA] = f"{item.nodeid}: {_detto(prima, dopo)}"
+            pytest.fail(item.stash[_PERDITA], pytrace=False)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_makereport(item, call):
+    """An `xfail` expects its own failure, not this one."""
+    rapporto = yield
+    if call.when == "teardown" and _PERDITA in item.stash:
+        rapporto.outcome = "failed"
+        rapporto.longrepr = item.stash[_PERDITA]
+        vars(rapporto).pop("wasxfail", None)
+    return rapporto
