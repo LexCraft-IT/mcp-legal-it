@@ -18,6 +18,7 @@ from mcp_legal_it.lib._data import (
     MANUAL,
     UNVERIFIED,
     DATA_DIR,
+    Vintage,
     all_datasets,
     footer,
     sourced,
@@ -58,10 +59,47 @@ def test_declared_coverage_has_not_elapsed(dataset):
     v = vintage(dataset)
     if v.verifica == UNVERIFIED:
         pytest.skip("gap noto, sorvegliato da update-data.py come warning")
+    if v.in_attesa():
+        pytest.skip(f"atto ufficiale atteso entro il {v.atteso_entro}: gli strumenti rifiutano o avvisano")
     assert not v.scaduto(), (
         f"{dataset}: copre fino al {v.copre_fino_a} (tolleranza {v.tolleranza_giorni}gg) "
         "— riconciliare con la fonte"
     )
+
+
+def _tabella(**extra) -> Vintage:
+    return Vintage(dataset="x", aggiornato_al=None, copre_fino_a=date(2026, 12, 31), fonte="f", verifica="manuale", **extra)
+
+
+def test_waiting_for_an_act_ends_on_its_day():
+    v = _tabella(atteso_entro=date(2027, 2, 15))
+    assert not v.in_attesa(date(2026, 12, 31))  # the table still covers the day: nothing to wait for
+    assert v.in_attesa(date(2027, 1, 1)) and v.in_attesa(date(2027, 2, 15))
+    assert not v.in_attesa(date(2027, 2, 16)) and v.scaduto(date(2027, 2, 16))
+    assert not _tabella().in_attesa(date(2027, 1, 1))
+
+
+def test_waiting_never_hides_an_ended_table_from_the_caller():
+    senza, con = _tabella(), _tabella(atteso_entro=date(2099, 1, 1))
+    giorno = date(2027, 1, 2)
+    assert senza.scaduto(giorno) and con.scaduto(giorno)
+    assert senza.to_line() == con.to_line()
+
+
+@pytest.mark.parametrize("dataset", all_datasets())
+def test_a_wait_names_its_act_its_last_day_and_its_author(dataset):
+    """A wait belongs to one table, and ends by 28 February: it is not a way to leave it behind.
+
+    That every tool reading the table refuses or warns meanwhile is in `test_dati_annuali.py`.
+    """
+    dichiarata = (json.loads((DATA_DIR / f"{dataset}.json").read_text(encoding="utf-8")).get("_vintage") or {}).get("attesa")
+    v = vintage(dataset)
+    if dichiarata is None:
+        assert v.atteso_entro is None
+        return
+    assert set(dichiarata) == {"atto", "entro", "messa_da"} and all(dichiarata.values())
+    assert v.verifica == MANUAL
+    assert v.copre_fino_a < v.atteso_entro <= date(v.copre_fino_a.year + 1, 2, 28)
 
 
 def test_unverified_table_says_so_instead_of_staying_silent():
