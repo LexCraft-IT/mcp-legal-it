@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of 31 December 2026, 26A06782). The quarters of 2026 are unchanged.
 - Late-payment interest, first half of 2027: the ECB rate in force on 1 January is 2.90%, read on the ECB Data Portal; the
   rate stays 10.90%.
+- `calcolo_usufrutto`: coefficients of 2027 at the legal rate of 3.40%, from the decree of 17 December 2026 (GU n. 303 of
+  31 December 2026, 26A06806), for deeds, successions and gifts from 1 January 2027. Those of 2026 stay for `anno: 2026`.
+  The prospetto stops at 99 years: from 100 on the tool says so instead of giving a figure.
 - FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the
   ISTAT notice in GU n. 299 of 24 December 2026 (26A06674).
 
