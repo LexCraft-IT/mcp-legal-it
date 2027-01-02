@@ -11,6 +11,8 @@
   "anni": {
     "2026": {
       "tasso_legale": 2.5,
+      "fonte": "D.Lgs. 139/2024, allegato 1 (GU n. 231 del 2/10/2024), confermato dal DM MEF 24/12/2025: si ferma a 99 anni",
+      "prospetto": "allegato 1 del D.Lgs. 139/2024",
       "coefficienti": [
         {"eta_min": 0, "eta_max": 20, "coefficiente": 38.00},
         {"eta_min": 21, "eta_max": 30, "coefficiente": 36.00},
@@ -29,12 +31,12 @@
         {"eta_min": 79, "eta_max": 82, "coefficiente": 10.00},
         {"eta_min": 83, "eta_max": 86, "coefficiente": 8.00},
         {"eta_min": 87, "eta_max": 92, "coefficiente": 6.00},
-        {"eta_min": 93, "eta_max": 99, "coefficiente": 4.00},
-        {"eta_min": 100, "eta_max": 120, "coefficiente": 2.00}
+        {"eta_min": 93, "eta_max": 99, "coefficiente": 4.00}
       ]
     },
     "2027": {
       "tasso_legale": 3.4,
+      "prospetto": "allegato del DM MEF 17/12/2026, che adegua l'allegato 4 del D.Lgs. 123/2025",
       "fonte": "DM MEF 17/12/2026 (GU n. 303 del 31/12/2026, 26A06806), prospetto allegato: si ferma a 99 anni",
       "coefficienti": [
         {"eta_min": 0, "eta_max": 20, "coefficiente": 27.94},
