@@ -12,7 +12,6 @@ from datetime import date
 
 import pytest
 
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import mcp_legal_it.server  # noqa: F401,E402
 from mcp_legal_it.tools.scadenze_termini import termini_deposito_ctu  # noqa: E402

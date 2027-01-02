@@ -15,10 +15,7 @@ per brief: any difference due to that rounding is a genuine divergence to be
 judged in phase 2, not absorbed here.
 """
 
-import os
 import re
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import pytest
 

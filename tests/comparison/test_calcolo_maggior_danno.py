@@ -8,10 +8,7 @@ il tool confronta la rivalutazione FOI dell'intero periodo con la somma degli
 interessi. Tolleranza 0,01 euro (brief), non allargata.
 """
 
-import os
 import re
-
-os.environ["LEGAL_TODAY"] = "2026-09-25"
 
 import pytest
 

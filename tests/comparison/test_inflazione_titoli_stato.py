@@ -17,10 +17,7 @@ Source: ISTAT FOI (senza tabacchi) index, base 2015=100 chained; from 2026
 base 2025=100 converted with the official coefficient 1,214.
 """
 
-import os
 import re
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import pytest
 

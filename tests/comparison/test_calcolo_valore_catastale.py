@@ -16,10 +16,7 @@ Norms: DPR 131/1986 art. 52 co. 5-bis; D.Lgs. 346/1990 art. 34;
 DL 168/2004 art. 1-bis co. 7-10; DL 262/2006 art. 2 co. 45 (gruppo B: 140).
 """
 
-import os
 import re
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import pytest
 

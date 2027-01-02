@@ -15,8 +15,6 @@ Per questo i confronti si fanno con la sospensione feriale DISATTIVATA.
 
 import os
 
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
-
 import re
 import sys
 from datetime import date

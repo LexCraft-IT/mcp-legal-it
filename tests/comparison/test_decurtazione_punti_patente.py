@@ -13,10 +13,7 @@ is in the table annexed to art. 126-bis according to ACI and certifico 2025 repr
 tool is kept, the site is incomplete.
 """
 
-import os
 import re
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import pytest
 

@@ -18,8 +18,6 @@ Tolleranza: date esatte.
 """
 import os
 
-os.environ["LEGAL_TODAY"] = "2026-09-25"
-
 import re
 import sys
 from datetime import date

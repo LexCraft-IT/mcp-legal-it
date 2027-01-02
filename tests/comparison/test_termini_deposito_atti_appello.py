@@ -21,13 +21,10 @@ feriale 1-31 agosto); L. 260/1949 as amended by L. 151/2025 (4 ottobre festivo d
 Tolerance: dates must match exactly.
 """
 
-import os
 import re
 from datetime import date
 
 import pytest
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 from tests.comparison.conftest import accept_cookies, goto  # noqa: E402
 

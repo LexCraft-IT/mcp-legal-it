@@ -19,8 +19,6 @@ Tolerance: dates must match exactly.
 
 import os
 
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
-
 import re
 import sys
 from datetime import date, timedelta

@@ -13,8 +13,6 @@ sull'aggregato sono attesi e rientrano nella tolleranza di 0,01 euro.
 
 import os
 
-os.environ["LEGAL_TODAY"] = "2026-09-25"
-
 import re
 import sys
 
