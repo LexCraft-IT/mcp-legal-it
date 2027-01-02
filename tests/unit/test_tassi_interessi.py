@@ -387,6 +387,36 @@ class TestCalcoloAmmortamento:
 # ---------------------------------------------------------------------------
 
 
+# DM MEF 23/12/2026 (GU n. 303 del 31/12/2026, 26A06782), Allegato A: TEGM and limit as printed.
+ALLEGATO_A_2027_Q1 = {
+    "apertura_credito": (10.82, 17.5250), "apertura_credito_oltre_5000": (9.18, 15.4750),
+    "scoperti_senza_affidamento": (16.19, 24.1900), "credito_personale": (12.19, 19.2375),
+    "credito_finalizzato": (11.43, 18.2875), "factoring": (6.74, 12.4250),
+    "leasing_immobiliare_fisso": (6.57, 12.2125), "leasing_immobiliare_variabile": (5.86, 11.3250),
+    "leasing_auto": (9.75, 16.1875), "leasing": (10.36, 16.9500),
+    "mutuo_prima_casa": (4.59, 9.7375), "mutuo_tasso_variabile": (4.53, 9.6625),
+    "cessione_quinto": (14.46, 22.0750), "cessione_quinto_oltre_15000": (9.95, 16.4375),
+    "carte_revolving": (16.49, 24.4900),
+}
+
+
+class TestUsuraPrimoTrimestre2027:
+    def test_ogni_categoria_come_nel_decreto(self):
+        mod = importlib.import_module("mcp_legal_it.tools.tassi_interessi")
+        in_tabella = mod._data.load("tegm")["trimestri"]["2027-Q1"]["categorie"]
+        assert set(in_tabella) == set(ALLEGATO_A_2027_Q1)
+        for categoria, (tegm, soglia) in ALLEGATO_A_2027_Q1.items():
+            r = _call("verifica_usura", tasso_applicato=1.0, tipo_operazione=categoria, trimestre="2027-Q1")
+            assert (r["tegm_pct"], r["tasso_soglia_decreto_pct"]) == (tegm, soglia), categoria
+
+    @pytest.mark.parametrize("oggi,trimestre", [
+        ("2026-12-31", "2026-Q4"), ("2027-01-01", "2027-Q1"), ("2027-03-31", "2027-Q1"),
+    ])
+    def test_il_trimestre_e_quello_del_giorno(self, monkeypatch, oggi, trimestre):
+        monkeypatch.setenv("LEGAL_TODAY", oggi)
+        assert _call("verifica_usura", tasso_applicato=5.0)["trimestre"] == trimestre
+
+
 class TestVerificaUsura:
     def test_non_usurario(self):
         # mutuo_prima_casa 2026-Q1: TEGM=3.96, soglia=min(3.96*1.25+4, 3.96+8)=min(8.95, 11.96)=8.95
