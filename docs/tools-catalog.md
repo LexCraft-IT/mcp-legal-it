@@ -318,7 +318,7 @@ descrizione di ogni tool.
 | `grado_parentela` | `grado_parentela(relazione: str)` | Calcola grado di parentela con rilevanza successoria e fiscale. |
 | `calcolo_valore_catastale` | `calcolo_valore_catastale(rendita_catastale: float, categoria: str, tipo: str = "successione")` | Valore catastale rivalutato per successione, compravendita o IMU. |
 | `calcolo_superficie_commerciale` | `calcolo_superficie_commerciale(superficie_calpestabile: float, balconi: float = 0, terrazzi: float = 0, giardino: float = 0, cantina: float = 0, garage: float = 0)` | Superficie commerciale con coefficienti DPR 138/1998. |
-| `cedolare_secca` | `cedolare_secca(canone_annuo: float, tipo_contratto: str = "libero", irpef_marginale: float = 38, unita_individuata: bool \| None = None)` | Confronto convenienza cedolare secca vs. IRPEF ordinaria. |
+| `cedolare_secca` | `cedolare_secca(canone_annuo: float, tipo_contratto: str = "libero", irpef_marginale: float = 38, unita_individuata: bool \| None = None, anno_stipula: int \| None = None, conduttore_under_36: bool \| None = None, citta_metropolitana: bool \| None = None)` | Confronto convenienza cedolare secca vs. IRPEF ordinaria. |
 | `imposta_registro_locazioni` | `imposta_registro_locazioni(canone_annuo: float, durata_anni: int = 4, tipo_contratto: str = "libero", prima_registrazione: bool = True)` | Imposta di registro per contratti di locazione abitativa. |
 | `spese_condominiali` | `spese_condominiali(importo_totale: float, millesimi_proprietario: float, tipo_spesa: str = "ordinaria", piano: int = 0, immobile_locato: bool = False)` | Quota condominiale per millesimi e ripartizione proprietario/inquilino. |
 
