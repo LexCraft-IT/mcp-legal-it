@@ -751,8 +751,9 @@ def prescrizione_diritti(
         )
         if oggi.year == 2027:
             avvertenze.append(
-                "Per i dipendenti delle amministrazioni pubbliche iscritti alle gestioni INPS i termini di prescrizione dei "
-                "contributi di competenza fino al 31/12/2022 non si applicano fino al 31/12/2027 (art. 3 co. 10-bis L. 335/1995, "
+                "Per i dipendenti delle amministrazioni pubbliche, nelle gestioni previdenziali esclusive e nei fondi di previdenza, TFR e "
+                "TFS amministrati dall'INPS, i termini di prescrizione dei contributi di competenza fino al 31/12/2022 non si "
+                "applicano fino al 31/12/2027, salvi i provvedimenti passati in giudicato (art. 3 co. 10-bis L. 335/1995, "
                 "mod. art. 1 co. 8 D.L. 244/2026, da convertire in legge); una regola simile vale per i collaboratori "
                 "iscritti alla Gestione separata (co. 10-ter). In quei casi «prescritto» può non essere vero."
             )
