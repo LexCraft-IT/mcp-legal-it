@@ -193,6 +193,12 @@ class TestForfettario2027:
 
     def test_anno_non_in_tabella(self):
         assert "errore" in _call("regime_forfettario", ricavi=50000, anno=2023)
+def test_assegno_unico_names_the_first_year_of_the_table(monkeypatch):
+    mod = importlib.import_module("mcp_legal_it.tools.dichiarazione_redditi")
+    anni = mod._data.load("assegno_unico")["anni"]
+    finta = {"anni": {**anni, "2027": anni["2026"]}}
+    monkeypatch.setattr(mod._data, "load", lambda nome: finta)
+    assert "partono dal 2026" in _call("assegno_unico", isee=20000, n_figli=1, anno=2025)["errore"]
 
 
 class TestRegimeForfettario:
