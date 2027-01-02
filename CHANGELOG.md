@@ -7,40 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.4] - AAAA-MM-GG
+
+### Fixed
+- **`calcolo_usufrutto` gives no figure from 100 years of age on, for 2026 too.** Earlier versions applied a coefficient of 2
+  that is not in the official prospetto (D.Lgs. 139/2024, annex 1), which stops at 99 years, as the one of 2027 does. Check
+  again any value of an usufrutto or of a bare ownership worked out for a person of 100 or more.
+- **`cedolare_secca` on contracts signed in 2027** (art. 1 co. 23 L. 242/2026): 5% at an agreed rent, 1% with a tenant under 36;
+  3.0.3 answered 10% with no notice. New `negozio` type for C/1 shops, 21% or 10% in the chief towns of the metropolitan
+  cities. New optional `anno_stipula`, `conduttore_under_36`, `citta_metropolitana`; the exclusions of the law are listed.
+- **Invoices of the regime forfettario from 2027** cite the norm in force (art. 234 D.Lgs. 117/2026; L. 190/2014 is repealed) and
+  say when VAT may be due: `fattura_avvocato`, `fattura_professionista`.
+
 ### Changed
-- `verifica_usura`: average rates and limits of the first quarter of 2027, from the decree of 23 December 2026 (GU n. 303
-  of 31 December 2026, 26A06782). The quarters of 2026 are unchanged.
-- Late-payment interest, first half of 2027: the ECB rate in force on 1 January is 2.90%, read on the ECB Data Portal; the
-  rate stays 10.90%.
+- IRPEF of 2027: the second bracket (33%) runs up to 55,000 euro, for that year only (art. 1 co. 29 L. 242/2026, GU n. 302 of
+  30 December 2026). It applies to `calcolo_irpef` and `calcolo_tfr`; `costo_lavoro` refuses 2027 until the INPS circulars of
+  the year are out.
+- `regime_forfettario`: from 2027 the limit is 100,000 euro for income tax, while for VAT it stays 85,000 (art. 1 co. 30-31
+  L. 242/2026). The optional `anno` asks for a past year.
 - `calcolo_usufrutto`: coefficients of 2027 at the legal rate of 3.40%, from the decree of 17 December 2026 (GU n. 303 of
-  31 December 2026, 26A06806), for deeds, successions and gifts from 1 January 2027. Those of 2026 stay for `anno: 2026`.
-  The prospetto stops at 99 years: from 100 on the tool says so instead of giving a figure.
+  31 December 2026, 26A06806), for deeds, successions and gifts from 1 January 2027.
+- `verifica_usura`: average rates and limits of the first quarter of 2027, from the decree of 23 December 2026 (GU n. 303 of
+  31 December 2026, 26A06782).
+- Late-payment interest, first half of 2027: the ECB rate in force on 1 January is 2.90%, read on the ECB Data Portal; the rate
+  stays 10.90%.
 - `pensione_reversibilita` and `pignoramento_stipendio` (pensions): minimum treatment of 8,208.59 euro a year and social
   allowance of 563.72 euro a month for 2027, provisional, from INPS circular 134 of 30 December 2026.
+- FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the ISTAT
+  notice in GU n. 299 of 24 December 2026 (26A06674).
 - From 2027 the answers cite the testi unici that apply (D.Lgs. 117/2026, 33/2025, 173/2024) for deductions, instalments, late
   payment and cedolare secca; the amounts are the same. New notices from L. 242/2026 and d.l. 244/2026: application for legal
   aid, terms of the first-home relief, social contributions owed by public bodies.
-- `cedolare_secca`: contracts signed in 2027 (art. 1 co. 23 L. 242/2026): 5% at an agreed rent, 1% with a tenant under 36, and
-  the new `negozio` type for C/1 shops, 21% or 10% in the chief towns of the metropolitan cities. New optional `anno_stipula`,
-  `conduttore_under_36`, `citta_metropolitana`; the exclusions of the law are listed. Older contracts are unchanged.
-- IRPEF of 2027: the second bracket (33%) runs up to 55,000 euro, for that year only (art. 1 co. 29 L. 242/2026, GU n. 302 of
-  30 December 2026). It applies to `calcolo_irpef` and `calcolo_tfr`, and to `costo_lavoro`, which
-  refuses 2027 until the INPS circulars of the year are out; the years up to 2026 are unchanged.
-- `regime_forfettario`: from 2027 the limit is 100,000 euro for income tax, while for VAT it stays 85,000 (art. 1 co. 30-31
-  L. 242/2026). The optional `anno` asks for a past year. An invoice under the regime says when VAT may be due.
-- FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the
-  ISTAT notice in GU n. 299 of 24 December 2026 (26A06674).
-
-### Fixed
-- Registration tax, inheritance and gift tax, usufrutto: the notice of a corrective decree still to come is gone. The decree
-  is out (D.Lgs. 243/2026, GU n. 302 of 30 December 2026) and changes no rate, allowance, threshold or date used here.
+- Registration tax, inheritance and gift tax: the notice of a corrective decree still to come is gone. The decree is out
+  (D.Lgs. 243/2026, GU n. 302 of 30 December 2026) and changes no rate, allowance, threshold or date used here.
 
 ### Security
 - Pillow 13.1.0, which fixes GHSA-rr9w-vmjp-9cg9 and other defects in opening and saving images: the temporary exception of
   the vulnerability check is removed (#221).
-- **`calcolo_usufrutto` gives no figure from 100 years of age on, for 2026 too.** Earlier versions applied a coefficient of 2
-  that is not in the official prospetto (D.Lgs. 139/2024, annex 1), which stops at 99 years, as the one of 2027 does. Check
-  again any value of an usufrutto or of a bare ownership worked out for a person of 100 or more.
 
 ## [3.0.3] - 2026-12-27
 
