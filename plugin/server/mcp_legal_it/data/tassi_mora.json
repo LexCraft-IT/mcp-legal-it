@@ -3,7 +3,7 @@
     "copre_fino_a": "2027-06-30",
     "fonte": "tasso BCE MRO + 8 punti, D.Lgs. 231/2002",
     "verifica": "automatica",
-    "nota": "I semestre 2027: tasso BCE 2,90% deciso il 17/12/2026, in vigore dal 23/12/2026 (letto su ecb.europa.eu il 22/12/2026), quindi quello al 1° gennaio salvo decisioni straordinarie; scripts/refresh_data.py lo riscontra sul Data Portal BCE"
+    "nota": "I semestre 2027: tasso BCE 2,90% in vigore dal 23/12/2026 e al 1° gennaio 2027 (Data Portal BCE, serie FM.D.U2.EUR.4F.KR.MRR_FR.LEV, letta il 2/1/2027), più 8 punti (artt. 2 e 5 D.Lgs. 231/2002); il comunicato MEF in Gazzetta, che ne dà solo notizia (art. 5 co. 2), al 2/1/2027 non risulta ancora uscito"
   },
   "_description": "Tassi mora D.Lgs. 231/2002 — BCE + 8 punti percentuali (semestrali)",
   "tassi": [
