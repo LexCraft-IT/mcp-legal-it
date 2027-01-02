@@ -21,12 +21,8 @@ class Eccezione(NamedTuple):
     reason: str
 
 
-ECCEZIONI = (
-    # Written 22 December 2026, issue #221. The defect is in ImageMath (integer divide or modulo by -1
-    # on a crafted mode-I image crashes the process). Pillow arrives through fpdf2; neither this
-    # project nor fpdf2 uses ImageMath.
-    Eccezione("GHSA-rr9w-vmjp-9cg9", "pillow", "13.0.0", date(2027, 1, 31), "ImageMath only, never used here (#221)"),
-)
+#: None today. The last one, Pillow (#221), ended with Pillow 13.1.0.
+ECCEZIONI: tuple[Eccezione, ...] = ()
 
 
 def latest_release(package: str) -> str:

@@ -34,6 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Registration tax, inheritance and gift tax, usufrutto: the notice of a corrective decree still to come is gone. The decree
   is out (D.Lgs. 243/2026, GU n. 302 of 30 December 2026) and changes no rate, allowance, threshold or date used here.
+### Security
+- Pillow 13.1.0, which fixes GHSA-rr9w-vmjp-9cg9 and other defects in opening and saving images: the temporary exception of
+  the vulnerability check is removed (#221).
 
 ## [3.0.3] - 2026-12-27
 
