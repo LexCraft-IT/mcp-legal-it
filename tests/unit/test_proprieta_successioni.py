@@ -238,6 +238,13 @@ class TestUsufrutto2027:
             assert "si ferma a 99 anni" in r["errore"] and "DM MEF 17/12/2026" in r["errore"]
             assert "coefficiente" not in r and "valore_nuda_proprieta" not in r
 
+    def test_un_anno_fuori_tabella_dice_quali_ci_sono(self):
+        for eta in (70, 100):
+            r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2025)
+            assert "partono dal 2026" in r["errore"]
+        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=100, anno=2028)
+        assert "anno 2028 non in tabella" in r["errore"] and "arrivano al 2027" in r["errore"]
+
     @pytest.mark.parametrize("oggi,anno", [("2026-12-31", 2026), ("2027-01-01", 2027)])
     def test_senza_anno_vale_quello_del_giorno(self, monkeypatch, oggi, anno):
         monkeypatch.setenv("LEGAL_TODAY", oggi)

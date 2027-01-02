@@ -235,9 +235,11 @@ def calcolo_usufrutto(
         return {"errore": "valore_piena_proprieta deve essere positivo"}
 
     richiesto = _data.anno_di_calcolo(anno)
-    anno_tabella, prospetto = _data.voce_annuale(_data.load("usufrutto_coefficienti"), richiesto)
-    if richiesto < anno_tabella:
-        return {"errore": f"anno {richiesto} non in tabella: i coefficienti disponibili partono dal {anno_tabella}"}
+    tabella = _data.load("usufrutto_coefficienti")
+    anno_tabella, prospetto = _data.voce_annuale(tabella, richiesto)
+    primo = min(int(a) for a in tabella["anni"])
+    if richiesto < primo:
+        return {"errore": f"anno {richiesto} non in tabella: i coefficienti disponibili partono dal {primo}"}
     tasso_legale = prospetto["tasso_legale"]
     coefficiente = None
 
@@ -247,6 +249,8 @@ def calcolo_usufrutto(
             break
 
     if coefficiente is None:
+        if 99 < eta_usufruttuario <= 120 and richiesto != anno_tabella:
+            return {"errore": f"anno {richiesto} non in tabella: i coefficienti disponibili arrivano al {anno_tabella}"}
         if 99 < eta_usufruttuario <= 120:
             return {
                 "errore": f"Età {eta_usufruttuario} non prevista: il prospetto ufficiale del {anno_tabella} "
