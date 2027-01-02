@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the
   ISTAT notice in GU n. 299 of 24 December 2026 (26A06674).
 
+### Security
+- Pillow 13.1.0, which fixes GHSA-rr9w-vmjp-9cg9 and other defects in opening and saving images: the temporary exception of
+  the vulnerability check is removed (#221).
+
 ## [3.0.3] - 2026-12-27
 
 ### Added
