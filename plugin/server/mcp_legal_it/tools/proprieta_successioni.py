@@ -877,6 +877,10 @@ def cedolare_secca(
         return {"errore": "conduttore_under_36 vale solo con tipo_contratto='concordato' e anno_stipula=2027"}
     if citta_metropolitana is not None and tipo != "negozio":
         return {"errore": "citta_metropolitana vale solo con tipo_contratto='negozio'"}
+    if tipo == "negozio" and anno_stipula is not None and not agevolato:
+        return {"errore": f"Per i negozi C/1 la cedolare dei contratti stipulati nel {anno_stipula} non è coperta: lo strumento "
+                          "applica solo quella dei contratti stipulati dal 1/1/2027 al 31/12/2027 (art. 360-quinquies co. 1 "
+                          "D.Lgs. 117/2026)"}
     if tipo == "negozio" and not agevolato:
         return {"errore": "Per i negozi C/1 lo strumento applica solo la cedolare dei contratti stipulati nel 2027 "
                           "(dal 1/1 al 31/12/2027, art. 360-quinquies co. 1 D.Lgs. 117/2026): indicare anno_stipula=2027. I contratti prorogati o "
@@ -970,7 +974,8 @@ def _condizioni_contratti_2027(tipo: str, canone: float, stipula: int | None, un
             *([] if metropolitana is not None else [
                 "L'aliquota è il 10% se l'immobile è in un comune capoluogo di città metropolitana: indicare "
                 "`citta_metropolitana`."]),
-            "Solo contratti stipulati dal 1/1/2027 al 31/12/2027, per unità di categoria C/1 fino a 200 mq, pertinenze escluse, date da una persona fisica a un conduttore che le usa "
+            "Solo contratti stipulati dal 1/1/2027 al 31/12/2027, per unità di categoria C/1 fino a 200 mq, pertinenze escluse, date da una persona fisica fuori dall'esercizio "
+            "d'impresa, arte o professione (art. 204 D.Lgs. 117/2026) a un conduttore che le usa "
             "esclusivamente per un'arte, una professione o un'impresa commerciale (art. 360-quinquies co. 1 D.Lgs. 117/2026).",
             interrotto + " (co. 1). Sono esclusi i contratti prorogati o rinnovati nel 2027 (co. 6).",
         ]}
@@ -986,7 +991,7 @@ def _condizioni_contratti_2027(tipo: str, canone: float, stipula: int | None, un
             "Il 5% o l'1% vale per i contratti stipulati dal 1/1/2027 al 31/12/2027 e per i canoni dovuti dal 1/1/2027 al 31/12/2031, primo rinnovo compreso "
             "(art. 360-quinquies co. 2-4 D.Lgs. 117/2026).",
             interrotto + ", né se dopo l'interruzione il nuovo contratto è concluso con chi al 30/9/2026 vi risiedeva o era "
-            "domiciliato, o con un familiare del precedente conduttore (co. 5). Sono esclusi i contratti prorogati o rinnovati "
+            "domiciliato, o con chi appartiene al nucleo familiare del precedente conduttore (co. 5). Sono esclusi i contratti prorogati o rinnovati "
             "nel 2027 (co. 6).",
         ]}
     if stipula is None and _clock.today().year >= _ANNO_CONTRATTI_AGEVOLATI:
