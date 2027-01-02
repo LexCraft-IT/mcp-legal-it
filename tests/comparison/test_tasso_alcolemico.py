@@ -18,12 +18,9 @@ di 100 ml per UA (100 ml * 0,15 * 0,8 g/ml = 12 g).
 
 import asyncio
 import json
-import os
 import re
 
 import pytest
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-29")
 
 import mcp_legal_it.server  # noqa: F401,E402
 from mcp_legal_it.tools import varie  # noqa: E402

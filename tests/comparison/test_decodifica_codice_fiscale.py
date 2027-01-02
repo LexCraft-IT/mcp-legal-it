@@ -10,11 +10,8 @@ distanzia le richieste e riprova. Il sito NON sa leggere l'anno "00" (mostra "?"
 e interpreta sempre l'anno a due cifre come 19xx.
 """
 
-import os
 import re
 import time
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import pytest
 

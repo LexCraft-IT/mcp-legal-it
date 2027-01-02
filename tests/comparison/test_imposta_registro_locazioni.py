@@ -11,13 +11,10 @@ Tolerance: EUR 0.01 on amounts (brief). The site rounds the lump-sum
 "Imposta da versare" to whole euros; that case is compared as-is.
 """
 
-import os
 import re
 import time
 
 import pytest
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 from tests.comparison.conftest import assert_close, parse_euro  # noqa: E402
 

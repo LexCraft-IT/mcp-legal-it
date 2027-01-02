@@ -21,6 +21,12 @@ def pytest_collection_modifyitems(items):
                 item.add_marker(live_marker)
 
 
+@pytest.fixture(autouse=True)
+def _giorno_del_confronto(monkeypatch):
+    """The comparisons were written for this day; a test that needs another one sets it itself."""
+    monkeypatch.setenv("LEGAL_TODAY", "2026-09-25")
+
+
 @pytest.fixture(scope="session")
 def browser():
     with sync_playwright() as p:

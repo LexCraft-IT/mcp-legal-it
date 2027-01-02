@@ -44,10 +44,7 @@ dell'imposta sui ricavi, che il tool non espone). Il sito e' un benchmark, non u
 fonte: un KO resta un KO e lo giudica la fase 2.
 """
 
-import os
 import re
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import pytest  # noqa: E402
 

@@ -11,10 +11,7 @@ test_eredita.py / test_irpef.py).
 Tolerance: 0,01 EUR on amounts (brief). No wider tolerance is used.
 """
 
-import os
 import re
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import pytest
 

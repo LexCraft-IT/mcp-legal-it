@@ -28,10 +28,6 @@ Norm/source: indici FOI ISTAT (base 2015=100 raccordata; from 2026 base
 # These cases stay failing on purpose: no norm prescribes the page's chaining.
 
 
-import os
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
-
 import pytest  # noqa: E402
 
 from tests.comparison.conftest import accept_cookies, assert_close, extract_amount, goto  # noqa: E402
