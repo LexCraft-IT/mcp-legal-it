@@ -1,10 +1,10 @@
 {
   "_vintage": {
-    "fonte": "INPS, circolare n. 153 del 19-12-2025 (trattamento minimo e assegno sociale 2026); circolare n. 23/2025 (trattamento minimo 2025)",
-    "aggiornato_al": "2026-09-29",
-    "copre_fino_a": "2026-12-31",
+    "fonte": "INPS, circolare n. 134 del 30-12-2026, allegato 2, tabella B (2027, valori provvisori); circolare n. 153 del 19-12-2025 (2026, confermati in via definitiva dalla circolare 134/2026); circolare n. 23/2025 (trattamento minimo 2025)",
+    "aggiornato_al": "2027-01-02",
+    "copre_fino_a": "2027-12-31",
     "verifica": "manuale",
-    "nota": "importi rivalutati ogni 1° gennaio con la perequazione"
+    "nota": "importi rivalutati ogni 1° gennaio con la perequazione; quelli del 2027 (+3,2%) sono provvisori, salvo conguaglio l'anno dopo"
   },
   "_descrizione": "Trattamento minimo annuo (13 mensilità; Tabella F L. 335/1995) e assegno sociale mensile (art. 545 co. 7 c.p.c.).",
   "_note": "Con la circolare INPS sul rinnovo delle pensioni: aggiungere una voce in `anni` con entrambi gli importi e spostare copre_fino_a.",
@@ -19,6 +19,11 @@
       "trattamento_minimo_annuo": 7954.05,
       "assegno_sociale_mensile": 546.24,
       "fonte": "circolare INPS 153/2025"
+    },
+    "2027": {
+      "trattamento_minimo_annuo": 8208.59,
+      "assegno_sociale_mensile": 563.72,
+      "fonte": "circolare INPS 134/2026 (valori provvisori)"
     }
   }
 }

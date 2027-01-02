@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- `pensione_reversibilita` and `pignoramento_stipendio` (pensions): minimum treatment of 8,208.59 euro a year and social
+  allowance of 563.72 euro a month for 2027, provisional, from INPS circular 134 of 30 December 2026.
 - FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the
   ISTAT notice in GU n. 299 of 24 December 2026 (26A06674).
 
