@@ -87,6 +87,12 @@ class Vintage:
     #: ISTAT posts a month's FOI index about a month later, so the series
     #: trailing the calendar by a few weeks is normal, not stale.
     tolleranza_giorni: int = 0
+    #: The official act this one table waits for once its period has ended, the last
+    #: day the wait is allowed, and who declared it. It concerns the maintenance gates
+    #: only (`in_attesa`): a tool refuses or warns exactly as without it.
+    atto_atteso: str = ""
+    atteso_entro: date | None = None
+    attesa_messa_da: str = ""
 
     @property
     def verificato(self) -> bool:
@@ -99,6 +105,16 @@ class Vintage:
             return False
         limite = self.copre_fino_a + timedelta(days=self.tolleranza_giorni)
         return limite < (oggi or _clock.today())
+
+    def in_attesa(self, oggi: date | None = None) -> bool:
+        """True when the table has ended and its next official act is not due yet.
+
+        Nothing can be transcribed before the act exists, so a gate that asks for the
+        update must wait; from the day after it asks again. Not used by any answer.
+        """
+        if self.atteso_entro is None:
+            return False
+        return self.scaduto(oggi) and (oggi or _clock.today()) <= self.atteso_entro
 
     def to_line(self, segnala_scaduta: bool = True) -> str:
         """One human-readable line, in Italian, for a tool's answer.
@@ -168,6 +184,7 @@ def vintage(dataset: str) -> Vintage:
     """
     payload = _read(dataset)
     block = payload.get("_vintage", {}) if isinstance(payload, dict) else {}
+    attesa = block.get("attesa", {})
     return Vintage(
         dataset=dataset,
         aggiornato_al=_parse_date(block.get("aggiornato_al")),
@@ -176,6 +193,9 @@ def vintage(dataset: str) -> Vintage:
         verifica=block.get("verifica", UNVERIFIED),
         nota=block.get("nota", ""),
         tolleranza_giorni=int(block.get("tolleranza_giorni", 0)),
+        atto_atteso=attesa.get("atto", ""),
+        atteso_entro=_parse_date(attesa.get("entro")),
+        attesa_messa_da=attesa.get("messa_da", ""),
     )
 
 

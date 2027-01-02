@@ -3,6 +3,7 @@
     "fonte": "INPS, circolare n. 8 del 03-02-2026, par. 4.1 e tipo rapporto 09 «Rapporti occasionali autonomi»; art. 44 co. 2 D.L. 269/2003",
     "aggiornato_al": "2026-09-29",
     "copre_fino_a": "2026-12-31",
+    "attesa": {"atto": "circolare INPS sulle aliquote della Gestione separata 2027", "entro": "2027-02-15", "messa_da": "capazme, 2027-01-02"},
     "verifica": "manuale",
     "nota": "aliquote fissate ogni anno dalla circolare INPS di inizio anno"
   },
