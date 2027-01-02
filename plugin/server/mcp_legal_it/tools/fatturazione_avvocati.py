@@ -8,7 +8,7 @@ from pathlib import Path
 from mcp_legal_it.server import mcp
 from mcp_legal_it.lib._numeri import numero_it
 from mcp_legal_it.lib._data import sourced
-from mcp_legal_it.lib._transizione import avviso_iva_forfettario
+from mcp_legal_it.lib._transizione import TUIR_917_1986, avviso_iva_forfettario
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -494,7 +494,8 @@ def fattura_avvocato(
         totale = _q(Decimal(str(imponibile_iva)) + Decimal(str(iva_importo)))
         netto = _q(Decimal(str(totale)) - Decimal(str(ritenuta_importo)))
     else:
-        voci.append({"descrizione": "IVA: esente (regime forfettario art. 1 c. 54-89 L. 190/2014)", "importo": 0.0})
+        voci.append({"descrizione": "IVA: esente (regime forfettario " + TUIR_917_1986.norma(
+            "art. 1 c. 54-89 L. 190/2014", "art. 234 co. 1 lett. a D.Lgs. 117/2026") + ")", "importo": 0.0})
         # Fattura senza IVA di importo superiore a 77,47 euro: imposta di bollo di 2 euro
         # (art. 13 Tariffa parte I DPR 642/1972), a carico del cliente se addebitata in fattura
         if imponibile_iva > 77.47:

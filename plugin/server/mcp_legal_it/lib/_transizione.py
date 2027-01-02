@@ -215,7 +215,9 @@ def avviso_iva_forfettario() -> str | None:
     if _clock.today().year < 2027:
         return None
     return (
-        "Fattura senza IVA solo se ricavi o compensi dell'anno precedente non superano 85.000 euro: dal 2027 il limite "
+        "Fattura senza IVA solo se ricavi o compensi dell'anno precedente non superano 85.000 euro e se nell'anno in corso non "
+        "si superano 100.000 euro: oltre, l'IVA è dovuta già dalle operazioni che comportano il superamento (art. 238 co. 1 "
+        "D.Lgs. 117/2026). Dal 2027 il limite "
         "del forfettario sale a 100.000 euro per le sole imposte sui redditi (art. 232 co. 1-bis D.Lgs. 117/2026; "
         "art. 1 co. 30 L. 242/2026), non per l'IVA. Nella fascia intermedia verificare con un consulente."
     )

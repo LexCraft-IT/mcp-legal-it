@@ -21,7 +21,10 @@ class TestFatturaProfessionista:
         monkeypatch.setenv("LEGAL_TODAY", "2026-12-31")
         assert "85.000" not in str(_call("fattura_professionista", imponibile=1000, regime="forfettario"))
         monkeypatch.setenv("LEGAL_TODAY", "2027-01-01")
-        assert "85.000" in str(_call("fattura_professionista", imponibile=1000, regime="forfettario"))
+        dopo = str(_call("fattura_professionista", imponibile=1000, regime="forfettario"))
+        assert "85.000" in dopo and "100.000 euro: oltre, l'IVA" in dopo
+        # Art. 376 co. 1 lett. qqqq D.Lgs. 117/2026 repeals art. 1 co. 54-89 L. 190/2014 from 2027.
+        assert "190/2014" not in dopo and "art. 234 co. 1 lett. a D.Lgs. 117/2026" in dopo
         assert "85.000" not in str(_call("fattura_professionista", imponibile=1000, regime="ordinario"))
 
     def test_ordinario_ingegnere(self):
