@@ -7,9 +7,6 @@ di 365 giorni anche nei bisestili. Tolleranza: 0,01 euro sugli importi; il valor
 centesimo (il sito somma le righe gia' arrotondate, il tool arrotonda il totale).
 """
 
-import os
-
-os.environ["LEGAL_TODAY"] = "2026-09-29"
 
 import re
 

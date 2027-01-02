@@ -12,8 +12,6 @@ Tolleranza: 0,01 euro (brief). Il sito e' un benchmark, non una fonte.
 
 import os
 
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
-
 import re
 import sys
 

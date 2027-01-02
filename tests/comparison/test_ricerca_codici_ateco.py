@@ -10,12 +10,9 @@ The site search is a jQuery autocomplete (svc-mod/jdecode.php) and the detail is
 of the hidden form with SelCod set, so the driver replays exactly that.
 """
 
-import os
 import re
 
 import pytest
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-29")
 
 import mcp_legal_it.server  # noqa: E402,F401
 from mcp_legal_it.tools.varie import ricerca_codici_ateco  # noqa: E402

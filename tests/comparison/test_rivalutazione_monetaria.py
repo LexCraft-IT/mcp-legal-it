@@ -24,10 +24,7 @@ Tolerance: 0.01 EUR on amounts (brief). Mismatches are genuine and are left fail
 # stay failing as documented differences.
 
 
-import os
 import re
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import pytest
 

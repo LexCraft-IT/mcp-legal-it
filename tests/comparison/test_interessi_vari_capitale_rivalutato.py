@@ -24,9 +24,6 @@ indici FOI ISTAT senza tabacchi (art. 150 disp. att. c.p.c. reference series).
 Tolerance: 0,01 EUR on every amount (brief). No widening.
 """
 
-import os
-
-os.environ.setdefault("LEGAL_TODAY", "2026-09-25")
 
 import sys
 from pathlib import Path

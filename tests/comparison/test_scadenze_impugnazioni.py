@@ -7,9 +7,7 @@ dalla pubblicazione), art. 155 co. 4-5 c.p.c. (proroga festivo/sabato),
 L. 742/1969 (sospensione feriale 1-31 agosto), art. 47 c.p.c.
 Tolleranza: data esatta (nessun margine).
 """
-import os
 
-os.environ["LEGAL_TODAY"] = "2026-09-25"
 
 import re
 from datetime import date
