@@ -211,7 +211,8 @@ def test_a_pension_garnishment_is_refused_only_when_the_amount_matters():
     assert "tipo_credito non riconosciuto" in prova(tipo_credito="x")["errore"]
     # The salary's quota stands; the old assegno sociale shown next to it is named as such.
     stipendio = prova(pensione=False)
-    assert stipendio["importo_pignorabile"] == 300.0 and "2026" in stipendio["avvertenza"]
+    ultimo = max(_data._read("inps_pensioni")["anni"])
+    assert stipendio["importo_pignorabile"] == 300.0 and ultimo in stipendio["avvertenza"]
 
 
 def test_a_clock_before_the_first_assegno_sociale_does_not_crash():

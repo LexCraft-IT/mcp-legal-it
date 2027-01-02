@@ -580,9 +580,11 @@ def assegno_unico(
 
     # Importi dell'anno (rivalutati ex art. 4 c. 11 D.Lgs. 230/2021)
     richiesto = _data.anno_di_calcolo(anno)
-    anno_importi, importi = _data.voce_annuale(_data.load("assegno_unico"), richiesto)
-    if richiesto < anno_importi:
-        return {"errore": f"anno {richiesto} non in tabella: gli importi disponibili partono dal {anno_importi}"}
+    tabella = _data.load("assegno_unico")
+    anno_importi, importi = _data.voce_annuale(tabella, richiesto)
+    primo = min(int(a) for a in tabella["anni"])
+    if richiesto < primo:
+        return {"errore": f"anno {richiesto} non in tabella: gli importi disponibili partono dal {primo}"}
     ISEE_MIN = importi["isee_min"]  # fino a questa soglia importo pieno (175 euro nominali, 15.000 ISEE)
     ISEE_MAX = importi["isee_max"]  # oltre importo minimo (50 euro nominali, 40.000 ISEE)
     # (importo pieno, importo minimo): c. 1 minorenni, c. 2 maggiorenni fino a 21 anni,
