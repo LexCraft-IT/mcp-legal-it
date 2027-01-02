@@ -98,6 +98,10 @@ class Disciplina:
     def applicabile(self, giorno: date) -> bool:
         return giorno <= self.ultimo_giorno
 
+    def applicabile_all_anno(self, anno: int) -> bool:
+        """Whether the rule governs the whole tax year `anno`."""
+        return anno <= self.ultimo_giorno.year
+
     def rifiuto(self, giorno: date, grado: str | None) -> dict:
         """The answer when the calculation date is past the rule's last day."""
         return {
@@ -196,6 +200,32 @@ DLGS_346_1990 = replace(
         "D.Lgs. 347/1990, con le stesse aliquote, franchigie e misure fisse."
     ),
 )
+
+
+#: The income tax rule: the testo unico of D.Lgs. 117/2026 applies from 1 January 2027 (art. 377 co. 1). The
+#: rule is that of the tax year, not of the day of the calculation: `applicabile_all_anno`.
+TUIR_917_1986 = Disciplina(
+    nome="D.P.R. 917/1986",
+    ultimo_giorno=date(2026, 12, 31),
+    subentra="il testo unico di cui al D.Lgs. 117/2026 (art. 377)",
+)
+
+
+def avviso_iva_forfettario() -> str | None:
+    """From 2027 an invoice of the regime forfettario is not always without VAT.
+
+    Art. 1 co. 30 L. 242/2026 raises the limit to 100,000 euro for income tax only (art. 232
+    co. 1-bis D.Lgs. 117/2026); for VAT it stays 85,000.
+    """
+    if _clock.today().year < 2027:
+        return None
+    return (
+        "Fattura senza IVA solo se ricavi o compensi dell'anno precedente non superano 85.000 euro e se nell'anno in corso non "
+        "si superano 100.000 euro: oltre, l'IVA è dovuta già dalle operazioni che comportano il superamento (art. 238 co. 1 "
+        "D.Lgs. 117/2026). Dal 2027 il limite "
+        "del forfettario sale a 100.000 euro per le sole imposte sui redditi (art. 232 co. 1-bis D.Lgs. 117/2026; "
+        "art. 1 co. 30 L. 242/2026), non per l'IVA. Nella fascia intermedia verificare con un consulente."
+    )
 
 
 def _attach(result: object, avviso: str) -> object:

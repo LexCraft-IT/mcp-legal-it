@@ -236,6 +236,9 @@ def irpef_detrazioni() -> str:
 Nota: nel 2024-2025 l'aliquota del secondo scaglione era il 35% (max € 7.700).
 La riduzione al 33% dal 2026 (L. 199/2025, art. 1, c. 3) è neutralizzata per i
 redditi complessivi oltre € 200.000 tramite una corrispondente riduzione delle detrazioni.
+Nel solo 2027 il secondo scaglione arriva a € 55.000 invece di € 50.000 (art. 11, c. 5-bis, D.Lgs. 117/2026,
+inserito dalla L. 242/2026, art. 1, c. 29): senza una nuova legge, dal 2028 torna a € 50.000. Dal 2027 le
+detrazioni qui sotto stanno negli artt. 12 e 13 del D.Lgs. 117/2026, con gli stessi importi.
 
 ═══════════════════════════════════════════════════════════
 DETRAZIONI PER LAVORO DIPENDENTE (art. 13 TUIR)

@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- `cedolare_secca`: contracts signed in 2027 (art. 1 co. 23 L. 242/2026): 5% at an agreed rent, 1% with a tenant under 36, and
+  the new `negozio` type for C/1 shops, 21% or 10% in the chief towns of the metropolitan cities. New optional `anno_stipula`,
+  `conduttore_under_36`, `citta_metropolitana`; the exclusions of the law are listed. Older contracts are unchanged.
+- IRPEF of 2027: the second bracket (33%) runs up to 55,000 euro, for that year only (art. 1 co. 29 L. 242/2026, GU n. 302 of
+  30 December 2026). It applies to `calcolo_irpef` and `calcolo_tfr`, and to `costo_lavoro`, which
+  refuses 2027 until the INPS circulars of the year are out; the years up to 2026 are unchanged.
+- `regime_forfettario`: from 2027 the limit is 100,000 euro for income tax, while for VAT it stays 85,000 (art. 1 co. 30-31
+  L. 242/2026). The optional `anno` asks for a past year. An invoice under the regime says when VAT may be due.
 - FOI index without tobacco through November 2026: 105.1 (base 2025=100), +5.2% on 12 months and +6.2% on 24, from the
   ISTAT notice in GU n. 299 of 24 December 2026 (26A06674).
 
