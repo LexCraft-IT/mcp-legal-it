@@ -199,9 +199,16 @@ class TestCalcoloUsufrutto:
         r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=0, anno=2026)
         assert r["coefficiente"] == 38.0
 
-    def test_eta_100(self):
-        r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=100, anno=2026)
-        assert r["coefficiente"] == 2.0
+    def test_da_100_anni_nessun_importo(self, monkeypatch):
+        # D.Lgs. 139/2024, allegato 1 (GU n. 231 of 2/10/2024): the last row is «da 93 a 99», 4. Until 3.0.3 the
+        # table had a row of 2 for 100-120 with no source.
+        for oggi in ("2026-06-30", "2027-01-02"):
+            monkeypatch.setenv("LEGAL_TODAY", oggi)
+            assert _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=99, anno=2026)["coefficiente"] == 4.0
+            for eta in (100, 120):
+                r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2026)
+                assert "allegato 1 del D.Lgs. 139/2024" in r["errore"] and "si ferma a 99 anni" in r["errore"]
+                assert "valore_usufrutto" not in r and "valore_nuda_proprieta" not in r
 
     def test_rendita_annua(self):
         r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=50, anno=2026)
@@ -228,7 +235,8 @@ class TestUsufrutto2027:
     def test_oltre_99_anni_il_prospetto_non_dice_nulla(self):
         for eta in (100, 120):
             r = _call("calcolo_usufrutto", valore_piena_proprieta=100000, eta_usufruttuario=eta, anno=2027)
-            assert "si ferma a 99 anni" in r["errore"] and "coefficiente" not in r
+            assert "si ferma a 99 anni" in r["errore"] and "DM MEF 17/12/2026" in r["errore"]
+            assert "coefficiente" not in r and "valore_nuda_proprieta" not in r
 
     @pytest.mark.parametrize("oggi,anno", [("2026-12-31", 2026), ("2027-01-01", 2027)])
     def test_senza_anno_vale_quello_del_giorno(self, monkeypatch, oggi, anno):

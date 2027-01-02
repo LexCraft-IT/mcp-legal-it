@@ -228,7 +228,7 @@ def calcolo_usufrutto(
 
     Args:
         valore_piena_proprieta: Valore della piena proprietà in euro (€)
-        eta_usufruttuario: Età dell'usufruttuario in anni compiuti (0-120)
+        eta_usufruttuario: Età dell'usufruttuario in anni compiuti (0-99: il prospetto ufficiale non va oltre)
         anno: Anno dell'atto o dell'apertura della successione (default: anno corrente; in tabella: 2026 e 2027).
               Un anno non in tabella viene rifiutato
     """
@@ -251,9 +251,10 @@ def calcolo_usufrutto(
         if 99 < eta_usufruttuario <= 120:
             return {
                 "errore": f"Età {eta_usufruttuario} non prevista: il prospetto ufficiale del {anno_tabella} "
-                "(D.Lgs. 123/2025, allegato 4) si ferma a 99 anni e non dà un coefficiente da applicare"
+                f"({prospetto['prospetto']}) si ferma a 99 anni. Nessun importo viene fornito: il valore dell'usufrutto e "
+                "della nuda proprietà va verificato con il notaio o con l'Agenzia delle entrate"
             }
-        return {"errore": f"Età {eta_usufruttuario} fuori range (0-120)"}
+        return {"errore": f"Età {eta_usufruttuario} fuori range (0-99)"}
 
     rendita_annua = valore_piena_proprieta * tasso_legale / 100
     valore_usufrutto = round(rendita_annua * coefficiente, 2)

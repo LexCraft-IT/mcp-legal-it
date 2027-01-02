@@ -38,6 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - Pillow 13.1.0, which fixes GHSA-rr9w-vmjp-9cg9 and other defects in opening and saving images: the temporary exception of
   the vulnerability check is removed (#221).
+- **`calcolo_usufrutto` gives no figure from 100 years of age on, for 2026 too.** Earlier versions applied a coefficient of 2
+  that is not in the official prospetto (D.Lgs. 139/2024, annex 1), which stops at 99 years, as the one of 2027 does. Check
+  again any value of an usufrutto or of a bare ownership worked out for a person of 100 or more.
 
 ## [3.0.3] - 2026-12-27
 

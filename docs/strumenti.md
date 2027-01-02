@@ -1363,7 +1363,7 @@ _Calcola imposta di successione con franchigie e aliquote per grado di parentela
 ### `calcolo_usufrutto`
 _Calcola il valore dell'usufrutto e della nuda proprietà in base all'età dell'usufruttuario, usando i coefficienti ufficiali Agenzia delle Entrate._
 
-**Parametri**: `valore_piena_proprieta` (float, obbligatorio) — valore dell'immobile in €. `eta_usufruttuario` (int, obbligatorio) — età in anni compiuti (0-120).
+**Parametri**: `valore_piena_proprieta` (float, obbligatorio) — valore dell'immobile in €. `eta_usufruttuario` (int, obbligatorio) — età in anni compiuti (0-99: il prospetto ufficiale non va oltre, e da 100 anni lo strumento non dà importi). `anno` (int, opzionale, default anno corrente) — 2026 o 2027.
 
 **Quando usare**: per donazioni con riserva di usufrutto, successioni con usufrutto legale del coniuge, o per calcolare l'imposta sulla nuda proprietà.
 
