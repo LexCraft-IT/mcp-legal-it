@@ -243,7 +243,7 @@ def fattura_professionista(
 ) -> dict:
     """Calcola fattura per professionista (non avvocato) con contributo previdenziale, IVA e ritenuta.
     Vigenza: DPR 633/1972 (IVA); DPR 600/1973 art. 25 (ritenuta d'acconto 20%); L. 190/2014
-    (forfettario); art. 1 co. 212 L. 662/1996 (rivalsa INPS 4% della gestione separata, soggetta
+    (forfettario; dal 2027 artt. 232-238 D.Lgs. 117/2026); art. 1 co. 212 L. 662/1996 (rivalsa INPS 4% della gestione separata, soggetta
     a ritenuta); leggi istitutive delle casse per il contributo integrativo (non soggetto a ritenuta).
     Precisione: ESATTO per IVA 22%, ritenuta 20% e rivalsa INPS 4%, con arrotondamento commerciale al
     centesimo (mezzo centesimo per eccesso); INDICATIVO per le aliquote del contributo integrativo delle

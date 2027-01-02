@@ -452,7 +452,7 @@ def fattura_avvocato(
     cpa: bool = True,
 ) -> dict:
     """Genera struttura fattura avvocato con CPA, IVA e ritenuta d'acconto.
-    Vigenza: L. 190/2014 (regime forfettario); DPR 633/1972 (IVA); DPR 600/1973 (ritenuta);
+    Vigenza: L. 190/2014 (regime forfettario; dal 2027 artt. 232-238 D.Lgs. 117/2026); DPR 633/1972 (IVA); DPR 600/1973 (ritenuta);
     DPR 642/1972 (imposta di bollo di 2 euro sulle fatture senza IVA oltre 77,47 euro).
     Precisione: ESATTO (importi di legge: CPA 4%, IVA 22%, ritenuta 20%, bollo 2 euro). Ogni riga è
         arrotondata al centesimo, con la metà per eccesso (art. 5 Reg. CE 1103/97).
